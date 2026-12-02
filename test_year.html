@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0e1a">
+<title>Year in music · test</title>
+<!--
+  Year page TEST BUILD (y0.1, 2026-12-02). Standalone on purpose: it does not touch index.html, sends no
+  commands and needs no page release. Reads year_2026.json (scripts/year/build_year.py). When Andrew has
+  looked at it, the sections move into the main page as a "Year" tab with the usual play / queue buttons.
+  Phone-first: one breakpoint at 480px like the main page; checked at 375 / 393 / 430 / 440 / 480 / 481.
+-->
+<style>
+  :root { color-scheme: dark; --bg:#0a0e1a; --surface:#131829; --surface2:#1a2035; --border:#232940; --text:#e2e8f0; --text-dim:#8892a8;
+    --accent:#4ade80; --accent2:#60a5fa; --caphill:#4ade80; --vashon:#60a5fa; --roaming:#eab308; --unknown:#64748b;
+    --g-jazz:#f59e0b; --g-rock_indie:#f87171; --g-soul_rnb_hiphop:#c084fc; --g-folk_country_americana:#a3e635; --g-electronic:#22d3ee;
+    --g-global:#fb923c; --g-classical:#93c5fd; --g-pop:#f472b6; --g-untagged:#475569; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; font-size:15px; line-height:1.4;
+    padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 40px); }
+  .wrap { max-width:720px; margin:0 auto; padding:0 16px; }
+  header { padding:22px 0 6px; }
+  h1 { font-size:30px; letter-spacing:-0.5px; line-height:1.1; }
+  h1 span { color:var(--accent); }
+  .fresh { color:var(--text-dim); font-size:12.5px; margin-top:8px; }
+  .note { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--roaming); border-radius:8px; padding:10px 12px; font-size:13px; color:var(--text-dim); margin-top:12px; }
+  .note b { color:var(--text); font-weight:600; }
+  nav { position:sticky; top:0; z-index:5; background:rgba(10,14,26,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); margin:14px -16px 0; padding:8px 16px;
+    display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav a { flex:0 0 auto; color:var(--text-dim); text-decoration:none; font-size:13px; padding:5px 10px; border:1px solid var(--border); border-radius:999px; white-space:nowrap; }
+  nav a:active { color:var(--text); border-color:var(--accent); }
+  section { margin-top:30px; scroll-margin-top:52px; }
+  h2 { font-size:20px; letter-spacing:-0.2px; }
+  h3 { font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-dim); font-weight:600; margin:18px 0 8px; }
+  .sub { color:var(--text-dim); font-size:13px; margin-top:3px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .stat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 10px; min-width:0; }
+  .stat .n { font-size:26px; font-weight:700; letter-spacing:-0.5px; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--text-dim); font-size:12px; margin-top:3px; }
+  .stat.big { grid-column:span 3; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .stat.big .n { font-size:46px; color:var(--accent); }
+  .stat.big .l { font-size:14px; }
+  .row { display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid var(--border); min-width:0; }
+  .row:first-child { border-top:0; }
+  .rk { flex:0 0 22px; color:var(--text-dim); font-size:12.5px; text-align:right; font-variant-numeric:tabular-nums; }
+  .art { flex:0 0 40px; width:40px; height:40px; border-radius:5px; background:var(--surface2); object-fit:cover; }
+  .art.ph { display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:16px; }
+  .tx { flex:1 1 auto; min-width:0; }
+  .t1 { font-weight:600; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t2 { color:var(--text-dim); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .val { flex:0 0 auto; text-align:right; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:600; }
+  .val small { display:block; color:var(--text-dim); font-weight:400; font-size:11.5px; }
+  a.lnk { color:inherit; text-decoration:none; }
+  .more { display:block; width:100%; margin-top:8px; background:transparent; color:var(--accent2); border:1px solid var(--border); border-radius:8px; padding:9px; font-size:13.5px; font-family:inherit; cursor:pointer; }
+  .barrow { padding:7px 0; border-top:1px solid var(--border); }
+  .barrow:first-child { border-top:0; }
+  .barhead { display:flex; justify-content:space-between; gap:8px; align-items:baseline; min-width:0; }
+  .barhead .nm { font-weight:600; font-size:14px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .barhead .v { flex:0 0 auto; color:var(--text-dim); font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .bar { height:7px; border-radius:4px; background:var(--surface2); margin-top:5px; overflow:hidden; display:flex; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  .barsub { color:var(--text-dim); font-size:12px; margin-top:4px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+  .tag { display:inline-block; font-size:10.5px; padding:1px 6px; border-radius:999px; border:1px solid var(--border); color:var(--text-dim); margin-left:6px; vertical-align:1px; font-weight:500; }
+  .chips { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .chip { background:var(--surface); border:1px solid var(--border); color:var(--text-dim); border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .chip.on { color:var(--bg); background:var(--accent); border-color:var(--accent); font-weight:600; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; color:var(--text-dim); font-size:12px; margin-top:8px; }
+  .mbar { display:flex; align-items:flex-end; gap:4px; height:120px; margin-top:12px; }
+  .mcol { flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; height:100%; cursor:pointer; }
+  .mstack { display:flex; flex-direction:column-reverse; border-radius:4px 4px 0 0; overflow:hidden; min-height:2px; }
+  .mcol.on .mstack { outline:2px solid var(--text); outline-offset:1px; }
+  .mlab { display:flex; gap:4px; margin-top:4px; }
+  .mlab span { flex:1 1 0; min-width:0; text-align:center; color:var(--text-dim); font-size:10.5px; }
+  .mlab span.on { color:var(--text); font-weight:700; }
+  .race { width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }
+  .race td, .race th { font-size:11px; text-align:center; padding:3px 0; font-variant-numeric:tabular-nums; }
+  .race th { color:var(--text-dim); font-weight:500; }
+  .race td.nm { text-align:left; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:6px; }
+  .race td.c { border-radius:4px; color:var(--bg); font-weight:700; }
+  .race td.e { color:var(--border); }
+  .grid24 { display:grid; grid-template-columns:30px repeat(24,1fr); gap:2px; margin-top:10px; align-items:center; }
+  .grid24 .d { color:var(--text-dim); font-size:11px; }
+  .grid24 .c { aspect-ratio:1/1; border-radius:2px; background:var(--surface2); }
+  .grid24 .h { color:var(--text-dim); font-size:9.5px; text-align:left; grid-column:span 6; }
+  .cal { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,1fr); gap:2px; margin-top:8px; }
+  .cal .c { aspect-ratio:1/1; border-radius:2px; background:var(--surface2); }
+  .cal .c.x { background:transparent; }
+  .callab { display:flex; color:var(--text-dim); font-size:10.5px; margin-top:4px; }
+  .callab span { flex:1 1 0; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .house { border-top:3px solid var(--border); }
+  .house .hn { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .house .hl { font-weight:600; }
+  ul.plain { list-style:none; }
+  ul.plain li { padding:5px 0; border-top:1px solid var(--border); font-size:13.5px; display:flex; justify-content:space-between; gap:10px; }
+  ul.plain li:first-child { border-top:0; }
+  ul.plain li span:last-child { color:var(--text-dim); flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  ul.plain li span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  footer { margin-top:34px; color:var(--text-dim); font-size:12.5px; border-top:1px solid var(--border); padding-top:14px; }
+  footer li { margin:4px 0 4px 18px; }
+  #err { color:#f87171; padding:20px 0; white-space:pre-wrap; font-size:13px; }
+  @media (max-width:480px) {
+    h1 { font-size:26px; }
+    .stat .n { font-size:22px; } .stat.big .n { font-size:40px; }
+    .two { grid-template-columns:1fr; }
+    .race td.nm { font-size:11.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Your year in music</h1>
+    <div class="fresh" id="fresh">Loading…</div>
+    <div class="note" id="preview-note" style="display:none"></div>
+  </header>
+  <nav id="nav"></nav>
+  <div id="err"></div>
+  <main id="main"></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+'use strict';
+const YEAR_PAGE_VERSION = 'y0.1';
+const DATA_URL = 'year_2026.json';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtH = h => h >= 10 ? Math.round(h).toLocaleString('en-US') : (Math.round(h * 10) / 10).toString();
+const hrs = h => fmtH(h) + (h >= 10 ? ' h' : ' h');
+const fmtN = n => Number(n).toLocaleString('en-US');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dstr = iso => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return MON[m - 1] + ' ' + d; };
+const HOUSE_COLOR = { caphill: 'var(--caphill)', vashon: 'var(--vashon)', roaming: 'var(--roaming)', unknown: 'var(--unknown)' };
+const HOUSE_LABEL = { caphill: 'Cap Hill', vashon: 'Vashon', roaming: 'Phone or away', unknown: 'Unknown' };
+const gcol = g => `var(--g-${g || 'untagged'})`;
+const pct = x => Math.round(x * 100) + '%';
+const heat = (v, max, rgb) => v <= 0 ? '' : `background:rgba(${rgb},${(0.14 + 0.86 * Math.sqrt(v / max)).toFixed(3)})`;
+const sp = (kind, id) => id ? `https://open.spotify.com/${kind}/${id}` : null;
+function art(url) { return url ? `<img class="art" loading="lazy" src="${esc(url)}" alt="">` : `<div class="art ph">♪</div>`; }
+function wrapLink(href, html) { return href ? `<a class="lnk" href="${esc(href)}" target="_blank" rel="noopener">${html}</a>` : html; }
+function section(id, title, sub, body) { return `<section id="${id}"><h2>${esc(title)}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}${body}</section>`; }
+function expandable(id, items, first, render) {
+  const head = items.slice(0, first).map(render).join(''), rest = items.slice(first).map(render).join('');
+  return `<div class="card"><div>${head}</div>${rest ? `<div id="${id}-rest" style="display:none">${rest}</div><button class="more" data-more="${id}" data-n="${items.length}">Show all ${items.length}</button>` : ''}</div>`;
+}
+function barRow(name, valueText, frac, color, subText, extraHead) {
+  return `<div class="barrow"><div class="barhead"><span class="nm">${name}${extraHead || ''}</span><span class="v">${valueText}</span></div>
+    <div class="bar"><i style="width:${Math.max(1.5, frac * 100).toFixed(1)}%;background:${color}"></i></div>${subText ? `<div class="barsub">${subText}</div>` : ''}</div>`;
+}
+
+function render(D) {
+  const T = D.totals, M = D.meta, C = M.coverage;
+  document.title = `${M.year} in music`;
+  $('title').innerHTML = `Your <span>${M.year}</span> in music`;
+  const built = new Date(M.built_at), thr = new Date(M.through);
+  const tf = d => d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+  $('fresh').textContent = `Plays through ${tf(thr)} · built ${tf(built)} Pacific · test page ${YEAR_PAGE_VERSION}`;
+  $('preview-note').style.display = '';
+  $('preview-note').innerHTML = `<b>Preview, not the final year.</b> Rooms are recorded from ${dstr(M.rooms_since)}. Vashon speakers before then and Apple Music before mid-November are missing until the exports arrive. About ${pct(C.estimated_share)} of the time is estimated from track length.`;
+
+  const S = [];
+  // ---------- totals
+  S.push(section('totals', 'The year so far', null, `<div class="stats">
+    <div class="stat big"><div class="n">${fmtH(T.hours)}</div><div class="l">hours of music you chose · ${fmtN(T.plays)} plays · ${T.hours_per_music_day} h on a typical music day</div></div>
+    <div class="stat"><div class="n">${fmtN(T.tracks)}</div><div class="l">different tracks</div></div>
+    <div class="stat"><div class="n">${fmtN(T.artists)}</div><div class="l">artists</div></div>
+    <div class="stat"><div class="n">${fmtN(T.albums)}</div><div class="l">albums</div></div>
+    <div class="stat"><div class="n">${T.days_with_music}</div><div class="l">days with music, of ${T.days_in_window}</div></div>
+    <div class="stat"><div class="n">${D.calendar.longest_run ? D.calendar.longest_run.days : '–'}</div><div class="l">days in a row, longest run</div></div>
+    <div class="stat"><div class="n">${fmtH(T.radio_hours)}</div><div class="l">hours of radio, counted apart</div></div>
+  </div>`));
+
+  // ---------- tracks
+  S.push(section('tracks', 'Top tracks', 'Ranked by plays.', expandable('tracks', D.top_tracks.slice(0, 50), 10, (t, i) =>
+    `<div class="row"><span class="rk">${D.top_tracks.indexOf(t) + 1}</span>${wrapLink(sp('track', t.track_id), art(t.art))}<div class="tx"><div class="t1">${esc(t.title)}</div><div class="t2">${esc(t.artist)}</div></div><div class="val">${t.plays}<small>plays</small></div></div>`)));
+
+  // ---------- artists
+  const amax = D.top_artists[0].hours;
+  S.push(section('artists', 'Top artists', 'Ranked by time, so short tracks don’t decide it.', expandable('artists', D.top_artists.slice(0, 50), 10, a =>
+    barRow(`<span class="dot" style="background:${gcol(a.genre)}"></span>${esc(a.name)}`, `${hrs(a.hours)} · ${a.plays} plays`, a.hours / amax, gcol(a.genre), null, a.composer ? '<span class="tag">composer</span>' : ''))));
+
+  // ---------- albums
+  S.push(section('albums', 'Top albums', 'Ranked by time. ✓ means you heard at least 70% of its tracks.', expandable('albums', D.top_albums.slice(0, 50), 10, a => {
+    const cov = a.total_tracks ? `${Math.min(a.tracks_heard, a.total_tracks)} of ${a.total_tracks} tracks` : `${a.tracks_heard} tracks`;
+    return `<div class="row"><span class="rk">${D.top_albums.indexOf(a) + 1}</span>${wrapLink(sp('album', a.album_id), art(a.art))}<div class="tx"><div class="t1">${a.most ? '✓ ' : ''}${esc(a.name)}</div><div class="t2">${esc(a.artist)}${a.year ? ' · ' + a.year : ''} · ${cov}</div></div><div class="val">${hrs(a.hours)}<small>${a.plays} plays</small></div></div>`;
+  })));
+
+  // ---------- genres
+  const gmax = Math.max(...D.genres.map(g => g.hours));
+  S.push(section('genres', 'Genres', `My own sorting of your artists into the eight Discovery groups. ${pct(C.genre_tagged_share)} of the time is sorted so far; tell me what’s filed wrong.`,
+    `<div class="card">${D.genres.map(g => barRow(`<span class="dot" style="background:${gcol(g.key)}"></span>${esc(g.label)}`, `${hrs(g.hours)} · ${pct(g.share)}`, g.hours / gmax, gcol(g.key),
+      g.key === 'untagged' ? `${fmtN(g.artists)} lesser-played artists not sorted yet` : esc(g.top_artists.join(' · ')))).join('')}</div>`));
+
+  // ---------- classical
+  const CL = D.classical;
+  const clList = (items, f) => items.slice(0, 12).map((x, i) => `<div class="row"><span class="rk">${i + 1}</span><div class="tx">${f(x)}</div><div class="val">${hrs(x.hours)}<small>${x.plays} plays</small></div></div>`).join('');
+  S.push(section('classical', 'Classical', `${hrs(CL.hours)}, ${pct(CL.share)} of your year. Composer, performer and work are counted separately. The performer is known for ${pct(CL.performer_known_share)} of that time.`,
+    `<div class="chips" data-chips="cl"><button class="chip on" data-v="composers">Composers</button><button class="chip" data-v="performers">Performers</button><button class="chip" data-v="works">Works</button></div>
+     <div class="card" data-pane="cl-composers">${clList(CL.composers, x => `<div class="t1">${esc(x.name)}</div>`)}</div>
+     <div class="card" data-pane="cl-performers" style="display:none">${clList(CL.performers, x => `<div class="t1">${esc(x.name)}</div>`)}</div>
+     <div class="card" data-pane="cl-works" style="display:none">${clList(CL.works, x => `<div class="t1">${esc(x.work)}</div><div class="t2">${esc([x.composer, (x.performers || []).join(', ')].filter(Boolean).join(' · '))}</div>`)}</div>`));
+
+  // ---------- months
+  const mm = D.months, mmax = Math.max(...mm.map(m => m.hours));
+  const order = ['caphill', 'vashon', 'roaming', 'unknown'];
+  const mcols = mm.map((m, i) => `<div class="mcol" data-month="${i}"><div class="mstack" style="height:${(m.hours / mmax * 100).toFixed(1)}%">${order.map(h => m.by_house[h] ? `<i style="display:block;flex:${m.by_house[h]} 0 0;background:${HOUSE_COLOR[h]}"></i>` : '').join('')}</div></div>`).join('');
+  const mlabs = mm.map((m, i) => `<span data-mlab="${i}">${MON[Number(m.month.slice(5)) - 1][0]}</span>`).join('');
+  const race = D.artist_race.slice(0, 8);
+  const raceTbl = `<table class="race"><colgroup><col style="width:34%">${mm.map(() => '<col>').join('')}</colgroup><tr><th></th>${mm.map(m => `<th>${MON[Number(m.month.slice(5)) - 1][0]}</th>`).join('')}</tr>${race.map(a =>
+    `<tr><td class="nm">${esc(a.name)}</td>${mm.map((m, i) => { const r = a.ranks[Number(m.month.slice(5)) - 1]; return r && r <= 20 ? `<td class="c" style="background:rgba(74,222,128,${(1.05 - r / 22).toFixed(2)})">${r}</td>` : `<td class="e">·</td>`; }).join('')}</tr>`).join('')}</table>`;
+  S.push(section('months', 'Month by month', 'Hours per month. Tap a month for its leaders.',
+    `<div class="card"><div class="mbar">${mcols}</div><div class="mlab">${mlabs}</div>
+      <div class="legend">${order.map(h => `<span><span class="dot" style="background:${HOUSE_COLOR[h]}"></span>${HOUSE_LABEL[h]}</span>`).join('')}</div></div>
+     <div class="card" id="month-detail"></div>
+     <h3>Where your top artists ranked each month</h3><div class="card">${raceTbl}<div class="barsub">A number is that artist’s rank for the month. A dot means outside the top 20 or under 15 minutes.</div></div>`));
+
+  // ---------- houses
+  S.push(section('where', 'Where', `Cap Hill and Vashon are the house speakers since ${dstr(M.rooms_since)}, and your home network before that. “Phone or away” is everything else, so it also holds phone listening at home.`,
+    `<div class="two">${D.houses.filter(h => h.key !== 'unknown').map(h => `<div class="card house" style="border-top-color:${HOUSE_COLOR[h.key]}">
+      <div class="hl">${esc(h.label)}</div><div class="hn">${hrs(h.hours)}</div><div class="sub">${pct(h.share)} of the time · ${fmtN(h.plays)} plays · ${h.days} days</div>
+      <h3>Most played</h3><ul class="plain">${h.top_artists.slice(0, 5).map(a => `<li><span>${esc(a.name)}</span><span>${hrs(a.hours)}</span></li>`).join('')}</ul>
+      ${h.signature.length ? `<h3>More here than elsewhere</h3><div class="barsub" style="font-size:13.5px;color:var(--text)">${h.signature.map(s => esc(s.name)).join(' · ')}</div>` : ''}
+      ${h.top_albums.length ? `<h3>Top album</h3><div class="barsub" style="font-size:13.5px;color:var(--text)">${esc(h.top_albums[0].name)} <span style="color:var(--text-dim)">· ${esc(h.top_albums[0].artist)}</span></div>` : ''}
+    </div>`).join('')}</div>${D.houses.some(h => h.key === 'unknown') ? `<div class="sub" style="margin-top:8px">${hrs(D.houses.find(h => h.key === 'unknown').hours)} has no known place (mostly Apple Music on the phone).</div>` : ''}`));
+
+  // ---------- rooms
+  const R = D.rooms, rmax = Math.max(...R.rooms.map(r => r.hours));
+  const roomsOf = hk => R.rooms.filter(r => r.house === hk).map(r => `<div class="barrow"><div class="barhead"><span class="nm">${esc(r.room)}</span><span class="v">${hrs(r.hours)} · ${r.days} days</span></div>
+     <div class="bar"><i style="width:${(r.solo_hours / rmax * 100).toFixed(1)}%;background:${HOUSE_COLOR[hk]}"></i><i style="width:${(r.grouped_hours / rmax * 100).toFixed(1)}%;background:${HOUSE_COLOR[hk]};opacity:.42"></i></div>
+     <div class="barsub">${r.signature.length ? 'Its own: ' + esc(r.signature.map(s => s.name).join(' · ')) : 'Most played: ' + esc(r.top_artists.join(' · '))}</div></div>`).join('');
+  const gsz = R.group_size_hours, gtot = Object.values(gsz).reduce((a, b) => a + b, 0);
+  S.push(section('rooms', 'Rooms', `House speakers since ${dstr(R.since)}: ${hrs(R.speaker_hours)}. Music in several rooms counts once, and each room is credited with the time. Solid is the room playing alone, faded is grouped.`,
+    `<h3>Cap Hill</h3><div class="card">${roomsOf('caphill')}</div><h3>Vashon</h3><div class="card">${roomsOf('vashon')}</div>
+     <h3>How you group</h3><div class="card"><div class="barsub" style="font-size:13.5px;color:var(--text)">${pct((gsz['1'] || 0) / gtot)} of speaker time is one room alone, ${pct(((gsz['2'] || 0) + (gsz['3'] || 0)) / gtot)} is two or three rooms, ${pct(1 - ((gsz['1'] || 0) + (gsz['2'] || 0) + (gsz['3'] || 0)) / gtot)} is four or more.</div>
+     <ul class="plain" style="margin-top:8px">${R.groupings.slice(0, 8).map(g => `<li><span><span class="dot" style="background:${HOUSE_COLOR[g.house]}"></span>${esc(g.rooms.join(' + '))}</span><span>${hrs(g.hours)}</span></li>`).join('')}</ul></div>`));
+
+  // ---------- clock
+  const K = D.clock, kmax = Math.max(...K.grid.flat());
+  const peak = K.by_hour.indexOf(Math.max(...K.by_hour)), hl = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+  const wmaxI = K.by_weekday.indexOf(Math.max(...K.by_weekday)), wminI = K.by_weekday.indexOf(Math.min(...K.by_weekday));
+  const WD = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  let g24 = `<div class="grid24"><span></span><span class="h">12 AM</span><span class="h">6 AM</span><span class="h">noon</span><span class="h">6 PM</span>`;
+  K.grid.forEach((rowv, d) => { g24 += `<span class="d">${K.weekdays[d]}</span>` + rowv.map((v, h) => `<span class="c" title="${K.weekdays[d]} ${hl(h)}: ${v} h" style="${heat(v, kmax, '74,222,128')}"></span>`).join(''); });
+  g24 += '</div>';
+  const pmax = Math.max(...K.parts.map(p => p.hours));
+  S.push(section('clock', 'When', `Your peak hour is ${hl(peak)} to ${hl((peak + 1) % 24)} (${hrs(K.by_hour[peak])} over the year). ${WD[wmaxI]} is the biggest day, ${WD[wminI]} the lightest. Pacific time.`,
+    `<div class="card">${g24}</div><h3>Parts of the day</h3><div class="card">${K.parts.map(p => barRow(`${esc(p.label)} <span style="color:var(--text-dim);font-weight:400;font-size:12.5px">${esc(p.span)}</span>`, hrs(p.hours), p.hours / pmax, 'var(--accent2)',
+      (p.signature.length ? 'More now than at other times: ' + esc(p.signature.map(s => s.name).join(' · ')) + '<br>' : '') + 'Most played: ' + esc(p.top_artists.slice(0, 4).join(' · ')))).join('')}</div>`));
+
+  // ---------- calendar
+  const CA = D.calendar, cmax = Math.max(...Object.values(CA.days).map(v => v[0]));
+  function half(m0, m1) {
+    const start = new Date(Date.UTC(M.year, m0, 1)), end = new Date(Date.UTC(M.year, m1 + 1, 0));
+    let cells = ''; const lead = (start.getUTCDay() + 6) % 7;
+    for (let i = 0; i < lead; i++) cells += '<span class="c x"></span>';
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+      const iso = d.toISOString().slice(0, 10), v = CA.days[iso] ? CA.days[iso][0] : 0;
+      cells += iso > M.through_date ? '<span class="c x"></span>' : `<span class="c" title="${dstr(iso)}: ${v} h" style="${heat(v, cmax, '96,165,250')}"></span>`;
+    }
+    return `<div class="cal">${cells}</div><div class="callab">${MON.slice(m0, m1 + 1).map(x => `<span>${x}</span>`).join('')}</div>`;
+  }
+  S.push(section('calendar', 'The calendar', `Every day of the year, Monday at the top. Brighter is more music. ${CA.quiet_days} days had none.`,
+    `<div class="card">${half(0, 5)}<div style="height:10px"></div>${half(6, 11)}</div>
+     <div class="two"><div class="card"><h3 style="margin-top:0">Biggest days</h3><ul class="plain">${CA.biggest_days.slice(0, 6).map(b => `<li><span>${dstr(b.date)} · ${esc(b.top_artists.slice(0, 2).join(', '))}</span><span>${hrs(b.hours)}</span></li>`).join('')}</ul></div>
+     <div class="card"><h3 style="margin-top:0">Runs and gaps</h3><ul class="plain">
+       ${CA.longest_run ? `<li><span>Longest run: ${dstr(CA.longest_run.start)} to ${dstr(CA.longest_run.end)}</span><span>${CA.longest_run.days} days</span></li>` : ''}
+       ${CA.current_run ? `<li><span>Current run, since ${dstr(CA.current_run.start)}</span><span>${CA.current_run.days} days</span></li>` : ''}
+       ${CA.quiet_stretches.slice(0, 3).map(q => `<li><span>Quiet: ${dstr(q.start)}${q.days > 1 ? ' to ' + dstr(q.end) : ''}</span><span>${q.days} ${q.days > 1 ? 'days' : 'day'}</span></li>`).join('')}</ul></div></div>
+     <div class="sub" style="margin-top:8px">Hours add up when two groups of rooms play different things at once, so a big day can run longer than you were awake.</div>`));
+
+  // ---------- how
+  const HW = D.how, smax = HW.services[0].hours, cx = HW.context;
+  S.push(section('how', 'How it played', null,
+    `<h3>Services</h3><div class="card">${HW.services.map(s => barRow(esc(s.name), `${hrs(s.hours)} · ${pct(s.share)}`, s.hours / smax, 'var(--accent)')).join('')}</div>
+     <h3>Playlists you played most</h3><div class="card"><ul class="plain">${HW.top_playlists.slice(0, 10).map(p => `<li><span>${wrapLink(sp('playlist', p.playlist_id), esc(p.name))}</span><span>${p.plays} plays</span></li>`).join('')}</ul>
+     <div class="barsub">What started the music is recorded for ${fmtN(cx.known_plays)} of ${fmtN(cx.known_plays + cx.unknown_plays)} plays: ${fmtN(cx.playlist)} from a playlist, ${fmtN(cx.album)} from an album.</div></div>`));
+
+  // ---------- travel + radio
+  const TR = D.travel, RA = D.radio;
+  S.push(section('more', 'Away and on the radio', null,
+    `<div class="two"><div class="card"><h3 style="margin-top:0">Abroad</h3>${TR.countries.length ? `<ul class="plain">${TR.countries.map(c => `<li><span>${esc(c.name)} · ${esc(c.top_artists.slice(0, 2).join(', '))}</span><span>${c.plays} plays</span></li>`).join('')}</ul>` : '<div class="sub">None recorded.</div>'}
+       <div class="barsub">From Spotify’s export, which ends ${dstr(TR.through)}.</div></div>
+     <div class="card"><h3 style="margin-top:0">Radio</h3><ul class="plain">${RA.stations.map(s => `<li><span>${esc(s.name)}</span><span>${hrs(s.hours)} · ${s.sessions} sessions</span></li>`).join('')}</ul>
+       <div class="barsub">${RA.tracks_identified} radio tracks were identified. They stay out of the lists above.</div></div></div>`));
+
+  $('main').innerHTML = S.join('');
+  $('nav').innerHTML = [['totals', 'Totals'], ['tracks', 'Tracks'], ['artists', 'Artists'], ['albums', 'Albums'], ['genres', 'Genres'], ['classical', 'Classical'], ['months', 'Months'], ['where', 'Where'], ['rooms', 'Rooms'], ['clock', 'When'], ['calendar', 'Calendar'], ['how', 'How'], ['more', 'Away']]
+    .map(([id, l]) => `<a href="#${id}">${l}</a>`).join('');
+  const by = C.by_record;
+  $('foot').innerHTML = `<b style="color:var(--text)">How this is counted</b><ul>${M.rules.map(r => `<li>${esc(r)}</li>`).join('')}
+    <li>Everything played on the house speakers counts, in every room, and both Spotify accounts count as you.</li></ul>
+    <p style="margin-top:10px"><b style="color:var(--text)">What it is built from</b></p><ul>
+    <li>House speakers: ${fmtN((by.speakers || {}).plays || 0)} plays.</li><li>Spotify’s export for shuzamin (through October): ${fmtN((by.spotify_export || {}).plays || 0)} plays.</li>
+    <li>Daily phone collection: ${fmtN(((by.poll_shuzamin || {}).plays || 0) + ((by.poll_teenbloods || {}).plays || 0))} plays, with time estimated from track length.</li>
+    <li>Apple Music on the phone: ${fmtN((by.apple_phone || {}).plays || 0)} plays, since mid-November, with approximate times.</li></ul>
+    <p style="margin-top:10px">${esc(M.build)} · data built ${esc(M.built_at)}</p>`;
+
+  function showMonth(i) {
+    const m = mm[i]; if (!m) return;
+    document.querySelectorAll('.mcol').forEach(e => e.classList.toggle('on', Number(e.dataset.month) === i));
+    document.querySelectorAll('[data-mlab]').forEach(e => e.classList.toggle('on', Number(e.dataset.mlab) === i));
+    const name = new Date(Date.UTC(M.year, Number(m.month.slice(5)) - 1, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    $('month-detail').innerHTML = `<div class="barhead"><span class="nm" style="font-size:16px">${name}</span><span class="v">${hrs(m.hours)} · ${fmtN(m.plays)} plays · ${m.days} days</span></div>
+      <h3>Artists</h3><ul class="plain">${m.top_artists.map(a => `<li><span>${esc(a.name)}</span><span>${hrs(a.hours)}</span></li>`).join('')}</ul>
+      <h3>Tracks</h3><ul class="plain">${m.top_tracks.map(t => `<li><span>${esc(t.title)} · ${esc(t.artist)}</span><span>${t.plays} plays</span></li>`).join('')}</ul>
+      <h3>Albums</h3><ul class="plain">${m.top_albums.map(a => `<li><span>${esc(a.name)} · ${esc(a.artist)}</span><span>${hrs(a.hours)}</span></li>`).join('')}</ul>`;
+  }
+  showMonth(mm.length > 1 && mm[mm.length - 1].days < 10 ? mm.length - 2 : mm.length - 1);
+  document.addEventListener('click', e => {
+    const more = e.target.closest('[data-more]');
+    if (more) { const r = $(more.dataset.more + '-rest'); const open = r.style.display === 'none'; r.style.display = open ? '' : 'none'; more.textContent = open ? 'Show fewer' : `Show all ${more.dataset.n}`; return; }
+    const col = e.target.closest('.mcol'); if (col) { showMonth(Number(col.dataset.month)); return; }
+    const chip = e.target.closest('.chip');
+    if (chip && chip.parentElement.dataset.chips) {
+      const grp = chip.parentElement.dataset.chips;
+      chip.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === chip));
+      document.querySelectorAll(`[data-pane^="${grp}-"]`).forEach(p => p.style.display = p.dataset.pane === grp + '-' + chip.dataset.v ? '' : 'none');
+    }
+  });
+  console.log(`[year] rendered ${YEAR_PAGE_VERSION}: ${T.plays} plays, ${T.hours} h, data built ${M.built_at}, ${document.querySelectorAll('section').length} sections`);
+}
+
+console.log(`[year] page ${YEAR_PAGE_VERSION} loading ${DATA_URL}`);
+fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' })
+  .then(r => { console.log(`[year] fetch ${DATA_URL}: HTTP ${r.status}`); if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + DATA_URL); return r.json(); })
+  .then(d => { window.__year = d; render(d); })
+  .catch(e => { console.error('[year] FAILED', e); $('fresh').textContent = 'Could not load the year summary.'; $('err').textContent = String(e && e.stack || e); });
+</script>
+</body>
+</html>
