@@ -1112,6 +1112,47 @@
 /* ===== p2.94: ＋ queue sheet (design_queue_management_v2 Phase 3, mockup v3.1) ===== */
 .sheet-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 240; }
 .sheet-scrim.open { opacity: 1; pointer-events: auto; }
+/* ===== p3.60: the speaker picker (＋ menu strip + Speakers drawer) — design_grouping_ux_v2.md ===== */
+.sp { margin: 2px 12px 6px; padding: 9px 10px 8px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.03); }
+.sp.changed { border-color: rgba(74,222,128,0.55); }
+.sp-aim { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--text); }
+.sp-lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-dim); flex: none; }
+.sp-where { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sp-st { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; flex: none; }
+.sp-sec { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin: 8px 0 4px; display: flex; align-items: center; gap: 8px; }
+.sp-tog { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--accent2); padding: 4px 6px; cursor: pointer; touch-action: manipulation; }
+/* pills WRAP (no sideways scroll): every usual group is visible without a swipe */
+.sp-pills { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.sp-pill { font-size: 12.5px; padding: 7px 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sp-pill.on { background: rgba(74,222,128,0.12); color: var(--accent); border-color: var(--accent); }
+.sp-pill.add { border-style: dashed; color: var(--accent2); }
+.sp-pill.add.on { color: var(--accent); border-style: solid; }
+.sp-k { color: var(--text-dim); font-size: 11px; margin-right: 4px; }
+.sp-pill.on .sp-k { color: var(--accent); }
+.sp-rooms { display: flex; flex-wrap: wrap; gap: 8px 7px; align-items: center; }
+.sp-cap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 3px 5px 3px 0; border: 1px dashed var(--border); border-radius: 18px; max-width: 100%; }
+.sp-cap-h { font-size: 11.5px; font-weight: 700; padding: 5px 6px 5px 10px; color: var(--text-dim); cursor: pointer; border-radius: 16px; white-space: nowrap;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sp-cap.all { border-style: solid; border-color: rgba(74,222,128,0.55); }
+.sp-cap.all .sp-cap-h { color: var(--accent); }
+.sp-cap .room-chip, .sp-cap .sp-chip { padding: 5px 9px; font-size: 11.5px; }
+.sp-chip { font-size: 12px; padding: 5px 11px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim);
+  cursor: pointer; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sp-chip.on { background: rgba(74,222,128,0.12); color: var(--accent); border-color: var(--accent); }
+.sp-chip.live::after { content: ' ⛓'; font-size: 9px; opacity: 0.8; }
+.sp-chip.playing::after { content: ' ▶'; font-size: 10px; }
+.sp-chip.more { border-style: dotted; }
+.sp-change { margin-top: 8px; font-size: 12.5px; line-height: 1.4; padding: 7px 9px; border-radius: 9px; color: var(--text);
+  background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.3); overflow-wrap: anywhere; }
+.sp-change.warn { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.4); }
+.sp-lnk { color: var(--accent2); text-decoration: underline; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.qs-verb .v-onto { font-size: 12.5px; color: var(--accent); font-weight: 400; }
+/* drawer: the Usual row and the change line take a full line of the chip row's flex-wrap flow */
+.sp-usual-row { flex: 0 0 100%; min-width: 0; display: flex; align-items: flex-start; gap: 8px; }
+.sp-usual-row .sp-lab { padding-top: 9px; }
+.sp-change.sp-drawer-change { flex: 0 0 100%; margin-top: 0; box-sizing: border-box; }
+.sp-change[hidden] { display: none; }
 .qsheet { position: fixed; left: 50%; transform: translate(-50%, 105%); bottom: 0; width: 100%; max-width: 560px;
   background: var(--panel, #171a26); border: 1px solid var(--border, rgba(255,255,255,0.09)); border-bottom: none;
   border-radius: 18px 18px 0 0; transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1); z-index: 250;
@@ -1308,6 +1349,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
           <div class="room-selector" id="rooms-caphill"></div>
           <button class="sync-rooms-btn select-playing" onclick="selectPlaying('caphill')" title="Select the rooms that are playing right now">⊙ Playing</button>
           <button class="sync-rooms-btn disabled" id="sync-btn-caphill" onclick="syncRooms('caphill')">✓ Grouped</button>
+          <div class="sp-change sp-drawer-change" id="sp-change-caphill" hidden></div><!-- p3.60: what Group Speakers will do (_spDrawerState) -->
         </div>
       </div>
       <div class="q-rows-wrap" id="qrows-caphill"></div>
@@ -1375,6 +1417,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
           <div class="room-selector" id="rooms-vashon"></div>
           <button class="sync-rooms-btn select-playing" onclick="selectPlaying('vashon')" title="Select the rooms that are playing right now">⊙ Playing</button>
           <button class="sync-rooms-btn disabled" id="sync-btn-vashon" onclick="syncRooms('vashon')">✓ Grouped</button>
+          <div class="sp-change sp-drawer-change" id="sp-change-vashon" hidden></div><!-- p3.60: what Group Speakers will do (_spDrawerState) -->
         </div>
       </div>
       <div class="q-rows-wrap" id="qrows-vashon"></div>
@@ -1514,7 +1557,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.59';
+const PAGE_VERSION = 'p3.60';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -1564,6 +1607,16 @@ let _clusterExpanded = {};   // session-only: cluster id -> bool (▸ burst stat
 let _moreRevealed = {};      // session-only: house -> bool (⋯ demoted row)
 let _demotedTucked = {};     // p2.69: house -> rooms tucked back behind ⋯ at Group Speakers press (cleared on fresh state)
 let _freshGroupIntent = {};  // p3.28: house -> {ts, rooms} stamped at Group Speakers send — replace-confirm suppression window (2 min)
+// ── p3.60: speaker picker config (lives in the config area: these are read by renderRooms,
+// which can run before the picker functions' part of the file has been evaluated). ──
+// Blocks = the clusters above + the Shed (D2, 2026-11-18: Shed Arc + Shed Boombox are one unit).
+// PRESENTATION + shorthand only: selections and sends stay flat lists of real room names.
+const SP_BLOCKS = {
+  vashon: [...CLUSTERS.vashon, { id: 'shed', label: 'Shed', members: ['Shed Arc', 'Shed Boombox'], unit: true }],
+  caphill: [...CLUSTERS.caphill] };
+const SP_GF_MIN = [2, 75];   // house computer version that understands group_first
+const USUAL_URL = 'https://shumania.github.io/lifelog/usual_groups.json';   // weekly data file (scripts/build_usual_groups.py)
+let _usualGroups = null, _usualFetchedAt = 0, _usualFetching = null, _usualFailedAt = 0;
 
 // ══════════════════════════════════════════════════════════════════════════════
 // STATE
@@ -2085,7 +2138,7 @@ function renderRooms(h) {
   const hasVisibility = visibleRooms.length > 0;  // only mark offline if we have data
   const pausedExpanded = expandViaGroups(h, _rpPausedGet(h));  // p2.59: members of a paused group show ⏸ too
 
-  const chipHtml = (room, xcls) => {
+  const chipHtml = (room, xcls, label) => {
     const isActive = curSel.includes(room);
     const isPlaying = playing.includes(room);
     const isPaused = !isPlaying && pausedExpanded.includes(room);
@@ -2093,34 +2146,32 @@ function renderRooms(h) {
     // p2.59: ⛓ = room is in an actual live group right now (truth), independent of selection
     const grp = groupOf(h, room);
     const grpTitle = grp ? ' title="Grouped with: ' + esc(grp.members.filter(m => m !== room).join(', ')) + '"' : '';
-    return `<div class="room-chip${xcls || ''}${isActive ? ' active' : ''}${isPlaying ? ' playing' : ''}${isPaused ? ' paused' : ''}${isOffline ? ' offline' : ''}${grp ? ' grouped' : ''}"${grpTitle} onclick="toggleRoom('${esc(h)}','${esc(room.replace(/'/g,"\\'"))}')">${esc(room)}</div>`;
+    return `<div class="room-chip${xcls || ''}${isActive ? ' active' : ''}${isPlaying ? ' playing' : ''}${isPaused ? ' paused' : ''}${isOffline ? ' offline' : ''}${grp ? ' grouped' : ''}"${grpTitle} onclick="toggleRoom('${esc(h)}','${esc(room.replace(/'/g,"\\'"))}')">${esc(label || room)}</div>`;
   };
 
-  const clusters = CLUSTERS[h] || [];
-  const clusteredNames = new Set(clusters.flatMap(c => c.members));
-  const demoted = (DEMOTED_ROOMS[h] || []).filter(r => all.includes(r));
-  const regular = all.filter(r => !clusteredNames.has(r) && !demoted.includes(r));
+  // p3.60: the drawer side of the one speaker picker (see the SPEAKER PICKER block).
+  //  • a Usual row on top — selection only, exactly like chips (Group Speakers sends);
+  //  • blocks drawn as capsules with their rooms VISIBLE, so "just Living Room" is one tap;
+  //    the block name selects / clears the whole block. (The old collapsed "×3" chip and its
+  //    ▸ burst are gone; CLUSTERS still feeds SP_BLOCKS, which adds the Shed.)
+  //  • the other rooms ordered by use, and the "⋯ more" row learned from use
+  //    (usual_groups.json `rare`; the fixed DEMOTED_ROOMS list until that file has loaded).
+  const blocks = _spBlocks(h);
+  const clusteredNames = new Set(blocks.flatMap(b => b.members));
+  const rareList = _spRare(h);
+  const demoted = _spOrder(h, all.filter(r => !clusteredNames.has(r) && rareList.includes(r)));
+  const regular = _spOrder(h, all.filter(r => !clusteredNames.has(r) && !demoted.includes(r)));
 
   let html = '';
-  for (const c of clusters) {
-    const members = c.members.filter(r => all.includes(r));
+  try { html += _spDrawerUsualHtml(h); } catch (e) { console.warn('[sp] drawer Usual row failed (chips are still drawn): ' + e); }
+  for (const b of blocks) {
+    const members = b.members.filter(r => all.includes(r));
     if (!members.length) continue;
-    const selCount = members.filter(r => curSel.includes(r)).length;
-    const partial = selCount > 0 && selCount < members.length;
-    // Auto-expand while partially selected so the dashed state is always explainable
-    if (_clusterExpanded[c.id] || partial) {
-      html += '<span class="cluster-burst"><span class="burst-collapse" onclick="collapseCluster(\'' + c.id + '\')" title="Collapse ' + esc(c.label) + '">\u25c2</span>' + members.map(r => chipHtml(r)).join('') + '</span>';
-      continue;
-    }
-    const isActive = selCount === members.length;
-    const isPlaying = members.some(r => playing.includes(r));
-    const isPaused = !isPlaying && members.some(r => pausedExpanded.includes(r));
-    const isOffline = hasVisibility && members.every(r => !visibleRooms.includes(r));
-    // ⛓ only when the members are actually live-grouped WITH EACH OTHER
-    const g0 = groupOf(h, members[0]);
-    const isGrouped = !!g0 && members.every(m => (g0.members || []).includes(m));
-    const tip = members.map(m => m + (playing.includes(m) ? ' \u25b6' : (pausedExpanded.includes(m) ? ' \u23f8' : ''))).join(' \u00b7 ');
-    html += `<div class="room-chip cluster${isActive ? ' active' : ''}${partial ? ' partial' : ''}${isPlaying ? ' playing' : ''}${isPaused ? ' paused' : ''}${isOffline ? ' offline' : ''}${isGrouped ? ' grouped' : ''}" title="${esc(tip)}" onclick="toggleCluster('${esc(h)}','${c.id}')">${esc(c.label)} \u00d7${members.length}<span class="cluster-expand" onclick="event.stopPropagation();expandCluster('${c.id}')" title="Expand cluster">\u25b8</span></div>`;
+    if (members.length === 1) { html += chipHtml(members[0]); continue; }  // a block with one known speaker is just that speaker
+    const reach = members.filter(r => !hasVisibility || visibleRooms.includes(r));
+    const allSel = reach.length > 0 && reach.every(r => curSel.includes(r));
+    html += '<span class="sp-cap' + (allSel ? ' all' : '') + '"><span class="sp-cap-h" onclick="spToggleBlock(\'' + esc(h) + '\',\'' + esc(b.id) + '\')" title="Select all of ' + esc(b.label) + '">' + esc(b.label) + '</span>' +
+      members.map(r => chipHtml(r, '', _spShort(r))).join('') + '</span>';
   }
   html += regular.map(r => chipHtml(r)).join('');  // p2.64: no bare map(chipHtml) — index would corrupt xcls
   if (demoted.length) {
@@ -2145,6 +2196,7 @@ function renderRooms(h) {
   updateHouseTabDots();
   renderQueueLine(h); // p3.04: the no-queue line shows the current selection — keep it live with chip taps (renderQueueLine never calls back here)
   if (typeof _scRefreshSelHeader === 'function') _scRefreshSelHeader(h); // p3.46: "On selected speakers" header follows the chips (patch-in-place, never calls back here)
+  try { _spSheetRefresh(h); } catch (e) { console.warn('[sp] menu strip refresh failed: ' + e); } // p3.60: an open ＋ menu follows live speakers (never calls back here)
 }
 
 // p2.62: cluster tap = treat as ONE speaker. none/partial -> select all members; all -> none.
@@ -2526,18 +2578,28 @@ function updateSyncButton(h) {
   if (h === 'roaming') return;
   const btn = document.getElementById('sync-btn-' + h);
   if (!btn) return;
-  const sel = new Set(selectedRooms[h] || []);
-  // p2.59: compare against FULL live group membership, not just rooms_playing —
-  // with group topology known, "✓ Grouped" means selection matches the actual group.
-  const live = new Set(expandViaGroups(h, _rpGet(h)));
-  // Enable button if selection differs from what's actually playing
-  const differs = sel.size !== live.size || [...sel].some(r => !live.has(r)) || [...live].some(r => !sel.has(r));
-  if (differs) {
+  if (btn.classList.contains('syncing')) return;  // p3.60: a send is in flight — syncRooms owns the label until it returns
+  // p3.60: with live topology known the button follows the SAME plan as the change line
+  // (_spDrawerState): enabled only when the selection is not already exactly one live group.
+  // 'pending' = a regroup we just sent has not shown up yet (2 min at most, then honest again).
+  let mode = null;
+  try { mode = _spDrawerState(h); } catch (e) { console.warn('[sp] drawer change line failed (the button falls back to the old test): ' + e); }
+  if (mode === null) {
+    // No selection, or no topology yet: the pre-p3.60 test.
+    const sel = new Set(selectedRooms[h] || []);
+    // p2.59: compare against FULL live group membership, not just rooms_playing —
+    // with group topology known, "✓ Grouped" means selection matches the actual group.
+    const live = new Set(expandViaGroups(h, _rpGet(h)));
+    const differs = sel.size !== live.size || [...sel].some(r => !live.has(r)) || [...live].some(r => !sel.has(r));
+    mode = differs ? 'differs' : 'grouped';
+  }
+  btn.dataset.spMode = mode;
+  if (mode === 'differs') {
     btn.classList.remove('disabled');
     btn.textContent = 'Group Speakers';
   } else {
     btn.classList.add('disabled');
-    btn.textContent = '✓ Grouped';
+    btn.textContent = mode === 'pending' ? 'Grouping…' : '✓ Grouped';
   }
 }
 
@@ -2547,8 +2609,9 @@ async function syncRooms(h) {
   const sel = selectedRooms[h] || [];
   console.log('[syncRooms] h=' + h, 'sel=' + JSON.stringify(sel), '_roomsPlaying=' + JSON.stringify(_rpGet(h)), 'commanderId=' + commanderId);
   if (btn && btn.classList.contains('disabled')) {
-    console.log('[syncRooms] Button disabled — selection matches live state');
-    showToast('Selection matches current speakers');
+    const _pm = btn.dataset.spMode === 'pending';
+    console.log('[syncRooms] Button disabled — ' + (_pm ? 'a regroup is still in progress' : 'selection matches live state'));
+    showToast(_pm ? 'Grouping in progress…' : 'Selection matches current speakers');
     return;
   }
   if (sel.length === 0) { showToast('No speakers selected', true); return; }
@@ -2571,7 +2634,15 @@ async function syncRooms(h) {
   // Join = fresh intent (same principle as replace_queue shuffle-off). A room parked
   // loud for TV (Media Room = 76) can never blast the group: its volume is per-device
   // and lands while the room is still idle. Rooms already in the group are untouched.
-  try {
+  // p3.60 (backlog 2026-11-23 sibling audit (a)): Group Speakers is ONE send. The house
+  // computer (v2.73+) sets the default volume of every room that truly joins, from real
+  // group membership, inside the same regroup. The page's own set_volume sends below were a
+  // multi-step action (a hidden iPhone web app stalls between sends) and judged "newly
+  // added" from rooms_playing (2026-11-18: Master Bathroom reset 15 → 12 while already in
+  // the group). They now run ONLY for a house computer KNOWN to be older than 2.73.
+  if (_svcAtLeast(h, 2, 73) !== false) {
+    console.log('[syncRooms] one send: join volumes are set by the house computer (version ' + ((_queueState[h] || {}).version || 'not known yet') + ')');
+  } else try {
     const prevRooms = new Set(_rpGet(h) || []);
     const newlyAdded = rooms.filter(r => !prevRooms.has(r));
     if (newlyAdded.length) {
@@ -2597,7 +2668,7 @@ async function syncRooms(h) {
     _freshGroupIntent[h] = { ts: Date.now(), rooms: [...rooms] };
     console.log('[syncRooms] fresh-intent window armed for', h, '(2 min):', rooms.join(', '));
     // p2.69: rarely-used rooms NOT in the new group tuck back behind ⋯ immediately
-    _demotedTucked[h] = (DEMOTED_ROOMS[h] || []).filter(r => !rooms.includes(r));
+    _demotedTucked[h] = _spRare(h).filter(r => !rooms.includes(r));  // p3.60: same rarely-used list the drawer draws
     showToast(`✓ Speakers grouped`);
     renderRooms(h);
   } else {
@@ -3089,16 +3160,512 @@ function _qsResolveTarget(h) {
   return {};
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// p3.60: ONE SPEAKER PICKER — in the ＋ menu AND in the Speakers drawer
+// (design_grouping_ux_v2.md, option A — Andrew 2026-12-03: "Let's build A" + "Yes snap back
+// on close"). The menu half needs house computer ≥ 2.75 (group_first).
+//
+// WHAT:
+//  • ＋ menu: under the title sits a speaker strip — where the action will go ("On …"), a
+//    Usual row (the live group, other playing groups, groups learned from where music is
+//    actually played — usual_groups.json, a weekly data file), the rooms (folded), and ONE
+//    plain line saying what a change would do. When the chosen speakers are not already one
+//    live group, the verb you tap carries the change in ONE message (`group_first: true` +
+//    the full room list): the house computer forms the group, then runs the verb.
+//  • Speakers drawer: the same Usual row, blocks with their rooms visible, rooms ordered by
+//    use, and the same change line next to Group Speakers.
+//
+// NON-OBVIOUS, ON PURPOSE (Rule 14):
+//  • The menu strip edits a TENTATIVE selection (`_sheetCtx.sel`), not `selectedRooms`.
+//    Closing the menu without acting throws it away — that IS the "snap back on close"
+//    Andrew chose. It becomes the chip selection only when a verb or "Group only" is tapped.
+//  • Never auto-apply: learned groups are offered as pills; nothing regroups by itself. A
+//    regroup rides on a menu verb only if the speakers were chosen IN THIS MENU, or after a
+//    confirm when the mismatch came from the chips (_qsVerbSp).
+//  • The drawer keeps its locked contract: chips and pills are SELECTION ONLY, the Group
+//    Speakers button is the one send — now ONE message (the house computer sets join volumes
+//    itself since v2.73; backlog 2026-11-23 sibling audit (a)).
+//  • `_spPlan` is a port of the service reconciler's planning (steps 3–4 of reconcile(),
+//    audio=keep) so the change line says what the speakers will really do. If the service
+//    planner changes, change this too (test: scripts/grouping/plan_parity_test.ts).
+//  • Music follows the selection (audio keep): drop the lead room and a kept room inherits
+//    the queue; rooms that leave go quiet; a set with no room in common leaves the old group alone.
+//  • Version gate: on a house whose computer is older than 2.75 (or whose version is not
+//    known yet) the menu strip is not drawn and the menu behaves exactly as p3.59 (D6: sheet
+//    verbs never regroup). Kill switch for the phone: add ?nosp=1 to the address, or
+//    localStorage ll_nosp = '1' (menu strip only; the drawer has no switch).
+// Constants + the usual_groups cache live in the config area (SP_BLOCKS, SP_GF_MIN, USUAL_URL).
+// ══════════════════════════════════════════════════════════════════════════════
+function _spKill() { try { return /[?&]nosp=1/.test(location.search) || localStorage.getItem('ll_nosp') === '1'; } catch (e) { return false; } }
+// true / false when the house computer's version is known; null = not known yet
+function _svcAtLeast(h, maj, min) {
+  let v = '';
+  try { v = String((_queueState[h] && _queueState[h].version) || ''); } catch (e) { return null; }
+  const m = v.match(/^(\d+)\.(\d+)/);
+  if (!m) return null;
+  return +m[1] > maj || (+m[1] === maj && +m[2] >= min);
+}
+function _spOn(h) { return h !== 'roaming' && !_spKill() && _svcAtLeast(h, SP_GF_MIN[0], SP_GF_MIN[1]) === true; }
+
+function loadUsualGroups() {
+  if (_usualGroups && Date.now() - _usualFetchedAt < 6 * 3600000) return Promise.resolve(_usualGroups);
+  if (_usualFetching) return _usualFetching;
+  if (_usualFailedAt && Date.now() - _usualFailedAt < 600000) return Promise.resolve(_usualGroups);   // Rule 11: a failed load is retried, but not more than every 10 min
+  _usualFetching = fetch(USUAL_URL + '?t=' + Date.now())
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => { _usualGroups = d; _usualFetchedAt = Date.now(); _usualFailedAt = 0; console.log('[sp] usual_groups v' + d.version + ' (built ' + d.built + ') loaded: ' + Object.keys(d.houses || {}).map(k => k + ' ' + ((d.houses[k].usual || []).length) + ' groups').join(', ')); return d; })
+    .catch(e => { _usualFailedAt = Date.now(); console.warn('[sp] usual_groups load FAILED (' + e + ') — the Usual row shows live groups only; next try in 10 min'); return _usualGroups; })
+    .then(d => { _usualFetching = null; return d; });
+  return _usualFetching;
+}
+function _spHouseData(h) { return (_usualGroups && _usualGroups.houses && _usualGroups.houses[h]) || null; }
+function _spShort(r) { return String(r).replace(/^Main /, ''); }
+function _spBlocks(h) { return SP_BLOCKS[h] || []; }
+// Rooms tucked behind "⋯ more": learned from use when the data file is loaded, else the old fixed list.
+function _spRare(h) { const U = _spHouseData(h); return (U && Array.isArray(U.rare)) ? U.rare : (DEMOTED_ROOMS[h] || []); }
+function _spPlayingState(s) { s = String(s || ''); return s.indexOf('PLAYING') === 0 || s === 'TRANSITIONING'; }
+function _spSame(a, b) { return a.length === b.length && a.every(x => b.includes(x)); }
+// Join-volume default for a room (shortcuts.json defaults). null = not loaded yet.
+function _spJoinVol(room) { try { if (!_scVolByRoom) return null; return _scVolByRoom[room] != null ? _scVolByRoom[room] : _scVolFallback; } catch (e) { return null; } }
+// Live groups, bonded devices (Sub) removed. Every group lists its coordinator first.
+function _spGroups(h) {
+  const never = NEVER_SHOW_ROOMS[h] || [];
+  return (_groupsByHouse[h] || []).filter(g => g && g.coordinator && !never.includes(g.coordinator)).map(g => {
+    const mem = ((g.members && g.members.length) ? g.members : [g.coordinator]).filter(r => r && !never.includes(r) && r !== g.coordinator);
+    return { coordinator: g.coordinator, members: [g.coordinator, ...mem], state: String(g.state || '') };
+  });
+}
+function _spTopoKey(h) { return JSON.stringify(_spGroups(h)) + '|' + JSON.stringify(_roomsAll[h] || []); }
+// Rooms that can be chosen right now. No visibility data yet → every known room (same
+// pass-through as filterOfflineRooms). A speaker Sonos cannot see is simply not offered.
+function _spOnline(h) {
+  const never = NEVER_SHOW_ROOMS[h] || [];
+  const vis = (_roomsAll[h] || []).filter(r => !never.includes(r));
+  if (vis.length) return vis;
+  return [...new Set([...(ROOMS_LIST[h] || []), ..._spGroups(h).flatMap(g => g.members)])];
+}
+// One fixed order everywhere: block members, then rooms by use, then the seed list.
+// The first room of a send is the service's preferred lead room.
+function _spOrder(h, rooms) {
+  const U = _spHouseData(h);
+  const base = [..._spBlocks(h).flatMap(b => b.members), ...((U && U.room_use) || []), ...(ROOMS_LIST[h] || [])];
+  const idx = r => { const i = base.indexOf(r); return i < 0 ? 999 : i; };
+  return [...new Set(rooms || [])].sort((a, b) => idx(a) - idx(b) || String(a).localeCompare(String(b)));
+}
+// "Main Floor + Basement Study": a block is named when every ONLINE member of it is in the set.
+function _spLabel(h, rooms) {
+  if (!rooms || !rooms.length) return 'no speakers';
+  const online = _spOnline(h); let rest = [...rooms]; const parts = [];
+  for (const b of _spBlocks(h)) {
+    const on = b.members.filter(m => online.includes(m));
+    if (on.length > 1 && on.every(m => rest.includes(m))) { parts.push(b.label); rest = rest.filter(r => !b.members.includes(r)); }
+  }
+  return [...parts, ..._spOrder(h, rest).map(_spShort)].join(' + ');
+}
+// A regroup we just sent (Group Speakers, Group only, or a group-first verb) that the live
+// topology does not show yet. Same idea as _topoPendingFor (p3.30), but read through
+// _spGroups so a bonded Sub in the member list cannot keep it pending. Expires after 2 min.
+function _spPending(h, rooms) {
+  const fgi = _freshGroupIntent[h];
+  if (!fgi || Date.now() - fgi.ts > 120000) return false;
+  if (!(rooms || []).some(r => fgi.rooms.includes(r))) return false;
+  return !_spGroups(h).some(g => _spSame(g.members, fgi.rooms));
+}
+
+// PORT of service reconcile() steps 3–4 (audio = keep, no carry_from), plus the after-state
+// the change line needs. Pure: reads live groups, changes nothing.
+//   changed   false = the selection already IS one live group (nothing to regroup)
+//   rule      a = a chosen room is a playing coordinator (its music stays)
+//             b = a chosen room sits in a playing group whose lead is NOT chosen (music moves to it)
+//             c = an idle chosen coordinator (fewest changes) · d = first chosen room
+//   kase      0 | A | B-keep | B-fresh | unknown (no topology yet) | empty
+//   queueKey  the coordinator whose queue a verb will land in (null = that room's own, unseen)
+function _spPlan(h, selIn) {
+  const groups = _spGroups(h);
+  const sel = _spOrder(h, selIn || []);
+  const res = { sel, changed: false, C: null, rule: '', kase: '', X: null, adds: [], drops: [], strays: [], pulled: [],
+                split: [], quiet: [], movedFrom: null, resultPlaying: false, queueKey: null };
+  if (!sel.length) { res.changed = true; res.kase = 'empty'; return res; }
+  if (!groups.length) { res.changed = true; res.kase = 'unknown'; res.C = sel[0]; return res; }
+  const byRoom = {}; groups.forEach(g => g.members.forEach(m => { byRoom[m] = g.coordinator; }));
+  const grp = c => groups.find(g => g.coordinator === c);
+  const mem = c => { const g = grp(c); return g ? g.members : [c]; };
+  const playing = c => { const g = grp(c); return !!g && _spPlayingState(g.state); };
+  const want = new Set(sel);
+  let C = null, rule = '';
+  for (const r of sel) if ((byRoom[r] || r) === r && playing(r)) { C = r; rule = 'a'; break; }
+  if (!C) for (const r of sel) { const x = byRoom[r] || r; if (x !== r && !want.has(x) && playing(x)) { C = r; rule = 'b'; break; } }
+  if (!C) {
+    let best = null;
+    for (const r of sel) if ((byRoom[r] || r) === r) { const n = mem(r).filter(m => want.has(m)).length; if (!best || n > best[1]) best = [r, n]; }
+    if (best) { C = best[0]; rule = 'c'; }
+  }
+  if (!C) { C = sel[0]; rule = 'd'; }
+  const X = byRoom[C] || C, G = mem(X);
+  let kase, toRemove = [], toAdd = [], delegateFrom = null;
+  if (X === C) { kase = (G.length === sel.length && G.every(m => want.has(m))) ? '0' : 'A'; toRemove = G.filter(m => !want.has(m)); toAdd = sel.filter(r => !G.includes(r)); }
+  else if (playing(X)) { kase = 'B-keep'; delegateFrom = X; toRemove = G.filter(m => m !== X && !want.has(m)); toAdd = sel.filter(r => !G.includes(r)); }
+  else { kase = 'B-fresh'; toAdd = sel.filter(r => r !== C); }
+  const strays = [];
+  for (const r of toAdd) if ((byRoom[r] || r) === r) for (const m of mem(r)) if (m !== r && !want.has(m) && !toRemove.includes(m) && !strays.includes(m)) strays.push(m);
+  // after-state: who is in playing music before, and after
+  const resultPlaying = rule === 'a' || rule === 'b';
+  const before = {}, after = {};
+  groups.forEach(g => g.members.forEach(m => { before[m] = _spPlayingState(g.state); }));
+  sel.forEach(r => { after[r] = resultPlaying; });
+  for (const g of groups) {
+    const rest = g.members.filter(m => !want.has(m));
+    if (g.coordinator === X) rest.forEach(m => { after[m] = (kase === 'B-fresh') ? _spPlayingState(g.state) : false; });   // B-fresh: the rest stay with their lead; A / B-keep: they are unjoined (or the lead hands off and leaves)
+    else if (want.has(g.coordinator)) rest.forEach(m => { after[m] = false; });                                           // their lead joins the new group: they are unjoined first
+    else rest.forEach(m => { after[m] = _spPlayingState(g.state); });                                                     // untouched: keeps its lead and its music
+  }
+  res.changed = kase !== '0'; res.C = C; res.rule = rule; res.kase = kase; res.X = X;
+  res.adds = toAdd.filter(r => !G.includes(r));
+  res.drops = kase === 'B-fresh' ? [] : _spOrder(h, G.filter(m => !want.has(m)));
+  res.split = kase === 'B-fresh' ? _spOrder(h, G.filter(m => !want.has(m))) : [];
+  res.strays = strays;
+  res.pulled = toAdd.filter(r => { const x = byRoom[r] || r; return x !== X && playing(x); });
+  res.quiet = _spOrder(h, Object.keys(before).filter(m => before[m] && !after[m]));
+  res.movedFrom = delegateFrom; res.resultPlaying = resultPlaying;
+  res.queueKey = rule === 'b' ? X : ((byRoom[C] || C) === C ? C : null);
+  return res;
+}
+
+// The live group a picker is anchored to ("Now"). Anchored to a room so it follows that
+// room's group; with no anchor it is the first group playing music (TV audio last).
+function _spNowGroup(c) {
+  const groups = _spGroups(c.h);
+  let g = c.anchor ? groups.find(g => g.members.includes(c.anchor)) : null;
+  if (!g && !c.anchor) g = groups.find(g => _spPlayingState(g.state) && g.state !== 'PLAYING_TV') || groups.find(g => _spPlayingState(g.state)) || null;
+  if (!g) return { rooms: c.anchor ? [c.anchor] : [], playing: false, paused: false };
+  return { rooms: _spOrder(c.h, g.members), playing: _spPlayingState(g.state), paused: g.state.indexOf('PAUSED') === 0 };
+}
+
+// First render of a menu: start the tentative selection from the chip selection (offline
+// rooms left out quietly). No chips selected → the group the old resolver would have aimed at.
+function _spInit(c) {
+  const h = c.h, online = _spOnline(h);
+  let sel = (selectedRooms[h] || []).filter(r => online.includes(r));
+  if (!sel.length && c.target) { const lc = _qsLiveCoordFor(h, c.target); const g = _spGroups(h).find(g => g.members.includes(lc)); sel = g ? [...g.members] : []; }
+  c.sel = _spOrder(h, sel); c.sel0 = [...c.sel];
+  const playingRooms = _spGroups(h).filter(g => _spPlayingState(g.state)).flatMap(g => g.members);
+  c.anchor = c.sel.find(r => playingRooms.includes(r)) || c.sel[0] || null;
+  c.roomsOpen = false; c.moreOpen = false; c.selTouched = false; c.committed = false;
+  console.log('[sp] menu opened on ' + h + ': speakers = ' + (c.sel.join(', ') || '(none)') + ' · anchor = ' + (c.anchor || '(none)') + ' · house computer ' + ((_queueState[h] || {}).version || '?'));
+  const again = () => { if (_sheetCtx === c) _renderQueueSheet(); };
+  if (!_usualGroups) loadUsualGroups().then(d => { if (d) again(); });
+  if (_spJoinVol('x') === null) { try { _geoVolDefaults().then(again).catch(e => console.warn('[sp] volume defaults not loaded (' + e + ') — the change line leaves the volume out')); } catch (e) { console.warn('[sp] volume defaults not loaded (' + e + ')'); } }
+}
+
+// Pills of the Usual row: Now · other groups playing music · up to 4 learned groups · up to
+// 3 add-ons (while the Now group is playing). A learned group with a speaker Sonos cannot
+// see is skipped. The Shed is offered whole (D2).
+function _spPills(c) {
+  const h = c.h, online = _spOnline(h), now = _spNowGroup(c), U = _spHouseData(h);
+  const out = [];
+  const have = rooms => out.some(p => !p.add && _spSame(p.rooms, rooms));
+  const unit = rooms => { const r = [...rooms]; for (const b of _spBlocks(h)) if (b.unit && b.members.some(m => r.includes(m))) b.members.forEach(m => { if (!r.includes(m) && online.includes(m)) r.push(m); }); return _spOrder(h, r); };
+  if (now.rooms.length) out.push({ k: 'Now', rooms: now.rooms });
+  for (const g of _spGroups(h)) if (_spPlayingState(g.state) && g.state !== 'PLAYING_TV' && !have(_spOrder(h, g.members))) out.push({ k: '▶', rooms: _spOrder(h, g.members) });
+  const addons = [];
+  const pushAdd = rooms => { const r = unit(rooms).filter(x => !now.rooms.includes(x)); if (!r.length || r.some(x => !online.includes(x))) return; if (!addons.some(a => _spSame(a, r))) addons.push(r); };
+  let n = 0;
+  if (U) for (const u0 of (U.usual || [])) {
+    const u = unit(u0);
+    if (u.some(x => !online.includes(x)) || have(u)) continue;
+    // the live group plus something → offered once, as the add-on
+    if (now.playing && now.rooms.length && u.length > now.rooms.length && now.rooms.every(x => u.includes(x))) { pushAdd(u.filter(x => !now.rooms.includes(x))); continue; }
+    if (n < 4) { out.push({ rooms: u }); n++; }
+  }
+  if (U && now.playing) for (const a of (U.addons || [])) pushAdd(a);
+  addons.slice(0, 3).forEach(a => out.push({ add: true, rooms: a }));
+  return out;
+}
+function _spPillsHtml(c, attr, sel) {
+  const h = c.h; let html = '';
+  for (const p of _spPills(c)) {
+    const lab = _spLabel(h, p.rooms), dr = ' data-rooms="' + esc(JSON.stringify(p.rooms)) + '" data-h="' + esc(h) + '"';
+    if (p.add) { html += '<div class="sp-pill add' + (p.rooms.every(r => sel.includes(r)) ? ' on' : '') + '" ' + attr + '="addon"' + dr + '>+ ' + esc(lab) + '</div>'; continue; }
+    const short = (p.rooms.length > 3 && lab.length > 26) ? p.rooms.length + ' rooms' : lab;
+    html += '<div class="sp-pill' + (_spSame(sel, p.rooms) ? ' on' : '') + '" ' + attr + '="set"' + dr + ' title="' + esc(p.rooms.map(_spShort).join(' · ')) + '">' + (p.k ? '<span class="sp-k">' + p.k + '</span>' : '') + esc(short) + '</div>';
+  }
+  return html;
+}
+
+// The one plain line: what choosing these speakers will do. null = nothing changes.
+// where: 'menu' (a verb carries the change) | 'drawer' (Group Speakers sends it)
+function _spChangeLine(c, plan, where) {
+  const h = c.h, sel = plan.sel;
+  if (!sel.length) return { warn: true, html: 'No speakers chosen.' };
+  if (!plan.changed) return null;
+  const L = r => esc(_spLabel(h, r));
+  const goes = where === 'drawer' ? 'Groups <b>' + L(sel) + '</b>.' : 'Different speakers: this goes to <b>' + L(sel) + '</b>.';
+  if (plan.kase === 'unknown') return { warn: false, html: where === 'drawer' ? goes : 'Speakers will be set to <b>' + L(sel) + '</b>.' };
+  const now = _spNowGroup(c), overlap = sel.some(r => now.rooms.includes(r)), bits = [];
+  const named = [];   // rooms already named as going quiet
+  if (!overlap) {
+    bits.push(goes);
+    if (now.playing && now.rooms.length && !plan.quiet.some(r => now.rooms.includes(r))) bits.push(L(now.rooms) + (now.rooms.length === 1 ? ' keeps playing.' : ' keep playing.'));
+  } else {
+    if (plan.adds.length) {
+      const one = plan.adds.length === 1 ? plan.adds[0] : null;
+      const v = one ? _spJoinVol(one) : null;
+      bits.push('Adds <b>' + L(plan.adds) + '</b>' + (v != null ? ' at volume ' + v : '') + '.');
+    }
+    if (plan.drops.length) {
+      const allQuiet = plan.drops.every(r => plan.quiet.includes(r));
+      bits.push('Drops ' + L(plan.drops) + (allQuiet ? (plan.drops.length === 1 ? ', which goes quiet' : ', which go quiet') : '') + '.');
+      if (allQuiet) named.push(...plan.drops);
+    }
+  }
+  if (plan.rule === 'b') bits.push('The music moves to <b>' + esc(_spShort(plan.C)) + '</b> and keeps playing.');
+  else if (plan.rule === 'a' && overlap) bits.push('The music keeps playing.');
+  if (plan.split.length) bits.push('Splits from ' + L(plan.split) + '.');
+  const moreQuiet = plan.quiet.filter(r => !named.includes(r));
+  if (moreQuiet.length) bits.push(L(moreQuiet) + (moreQuiet.length === 1 ? ' goes quiet.' : ' go quiet.'));
+  if (!bits.length) bits.push(goes);
+  return { warn: plan.quiet.length > 0, html: bits.join(' ') };
+}
+function _spPlain(html) { return String(html || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'); }
+
+function _spRoomsHtml(c) {
+  const h = c.h, online = _spOnline(h), sel = c.sel, groups = _spGroups(h);
+  const playingRooms = groups.filter(g => _spPlayingState(g.state)).flatMap(g => g.members);
+  const groupedRooms = groups.filter(g => g.members.length > 1).flatMap(g => g.members);
+  const chip = r => '<div class="sp-chip' + (sel.includes(r) ? ' on' : '') + (playingRooms.includes(r) ? ' playing' : (groupedRooms.includes(r) ? ' live' : '')) +
+    '" data-sp="room" data-room="' + esc(r) + '">' + esc(_spShort(r)) + '</div>';
+  let html = '<div class="sp-rooms">';
+  const inBlock = [];
+  for (const b of _spBlocks(h)) {
+    const ms = b.members.filter(m => online.includes(m));
+    if (!ms.length) continue;
+    inBlock.push(...ms);
+    if (ms.length === 1) { html += chip(ms[0]); continue; }   // a block with one reachable speaker is just that speaker
+    html += '<div class="sp-cap' + (ms.every(m => sel.includes(m)) ? ' all' : '') + '"><span class="sp-cap-h" data-sp="block" data-rooms="' + esc(JSON.stringify(ms)) + '">' + esc(b.label) + '</span>' + ms.map(chip).join('') + '</div>';
+  }
+  const rest = _spOrder(h, online.filter(r => !inBlock.includes(r)));
+  const rareList = _spRare(h);
+  const isRare = r => rareList.includes(r) && !sel.includes(r) && !playingRooms.includes(r);   // a rare room in use is never tucked away
+  html += rest.filter(r => !isRare(r)).map(chip).join('');
+  const rare = rest.filter(isRare);
+  if (rare.length) html += c.moreOpen ? rare.map(chip).join('') + '<div class="sp-chip more" data-sp="more">⋯ less</div>' : '<div class="sp-chip more" data-sp="more">⋯ ' + rare.length + ' more</div>';
+  return html + '</div>';
+}
+
+function _spStripHtml(c, plan) {
+  const h = c.h, sel = plan.sel;
+  const pend = sel.length > 0 && _spPending(h, sel);   // a regroup we just sent has not shown up yet
+  const ch = pend ? null : _spChangeLine(c, plan, 'menu');
+  let st = '';
+  if (pend) st = 'regrouping…';
+  else if (ch) st = sel.length ? 'not yet applied' : '';
+  else { const g = _spGroups(h).find(g => _spSame(g.members, sel)); st = g ? (_spPlayingState(g.state) ? '▶ playing' : (g.state.indexOf('PAUSED') === 0 ? '⏸ paused' : 'idle')) : ''; }
+  let html = '<div class="sp' + (ch && sel.length ? ' changed' : '') + '" id="qs-sp">' +
+    '<div class="sp-aim"><span class="sp-lab">On</span><span class="sp-where">' + esc(_spLabel(h, sel)) + '</span><span class="sp-st">' + st + '</span></div>' +
+    '<div class="sp-sec">Usual</div><div class="sp-pills">' + _spPillsHtml(c, 'data-sp', sel) + '</div>' +
+    '<div class="sp-sec">Rooms<span class="sp-tog" data-sp="rooms">' + (c.roomsOpen ? 'Hide ▴' : 'Show ▾') + '</span></div>';
+  if (c.roomsOpen) html += _spRoomsHtml(c);
+  if (ch) html += '<div class="sp-change' + (ch.warn ? ' warn' : '') + '" id="qs-sp-change">' + ch.html + (sel.length ? ' <span class="sp-lnk" data-sp="group">Group only</span>' : '') + '</div>';
+  return html + '</div>';
+}
+
+// Every tap inside the menu strip (delegated: room names never pass through inline handlers).
+function _spClick(el) {
+  const c = _sheetCtx; if (!c || !Array.isArray(c.sel)) return;
+  const h = c.h, act = el.dataset.sp;
+  let rooms = null;
+  try { rooms = el.dataset.rooms ? JSON.parse(el.dataset.rooms) : null; } catch (e) { console.error('[sp] bad data-rooms on ' + act + ': ' + e); return; }
+  if (act === 'set') c.sel = _spOrder(h, rooms);
+  else if (act === 'addon' || act === 'block') c.sel = rooms.every(r => c.sel.includes(r)) ? c.sel.filter(r => !rooms.includes(r)) : _spOrder(h, [...c.sel, ...rooms]);
+  else if (act === 'room') { const r = el.dataset.room; c.sel = c.sel.includes(r) ? c.sel.filter(x => x !== r) : _spOrder(h, [...c.sel, r]); }
+  else if (act === 'rooms') c.roomsOpen = !c.roomsOpen;
+  else if (act === 'more') c.moreOpen = !c.moreOpen;
+  else if (act === 'group') { _spGroupOnly(); return; }
+  else { console.warn('[sp] unknown strip action: ' + act); return; }
+  if (act === 'set' || act === 'addon' || act === 'block' || act === 'room') {
+    c.selTouched = true;
+    const p = _spPlan(h, c.sel);
+    console.log('[sp] menu ' + act + ' → ' + (c.sel.join(', ') || '(none)') + ' · ' + (p.changed ? 'would regroup (case ' + p.kase + ', rule ' + p.rule + (p.movedFrom ? ', music moves from ' + p.movedFrom : '') + (p.quiet.length ? ', quiet: ' + p.quiet.join(', ') : '') + ')' : 'matches a live group') + ' — nothing sent');
+  }
+  _renderQueueSheet();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+  const el = t.closest('#qsheet [data-sp]');
+  if (el) { try { _spClick(el); } catch (e) { console.error('[sp] menu strip tap ERROR:', e); } return; }
+  const ed = t.closest('.room-selector [data-spd]');
+  if (ed) { try { _spDrawerClick(ed); } catch (e) { console.error('[sp] drawer pill tap ERROR:', e); } }
+});
+
+// A selection chosen in the menu becomes the chip selection (the drawer follows).
+function _spCommitSel(h, rooms) {
+  selectedRooms[h] = [...rooms];
+  try { localStorage.setItem('ll_rooms_' + h, JSON.stringify(selectedRooms[h])); } catch (e) {}
+  _stampSelTouch(h);
+  try { _geoUserTouched = true; } catch (e) {}
+  try { renderRooms(h); updateSyncButton(h); } catch (e) { console.warn('[sp] chip refresh after commit failed: ' + e); }
+}
+
+// "Group only": regroup without adding anything — ONE sync_rooms (the house computer keeps
+// playing music and sets join volumes itself, v2.73). The menu stays open on the new group.
+async function _spGroupOnly() {
+  const c = _sheetCtx; if (!c || !Array.isArray(c.sel) || !c.sel.length) return;
+  const h = c.h, rooms = [...c.sel];
+  console.log('[sp] Group only → ' + rooms.join(', '));
+  showToast('🔊 Grouping: ' + _spLabel(h, rooms));
+  const ok = await postNtfy({ action: 'sync_rooms', rooms, target_client_id: commanderId, t_requested: new Date().toISOString() }, h);
+  if (ok) {
+    _freshGroupIntent[h] = { ts: Date.now(), rooms: [...rooms] };
+    c.committed = true; c.anchor = rooms[0]; c.sel0 = [...rooms];
+    _spCommitSel(h, rooms);
+  } else console.error('[sp] Group only: the message did not go out (see the toast) — nothing changed');
+  if (_sheetCtx === c) _renderQueueSheet();
+}
+
+// The rooms a menu verb is sent with. p2.94 D6 (unchanged when no speaker change rides
+// along): 'now' sends the group's full member list, the queue verbs send [lead room].
+// p3.60 group-first: the FULL chosen list — the house computer forms exactly that group
+// (audio keep), then runs the verb on it.
+function _sheetRooms(so) { return (so.gf && so.gf.length) ? [...so.gf] : (so.mode === 'now' ? so.members : [so.coord]); }
+function _gfStamp(payload, so) {
+  if (so && so.gf && so.gf.length) {
+    payload.group_first = true; payload.rooms = [...so.gf];
+    console.log('[group-first] ' + payload.action + ' carries the speaker change → ' + so.gf.join(', ') + ' (one message; the house computer groups, then runs it)');
+  }
+  return payload;
+}
+
+// A menu verb with the speaker strip on. Aims at the strip's selection; when that is not
+// already one live group the verb carries the regroup (group_first).
+//  • Chosen in this menu → no extra question (the change line was on screen when you tapped).
+//  • Mismatch that came from the chips, untouched here → one confirm naming the change
+//    (D1=B spirit: nothing regroups, and no playing room goes quiet, by surprise).
+async function _qsVerbSp(mode) {
+  const c = _sheetCtx; if (!c) return;
+  const h = c.h, online = _spOnline(h);
+  const sel = _spOrder(h, c.sel.filter(r => online.includes(r)));
+  if (!sel.length) { showToast('Choose a speaker first', true); return; }
+  const plan = _spPlan(h, sel);
+  const pend = _spPending(h, sel);
+  // Rule 27 (send the wanted STATE): whenever the live topology does not show these rooms as
+  // one group the verb carries the full list — also while an earlier regroup is still in
+  // flight (then the house computer's regroup is a no-op, or a retry if that one failed).
+  const gf = plan.changed;
+  console.log('[qs-verb p3.60] ' + mode + ' → ' + sel.join(', ') + ' · ' + (gf ? 'GROUP FIRST (case ' + plan.kase + ', rule ' + plan.rule + (plan.movedFrom ? ', music moves from ' + plan.movedFrom : '') + (plan.quiet.length ? ', quiet: ' + plan.quiet.join(', ') : '') + (pend ? ', an earlier regroup is still in flight' : '') + ')' : 'already one live group — no regroup') + ' · speakers ' + (c.selTouched || c.committed ? 'chosen in this menu' : 'from the chips'));
+  const mine = c.selTouched || c.committed;
+  if (gf && !mine) {
+    const ch = _spChangeLine(c, plan, 'menu');
+    if (!confirm('Speakers will change first.\n' + _spPlain(ch ? ch.html : _spLabel(h, sel)) + '\n\nGo ahead?')) { console.log('[qs-verb p3.60] speaker change declined — nothing sent'); return; }
+    _stampSelTouch(h);
+  } else if (!mine && !_staleSelGate(h, sel)) return;   // p3.32 D2, unchanged for an untouched chip selection
+  if (mode === 'replace') {
+    const fgi = _freshGroupIntent[h];
+    const ageMs = fgi ? (Date.now() - fgi.ts) : -1;
+    const fresh = fgi && ageMs < 120000 && sel.some(r => fgi.rooms.includes(r));
+    if (fresh) console.log('[qs-verb p3.60] fresh-intent window active (' + Math.round(ageMs / 1000) + 's since the regroup) — replace confirm skipped');
+    else {
+      const playing = (plan.kase === 'unknown' || pend) ? null : plan.resultPlaying;   // unknown → confirm (safe)
+      if (playing !== false && !confirm('Replace the queue for ' + _spLabel(h, sel) + '? The current queue is cleared once the new content is loaded.')) return;
+    }
+  }
+  const send = c.send;
+  closeQueueSheet(true);   // E9: close on first tap (true = acted, the selection is kept)
+  _spCommitSel(h, sel);
+  if (gf) _freshGroupIntent[h] = { ts: Date.now(), rooms: [...sel] };
+  await send(mode, sel[0], [...sel], gf ? [...sel] : null);
+}
+
+// ── Speakers drawer side ──
+function _spDrawerCtx(h) {
+  const online = _spOnline(h);
+  const sel = _spOrder(h, (selectedRooms[h] || []).filter(r => online.includes(r)));
+  const playingRooms = _spGroups(h).filter(g => _spPlayingState(g.state)).flatMap(g => g.members);
+  return { h, sel, anchor: sel.find(r => playingRooms.includes(r)) || null };
+}
+function _spDrawerUsualHtml(h) {
+  if (h === 'roaming') return '';
+  if (!_usualGroups && !_usualFetching) loadUsualGroups().then(d => { if (d) ['caphill', 'vashon'].forEach(x => { try { renderRooms(x); } catch (e) { console.warn('[sp] drawer redraw after usual_groups load failed (' + x + '): ' + e); } }); });
+  const c = _spDrawerCtx(h);
+  const pills = _spPillsHtml(c, 'data-spd', c.sel);
+  if (!pills) return '';
+  return '<div class="sp-usual-row"><span class="sp-lab">Usual</span><div class="sp-pills">' + pills + '</div></div>';
+}
+// A Usual pill in the drawer: SELECTION ONLY, exactly like a chip tap (Group Speakers sends).
+function _spDrawerClick(el) {
+  const h = el.dataset.h, act = el.dataset.spd;
+  let rooms; try { rooms = JSON.parse(el.dataset.rooms); } catch (e) { console.error('[sp] drawer pill: bad data-rooms: ' + e); return; }
+  let sel = selectedRooms[h] || [];
+  if (act === 'set') sel = [...rooms];
+  else if (act === 'addon') sel = rooms.every(r => sel.includes(r)) ? sel.filter(r => !rooms.includes(r)) : [...sel, ...rooms];
+  else { console.warn('[sp] drawer pill: unknown action ' + act); return; }
+  _geoUserTouched = true;
+  if (typeof geoDismissHint === 'function') geoDismissHint('manual pill tap');
+  selectedRooms[h] = _spOrder(h, sel);
+  localStorage.setItem('ll_rooms_' + h, JSON.stringify(selectedRooms[h]));
+  _stampSelTouch(h);
+  console.log('[sp] drawer ' + act + ' → ' + (selectedRooms[h].join(', ') || '(none)') + ' (selection only — Group Speakers sends)');
+  renderRooms(h);
+  updateSyncButton(h);
+}
+// Block name in the drawer = all of its reachable rooms on / off. Selection only.
+function spToggleBlock(h, id) {
+  const b = _spBlocks(h).find(x => x.id === id); if (!b) { console.warn('[sp] no block ' + id + ' in ' + h); return; }
+  const vis = _roomsAll[h] || [];
+  const ms = b.members.filter(r => !vis.length || vis.includes(r));
+  if (!ms.length) { showToast(b.label + ' is offline', true); return; }
+  const sel = new Set(selectedRooms[h] || []);
+  if (ms.every(r => sel.has(r))) ms.forEach(r => sel.delete(r)); else ms.forEach(r => sel.add(r));
+  _geoUserTouched = true;
+  if (typeof geoDismissHint === 'function') geoDismissHint('manual block tap');
+  selectedRooms[h] = [...sel];
+  localStorage.setItem('ll_rooms_' + h, JSON.stringify(selectedRooms[h]));
+  _stampSelTouch(h);
+  console.log('[sp] drawer block ' + b.label + ' → ' + (selectedRooms[h].join(', ') || '(none)') + ' (selection only)');
+  renderRooms(h);
+  updateSyncButton(h);
+}
+// Draws the drawer's change line and says what Group Speakers would do right now.
+// Returns 'differs' | 'grouped' | 'pending' | null (null = topology or selection unknown → caller uses the old test).
+function _spDrawerState(h) {
+  const el = document.getElementById('sp-change-' + h);
+  const hide = () => { if (el) { el.hidden = true; el.innerHTML = ''; } };
+  const c = _spDrawerCtx(h);
+  if (!c.sel.length || !_spGroups(h).length) { hide(); return null; }
+  if (_spPending(h, c.sel)) { hide(); return 'pending'; }
+  const plan = _spPlan(h, c.sel);
+  const ch = _spChangeLine(c, plan, 'drawer');
+  if (!ch) { hide(); return 'grouped'; }
+  if (el) { el.className = 'sp-change sp-drawer-change' + (ch.warn ? ' warn' : ''); el.innerHTML = ch.html; el.hidden = false; }
+  return 'differs';
+}
+// Live topology / play state changed: keep an open menu strip honest.
+function _spSheetRefresh(h) {
+  const c = _sheetCtx; if (!c || c.h !== h || !Array.isArray(c.sel)) return;
+  if (_spTopoKey(h) === c._topoKey) return;
+  console.log('[sp] speakers changed while the menu is open — redrawing the strip');
+  _renderQueueSheet();
+}
 function openQueueSheet(ctx) {
   const r = _qsResolveTarget(ctx.h);
   ctx.target = r.coord || null; ctx.choices = r.choices || null;
   _sheetCtx = ctx;
+  // p3.60: the speaker strip (needs house computer ≥ 2.75; otherwise this menu is exactly p3.59)
+  try {
+    if (_spOn(ctx.h)) _spInit(ctx);
+    else console.log('[sp] menu strip off for ' + ctx.h + ' (' + (_spKill() ? 'kill switch' : 'house computer version ' + ((_queueState[ctx.h] || {}).version || 'not known yet') + ', needs 2.75') + ') — menu behaves as p3.59');
+  } catch (e) { console.error('[sp] strip init FAILED — this menu falls back to p3.59 behaviour:', e); delete ctx.sel; }
   _renderQueueSheet();
   document.getElementById('qs-scrim').classList.add('open');
   document.getElementById('qsheet').classList.add('open');
   _queueRefetch(); // fresh numbers while the sheet is up
 }
-function closeQueueSheet() {
+// p3.60 "snap back on close" (Andrew 2026-12-03): the menu's speaker choice lives only in
+// _sheetCtx.sel. Closing without acting (✕, the dimmed page, Esc) drops it with the context —
+// the chips never changed. `acted` = true only from a verb that used the choice.
+function closeQueueSheet(acted) {
+  const c = _sheetCtx;
+  if (c && Array.isArray(c.sel) && c.selTouched && acted !== true)
+    console.log('[sp] menu closed without acting — speaker choice discarded (chips stay: ' + ((selectedRooms[c.h] || []).join(', ') || 'none') + ')');
   document.getElementById('qs-scrim').classList.remove('open');
   document.getElementById('qsheet').classList.remove('open');
   _sheetCtx = null;
@@ -3122,14 +3689,33 @@ function _qsDeepLinkRow(c) {
 function _renderQueueSheet() {
   const c = _sheetCtx; if (!c) return;
   const st = _queueState[c.h]; const qs = (st && st.qs) || {};
+  // p3.60: with the speaker strip on (c.sel set by _spInit) the menu aims at the strip's
+  // TENTATIVE selection, not at the chips: the target queue is the one a verb will land in
+  // after any regroup (_spPlan.queueKey), and E4's "which queue?" question cannot arise
+  // (the selection becomes ONE group). Strip off → every line below behaves as p3.59.
+  let sp = Array.isArray(c.sel), plan = null, stripHtml = '';
+  if (sp) {
+    try {
+      plan = _spPlan(c.h, c.sel);
+      stripHtml = _spStripHtml(c, plan);
+      c.choices = null;
+      c.target = (c.sel.length && plan.queueKey) ? (_qsEntryKey(c.h, plan.queueKey) || plan.queueKey) : null;
+      c._topoKey = _spTopoKey(c.h);
+    } catch (err) {
+      console.error('[sp] strip render FAILED — this menu falls back to p3.59 behaviour:', err);
+      delete c.sel; sp = false; plan = null; stripHtml = '';
+      const r0 = _qsResolveTarget(c.h); c.target = r0.coord || null; c.choices = r0.choices || null;
+    }
+  }
+  const gf = !!(sp && plan.changed && c.sel.length); // a verb tapped now would regroup first
   const t = c.target;
   const e = t ? (qs[_qsEntryKey(c.h, t) || t] || null) : null; // p2.98 C1: group-member fallback read
   // p3.30: just-regrouped selection — every claim derived from the cached mapping
   // (stream flag, counts, playing state, member list) is stale. Fold into the existing
   // qPending honesty machinery: hints go safe, queue block says "updating…", verbs STAY
   // HOT (sends re-resolve at tap time from selection, so they're correct regardless).
-  const _selQs = selectedRooms[c.h] || [];
-  const topoPend = _selQs.length > 0 && _topoPendingFor(c.h, _selQs);
+  const _selQs = sp ? c.sel : (selectedRooms[c.h] || []);
+  const topoPend = _selQs.length > 0 && (sp ? _spPending(c.h, _selQs) : _topoPendingFor(c.h, _selQs));
   const qPending = _qSnapshotPending(c.h) || topoPend; // p3.01 guard — computed early for p3.15
   // p3.15: a stream flag read from a snapshot OLDER than this page's own last queue-
   // mutating command is untrustworthy (2026-08-15 incident: replace-queue landed on the
@@ -3138,11 +3724,13 @@ function _renderQueueSheet() {
   // demote the stale claim; verbs enable and the queue line falls to the honest
   // "updating…" branch instead of asserting a stream that may no longer exist.
   const stream = !!(e && e.stream) && !qPending;
-  const playing = t ? _qsPlaying(c.h, t) : null;
+  // p3.60: with the strip, "playing" is what the chosen speakers will be doing once grouped
+  // (music is carried by rules a/b); unknown topology or a regroup in flight → null (confirm, safe).
+  const playing = sp ? ((plan.kase === 'unknown' || plan.kase === 'empty' || topoPend) ? null : plan.resultPlaying) : (t ? _qsPlaying(c.h, t) : null);
   const verOk = _qsVerOk(c.h);
   const left = e ? Math.max(0, (e.track_count || 0) - (e.current_pos || 0)) : 0;
   const isPl = !!(e && e.container_type === 'playlist');
-  const needTarget = !t;
+  const needTarget = sp ? !c.sel.length : !t;
   const dis = cond => cond ? ' disabled' : '';
   const art = c.item.art
     ? '<img src="' + esc(c.item.art) + '" alt="">'
@@ -3152,13 +3740,14 @@ function _renderQueueSheet() {
     '<div class="qs-item"><div class="qs-item-art">' + art + '</div>' +
     '<div style="flex:1;min-width:0"><div class="qs-item-title">' + esc(c.item.title) + '</div>' +
     '<div class="qs-item-sub">' + esc(c.item.sub) + '</div></div></div>' +
-    '<div id="qs-onpl"></div>'; // p3.14: "On playlists" chips (async fill, renders only on hits)
+    '<div id="qs-onpl"></div>' + // p3.14: "On playlists" chips (async fill, renders only on hits)
+    stripHtml; // p3.60: the speaker strip sits under the title, above the verbs
 
   if (c.choices) { // E4: pause-and-ask — no command until answered
     html += '<div class="qs-choose">Selected speakers are in ' + c.choices.length + ' groups — which queue?' +
       '<div class="qs-choose-btns">' + c.choices.map(g =>
         '<button onclick="_qsChoose(\'' + esc(g).replace(/'/g, "\\'") + '\')">' + esc(g.replace(/^Main /, '')) + '</button>').join('') + '</div></div>';
-  } else if (needTarget) {
+  } else if (needTarget && !sp) { // with the strip its own line already says "No speakers chosen."
     html += '<div class="qs-choose">Tap a speaker first — no active queue found.</div>';
   }
 
@@ -3178,13 +3767,20 @@ function _renderQueueSheet() {
   const repHint = verOk ? '· start fresh' : '· needs speaker update';
   const truncHint = (e && !stream && left > 0 && !qPending) ? ' · drops ' + left + ' upcoming' : '';
   const chip = (playing !== false && !stream) ? '<span class="v-confirm-chip">confirms</span>' : ''; // D3
+  // p3.60: while a speaker change is pending, an ENABLED verb says where it will go instead
+  // of its usual hint ("Play next · on Living Room + Basement Study") — that verb carries
+  // the regroup in its one message. Disabled verbs keep their reason.
+  const onto = gf ? '<span class="v-onto">· on ' + esc(_spLabel(c.h, c.sel)) + '</span>' : '';
+  const hintOr = (hint, off) => (onto && !off) ? onto : '<span class="v-hint">' + hint + '</span>';
+  const offNext = !!(lock || stream), offEnd = !!(lock || stream || c.canEnd === false), offNow = !!lock,
+        offRep = !!(lock || stream || !verOk || c.canReplace === false);
 
   html += '<div id="qs-verbs">' +
-    '<div class="qs-verb' + dis(lock || stream) + '" onclick="_qsVerb(\'next\')"><span class="v-icon">⏭</span><span class="v-label">Play next <span class="v-hint">' + nextHint + '</span></span></div>' +
-    '<div class="qs-verb' + dis(lock || stream || c.canEnd === false) + '" onclick="_qsVerb(\'end\')"><span class="v-icon">⧺</span><span class="v-label">Add to end of queue <span class="v-hint">' + (c.canEnd === false ? '· inserts next only for this service' : endHint) + '</span></span></div>' +
-    '<div class="qs-verb' + dis(lock) + '" onclick="_qsVerb(\'now\')"><span class="v-icon">▶</span><span class="v-label">Play now <span class="v-hint">' + nowHint + '</span></span></div>' +
-    '<div class="qs-verb' + dis(lock || stream || !verOk || c.canReplace === false) + '" onclick="_qsVerb(\'replace\')"><span class="v-icon">♻</span><span class="v-label">Replace queue <span class="v-hint">' + (c.canReplace === false ? '· needs a resolvable URI' : repHint) + '</span></span>' + (verOk ? chip : '') + '</div>' +
-    '<div class="qs-verb v-danger' + dis(lock || stream || !e) + '" onclick="_qsClearVerb()"><span class="v-icon">🗑</span><span class="v-label">Clear queue…</span><span class="v-confirm-chip">confirms</span></div>' +
+    '<div class="qs-verb' + dis(offNext) + '" data-qv="next" onclick="_qsVerb(\'next\')"><span class="v-icon">⏭</span><span class="v-label">Play next ' + hintOr(nextHint, offNext) + '</span></div>' +
+    '<div class="qs-verb' + dis(offEnd) + '" data-qv="end" onclick="_qsVerb(\'end\')"><span class="v-icon">⧺</span><span class="v-label">Add to end of queue ' + hintOr(c.canEnd === false ? '· inserts next only for this service' : endHint, offEnd) + '</span></div>' +
+    '<div class="qs-verb' + dis(offNow) + '" data-qv="now" onclick="_qsVerb(\'now\')"><span class="v-icon">▶</span><span class="v-label">Play now ' + hintOr(nowHint, offNow) + '</span></div>' +
+    '<div class="qs-verb' + dis(offRep) + '" data-qv="replace" onclick="_qsVerb(\'replace\')"><span class="v-icon">♻</span><span class="v-label">Replace queue ' + hintOr(c.canReplace === false ? '· needs a resolvable URI' : repHint, offRep) + '</span>' + (verOk ? chip : '') + '</div>' +
+    '<div class="qs-verb v-danger' + dis(lock || stream || !e || gf) + '" data-qv="clear" onclick="_qsClearVerb()"><span class="v-icon">🗑</span><span class="v-label">Clear queue…</span><span class="v-confirm-chip">confirms</span></div>' + // p3.60: off while a speaker change is pending (nothing to clear on a group that is not formed)
     _qsDeepLinkRow(c) +
     '</div><div class="qs-divider"></div>';
 
@@ -3192,6 +3788,7 @@ function _renderQueueSheet() {
   let liveCoord = t ? _qsLiveCoordFor(c.h, t) : null; // p3.01: LIVE coordinator, not prior-epoch entry key
   let grpMem = liveCoord ? _qsMembers(c.h, t).filter(r => r !== liveCoord) : []; // p3.02: full group membership
   if (topoPend) { liveCoord = _selQs[0]; grpMem = _selQs.slice(1); } // p3.30: name the SELECTION, not the stale mapping
+  else if (sp && c.sel.length) { liveCoord = plan.C || c.sel[0]; grpMem = c.sel.filter(r => r !== liveCoord); } // p3.60: name the group the verb will play on (after any regroup)
   const grpRow = grpMem.length
     ? '<div class="qs-grouprow">🔊 with ' + grpMem.map(r => esc(r.replace(/^Main /, ''))).join(' · ') + '</div>'
     : '';
@@ -3215,9 +3812,11 @@ function _renderQueueSheet() {
     for (const tt of up) qb += _qUpRowHtml(tt); // p3.10: handles string + {title,artist}
     if (left - up.length > 0) qb += '<div class="q-more">+ ' + (left - up.length) + ' more…</div>';
     qb += '</div>';
-    qb += '<div class="q-maint"><span' + ((lock || !verOk) ? ' class="disabled"' : '') + ' onclick="_qsTruncVerb()">✂ Clear after current track' + esc(truncHint) + '</span></div>';
+    qb += '<div class="q-maint"><span' + ((lock || !verOk || gf) ? ' class="disabled"' : '') + ' onclick="_qsTruncVerb()">✂ Clear after current track' + esc(truncHint) + '</span></div>';
     const ageMs = st && st.last_updated ? (Date.now() - new Date(st.last_updated).getTime()) : null;
     if (ageMs != null && ageMs > 5 * 60000) qb += '<div class="q-freshness">as of ' + new Date(st.last_updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</div>'; // F2
+  } else if (gf && !t) { // p3.60: the lead room is not a group lead today — its own queue is not in the snapshot
+    qb += '<span class="q-prov">its own queue · shown once grouped</span></div>' + grpRow;
   } else {
     qb += '<span class="q-prov">' + (st ? 'Queue is empty.' : 'Queue: unknown') + '</span></div>' + grpRow; // E2 / F2-missing
   }
@@ -3225,7 +3824,6 @@ function _renderQueueSheet() {
   document.getElementById('qsheet').innerHTML = html;
   _qsFillOnPlaylists(); // p3.14: async — repopulates after every re-render (innerHTML wipes it)
 }
-
 // p3.14: "On playlists (N)" chips in the queue sheet. Local lookup against the
 // published playlist_track_index (lazy-loaded once, shared with context panels).
 // Renders nothing on no-hits / no-trackUri / index unavailable — zero noise.
@@ -3249,6 +3847,7 @@ async function _qsFillOnPlaylists() {
 
 async function _qsVerb(mode) {
   const c = _sheetCtx; if (!c) return;
+  if (Array.isArray(c.sel)) return _qsVerbSp(mode);  // p3.60: speaker strip on → the verb aims at the strip (and may carry a regroup). Strip off → p3.59 path below, unchanged.
   // p3.30: re-resolve the target at TAP time from live chip selection — the sheet no
   // longer ships a coordinator label pre-resolved at open (Rule 27: transfer state, not
   // conclusions). 2026-08-25 incident: a 15s-stale cache said Master Bathroom's
@@ -3289,24 +3888,33 @@ async function _qsVerb(mode) {
 }
 function _qsClearVerb() {
   const c = _sheetCtx; if (!c) return;
+  // p3.60: with the speaker strip on, aim at the strip's selection — only when it is a live
+  // group as it stands (the menu greys this row while a speaker change is pending).
+  const sp = Array.isArray(c.sel);
+  if (sp && _spPlan(c.h, c.sel).changed) { showToast('Group these speakers first', true); return; }
   // p3.30: tap-time selection-first resolution (same fix as _qsVerb — no stale labels)
-  const selNow = filterOfflineRooms(selectedRooms[c.h] || []);
+  const selNow = sp ? [...c.sel] : filterOfflineRooms(selectedRooms[c.h] || []);
   const rooms = selNow.length ? [...selNow] : (c.target ? [_qsLiveCoordFor(c.h, c.target)] : []);
   if (!rooms.length) return;
   const label = rooms.map(r => r.replace(/^Main /, '')).join(' + ');
   if (!confirm('Clear the Sonos queue for ' + label + '?\nIf the queue is currently playing, playback will stop.')) return;
-  closeQueueSheet();
+  const h = c.h, mine = sp && (c.selTouched || c.committed);
+  closeQueueSheet(true);
+  if (mine) _spCommitSel(h, rooms);  // acted on a group chosen in the menu → the chips follow
   showToast('🗑 Clearing queue · ' + label);
   postNtfy({ action: 'clear_queue', room: rooms[0], rooms, target_client_id: commanderId, t_requested: new Date().toISOString() });
 }
 function _qsTruncVerb() {
   const c = _sheetCtx; if (!c) return;
+  const sp = Array.isArray(c.sel);  // p3.60: as _qsClearVerb
+  if (sp && _spPlan(c.h, c.sel).changed) { showToast('Group these speakers first', true); return; }
   // p3.30: tap-time selection-first resolution (service resolves the live group)
-  const selNow = filterOfflineRooms(selectedRooms[c.h] || []);
+  const selNow = sp ? [...c.sel] : filterOfflineRooms(selectedRooms[c.h] || []);
   const t = selNow.length ? selNow[0] : c.target;
   if (!t) return;
-  const h = c.h;
-  closeQueueSheet();
+  const h = c.h, mine = sp && (c.selTouched || c.committed);
+  closeQueueSheet(true);
+  if (mine) _spCommitSel(h, selNow);
   sendTruncateQueue(h, t);
 }
 
@@ -5817,7 +6425,7 @@ async function directPlay(action, encodedData, sheetOpts) {
       trackUri: info.track_id ? (String(info.track_id).startsWith('spotify:') ? info.track_id : 'spotify:track:' + info.track_id)
         : (info.uri && String(info.uri).startsWith('spotify:track:') ? info.uri : null),
       canReplace: (info.uri || info.sonos_uri || info.track_id || hasSpotifyAuth()) ? undefined : false, // replace needs a resolvable URI (no service-search replace)
-      send: (mode, coord, members) => directPlay('queue', encodedData, { mode, coord, members }) });
+      send: (mode, coord, members, gf) => directPlay('queue', encodedData, { mode, coord, members, gf }) });
     return;
   }
   let uri = info.uri;
@@ -5845,7 +6453,7 @@ async function directPlay(action, encodedData, sheetOpts) {
       // p2.94: sheet verbs operate on the resolved target group (D6: never regroup).
       // play-now sends the FULL member list (incremental _setup_rooms no-ops);
       // coordinator-resolving actions get [coord].
-      rooms = sheetOpts.mode === 'now' ? sheetOpts.members : [sheetOpts.coord];
+      rooms = _sheetRooms(sheetOpts);
     } else {
       // p2.62: content-start requires explicit selection — no inferred targeting (hijack fix)
       const selNow = selectedRooms[house] || [];
@@ -5885,7 +6493,7 @@ async function directPlay(action, encodedData, sheetOpts) {
           console.log('[directPlay] Client search failed, falling back to service search');
           if (sheetOpts && sheetOpts.mode === 'replace') { showToast('✗ Replace needs a resolvable URI', true); return; } // P0-F4: no service-search replace
           const _qm = sheetOpts ? ({ next: 'next', end: 'end', now: 'play' })[sheetOpts.mode] : undefined;
-          const ok = await postNtfy({ action: 'search_and_play', query: q, service: 'Spotify', search_type: 'tracks', rooms, target_client_id: commanderId, ...(_qm ? { queue_mode: _qm } : {}) });
+          const ok = await postNtfy(_gfStamp({ action: 'search_and_play', query: q, service: 'Spotify', search_type: 'tracks', rooms, target_client_id: commanderId, ...(_qm ? { queue_mode: _qm } : {}) }, sheetOpts));
           if (ok) showToast('✓ Searching & ' + (_qm && _qm !== 'play' ? 'queueing' : 'playing') + ': ' + (info.title || '') + ' → ' + rooms.join(', '));
           return;
         }
@@ -5893,7 +6501,7 @@ async function directPlay(action, encodedData, sheetOpts) {
         console.log('[directPlay] No PKCE auth — falling back to search_and_play on service');
         if (sheetOpts && sheetOpts.mode === 'replace') { showToast('✗ Replace needs a resolvable URI', true); return; }
         const _qm2 = sheetOpts ? ({ next: 'next', end: 'end', now: 'play' })[sheetOpts.mode] : undefined;
-        const ok = await postNtfy({ action: 'search_and_play', query: q, service: 'Spotify', search_type: 'tracks', rooms, target_client_id: commanderId, ...(_qm2 ? { queue_mode: _qm2 } : {}) });
+        const ok = await postNtfy(_gfStamp({ action: 'search_and_play', query: q, service: 'Spotify', search_type: 'tracks', rooms, target_client_id: commanderId, ...(_qm2 ? { queue_mode: _qm2 } : {}) }, sheetOpts));
         if (ok) showToast('✓ Searching & ' + (_qm2 && _qm2 !== 'play' ? 'queueing' : 'playing') + ': ' + (info.title || '') + ' → ' + rooms.join(', '));
         return;
       }
@@ -5917,7 +6525,7 @@ async function directPlay(action, encodedData, sheetOpts) {
       verbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
     }
     payload.target_client_id = commanderId;
-    const ok = await postNtfy(payload);
+    const ok = await postNtfy(_gfStamp(payload, sheetOpts));
     if (ok) showToast(verbToast + (info.title || '') + ' → ' + rooms.join(', '));
     return;
   }
@@ -6291,14 +6899,14 @@ async function playContext(action, encodedData, sheetOpts) {
       mediaUri: info.context_uri || null, // p3.26 D4: "Open in Spotify ↗" row
       item: { title: info.playlist_name || info.album || 'Album', sub: (info.artist ? info.artist + ' · ' : '') + (isPl ? 'playlist' : 'album') + (isNamedAlbum ? ' · ' + (isQobuz ? 'Qobuz' : 'Apple Music') : ''), art: info.image || info.art || null },
       canEnd: isNamedAlbum ? false : undefined, // play_album has no end mode — inserts after current only
-      send: (mode, coord, members) => playContext('queue', encodedData, { mode, coord, members }) });
+      send: (mode, coord, members, gf) => playContext('queue', encodedData, { mode, coord, members, gf }) });
     return;
   }
 
   if ((isQobuz || isApple) && info.album && house !== 'roaming') {
     let rooms;
     if (sheetOpts) {
-      rooms = sheetOpts.mode === 'now' ? sheetOpts.members : [sheetOpts.coord]; // D6: never regroup
+      rooms = _sheetRooms(sheetOpts); // D6: never regroup
     } else {
       // p2.62: content-start requires explicit selection
       const selNow = selectedRooms[house] || [];
@@ -6328,7 +6936,7 @@ async function playContext(action, encodedData, sheetOpts) {
       else if (sheetOpts.mode === 'now') { ctxToast = '▶ Playing album: '; }
       else { payload.queue_only = true; ctxToast = '⏭ Album next: '; }
     } else if (action === 'queue') payload.queue_only = true;
-    const ok = await postNtfy(payload);
+    const ok = await postNtfy(_gfStamp(payload, sheetOpts));
     if (ok) showToast(ctxToast + label + ' → ' + rooms.join(', '));
     return;
   }
@@ -6347,7 +6955,7 @@ async function playContext(action, encodedData, sheetOpts) {
         let rooms;
         if (sheetOpts) {
           if (sheetOpts.mode === 'replace') { showToast('✗ Replace needs a resolvable URI', true); return; } // no service-search replace
-          rooms = sheetOpts.mode === 'now' ? sheetOpts.members : [sheetOpts.coord];
+          rooms = _sheetRooms(sheetOpts);
         } else {
           const selNow = selectedRooms[house] || [];
           if (!selNow.length) { showToast('Tap a speaker first', true); return; }
@@ -6359,7 +6967,7 @@ async function playContext(action, encodedData, sheetOpts) {
         const _cqm = sheetOpts ? ({ next: 'next', end: 'end', now: 'play' })[sheetOpts.mode] : undefined;
         const ntfyAction = (sheetOpts || action !== 'queue') ? 'search_and_play' : 'search_and_queue';
         console.log('[playContext] No PKCE auth — falling back to ' + ntfyAction + ' on service, q=' + q + (_cqm ? ' queue_mode=' + _cqm : ''));
-        const ok = await postNtfy({ action: ntfyAction, query: q, service: 'Spotify', search_type: 'albums', rooms, target_client_id: commanderId, ...(_cqm ? { queue_mode: _cqm } : {}) });
+        const ok = await postNtfy(_gfStamp({ action: ntfyAction, query: q, service: 'Spotify', search_type: 'albums', rooms, target_client_id: commanderId, ...(_cqm ? { queue_mode: _cqm } : {}) }, sheetOpts));
         if (ok) showToast('✓ Searching & ' + ((_cqm && _cqm !== 'play') || (!sheetOpts && action === 'queue') ? 'queueing' : 'playing') + ' album: ' + info.album + ' → ' + rooms.join(', '));
         return;
       }
@@ -6382,7 +6990,7 @@ async function playContext(action, encodedData, sheetOpts) {
   if (house !== 'roaming') {
     let rooms, payload, ctxVerbToast;
     if (sheetOpts) {
-      rooms = sheetOpts.mode === 'now' ? sheetOpts.members : [sheetOpts.coord]; // D6: never regroup
+      rooms = _sheetRooms(sheetOpts); // D6: never regroup
       if (sheetOpts.mode === 'replace') { payload = { action: 'replace_queue', uri: contextUri, title: label, room: rooms[0], rooms }; ctxVerbToast = '♻ Replacing queue: '; }
       else if (sheetOpts.mode === 'now') { payload = { action: 'play_next', uri: contextUri, title: label, rooms }; ctxVerbToast = '▶ Playing now: '; }
       else { payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri: contextUri, title: label, rooms }; ctxVerbToast = sheetOpts.mode === 'next' ? '⏭ Playing next: ' : '⧺ Added to end: '; }
@@ -6397,7 +7005,7 @@ async function playContext(action, encodedData, sheetOpts) {
       ctxVerbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
     }
     payload.target_client_id = commanderId;
-    await postNtfy(payload);
+    await postNtfy(_gfStamp(payload, sheetOpts));
     showToast(ctxVerbToast + label + ' → ' + rooms.join(', '));
     return;
   }
@@ -6449,7 +7057,7 @@ async function playDiscovery(action, uri, label, sheetOpts) {
       item: { title: label || kind, sub: kind, art: null },
       mediaUri: uri, // p3.26 D4: "Open in Spotify ↗" row
       trackUri: kind === 'track' && uri.startsWith('spotify:track:') ? uri : null, // p3.14
-      send: (mode, coord, members) => playDiscovery('queue', uri, label, { mode, coord, members }) });
+      send: (mode, coord, members, gf) => playDiscovery('queue', uri, label, { mode, coord, members, gf }) });
     return;
   }
 
@@ -6496,7 +7104,7 @@ async function playDiscovery(action, uri, label, sheetOpts) {
   // Sonos
   let rooms, payload, dVerbToast;
   if (sheetOpts) {
-    rooms = sheetOpts.mode === 'now' ? sheetOpts.members : [sheetOpts.coord]; // D6: never regroup
+    rooms = _sheetRooms(sheetOpts); // D6: never regroup
     if (sheetOpts.mode === 'replace') { payload = { action: 'replace_queue', uri, title: label, room: rooms[0], rooms }; dVerbToast = '♻ Replacing queue: '; }
     else if (sheetOpts.mode === 'now') { payload = { action: 'play_next', uri, title: label, rooms }; dVerbToast = '▶ Playing now: '; }
     else { payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri, title: label, rooms }; dVerbToast = sheetOpts.mode === 'next' ? '⏭ Playing next: ' : '⧺ Added to end: '; }
@@ -6512,7 +7120,7 @@ async function playDiscovery(action, uri, label, sheetOpts) {
     dVerbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
   }
   payload.target_client_id = commanderId;
-  const ok = await postNtfy(payload);
+  const ok = await postNtfy(_gfStamp(payload, sheetOpts));
   if (ok) showToast(dVerbToast + label + ' → ' + house + ':' + rooms.join(', '));
 }
 
@@ -6828,6 +7436,7 @@ function connectSSE() {
         const _chipTopoChanged = _topoSig(_groupsByHouse[sseHouse]) !== _topoSig(msg.groups);
         _groupsByHouse[sseHouse] = msg.groups;
         _chipExpirySweep(sseHouse);  // p3.27: backstop — cold loads whose state file lacked groups (no-op after first run)
+        try { updateSyncButton(sseHouse); _spSheetRefresh(sseHouse); } catch (e) { console.warn('[sp] refresh on live speakers failed: ' + e); } // p3.60: play/pause flips change what a regroup would do
         // p2.92: queue expando — track changes move current_pos; re-render from cached
         // data now (age-honest) and re-fetch the state file throttled so numbers catch up.
         try {
@@ -7359,7 +7968,11 @@ async function geoMoveHere(idx) {
     const newRooms = opt.rooms.filter(r => !cur.includes(r));
     console.log('[geo] ═══ MOVE → ' + opt.rooms.join(', ') + ' (from ' + (ctx.group.coordinator || cur[0] || '?') + ', ' + newRooms.length + ' new room(s)) ═══');
     showToast('🎶 Moving music to ' + opt.rooms.join(' + ') + '…');
-    await _geoJoinVols(newRooms);
+    // p3.60 (backlog 2026-11-23 sibling audit (c)): ONE send — move_music sets the default volume
+    // of rooms that newly join on the house computer (v2.73+). The page's own set_volume sends ran
+    // first with pauses between them; a hidden iPhone web app stalls there and the move lands late.
+    if (_svcAtLeast('vashon', 2, 73) === false) await _geoJoinVols(newRooms);
+    else console.log('[geo] one send: join volume for ' + (newRooms.join(', ') || '(no new rooms)') + ' is set by the house computer');
     const ok = await postNtfy({ action: 'move_music', keep_rooms: opt.rooms, source_room: ctx.group.coordinator || cur[0] }, 'vashon');
     if (ok) geoSelectRooms(opt.rooms, 'move-here accept'); // D9: selection follows the music
   } catch (e) { console.log('[geo] moveHere ERROR: ' + e); showToast('✗ Move failed: ' + e.message, true); }
@@ -7378,7 +7991,11 @@ async function geoNarrowHere(idx) {
     const newRooms = opt.rooms.filter(r => !cur.includes(r)); // e.g. Shed Boombox wasn't in the overnight group
     console.log('[geo] ═══ NARROW → ' + opt.rooms.join(', ') + ' (from ' + cur.join(', ') + ') ═══');
     showToast('🎶 Narrowing to ' + opt.rooms.join(' + ') + '…');
-    await _geoJoinVols(newRooms);
+    // p3.60 (backlog 2026-11-23 sibling audit (c)): ONE send — move_music sets the default volume
+    // of rooms that newly join on the house computer (v2.73+). The page's own set_volume sends ran
+    // first with pauses between them; a hidden iPhone web app stalls there and the move lands late.
+    if (_svcAtLeast('vashon', 2, 73) === false) await _geoJoinVols(newRooms);
+    else console.log('[geo] one send: join volume for ' + (newRooms.join(', ') || '(no new rooms)') + ' is set by the house computer');
     const ok = await postNtfy({ action: 'move_music', keep_rooms: opt.rooms, source_room: ctx.group.coordinator || cur[0] }, 'vashon');
     if (ok) geoSelectRooms(opt.rooms, 'narrow-here accept'); // D9: selection follows the music
   } catch (e) { console.log('[geo] narrowHere ERROR: ' + e); showToast('✗ Narrow failed: ' + e.message, true); }
