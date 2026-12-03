@@ -1,0 +1,171 @@
+{
+ "version": 1,
+ "built": "2026-12-03",
+ "half_life_days": 90,
+ "houses": {
+  "caphill": {
+   "usual": [
+    [
+     "Dining Room",
+     "Kitchen",
+     "Living Room"
+    ],
+    [
+     "Basement Study"
+    ],
+    [
+     "Living Room"
+    ],
+    [
+     "Dining Room",
+     "Kitchen",
+     "Living Room",
+     "Master Bathroom",
+     "Parents Bedroom"
+    ],
+    [
+     "Basement Study",
+     "Dining Room",
+     "Kitchen",
+     "Living Room",
+     "Master Bathroom",
+     "Parents Bedroom"
+    ],
+    [
+     "Backyard",
+     "Dining Room",
+     "Kitchen",
+     "Living Room"
+    ],
+    [
+     "Dining Room",
+     "Kitchen"
+    ],
+    [
+     "Basement Study",
+     "Dining Room",
+     "Kitchen",
+     "Living Room",
+     "Parents Bedroom"
+    ]
+   ],
+   "addons": [
+    [
+     "Dining Room"
+    ],
+    [
+     "Kitchen"
+    ],
+    [
+     "Dining Room",
+     "Kitchen",
+     "Living Room"
+    ],
+    [
+     "Basement Study"
+    ]
+   ],
+   "room_use": [
+    "Kitchen",
+    "Living Room",
+    "Dining Room",
+    "Sara’s Office",
+    "Basement Study",
+    "Master Bathroom",
+    "Parents Bedroom",
+    "Backyard",
+    "Media Room",
+    "Master Bedroom",
+    "Shuma Dark Roam",
+    "Study Computer Playbar"
+   ],
+   "rare": [
+    "Master Bedroom",
+    "Media Room",
+    "Sara’s Office",
+    "Shuma Dark Roam",
+    "Study Computer Playbar"
+   ]
+  },
+  "vashon": {
+   "usual": [
+    [
+     "Main Kitchen Green Move 2",
+     "Main Living Room Maury",
+     "Sonos Move"
+    ],
+    [
+     "Garage"
+    ],
+    [
+     "Shed Arc"
+    ],
+    [
+     "Main Kitchen Green Move 2",
+     "Main Living Room Maury",
+     "Main Lower Deck",
+     "Sonos Move"
+    ],
+    [
+     "Main Living Room Maury"
+    ],
+    [
+     "Main Kitchen Green Move 2",
+     "Main Living Room Maury",
+     "Main Lower Deck",
+     "Sauna Porch",
+     "Sonos Move"
+    ],
+    [
+     "Sauna Porch"
+    ],
+    [
+     "Main Kitchen Green Move 2",
+     "Main Living Room Maury",
+     "Main Upstairs Bathroom White Roams",
+     "Main Upstairs Master Bedroom",
+     "Shed Arc",
+     "Sonos Move"
+    ]
+   ],
+   "addons": [
+    [
+     "Main Lower Deck"
+    ],
+    [
+     "Main Living Room Maury"
+    ],
+    [
+     "Main Kitchen Green Move 2",
+     "Main Living Room Maury",
+     "Sonos Move"
+    ],
+    [
+     "Shed Arc"
+    ]
+   ],
+   "room_use": [
+    "Main Living Room Maury",
+    "Main Kitchen Green Move 2",
+    "Sonos Move",
+    "Shed Arc",
+    "Main Lower Deck",
+    "Sauna Porch",
+    "Main Upstairs Master Bedroom",
+    "Main Upstairs Bathroom White Roams",
+    "Shed Boombox",
+    "Garage",
+    "Main Upstairs Second Bedroom",
+    "Media Room",
+    "Garage Living Room",
+    "Main Black Sonos Move"
+   ],
+   "rare": [
+    "Garage Living Room",
+    "Main Black Sonos Move",
+    "Main Upstairs Second Bedroom",
+    "Media Room"
+   ]
+  }
+ }
+}
