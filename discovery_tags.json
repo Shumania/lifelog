@@ -1,6 +1,6 @@
 {
- "version": 10,
- "generated_at": "2026-12-01T16:52:57Z",
+ "version": 11,
+ "generated_at": "2026-12-03T01:38:01Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,10 +37,10 @@
   }
  },
  "counts": {
-  "cards": 159,
+  "cards": 160,
   "moods": {
    "mellow": 60,
-   "upbeat": 46,
+   "upbeat": 47,
    "loud": 9,
    "heady": 29,
    "atmospheric": 15
@@ -51,7 +51,7 @@
    "soul_rnb_hiphop": 32,
    "folk_country_americana": 19,
    "electronic": 26,
-   "global": 19,
+   "global": 20,
    "classical": 21,
    "pop": 8
   }
@@ -2037,6 +2037,19 @@
    "s": [
     "baroque",
     "solo piano"
+   ],
+   "src": "explore-run"
+  },
+  "304": {
+   "g": [
+    "global"
+   ],
+   "m": "upbeat",
+   "s": [
+    "afro-peruvian",
+    "música criolla",
+    "festejo",
+    "landó"
    ],
    "src": "explore-run"
   }
