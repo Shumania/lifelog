@@ -61,7 +61,7 @@ import requests
 # The VERSION file is the SINGLE SOURCE OF TRUTH for the service version number.
 # The same file on GitHub is fetched during update checks — no versions.json needed.
 # On update, both lifelog_service.py AND VERSION are downloaded together.
-_FALLBACK_VERSION = "2.74.0"  # Only used if VERSION file is missing (bootstrap)
+_FALLBACK_VERSION = "2.75.0"  # Only used if VERSION file is missing (bootstrap)
 
 def _read_version():
     """Read version from VERSION file next to this script."""
@@ -5164,6 +5164,77 @@ def _setup_rooms(cmd, devices, _no_prefer=False):
     if res.get("delegated_from"):
         was_grouped.append(res["delegated_from"])
     return dev, rooms, was_grouped
+
+# --- GROUP FIRST (v2.75, design_grouping_ux_v2.md option A; Andrew 2026-12-03 "Let's build A") ---
+# The + menu now carries a speaker picker. When the picked speakers differ from the live
+# group, the page sends ONE message -- the verb plus `group_first: true` and the FULL list
+# of rooms it wants -- and this machine runs both steps: form exactly those rooms, then run
+# the verb on the group that formed. WHY one message (not sync_rooms + verb from the page):
+# iOS suspends the web app between sends (2026-10-06: 2 min 19 s gap mid-tile), and a
+# queue verb fired before the regroup settles lands in the OLD coordinator's queue.
+# Semantics:
+#   * audio defaults to KEEP (D3): music that is playing follows the selection -- a kept
+#     member inherits the queue when the coordinator is dropped; dropped rooms go quiet; a
+#     disjoint selection leaves the old group alone. cmd.audio="fresh" is honoured.
+#   * join-volume applies to rooms that are truly new to the group (reconcile R5).
+#   * The verb runs ONLY if the group formed (membership verified). If it did not, nothing
+#     is queued or played: adding to a queue the user did not aim at is worse than an
+#     honest error (the page shows the red command_error toast and the user taps again --
+#     a second attempt against an already-formed group is a no-op regroup).
+#   * After a formed group the command is re-aimed: cmd["room"] = coordinator and
+#     cmd["rooms"] = [coordinator, *members], so every verb below (which resolves
+#     room/rooms[0] -> device -> coordinator, or calls _setup_rooms) acts on the new group
+#     and any second reconcile inside the verb is a structural no-op (case 0).
+# Absent the flag nothing changes: the D6 contract (sheet verbs never regroup) still
+# holds for every older page.
+_GF_MARKER = "[group-first v2.75]"
+_GROUP_FIRST_ACTIONS = ("add_to_queue", "queue", "queue_next", "replace_queue", "play_next",
+                        "play_album", "search_and_play", "search_and_queue", "play_spotify_uri")
+
+def _group_first(cmd, devices, action):
+    """Returns (proceed, reconcile_result_or_None, note). See the block comment above."""
+    rooms = cmd.get("rooms", [])
+    if isinstance(rooms, str):
+        rooms = [rooms]
+    if not rooms and cmd.get("room"):
+        rooms = [cmd.get("room")]
+    rooms = [r for r in rooms if r]
+    if not rooms:
+        note = f"group_first: no rooms given -- {action} NOT run"
+        log(f"{_GF_MARKER} ABORT {note}")
+        return False, None, note
+    audio = "fresh" if str(cmd.get("audio") or "").lower() == "fresh" else "keep"
+    log(f"{_GF_MARKER} {action}: forming {rooms} (audio={audio}) before the verb")
+    try:
+        res = reconcile(rooms, primary_pref=rooms[0], audio=audio, cause=f"group_first:{action}",
+                        devices=devices, join_volume=True, cmd_ts=cmd.get("cmd_ts"))
+    except Exception as e:
+        note = f"Speaker change raised ({str(e)[:120]}) -- {action} NOT run"
+        log(f"{_GF_MARKER} ABORT {note}")
+        return False, None, note
+    coord = res.get("coordinator")
+    if not coord or not res.get("converged"):
+        note = (f"Speaker change did not complete (wanted {rooms}, observed {res.get('members')}"
+                f"{'; missing ' + str(res.get('missing')) if res.get('missing') else ''}"
+                f"{'; unreachable ' + str(res.get('skipped_unreachable')) if res.get('skipped_unreachable') else ''}"
+                f") -- {action} NOT run, nothing added")
+        log(f"{_GF_MARKER} ABORT {note}")
+        return False, res, note
+    members = [coord] + [m for m in (res.get("members") or []) if m != coord]
+    cmd["_gf_requested_rooms"] = list(rooms)
+    cmd["rooms"] = members
+    cmd["room"] = coord
+    bits = [("already grouped" if not res.get("changed") else f"case {res.get('case')}")]
+    if res.get("delegated_from"):
+        bits.append(f"moved music {res['delegated_from']} -> {coord}")
+    skipped = (res.get("skipped_unreachable") or []) + (res.get("missing") or [])
+    if skipped:
+        bits.append(f"skipped {', '.join(skipped)}")
+    if not res.get("ok"):
+        bits.append("with warnings: " + "; ".join(res.get("warnings") or [])[:120])
+    note = f"grouped first: {' + '.join(members)} ({'; '.join(bits)})"
+    log(f"{_GF_MARKER} {action}: {note} in {res.get('elapsed_s')}s -- running the verb on coordinator '{coord}'")
+    return True, res, note
 # --- END RECONCILER -------------------------------------------------------------------
 
 
@@ -5669,6 +5740,8 @@ def execute_command(cmd, source="unknown"):
     if cmd.get("t_requested"):
         result["t_requested"] = cmd["t_requested"]
 
+    _gf_res, _gf_note, _gf_block, _gf_ran = None, "", False, False   # v2.75 group-first (see _group_first)
+
     try:
         devices = current_devices_by_name
 
@@ -5683,7 +5756,22 @@ def execute_command(cmd, source="unknown"):
                     _jit_discover(r)
                 devices = current_devices_by_name  # re-read after JIT update
 
-        if action == "update_check":
+        # v2.75 group-first: the + menu's verb carries the speaker change in ONE message.
+        # Opt-in (cmd.group_first) and only for content verbs; see the _group_first block.
+        if cmd.get("group_first") and action in _GROUP_FIRST_ACTIONS:
+            _gf_ran = True
+            _gf_ok, _gf_res, _gf_note = _group_first(cmd, devices, action)
+            if not _gf_ok:
+                _gf_block = True
+                result["message"] = _gf_note
+                result["data"] = {"group_first": {"formed": False, "requested": cmd.get("rooms"),
+                                                  "reconcile": _recon_compact(_gf_res) if _gf_res else None}}
+        elif cmd.get("group_first"):
+            log(f"{_GF_MARKER} ignored on '{action}' (not a content verb) -- running it unchanged")
+
+        if _gf_block:
+            pass   # honest abort: the verb is NOT run; result already carries why
+        elif action == "update_check":
             # [ROLLBACK-UNSAFE] This code path triggers self_update_check() from the
             # old version. The 2s delay + thread spawn all run in currently deployed code.
             result["success"] = True
@@ -6769,6 +6857,8 @@ def execute_command(cmd, source="unknown"):
 
         elif action in ("queue_next", "queue", "add_to_queue"):
             # Add to Sonos queue WITHOUT clearing it or starting playback
+            # v2.75: with cmd.group_first the speakers were regrouped (audio keep) by
+            # _group_first() before this branch; room/rooms now name the formed group.
             # v1.65: handles both Spotify URIs (ShareLinkPlugin) and raw Sonos URIs (DIDL metadata)
             from soco.plugins.sharelink import ShareLinkPlugin
             room        = cmd.get("room") or (cmd.get("rooms") or [None])[0]
@@ -7879,7 +7969,9 @@ def execute_command(cmd, source="unknown"):
             # verified add (lands at row 1 deterministically) -> play row 1.
             # A Sonos add failure after the clear leaves an empty queue + clean
             # error — accepted for replace, which is destructive by intent.
-            # Sheet contract (D6): coordinator-resolve, NEVER regroup.
+            # Sheet contract (D6): coordinator-resolve, NEVER regroup -- unless the
+            # caller opted in with group_first (v2.75): then _group_first() has already
+            # formed the group and re-aimed room/rooms at its coordinator before we get here.
             from soco.plugins.sharelink import ShareLinkPlugin
             from xml.sax.saxutils import escape as _rq_xml_escape
             room       = cmd.get("room") or (cmd.get("rooms") or [None])[0]
@@ -8130,6 +8222,29 @@ def execute_command(cmd, source="unknown"):
     except Exception as e:
         result["message"] = f"Error: {e}"
         post_error(f"Command error ({action}): {e}", context=f"cmd_id={cmd_id}", module="sonos")
+
+    # v2.75 group-first: say what was formed in the verb's own result (toast, ring, ledger)
+    # and tell the page over SSE. Never raises.
+    if _gf_ran:
+        try:
+            if not _gf_block:
+                result["message"] = f"{result.get('message', '')} | {_gf_note}"
+                if not isinstance(result.get("data"), dict):
+                    result["data"] = {} if result.get("data") is None else {"value": result["data"]}
+                result["data"]["group_first"] = {
+                    "formed": True, "requested": cmd.get("_gf_requested_rooms"),
+                    "coordinator": (_gf_res or {}).get("coordinator"), "members": (_gf_res or {}).get("members"),
+                    "changed": (_gf_res or {}).get("changed"), "case": (_gf_res or {}).get("case"),
+                    "moved_from": (_gf_res or {}).get("delegated_from"), "settle_s": (_gf_res or {}).get("settle_s"),
+                    "elapsed_s": (_gf_res or {}).get("elapsed_s")}
+            publish_ui_event("group_first_result", {"group_first": {
+                "action": action, "formed": not _gf_block, "verb_ok": bool(result.get("success")),
+                "cmd_ts": cmd.get("cmd_ts", ""), "note": _gf_note[:200],
+                "coordinator": (_gf_res or {}).get("coordinator"), "members": (_gf_res or {}).get("members"),
+                "moved_from": (_gf_res or {}).get("delegated_from")}})
+            publish_ui_event("status_update", {})
+        except Exception as _gf_err:
+            log(f"{_GF_MARKER} result annotation failed (benign): {_gf_err}")
 
     # Stamp t_playing immediately after successful play command execution
     if result.get("success") and action in ("play_spotify_uri", "play_album", "play", "play_radio",
@@ -8409,6 +8524,7 @@ def sonos_main_loop():
     log("[vol-reset] daily default-volume sweep armed (v2.66 D10, 04:00 America/Los_Angeles)")  # unique v2.66 boot marker (Rule 24 §3)
     log(f"{_RECON_MARKER} reconciler ready: one planner behind sync_rooms/play-now/move_music/tiles (audio keep|fresh, membership-verified settle <= {_RECON_SETTLE_CEILING_S:.0f}s, unjoin cap {_RECON_UNJOIN_WAIT_S:.0f}s); play-start verification on {len(_PLAY_VERIFY_ACTIONS)} verbs")  # unique v2.73 boot marker (Rule 24 §3)
     log(f"{_RECON_DELEGATE_MARKER} delegate reply window {_RECON_DELEGATE_TIMEOUT_S:.0f}s; lost reply -> topology-confirmed hand-off (no fresh fallback); R3 exec-time guard before any coordinator unjoin")  # unique v2.73.1 boot marker (Rule 24 §3)
+    log(f"{_GF_MARKER} ready: opt-in speaker change before {len(_GROUP_FIRST_ACTIONS)} content verbs (audio keep by default; verb runs only if the group formed)")  # unique v2.75 boot marker (Rule 24 §3)
     log("Scanning for Sonos speakers...")
 
     first_run   = True
