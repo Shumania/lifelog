@@ -1,6 +1,6 @@
 {
- "version": 15,
- "generated_at": "2026-12-04T21:41:31Z",
+ "version": 16,
+ "generated_at": "2026-12-04T22:02:57Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,20 +37,20 @@
   }
  },
  "counts": {
-  "cards": 193,
+  "cards": 192,
   "moods": {
    "mellow": 69,
    "upbeat": 53,
    "loud": 17,
-   "heady": 38,
+   "heady": 37,
    "atmospheric": 16
   },
   "genres": {
    "jazz": 36,
    "rock_indie": 61,
-   "soul_rnb_hiphop": 46,
+   "soul_rnb_hiphop": 45,
    "folk_country_americana": 23,
-   "electronic": 34,
+   "electronic": 33,
    "global": 22,
    "classical": 21,
    "pop": 14
@@ -703,19 +703,6 @@
     "pop rock",
     "soft rock",
     "blues rock"
-   ],
-   "src": "backfill-v1"
-  },
-  "164": {
-   "g": [
-    "electronic",
-    "soul_rnb_hiphop"
-   ],
-   "m": "heady",
-   "s": [
-    "instrumental hip-hop",
-    "trip-hop",
-    "turntablism"
    ],
    "src": "backfill-v1"
   },
