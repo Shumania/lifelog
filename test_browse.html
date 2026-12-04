@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>LifeLog — browsing mock</title>
+<!-- MOCK ONLY (2026-12-04). Design mock for design_browse_v2.md steps 1-3: Discovery shelves + Albums view,
+     History jump bar, History filters + Months view. Static snapshot; no ntfy, no Spotify, no webhooks — nothing
+     on this page can play, queue, like or save. Styles below are the live page's own stylesheet (so it looks like
+     LifeLog) followed by the mock's additions. Built by work/browse_mock/build_page.py. -->
+<style>
+
+  :root {
+    /* p3.39: tell the UA we're dark — Windows Chromium was painting its light native scrollbar
+       (and light form-control chrome) against the dark shell. Also enables dark <select> popups. */
+    color-scheme: dark;
+    --bg: #0a0e1a;
+    --surface: #131829;
+    --surface2: #1a2035;
+    --border: #232940;
+    --text: #e2e8f0;
+    --text-dim: #8892a8;
+    --accent: #4ade80;
+    --accent2: #60a5fa;
+    --tab-active: #4ade80;
+    --tab-inactive: #8892a8;
+    --playing: #4ade80;
+    --spotify: #1db954;
+    --qobuz: #4285f4;
+    --radio: #f59e0b;
+    --apple: #fc3c44;
+    --caphill: #4ade80;
+    --vashon: #60a5fa;
+    --roaming: #eab308;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+  /* p3.39: slim, theme-matched scrollbars on desktop (Chromium 121+/Firefox honor these; iOS/Safari
+     ignore them and keep their overlay bars). The document is the real scroller (header scrolls away by
+     design), so this targets html + the inner scrollers. Track blends into --bg; thumb = border tone. */
+  html, .content-panel, .playlist-list, .qsheet { scrollbar-width: thin; scrollbar-color: #2e3650 var(--bg); }
+  .qsheet { scrollbar-color: #2e3650 transparent; }
+
+  /* ========== TOP SECTION ========== */
+  .top-section { background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .top-header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 12px) + 4px) 16px 0; }
+  .top-header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  /* p3.34: Window Controls Overlay (installed PWA, title bar hidden). The header row becomes the
+     draggable "title bar"; padding-right keeps status dots clear of the ✕/▢/— caption cluster. */
+  @media (display-mode: window-controls-overlay) {
+    .top-header {
+      -webkit-app-region: drag; app-region: drag;
+      padding-top: max(env(titlebar-area-y, 0px), 4px);
+      min-height: env(titlebar-area-height, 33px);
+      padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 16px);
+    }
+    .top-header select, .top-header button, .status-dots { -webkit-app-region: no-drag; app-region: no-drag; }
+    /* p3.40: the ✕/▢/— caption cluster sits ON TOP of the page's scrollbar, so at scrollTop 0 the thumb
+       was hidden under it until you'd scrolled a long way. Inset the track by the title-bar height so the
+       thumb's travel starts below the controls. Chromium ignores ::-webkit-scrollbar when the standard
+       scrollbar-* props are non-auto, so reset those here (WCO is Chromium-only anyway). */
+    html { scrollbar-width: auto; scrollbar-color: auto; }
+    html::-webkit-scrollbar { width: 10px; background: var(--bg); }
+    html::-webkit-scrollbar-track { background: var(--bg); margin-top: env(titlebar-area-height, 33px); }
+    html::-webkit-scrollbar-thumb { background: #2e3650; border-radius: 5px; }
+    html::-webkit-scrollbar-thumb:hover { background: #3a4460; }
+  }
+  .status-dots { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--text-dim); flex-wrap: wrap; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .status-dot.green { background: var(--accent); }
+  .status-dot.yellow { background: #eab308; }
+  .status-dot.red { background: #f87171; }
+
+  /* p2.95: house tabs row replaced by a compact dropdown next to the title (vertical space) */
+  .house-select {
+    -webkit-appearance: none; appearance: none;
+    background: var(--surface2) url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+    color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-weight: 600; padding: 4px 24px 4px 9px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .house-select:focus { outline: none; border-color: var(--accent2); }
+  /* Another house is playing — tint the border as the cue (replaces the old tab ▶ dot) */
+  .house-select.other-playing { border-color: var(--accent); }
+  .th-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  /* p3.42 (Andrew 2026-09-23, option A "quiet header"): on a 393pt iPhone the wordmark + house
+     picker + fleet badges need ~450pt for ~360pt of width — the h1 broke into three lines
+     ("🎵 / Listening / Log") and the badges wrapped ragged. Phones now hide the INFORMATIONAL
+     badges (dim machine versions, dim page chip) and keep every ACTIONABLE one (red version
+     mismatch, red newer-page chip, yellow ⚠️N, the 🔄 button) — same "color = actionable" rule
+     as p3.41, extended to visibility. The full fleet line (with last-seen, which desktop only
+     shows on hover) lives in the ⚙ popover (.fleet-detail) on every screen size. */
+  @media (max-width: 480px) {
+    .top-header { flex-wrap: wrap; row-gap: 2px; }
+    .top-header h1 { white-space: nowrap; }
+    .status-dots { flex-wrap: nowrap; margin-left: auto; }
+    .status-dots .hdr-machine:not(.hm-mismatch), .status-dots .hdr-page:not(.hm-mismatch) { display: none; }
+  }
+  /* p3.42: fleet detail inside the ⚙ popover (rendered by renderStatusBar) */
+  .fleet-detail { font-size: 12px; color: var(--text-dim); line-height: 1.5; cursor: default; }
+  .fleet-detail .fd-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; opacity: .7; margin-bottom: 2px; }
+  .fleet-detail .fd-row { white-space: normal; overflow-wrap: anywhere; }  /* healthy rows fit one line; mismatch rows wrap, never clip */
+  .fleet-detail .fd-row.hm-mismatch { color: #f87171; font-weight: 700; }
+  .fleet-detail .fd-row.hm-mismatch[onclick] { cursor: pointer; }
+  .house-panel { background: var(--surface2); border-top: 1px solid var(--border); padding: 12px 16px 14px; }
+  .house-panel[hidden] { display: none; }
+
+  .now-playing {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px; background: rgba(74, 222, 128, 0.06);
+    border: 1px solid rgba(74, 222, 128, 0.15); border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .np-indicator {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--playing); flex-shrink: 0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .np-info { flex: 1; min-width: 0; }
+  /* p3.31 (sonos-handoff D-H1): "Open in Sonos ↗" hatch — top placement next to
+     now-playing, house tabs only (renderNowPlayingSonos; roaming renderer never emits it).
+     sonos:// is the ONLY deep link Sonos supports (app-launch; no screen targeting). */
+  .now-playing .sonos-hatch { flex-shrink: 0; align-self: center; font-size: 12px;
+    color: var(--text-dim, #8b93a3); text-decoration: none; white-space: nowrap;
+    border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 9px; }
+  .now-playing .sonos-hatch:active { transform: scale(.95); }
+  /* p3.42: on phones the four action buttons (♥ 🔍 ▾ Sonos ↗) squeezed the text column to ~110pt —
+     "NOW PLAYING · SPOTIFY" wrapped and titles cut at ~12 chars. The hatch drops its word and
+     becomes a 32px square like its neighbours (~60pt back to the title); the label stays one line. */
+  @media (max-width: 480px) {
+    .now-playing { gap: 8px; }  /* 4 buttons × 4px = 16px more for the title; buttons stay 32px for touch */
+    .now-playing .sonos-hatch { width: 32px; height: 32px; padding: 0; display: flex; align-items: center;
+      justify-content: center; font-size: 15px; border-radius: 8px; }
+    .now-playing .sonos-hatch .sh-word { display: none; }
+    .np-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  .np-label { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+  .np-track { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-artist { font-size: 13px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-stale { background: rgba(255,255,255,0.03); border-color: var(--border); }
+  .np-stale .np-indicator { background: #6b7280; animation: none; }
+  .np-stale .np-label { color: var(--text-dim); }
+  .np-explore {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(96,165,250,0.3);
+    background: rgba(96,165,250,0.08); color: var(--accent2); font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; -webkit-tap-highlight-color: transparent; transition: all 0.15s;
+  }
+  .np-explore:hover { background: rgba(96,165,250,0.15); }
+  /* p2.79: ♥ on Now Playing card — square sizing to match np-explore */
+  .now-playing .like-btn { width:32px; height:32px; border-radius:8px; font-size:15px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; border-color:rgba(226,85,99,0.3); background:rgba(226,85,99,0.06); }
+  .now-playing .like-btn:active { transform: scale(0.92); }
+  .now-playing .ctx-panel { flex-basis: 100%; width: 100%; }
+  .np-explore:active { transform: scale(0.92); }
+  .np-explore.exploring { animation: pulse 1s infinite; }
+
+  .controls-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .ctrl-btn {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .ctrl-btn:hover { background: var(--surface2); border-color: var(--text-dim); }
+  .ctrl-btn:active { transform: scale(0.95); }
+  .volume-group { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .mute-btn { width: 36px; height: 36px; padding: 0; }
+  .mute-btn svg { width: 20px; height: 20px; fill: var(--text); }
+  .mute-btn.muted svg { fill: #ef4444; }
+  .repeat-btn { width: 36px; height: 36px; font-size: 16px; opacity: 0.4; }
+  .repeat-btn.active { opacity: 1; color: var(--accent); }
+  .vol-label { font-size: 11px; color: var(--text-dim); min-width: 28px; text-align: center; }
+  /* p2.54: play-controls settings (⚙) popover */
+  .settings-btn { width: 36px; height: 36px; font-size: 16px; opacity: 0.6; }
+  .settings-btn:hover { opacity: 1; }
+  .ctrl-settings-pop {
+    margin: 6px 0 2px auto; padding: 6px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; flex-direction: column; gap: 4px; width: max-content;
+    max-width: 100%; box-sizing: border-box;  /* p3.42: fleet-detail rows can be long; never grow past the panel */
+  }
+  .ctrl-settings-pop[hidden] { display: none; }  /* p2.54: hidden attr must beat display:flex */
+  .ctrl-settings-item {
+    border: none; background: transparent; color: var(--text);
+    font-size: 13px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    text-align: left; transition: background 0.15s;
+  }
+  .ctrl-settings-item:hover { background: var(--surface2); }
+  /* p3.48: the row never overflows at ANY width — just outside the phone block (a 481–500px desktop or
+     PWA window) the ten desktop-width buttons were 1px too wide and clipped the ⚙. Items may compress
+     (buttons to 30px, the volume group with them); with spare room nothing changes. */
+  .controls-row .ctrl-btn { flex-shrink: 1; min-width: 30px; }
+  .controls-row .volume-group { min-width: 0; flex-shrink: 1; }
+  /* p2.72: 390px viewport — controls-row overflowed and clipped the ⚙ button.
+     Inline 36px widths on −/+ need !important to shrink here.
+     p3.47: 34px × 10 buttons + gaps = 381px, but the panel is 361px on a 393pt phone (348px on a
+     375pt one) — the ⚙ was still ~20px off the right edge (IMG_0018, 2026-10-04). Fixed-width
+     buttons can never fit every phone, so the row now shrinks to fit: each button may compress
+     from 34px down to 26px (≈32px on a 393pt phone, ≈31px at 375pt); the volume group shrinks with
+     them. Height stays 34px for the tap target.
+     p3.48: breakpoint 430 → 480px. Andrew's phone is a 440pt Pro Max — the compact header (480px
+     rules above) applied but this block never did, so he still saw the 40px desktop buttons and the
+     clipped ⚙ (IMG_0102, 2026-10-10). 480px matches every other phone breakpoint in this file;
+     at 440pt the ten 34px buttons fit the 408px panel without shrinking. */
+  @media (max-width: 480px) {
+    .controls-row { gap: 4px; }
+    .controls-row .ctrl-btn { width: 34px !important; height: 34px !important; font-size: 14px; border-radius: 9px; flex-shrink: 1; min-width: 26px; padding: 0; }
+    .controls-row .volume-group { gap: 2px; min-width: 0; flex-shrink: 1; }
+    .controls-row .mute-btn svg { width: 17px; height: 17px; }
+  }
+  /* p2.72: played-only playlist badge (public playlists played but not followed) */
+  .pc-po-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 9px; white-space: nowrap;
+    border: 1px dashed var(--border); color: var(--text-dim); opacity: 0.85;
+  }
+  /* p2.78: ghost playlist on-demand fetch/follow actions */
+  .pc-ghost-actions {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 2px 14px 12px 60px; font-size: 12px; color: var(--text-dim);
+  }
+  .pc-ghost-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-dim);
+    border-radius: 14px; padding: 4px 12px; font-size: 12px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: all 0.15s; white-space: nowrap;
+  }
+  .pc-ghost-btn.primary { border-color: var(--accent2); color: var(--accent2); }
+  /* p2.82: durable API-block note on Spotify-owned ghost cards */
+  .pc-ghost-blocked { color: var(--text-dim); font-size: 12px; opacity: 0.85; cursor: help; }
+  /* p2.95: blocked cards get a doorway — deep-link into the Spotify app/web */
+  .pc-open-spotify { color: var(--accent2); text-decoration: none; white-space: nowrap; }
+  .pc-open-spotify:hover { text-decoration: underline; }
+  /* p2.86: blocked ghost cards render compact — less visual weight than real playlists */
+  .playlist-card.blocked { opacity: 0.7; }
+  .playlist-card.blocked .pc-header { padding: 5px 12px; min-height: 40px; column-gap: 10px; } /* p3.46: column-gap (header is a grid; a row-gap would pad the empty desc row) */
+  .playlist-card.blocked .pc-art, .playlist-card.blocked .pc-art-placeholder { width: 26px; height: 26px; border-radius: 4px; font-size: 13px; }
+  .playlist-card.blocked img.pc-art { width: 26px !important; height: 26px !important; min-width: 26px !important; min-height: 26px !important; }
+  .playlist-card.blocked .pc-name { font-size: 13px; font-weight: 500; }
+  .playlist-card.blocked .pc-meta { font-size: 11px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .playlist-card.blocked .pc-btn { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; }
+  .gspin {
+    display: inline-block; width: 12px; height: 12px; flex-shrink: 0;
+    border: 2px solid var(--accent2); border-top-color: transparent;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  /* p2.72: History-tab account filter chip (All / Main / TB) */
+  .sh-acct-chip {
+    font-size: 11px; padding: 3px 10px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-dim);
+    -webkit-tap-highlight-color: transparent; transition: all 0.15s; flex-shrink: 0;
+  }
+  .sh-acct-chip.on { border-color: var(--accent); color: var(--accent); background: rgba(96,165,250,0.08); }
+  /* p2.72: Days-ledger locus icons (multi-locus days only, GAP B) */
+  .sh-dr-loci { font-size: 11px; opacity: 0.65; margin-left: 5px; white-space: nowrap; }
+
+  /* p2.95: chips + ⊙ Playing/Grouped buttons share ONE flex-wrap flow — buttons sit inline
+     after the last chip when there's room, wrap to their own line when there isn't.
+     display:contents flattens the render container so its chips join the row's flow. */
+  .room-selector-row { display: flex; flex-wrap: wrap; gap: 10px 7px; align-items: center; margin: 10px 0 4px; }
+  .room-selector { display: contents; }
+  .room-chip {
+    font-size: 12px; padding: 5px 12px; border-radius: 16px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-dim); cursor: pointer; transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; /* p2.88: no double-tap zoom — double-tap expands clusters */
+  }
+  .room-chip.active { background: rgba(74,222,128,0.12); color: var(--accent); border-color: var(--accent); }
+  .room-chip.playing::after { content: ' ▶'; font-size: 10px; }
+  .room-chip.paused::after { content: ' ⏸'; font-size: 10px; opacity: 0.6; }
+  .room-chip.offline { opacity: 0.35; text-decoration: line-through; }
+  .room-chip.offline.active { opacity: 0.5; }
+  .room-chip:hover:not(.active) { border-color: var(--text-dim); color: var(--text); }
+  /* p2.59: room is a member of an actual live Sonos group (truth, not selection) */
+  .room-chip.grouped { box-shadow: inset 0 -2px 0 rgba(74,222,128,0.55); }
+  .room-chip.grouped::before { content: '⛓ '; font-size: 9px; opacity: 0.7; }
+  /* p2.62: cluster chips (Option A) — PRESENTATION ONLY; selection stays flat room names */
+  .room-chip.cluster { font-weight: 600; }
+  .room-chip.cluster.partial { border-style: dashed; color: var(--accent); border-color: var(--accent); background: rgba(74,222,128,0.06); }
+  .cluster-expand { display: inline-block; margin: -6px -10px -6px 2px; padding: 6px 10px; opacity: 0.65; font-size: 11px; } /* p2.88: fat touch target */
+  .cluster-burst { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 3px 6px; border: 1px dashed var(--border); border-radius: 18px; }
+  .burst-collapse { cursor: pointer; font-size: 12px; opacity: 0.6; padding: 0 3px; -webkit-tap-highlight-color: transparent; }
+  .burst-collapse:hover { opacity: 1; }
+  .room-chip.more-toggle { border-style: dotted; color: var(--text-muted); }
+  /* p2.63: rarely-used (demoted) chips — dimmer + smaller per approved mockup; live/selected ones pop */
+  .room-chip.demoted { opacity: 0.55; font-size: 11px; padding: 4px 10px; }
+  .room-chip.demoted.active, .room-chip.demoted.playing, .room-chip.demoted.paused { opacity: 1; }
+  .demoted-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-left: 4px; user-select: none; }
+  .sync-rooms-btn.select-playing { border-color: var(--text-dim); color: var(--text-dim); background: transparent; margin-right: 8px; }
+  .sync-rooms-btn.select-playing:hover { border-color: var(--accent); color: var(--accent); background: rgba(74,222,128,0.10); }
+  /* p2.95: old .house-tab ▶ dot rules removed — cue now lives on .house-select.other-playing */
+  .sync-rooms-btn {
+    padding: 6px 16px; border-radius: 16px; /* p2.95: margin-top dropped — row gap spaces it inline with chips */
+    border: 1px solid var(--accent); background: rgba(74,222,128,0.10);
+    color: var(--accent); font-size: 12px; cursor: pointer;
+    transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+  }
+  .sync-rooms-btn:hover { background: rgba(74,222,128,0.22); }
+  .sync-rooms-btn:active { transform: scale(0.97); }
+  .sync-rooms-btn.disabled { opacity: 0.45; cursor: default; border-color: var(--text-muted); color: var(--text-muted); background: transparent; }
+  .sync-rooms-btn.disabled:hover { background: transparent; }
+  .sync-rooms-btn.syncing { opacity: 0.6; pointer-events: none; }
+
+  .device-list { display: flex; flex-direction: column; gap: 6px; }
+  .device-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; font-size: 13px;
+    transition: all 0.15s;
+  }
+  .device-item.active { border-color: var(--spotify); background: rgba(29,185,84,0.08); }
+  .device-item:active { transform: scale(0.98); }
+  .device-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+  .device-item.active .device-dot { background: var(--spotify); }
+  .device-name { flex: 1; }
+  .device-type { font-size: 11px; color: var(--text-dim); }
+
+  .spotify-connect-btn {
+    display: block; width: 100%; padding: 12px; border-radius: 10px;
+    background: var(--spotify); color: #fff; font-size: 14px; font-weight: 700;
+    border: none; cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .spotify-connect-btn:active { opacity: 0.8; }
+  .spotify-disconnect-btn {
+    font-size: 11px; color: #f87171; background: none; border: none;
+    cursor: pointer; padding: 4px 0; margin-top: 8px;
+  }
+  /* p3.59: which Spotify account this page is signed in to (Roaming panel). Dim when it is the
+     main account - and hidden on phones, where colour means "something to act on" (p3.41 rule);
+     amber, on every screen, when it is not. */
+  .roam-acct { font-size: 11px; color: var(--text-dim); margin: 2px 0 8px; }
+  .roam-acct.warn {
+    font-size: 12.5px; line-height: 1.4; color: #fbbf24; background: rgba(245,158,11,0.10);
+    border: 1px solid rgba(245,158,11,0.40); border-radius: 10px; padding: 10px 12px; margin: 4px 0 10px;
+    overflow-wrap: anywhere;
+  }
+  .roam-acct.warn b { color: #fde68a; }
+  .roam-acct-btn {
+    display: block; width: 100%; margin-top: 10px; min-height: 44px; padding: 8px 10px;
+    background: rgba(245,158,11,0.16); color: #fde68a; border: 1px solid rgba(245,158,11,0.55);
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  @media (max-width: 480px) { .roam-acct.ok { display: none; } }
+
+  /* ========== BOTTOM SECTION ========== */
+  .bottom-section { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .content-tabs {
+    display: flex; background: var(--surface);
+    border-bottom: 1px solid var(--border); padding: 0 16px; flex-shrink: 0;
+  }
+  .content-tab {
+    padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+    color: var(--tab-inactive); border-bottom: 2px solid transparent; transition: all 0.15s;
+  }
+  .content-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .content-tab:hover:not(.active) { color: var(--text); }
+  /* p2.71: four tabs no longer fit at phone width with 20px pads — shrink + contain overflow to the strip */
+  @media (max-width: 480px) {
+    .content-tabs { padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+    .content-tab { padding: 12px 11px; font-size: 13px; white-space: nowrap; }
+  }
+
+  .sub-tabs {
+    display: flex; gap: 4px; padding: 6px 16px; align-items: center;
+    background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    justify-content: flex-end;
+  }
+  .sub-tab {
+    padding: 0; font-size: 12px; font-weight: 400;
+    cursor: pointer; color: var(--text-dim);
+    background: transparent; transition: color 0.15s; opacity: 0.5;
+  }
+  .sub-tab.active { color: var(--text); opacity: 1; font-weight: 500; }
+  .sub-tab:hover:not(.active) { color: var(--text); opacity: 0.7; }
+  .sub-tab .count { font-weight: 400; opacity: 0.5; margin-left: 2px; font-size: 11px; }
+  .sub-tab-sep { color: var(--text-dim); opacity: 0.3; font-size: 12px; padding: 0 2px; }
+
+  .content-panel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .content-panel[hidden] { display: none; }
+  /* p3.55: position:sticky needs NO scroll-container ancestor — overflow-y:auto on the panel made
+     it the sticky reference (it never scrolls; the window does), so .day-header and .disc-group-head
+     silently never stuck. Discovery + History panels: visible, with horizontal bleed clipped where
+     `clip` is supported (clip + visible is the one allowed mixed pair and creates no scroll container). */
+  #tab-discovery .content-panel, #tab-history .content-panel { overflow: visible; }
+  #tab-discovery .content-panel, #tab-history .content-panel { overflow-x: clip; }
+
+  /* History items */
+  .history-list { padding: 4px 0; }
+  .history-item {
+    display: flex; align-items: flex-start; gap: 0;
+    padding: 6px 10px 6px 0;
+    border-bottom: 1px solid rgba(35, 41, 64, 0.6);
+  }
+  .history-item:active { background: var(--surface2); }
+  /* p3.38: expanded radio tracklist is a 3rd flex child of the row — must wrap onto its own
+     full-width line and be allowed to shrink, else nowrap track rows push the page wider than
+     the phone viewport (IMG_9494, 2026-09-02). */
+  .history-item.radio-session { flex-wrap: wrap; }
+  .history-item.radio-session .radio-tracks { flex: 1 1 100%; width: 100%; min-width: 0; box-sizing: border-box; }
+
+  .hi-time-col { width: 50px; flex-shrink: 0; text-align: right; padding: 3px 8px 0 6px; }
+  .hi-time { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+  .hi-info { flex: 1; min-width: 0; padding-left: 4px; }
+  .hi-line1 {
+    display: flex; align-items: baseline; gap: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; line-height: 1.4;
+  }
+  .hi-track { font-weight: 600; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+  .hi-sep { color: var(--border); margin: 0 5px; flex-shrink: 0; }
+  .hi-album { color: #7b88a8; font-style: italic; flex-shrink: 2; overflow: hidden; text-overflow: ellipsis; }
+  .hi-artist { color: var(--text-dim); flex-shrink: 3; overflow: hidden; text-overflow: ellipsis; }
+
+  .hi-line2 { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 11px; }
+  .hi-location {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 7px; border-radius: 8px; flex-shrink: 0;
+  }
+  .hi-location.caphill { color: var(--caphill); background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.15); }
+  .hi-location.vashon { color: var(--vashon); background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.15); }
+  .hi-location.roaming { color: var(--roaming); background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.15); }
+  .hi-rooms { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hi-source-badge {
+    font-size: 9px; color: var(--text-dim); opacity: 0.7;
+    padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,0.04); flex-shrink: 0;
+  }
+  .hi-actions { display: flex; gap: 2px; flex-shrink: 0; padding-top: 1px; }
+  .action-btn {
+    width: 26px; height: 26px; border-radius: 7px; border: none;
+    background: transparent; color: var(--accent); font-size: 11px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent; transition: background 0.1s;
+  }
+  .action-btn:hover { background: var(--surface2); }
+  .action-btn.explore { color: var(--accent2); }
+  .action-btn.exploring { animation: pulse 1s infinite; }
+  .action-btn.ctx-toggle { color: var(--text-dim); font-size: 9px; }
+  .action-btn.ctx-toggle.open { color: var(--accent); }
+  .ctx-panel {
+    display: none; padding: 4px 0 4px 40px;
+    border-top: 1px solid var(--border);
+  }
+  .ctx-panel.open { display: block; }
+  .ctx-row {
+    display: flex; align-items: center; gap: 8px; padding: 4px 0;
+    font-size: 12px; color: var(--text);
+  }
+  .ctx-row .ctx-icon { font-size: 13px; flex-shrink: 0; width: 18px; text-align: center; }
+  .ctx-row .ctx-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctx-row .ctx-label .ctx-type { color: var(--text-dim); margin-right: 4px; }
+  .ctx-row .ctx-actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .ctx-loading { font-size: 11px; color: var(--text-dim); padding: 4px 0; }
+
+  .day-header {
+    padding: 10px 16px 6px; font-size: 12px; font-weight: 700;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px;
+    background: var(--bg); position: sticky; top: 0; z-index: 5;
+  }
+
+  .history-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .sync-btn {
+    font-size: 14px; padding: 10px 20px; border-radius: 20px;
+    border: 1px solid var(--accent); background: rgba(100,108,255,0.12);
+    color: var(--accent); cursor: pointer; transition: all 0.15s;
+    font-weight: 600; letter-spacing: 0.3px;
+  }
+  .sync-btn:hover { background: rgba(100,108,255,0.25); color: #fff; }
+  .sync-btn:active { transform: scale(0.96); }
+  .sync-btn.syncing { opacity: 0.5; pointer-events: none; }
+  .updated-label { font-size: 12px; color: var(--text-dim); }
+
+  /* Podcasts */
+  .podcast-item {
+    display: flex; gap: 10px; padding: 12px 16px;
+    border-bottom: 1px solid rgba(35, 41, 64, 0.6);
+  }
+  .podcast-icon {
+    width: 44px; height: 44px; border-radius: 8px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .podcast-info { flex: 1; min-width: 0; }
+  .podcast-show { font-size: 11px; color: var(--accent2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .podcast-title { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .podcast-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .podcast-progress { height: 3px; background: var(--border); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .podcast-progress-fill { height: 100%; background: var(--accent2); border-radius: 2px; }
+
+  /* ========== DISCOVERY ========== */
+  .discovery-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .discovery-stat { padding: 4px 0 8px; font-size: 12px; color: var(--text-dim); }
+  /* p2.60: heard-vs-new dots + Unplayed filter */
+  .heard-dot { font-size: 9px; vertical-align: 1px; }
+  .heard-dot.heard { color: var(--accent, #1db954); opacity: 0.75; }
+  .heard-dot.new { color: var(--text-dim); opacity: 0.6; }
+  .disc-filter-chip { display: inline-block; margin-left: 10px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 12px; font-size: 11px; cursor: pointer; user-select: none; color: var(--text-dim); }
+  .disc-filter-chip.on { border-color: var(--accent, #1db954); color: var(--accent, #1db954); }
+  body.disc-unplayed .suggestion-item[data-heard="1"] { display: none; }
+  body.disc-unplayed .sugg-with-tracks:has(> .suggestion-item[data-heard="1"]) { display: none; }
+  body.disc-unplayed .discovery-card:not(:has(.suggestion-item[data-heard="0"])) { display: none; }
+  /* p3.55: Discovery browse — Group by (Recent · Genre · Mood) + [Genre ▾][Mood ▾][When ▾] pills
+     (design_discovery_browse_v1.md §4, Rev 1.2 locked 2026-11-09). Chip rows scroll sideways on phones. */
+  .disc-browse { display: flex; flex-direction: column; gap: 6px; padding: 0 0 4px; }
+  .disc-browse-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); min-width: 0; }
+  .disc-browse-row .spacer { flex: 1; }
+  .disc-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .disc-seg span { padding: 3px 10px; font-size: 11px; cursor: pointer; user-select: none; color: var(--text-dim); border-right: 1px solid var(--border); -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .disc-seg span:last-child { border-right: none; }
+  .disc-seg span.on { color: var(--text); background: var(--surface2); font-weight: 600; }
+  .disc-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 12px; font-size: 11px; cursor: pointer; user-select: none; color: var(--text-dim); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .disc-pill.open { border-color: var(--text-dim); color: var(--text); }
+  .disc-pill.active { border-color: var(--accent); color: var(--accent); }
+  .disc-pill.off { opacity: 0.45; }
+  .disc-pill .db-n { font-size: 10px; background: var(--accent); color: #0b1020; border-radius: 8px; padding: 0 5px; font-weight: 700; line-height: 14px; }
+  .disc-pill .db-caret { font-size: 9px; opacity: 0.7; }
+  .db-clear { cursor: pointer; color: var(--text-dim); border: 1px solid var(--border); border-radius: 10px; padding: 2px 8px; font-size: 11px; white-space: nowrap; user-select: none; }
+  .db-clear:hover { color: var(--text); }
+  .disc-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 2px 0; }
+  .disc-chip { padding: 3px 9px; border: 1px solid var(--border); border-radius: 12px; font-size: 11px; cursor: pointer; user-select: none; color: var(--text-dim); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .disc-chip .db-c { opacity: 0.6; margin-left: 4px; font-size: 10px; }
+  .disc-chip.on { border-color: var(--accent); color: var(--accent); }
+  .disc-chip.zero:not(.on) { opacity: 0.4; }
+  .db-msg { font-size: 11px; color: var(--text-dim); font-style: italic; }
+  .db-msg .db-clear { font-style: normal; margin-left: 6px; }
+  .disc-summary { font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .disc-summary .db-count { color: var(--accent); font-weight: 600; }
+  .disc-group { display: flex; flex-direction: column; gap: 10px; }
+  body.disc-unplayed .disc-group.db-empty { display: none; }
+  .disc-group-head {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: baseline; gap: 8px;
+  }
+  .disc-group-head .db-gc { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+  .disc-tags { display: flex; gap: 4px; flex-wrap: wrap; row-gap: 3px; margin-top: 4px; font-size: 10px; line-height: 1; min-width: 0; }
+  .disc-tag { padding: 2px 6px; border-radius: 8px; background: var(--surface); color: var(--text-dim); white-space: nowrap; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
+  .disc-tag.mood { color: var(--accent2); border-color: rgba(96,165,250,0.35); }
+  .disc-tag.genre { color: var(--text); }
+  .disc-tag.sub { opacity: 0.75; cursor: default; }
+  .disc-tag.mood:hover, .disc-tag.genre:hover { border-color: var(--text-dim); }
+  .disc-none { padding: 24px 0; text-align: center; font-size: 13px; color: var(--text-dim); }
+  @media (max-width: 480px) {
+    .disc-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; margin-right: -16px; padding-right: 16px; }
+    .disc-chips::-webkit-scrollbar { display: none; }
+    .disc-tags .disc-tag.sub { display: none; }   /* ~120px info column: mood + genre only */
+  }
+  .discovery-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: border-color 0.15s;
+  }
+  .discovery-card:hover { border-color: var(--text-dim); }
+  .disc-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; cursor: pointer;
+  }
+  .disc-artist-badge {
+    font-size: 15px; font-weight: 700; color: var(--accent);
+    white-space: nowrap; flex-shrink: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .disc-hinfo { flex: 1; min-width: 0; }
+  .disc-title { font-size: 15px; font-weight: 600; }
+  .disc-meta { font-size: 12px; color: var(--text-dim); }
+  /* p3.06: deep-dive badge + Go Deeper footer button */
+  .disc-deep-badge { color: var(--accent2); font-weight: 600; white-space: nowrap; }
+  .disc-deeper-row { margin-top: 10px; text-align: center; }
+  .disc-deeper-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--accent); cursor: pointer; padding: 5px 14px; font-size: 12px; }
+  .disc-deeper-btn.exploring { opacity: 0.6; }
+  .disc-expand { margin-left: auto; color: var(--text-dim); font-size: 14px; transition: transform 0.2s; }
+
+  .disc-body { padding: 0 16px 14px; display: none; }
+  .discovery-card.open .disc-body { display: block; }
+  .discovery-card.open .disc-expand { transform: rotate(90deg); }
+
+  .disc-source-track {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; margin-bottom: 10px;
+    background: rgba(30,215,96,0.08); border-radius: 8px; border: 1px solid rgba(30,215,96,0.15);
+  }
+  .disc-source-icon { font-size: 14px; flex-shrink: 0; }
+  .disc-source-info { flex: 1; min-width: 0; }
+  .disc-source-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); display: block; }
+  .disc-source-title { font-size: 13px; font-weight: 500; color: var(--text); }
+
+  .disc-narrative { font-size: 13px; color: var(--text-dim); line-height: 1.55; margin-bottom: 12px; }
+  .disc-narrative strong { color: var(--text); font-weight: 600; }
+  .disc-narrative em { font-style: italic; }
+
+  .suggestion-section-label {
+    font-size: 11px; font-weight: 700; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 8px 0 4px; border-top: 1px solid var(--border); margin-top: 4px;
+  }
+  .suggestion-section-label:first-of-type { margin-top: 0; border-top: none; }
+  .disc-overflow-toggle {
+    text-align: center; padding: 8px; color: var(--text-dim); cursor: pointer;
+    font-size: 16px; letter-spacing: 4px; user-select: none;
+    border-top: 1px solid var(--border); margin-top: 8px;
+  }
+  .disc-overflow-toggle:hover { color: var(--text); }
+  .disc-overflow-body { display: none; }
+  .disc-overflow-body.show { display: block; }
+
+  .suggestion-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 0; border-top: 1px solid rgba(35,41,64,0.5);
+  }
+  .suggestion-info { flex: 1; min-width: 0; }
+  .suggestion-title { font-size: 13px; font-weight: 500; }
+  .suggestion-detail { font-size: 11px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
+
+  .sugg-actions { display: flex; gap: 2px; flex-shrink: 0; margin-left: auto; }
+  .sugg-btn {
+    font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 10px;
+    cursor: pointer; border: none; transition: opacity 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sugg-btn:active { opacity: 0.7; }
+  .sugg-btn-play { background: #2563eb; color: #fff; }
+  .sugg-btn-queue { background: #374151; color: #93c5fd; border: 1px solid #4b5563; }
+  .sugg-btn-expand { background: var(--surface); color: var(--text-dim); border: 1px solid var(--border); font-size: 9px; }
+  .sugg-btn-explore { background: var(--surface); color: var(--accent); border: 1px solid var(--border); font-size: 11px; } /* p3.09 */
+  .sugg-btn-expand.open { color: var(--accent2); border-color: var(--accent2); }
+  .sugg-with-tracks { border-bottom: 1px solid rgba(35,41,64,0.3); }
+  .album-tracks-panel { display: none; padding: 0 0 4px 16px; }
+  .album-tracks-panel.show { display: block; }
+  .album-track-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 3px 0; font-size: 12px;
+  }
+  .at-num { width: 20px; text-align: right; font-size: 11px; color: var(--text-dim); opacity: 0.6; flex-shrink: 0; }
+  .at-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); }
+  /* p2.47: Phase 4 — Liked Songs ♥ badge (main = red, teenbloods = blue) */
+  .liked-heart { color: #e25563; font-size: 11px; vertical-align: 1px; }
+  .liked-heart.tb { color: #7aa2f7; }
+  /* p2.58: interactive ♥ button — 4 states: empty ♡ / liked ♥ / pending (pulse) / local (amber) */
+  .like-btn { background:none; border:1px solid var(--border); border-radius:6px; color:var(--text-dim); cursor:pointer; padding:2px 6px; font-size:11px; line-height:1.4; }
+  .like-btn.liked { color:#e25563; border-color:rgba(226,85,99,0.4); }
+  .like-btn.pending { color:#e25563; animation: likePulse 1.1s ease-in-out infinite; }
+  .like-btn.localliked { color:#e2a955; border-color:rgba(226,169,85,0.4); }
+  @keyframes likePulse { 0%,100% { opacity:0.35; } 50% { opacity:1; } }
+  /* p2.58: canonical album line — "originally on X (1975)" */
+  .canon-album { font-size:10.5px; color:var(--text-dim); opacity:0.8; margin-top:1px; font-style:italic; }
+  .album-tracks-loading { padding: 8px 0; font-size: 12px; color: var(--text-dim); }
+
+  /* Empty/loading states */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--accent2); border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    left: 50%; transform: translateX(-50%);
+    background: rgba(26,58,26,0.95); border: 1px solid var(--accent);
+    color: var(--accent); border-radius: 10px; padding: 10px 20px;
+    font-size: 14px; font-weight: 600; z-index: 100;
+    transition: opacity 0.4s; white-space: nowrap; pointer-events: none;
+  }
+  .toast.error { background: rgba(58,26,26,0.95); border-color: #f87171; color: #f87171; }
+  .toast.action { pointer-events: auto; z-index: 300; } /* p3.52: tappable escape hatch; above the queue sheet (250) so its slide-out can't cover the link */
+  .toast.action a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  /* p3.58: long action toasts (a found track, "Open Spotify") wrap inside the screen instead of
+     running off both edges (.toast is nowrap), and their link is a thumb-sized button on its own line. */
+  .toast.wrap { white-space: normal; width: max-content; max-width: min(calc(100vw - 24px), 560px); text-align: center; line-height: 1.4; }
+  .toast.action a.t-btn { display: inline-block; margin-top: 7px; padding: 6px 16px; border: 1px solid currentColor; border-radius: 8px; text-decoration: none; }
+  .toast.action.error { background: rgba(58,26,26,0.95); border-color: #f87171; color: #f87171; }
+
+  /* Sonos hint card */
+  .sonos-hint {
+    margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+    background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2);
+  }
+  .sonos-hint a { color: var(--accent2); text-decoration: none; }
+  .sonos-hint a:hover { text-decoration: underline; }
+
+  /* ========== PLAYLISTS TAB ========== */
+  .playlist-controls {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .playlist-search {
+    flex: 1; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 13px; outline: none; min-width: 0;
+  }
+  .playlist-search:focus { border-color: var(--accent); }
+  .playlist-search::placeholder { color: var(--text-dim); }
+  .sort-select {
+    padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 12px; cursor: pointer; outline: none;
+  }
+  .playlist-stat { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+  .playlist-list {
+    padding: 12px 16px; display: flex; flex-direction: column;
+    gap: 8px; overflow-y: auto; flex: 1;
+  }
+  /* p3.11: Shortcuts tab cards — design_shortcuts_v1.md */
+  .shortcut-card {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 14px; margin-bottom: 8px;
+    cursor: pointer; user-select: none; transition: border-color 0.15s;
+  }
+  .shortcut-card:hover { border-color: var(--text-dim); }
+  .shortcut-card:active { transform: scale(0.985); }
+  .shortcut-card.sc-running { border-color: rgba(74, 222, 128, 0.4); opacity: 0.75; pointer-events: none; }
+  /* p3.29: house-aware layout — divider + dimmed out-of-scope tiles (still tappable) */
+  .sc-divider { text-align: center; font-size: 11px; opacity: 0.5; letter-spacing: 0.06em; margin: 16px 0 10px; user-select: none; }
+  .sc-elsewhere .shortcut-card { opacity: 0.5; }
+  .sc-elsewhere .shortcut-card:hover { opacity: 0.75; }
+  .sc-elsewhere .shortcut-card.sc-running { opacity: 0.75; }
+  /* p3.46: "On selected speakers" — pinned section of target:"selection" tiles. The header
+     carries the LIVE selection summary (re-rendered on every chip change) so it says where
+     the tap will land before the tap. Disabled look (no selection) stays tappable: the tap
+     gets an honest toast, same pattern as the roaming guard. */
+  .sc-sel-head { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--text-dim); margin: 2px 2px 8px; user-select: none; }
+  .sc-sel-head .sc-sel-sum { color: var(--text); font-weight: 600; }
+  .sc-sel-head .sc-sel-sum.none { color: var(--text-dim); font-weight: 400; font-style: italic; }
+  .sc-sel-section .shortcut-card.sc-disabled { opacity: 0.45; }
+  .sc-icon { font-size: 22px; flex-shrink: 0; }
+  .sc-body { flex: 1; min-width: 0; }
+  .sc-label { font-size: 14px; font-weight: 600; }
+  .sc-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .sc-house { font-size: 11px; color: var(--text-dim); white-space: nowrap; flex-shrink: 0; }
+
+  .playlist-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: border-color 0.15s; flex-shrink: 0;
+  }
+  .playlist-card:hover { border-color: var(--text-dim); }
+  .playlist-card.open { border-color: rgba(74, 222, 128, 0.3); }
+  /* p3.46: header is a 2-row grid so line 3 (.pc-desc, a direct child) can sit under the
+     info column on desktop but span the FULL card width on phones — at ≤480px the info
+     column is only ~120–130px and four chips alone ate both clamped lines (sentence never
+     showed). Art/actions/expand span both rows on desktop (centred against all 3 lines,
+     same look as the old flex); row 2 collapses to 0 when there is no desc. Art column is
+     auto (blocked cards use 26px art). */
+  .pc-header {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "art info actions expand" "art desc actions expand";
+    column-gap: 12px; row-gap: 0; align-items: center; align-content: center;
+    padding: 12px 14px; cursor: pointer; user-select: none; min-height: 72px;
+  }
+  .pc-art, .pc-art-placeholder { grid-area: art; }
+  .pc-actions { grid-area: actions; }
+  .pc-expand { grid-area: expand; }
+  .playlist-card.ghost .pc-header { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "art info actions" "art desc actions"; }
+  @media (max-width: 480px) {
+    .pc-header { grid-template-areas: "art info actions expand" "desc desc desc desc"; }
+    .playlist-card.ghost .pc-header { grid-template-areas: "art info actions" "desc desc desc"; }
+    .pc-desc { margin-top: 7px; }
+  }
+  .pc-art {
+    width: 48px; height: 48px; border-radius: 6px; object-fit: cover;
+    flex-shrink: 0; background: var(--surface);
+  }
+  .pc-art-placeholder {
+    width: 48px; height: 48px; border-radius: 6px; background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim); font-size: 20px; flex-shrink: 0;
+  }
+  .pc-info { grid-area: info; min-width: 0; }
+  .pc-name {
+    font-size: 14px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pc-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  /* p3.46: card line 3 — "what is this, at a glance": quiet ledger chips (genre · lang ·
+     mood · era) + one sentence (our one-liner / Spotify description / generated artists
+     summary), clamped to 2 lines so card heights stay even (A4). Informational → no color. */
+  .pc-desc {
+    grid-area: desc; min-width: 0;
+    font-size: 11.5px; line-height: 1.35; color: var(--text-dim); opacity: 0.85; margin-top: 3px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .pc-chip {
+    display: inline-block; font-size: 10px; line-height: 14px; padding: 0 5px; margin-right: 4px;
+    border: 1px solid var(--border); border-radius: 7px; color: var(--text-dim); white-space: nowrap;
+    vertical-align: 1px; letter-spacing: 0.01em;
+  }
+  .playlist-card.blocked .pc-desc { display: none; }
+  .pc-owner-badge {
+    display: inline-block; font-size: 10px; padding: 1px 6px;
+    border-radius: 8px; background: rgba(96,165,250,0.1);
+    color: var(--accent2); border: 1px solid rgba(96,165,250,0.2); margin-left: 4px;
+  }
+  .pc-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .pc-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--accent); font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pc-btn:hover { background: var(--surface2); border-color: var(--accent); }
+  .pc-btn:active { transform: scale(0.92); }
+  .pc-btn.queue { color: var(--accent2); }
+  .pc-btn.queue:hover { border-color: var(--accent2); }
+  .pc-expand {
+    color: var(--text-dim); font-size: 14px; transition: transform 0.2s;
+    flex-shrink: 0; margin-left: 4px;
+  }
+  .playlist-card.open .pc-expand { transform: rotate(90deg); color: var(--accent); }
+  .pc-body { display: none; border-top: 1px solid var(--border); }
+  .playlist-card.open .pc-body { display: block; }
+  .track-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px; font-size: 13px;
+    border-bottom: 1px solid rgba(35,41,64,0.5); transition: background 0.1s;
+  }
+  .track-row:hover { background: rgba(255,255,255,0.02); }
+  .track-row:last-child { border-bottom: none; }
+  .tr-num { width: 24px; text-align: right; font-size: 11px; color: var(--text-dim); opacity: 0.6; flex-shrink: 0; }
+  .tr-art { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
+  .tr-info { flex: 1; min-width: 0; }
+  .tr-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-detail { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-duration { font-size: 11px; color: var(--text-dim); flex-shrink: 0; }
+  .tr-actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .tr-btn {
+    width: 26px; height: 26px; border-radius: 7px; border: none;
+    background: transparent; color: var(--accent); font-size: 11px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s; -webkit-tap-highlight-color: transparent;
+  }
+  .tr-btn:hover { background: var(--surface2); }
+  .tr-btn.queue { color: var(--accent2); }
+  .track-loading { padding: 16px; text-align: center; font-size: 12px; color: var(--text-dim); }
+  img.pc-art { width: 48px !important; height: 48px !important; min-width: 48px; min-height: 48px; display: inline-block !important; max-width: none !important; }
+  img.tr-art { width: 32px !important; height: 32px !important; min-width: 32px; min-height: 32px; display: inline-block !important; max-width: none !important; }
+/* p2.44: hard-refresh pending spinner */
+@keyframes hrspin { to { transform: rotate(360deg); } }
+.hr-spin { display:inline-block; animation: hrspin 1s linear infinite; }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     p2.70 SESSIONS TAB — Session History v2 (variant G pass 2.7b port).
+     Every class is namespaced sh- (unprefixed harness names collide with page
+     CSS: cluster/muted/on/open/show/toast). Source: mockups/session-history-v2.
+     ══════════════════════════════════════════════════════════════════════════ */
+  #tab-sessions { --sh-panel: var(--surface); --sh-panel2: var(--surface2); --sh-dim2: #626b80;
+    --sh-chip: #1c2338; --sh-gold: #f0b940; --sh-ink: #06201d; }
+  .sh-toolbar { display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-bottom: 1px solid var(--border); }
+  .sh-updated { font-size: 11px; color: var(--text-dim); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* p2.81 D8: staleness chip — quiet when synced, amber when behind/silent */
+  .sh-syncchip { font-size: 11px; color: var(--text-dim); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 1px 8px; white-space: nowrap; flex-shrink: 0; }
+  .sh-syncchip.sh-amber { color: #e8b34a; border-color: rgba(232,179,74,0.45); }
+  /* p2.81 D4: the only visual tell on a live session — a soft pulsing dot on its card */
+  .sh-livecell { position: relative; }
+  .sh-livecell::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #4ac97e; animation: shLivePulse 2.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes shLivePulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  /* p2.81 D9: honest orphan mark — the listen happened; the durable record may be lost */
+  .sh-orph { color: #e8b34a; font-size: 10px; margin-left: 3px; }
+  .sh-zoomseg { display: inline-flex; margin-left: auto; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; flex-shrink: 0; }
+  .sh-zoomseg button { background: var(--sh-chip); color: var(--text); border: none; padding: 5px 13px; font-size: 12.5px; cursor: pointer; }
+  .sh-zoomseg button.sh-on { background: var(--accent); color: var(--sh-ink); font-weight: 700; }
+  #sh-main { max-width: 620px; margin: 0 auto; padding: 6px 10px 40px; font-size: 14px; line-height: 1.4; }
+  #sh-main.sh-zdays { max-width: 1720px; }
+  .sh-status { text-align: center; padding: 24px 10px; color: var(--text-dim); font-size: 13px; }
+  .sh-error { max-width: 920px; margin: 12px auto; padding: 12px; border: 1px solid #a53c47; border-radius: 8px; background: #401d22; color: #ffd8dc; white-space: pre-wrap; font-size: 12px; }
+  .sh-loadrow { text-align: center; margin: 18px auto 8px; padding: 9px 14px; max-width: 420px; border: 1px dashed var(--border); border-radius: 10px; color: var(--text-dim); font-size: 12.5px; cursor: pointer; }
+  .sh-loadrow:hover { background: var(--sh-panel); }
+  .sh-loadrow.sh-busy { cursor: default; opacity: .7; }
+  .sh-dayhdr { margin: 20px 2px 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sh-dim2); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .sh-daygrp:first-child .sh-dayhdr { margin-top: 10px; }
+  .sh-daygrp { scroll-margin-top: 12px; }
+  /* art / placeholder */
+  .sh-art, .sh-art-ph { border-radius: 6px; object-fit: cover; display: block; flex: 0 0 auto; }
+  .sh-art-ph { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; letter-spacing: .02em; }
+  /* badges */
+  .sh-b-expl { color: var(--sh-gold); font-size: 12px; cursor: help; margin-left: 4px; }
+  .sh-b-acct { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: #3d3154; color: #d7c2ff; font-size: 10px; font-weight: 700; vertical-align: middle; }
+  .sh-b-locus { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: var(--sh-chip); border: 1px solid var(--border); color: var(--text-dim); font-size: 10px; font-weight: 600; vertical-align: middle; white-space: nowrap; }
+  .sh-b-locus.sh-dim { border: none; background: none; padding: 0 2px; opacity: .85; margin-left: 4px; font-size: 11px; }
+  .sh-qloci { flex: 0 0 auto; }
+  /* pill buttons */
+  .sh-pill { background: var(--sh-chip); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 3px 8px; font-size: 12px; cursor: pointer; line-height: 1.2; }
+  .sh-pill:active { background: var(--accent); color: var(--sh-ink); }
+  .sh-pill.sh-off { opacity: .35; cursor: not-allowed; }
+  .sh-pill-lbl { white-space: nowrap; font-weight: 600; } /* p2.75: labeled play-full-playlist pill */
+  .sh-muted { color: var(--text-dim); font-weight: 400; }
+  /* Tier 1: ultra-compact fixed-height rows */
+  .sh-t1 { display: flex; align-items: center; gap: 6px; height: 24px; padding: 3px 0; margin: 0; overflow: hidden; font-size: 12.5px; line-height: 1.35; border-radius: 4px; cursor: pointer; }
+  .sh-t1:hover { background: var(--sh-panel); }
+  .sh-t1 .sh-time { flex: 0 0 auto; width: 52px; font-size: 12.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .sh-t1 .sh-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+  .sh-t1 .sh-txt b { font-weight: 700; }
+  .sh-thumb18g { width: 18px; height: 18px; border-radius: 3px; flex: 0 0 auto; object-fit: cover; }
+  .sh-thumb18ph { width: 18px; height: 18px; border-radius: 3px; flex: 0 0 auto; background: var(--sh-chip); }
+  /* Tier 3: rich card */
+  .sh-t3 { padding: 12px; margin: 8px 0; border-radius: 14px; cursor: pointer; background: var(--sh-panel); border: 1px solid var(--border); }
+  .sh-t3:hover { background: var(--sh-panel2); }
+  .sh-t3 .sh-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .sh-t3 .sh-body { display: flex; gap: 12px; align-items: flex-start; }
+  .sh-t3 .sh-title { font-size: 15.5px; }
+  .sh-t3 .sh-title b { font-weight: 700; }
+  .sh-t3 .sh-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; }
+  .sh-t3 .sh-textblock { flex: 1; min-width: 0; }
+  /* radio / station card */
+  .sh-station { padding: 12px; margin: 8px 0; border-radius: 14px; cursor: pointer; background: linear-gradient(135deg,#141f2b,#131829); border: 1px solid #2f4c52; }
+  .sh-station:hover { background: linear-gradient(135deg,#182635,#1a2035); }
+  .sh-station .sh-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+  .sh-station .sh-name { font-size: 16px; font-weight: 700; margin-top: 4px; }
+  .sh-station .sh-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; }
+  .sh-station .sh-chev { margin-top: 6px; color: var(--sh-dim2); font-size: 13px; }
+  /* expansion container */
+  .sh-entities { display: none; padding: 8px 2px 2px 4px; border-top: 1px dashed var(--border); margin-top: 8px; }
+  .sh-entities.sh-open { display: block; }
+  .sh-trackrows { display: none; padding: 4px 0 2px 8px; }
+  .sh-trackrows.sh-open { display: block; }
+  .sh-trk { display: flex; gap: 8px; align-items: center; padding: 4px 2px; font-size: 12.5px; color: var(--text-dim); border-bottom: 1px solid #161c2e; }
+  .sh-trk:last-child { border-bottom: none; }
+  .sh-trk .sh-tm { flex: 0 0 52px; font-variant-numeric: tabular-nums; }
+  .sh-trk .sh-tt { flex: 1; min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-trk .sh-ta { flex: 0 0 auto; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-trk .sh-btns { display: flex; gap: 4px; flex: 0 0 auto; align-items: center; }
+  .sh-trk .sh-pill { padding: 2px 6px; font-size: 11px; }
+  .sh-trk.sh-g-ind { padding-left: 14px; }
+  .sh-trk .sh-alb-inline { color: var(--sh-dim2); font-size: 11.5px; margin-left: 7px; }
+  /* album-run headers (flat G expansion) */
+  .sh-albhdr { display: flex; align-items: center; gap: 10px; padding: 7px 2px 6px; margin-top: 8px; border-bottom: 1px solid var(--border); }
+  .sh-albhdr:first-child { margin-top: 2px; }
+  .sh-albhdr .sh-thumb40g { width: 40px; height: 40px; border-radius: 6px; font-size: 12px; }
+  .sh-albhdr .sh-ah-meta { flex: 1; min-width: 0; }
+  .sh-albhdr .sh-ah-nm { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-albhdr .sh-ah-ar { font-size: 11.5px; color: var(--text-dim); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-albhdr .sh-btns { display: flex; gap: 4px; flex: 0 0 auto; align-items: center; }
+  .sh-albhdr .sh-pill { padding: 2px 6px; font-size: 11px; }
+  .sh-albhdr.sh-coll { cursor: pointer; }
+  .sh-albhdr .sh-ah-chev { color: var(--sh-dim2); font-size: 12px; padding: 2px 3px; align-self: center; }
+  .sh-runtracks.sh-gcol { display: none; }
+  /* big-art card lead */
+  .sh-gsolo { width: 72px; height: 72px; border-radius: 8px; font-size: 20px; }
+  .sh-gfan { display: flex; align-items: center; flex: 0 0 auto; }
+  .sh-gfan .sh-art { width: 66px; height: 66px; border-radius: 8px; border: 2px solid var(--sh-panel); margin-left: -44px; box-shadow: -5px 2px 10px rgba(0,0,0,.45); }
+  .sh-gfan .sh-art:first-child { margin-left: 0; box-shadow: none; }
+  .sh-gfan .sh-gplus { margin-left: -12px; z-index: 5; background: var(--sh-chip); border: 1px solid var(--border); color: var(--text-dim); font-size: 11px; font-weight: 700; border-radius: 10px; padding: 2px 7px; }
+  .sh-explnk { display: block; color: var(--accent); font-size: 12.5px; text-decoration: none; padding: 6px 2px; border-bottom: 1px solid #161c2e; }
+  .sh-explnk:hover { text-decoration: underline; }
+  .sh-seamdiv { text-align: center; font-size: 11px; color: var(--text-dim); opacity: .5; padding: 3px 0; border: none; }
+  .sh-ctxnote { font-size: 12px; color: var(--text-dim); padding: 4px 2px 6px; }
+  /* p2.76: playlist-name link in session headers — navigates to Playlists tab */
+  .sh-ctx-link { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; }
+  .sh-ctx-link:hover { text-decoration-style: solid; }
+  /* quick-plays ledger */
+  .sh-t1 .sh-qmark { flex: 0 0 auto; width: 14px; text-align: center; color: var(--sh-dim2); }
+  .sh-t1.sh-qled .sh-txt b { font-weight: 600; }
+  .sh-qledrow .sh-ta { flex: 0 0 auto; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-dim); }
+  .sh-qledrow .sh-btns { display: flex; gap: 3px; flex: 0 0 auto; align-items: center; }
+  .sh-qledrow .sh-pill { padding: 1px 5px; font-size: 10.5px; }
+  /* dense wide-screen day grid (≥900px) */
+  #sh-main .sh-daygrid .sh-cell { min-width: 0; }
+  @media (min-width: 900px) {
+    #sh-main.sh-vG { max-width: 1720px; }
+    #sh-main.sh-vG .sh-daygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 14px; align-items: start; }
+    #sh-main.sh-vG .sh-daygrid .sh-cell.sh-qcell { grid-column: 1 / -1; }
+    /* one expansion behavior ≥900px — the full-width panel; inline blocks stay hidden so the grid never reflows */
+    #sh-main.sh-vG .sh-daygrid .sh-cell > .sh-entities { display: none; }
+    .sh-cell.sh-sel > .sh-t3, .sh-cell.sh-sel > .sh-station { border-color: var(--accent); }
+    .sh-cell.sh-sel > .sh-t1 { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  }
+  /* full-width inline expansion panels (per-card, multi-expand) */
+  .sh-gxp { grid-column: 1 / -1; position: relative; background: var(--sh-panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px 12px; margin: 10px 0 6px; container-type: inline-size; }
+  .sh-gxp-caret { position: absolute; top: -9px; left: 40px; width: 16px; height: 16px; transform: rotate(45deg); background: var(--sh-panel); border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+  .sh-gxp-x { position: absolute; top: 8px; right: 10px; background: none; border: none; color: var(--text-dim); font-size: 15px; line-height: 1; cursor: pointer; padding: 4px 6px; z-index: 1; }
+  .sh-gxp-x:hover { color: var(--text); }
+  .sh-gxp-railhdr { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 10px; padding-right: 26px; }
+  .sh-gxp-railhdr .sh-gxp-text { min-width: 0; }
+  .sh-gxp-top { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+  .sh-gxp-rail .sh-title { font-size: 16px; }
+  .sh-gxp-rail .sh-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; }
+  .sh-gxp-pl { font-size: 12.5px; color: var(--text-dim); margin-top: 4px; }
+  .sh-gxp-tracks { min-width: 0; }
+  @container (min-width: 1000px) {
+    .sh-gxp-body { display: flex; gap: 28px; align-items: flex-start; }
+    .sh-gxp-rail { flex: 0 0 280px; position: sticky; top: 12px; }
+    .sh-gxp-railhdr { display: block; margin-bottom: 0; padding-right: 0; }
+    .sh-gxp-railhdr .sh-gxp-art { margin-bottom: 12px; }
+    .sh-gxp-railhdr .sh-gxp-text { display: flex; flex-direction: column; }
+    .sh-gxp-railhdr .sh-gxp-text .sh-title { order: 0; }
+    .sh-gxp-railhdr .sh-gxp-text .sh-sub { order: 1; }
+    .sh-gxp-railhdr .sh-gxp-text .sh-gxp-top { order: 2; margin: 6px 0 0; }
+    .sh-gxp-railhdr .sh-gxp-text .sh-gxp-pl { order: 3; }
+    .sh-gxp-tracks { flex: 1 1 auto; max-width: 760px; }
+  }
+  /* Days ledger */
+  .sh-daysledger { max-width: 920px; margin: 6px auto 0; }
+  .sh-weekhdr { margin: 24px 2px 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sh-dim2); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .sh-weekhdr b { color: var(--text-dim); font-weight: 600; }
+  .sh-dayrow { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 8px; border-radius: 8px; cursor: pointer; }
+  .sh-dayrow:hover { background: var(--sh-panel); }
+  .sh-dayrow .sh-dr-date { flex: 0 0 96px; font-size: 12.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sh-dayrow .sh-dr-arts { flex: 0 0 105px; display: flex; gap: 3px; }
+  .sh-dayrow .sh-dr-arts .sh-art { width: 24px; height: 24px; border-radius: 5px; }
+  .sh-dayrow .sh-dr-head { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+  .sh-dayrow .sh-dr-stats { flex: 0 0 auto; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sh-dayrow .sh-dr-chev { flex: 0 0 auto; color: var(--sh-dim2); font-size: 13px; }
+  @media (max-width: 700px) { .sh-dayrow .sh-dr-arts { display: none; } }
+  /* multi-anchor day rows (pass 2.7) */
+  .sh-dayrow.sh-dr-cont { height: 38px; margin-top: -2px; }
+  .sh-dayrow .sh-dr-ditto { color: var(--sh-dim2); padding-left: 4px; }
+  .sh-dayrow .sh-dr-date.sh-dr-datelink:hover { color: var(--text); text-decoration: underline; }
+  /* pass 2.7b: names beat numbers on narrow widths */
+  @media (max-width: 760px) {
+    .sh-dayrow .sh-dr-stats .sh-st-trk, .sh-dayrow .sh-dr-head .sh-mut-len { display: none; }
+  }
+  @media (max-width: 560px) {
+    .sh-dayrow .sh-dr-stats .sh-st-sess { display: none; }
+    .sh-dayrow .sh-dr-date { flex-basis: 72px; }
+    .sh-dayrow { gap: 8px; }
+  }
+  @media (max-width: 520px) { .sh-trk .sh-ta { display: none; } }
+  @media (max-width: 420px) { .sh-t1 .sh-time { width: 50px; } }
+/* ===== p2.92: queue expando (design_queue_management_v2 Phase 2) ===== */
+.queue-line {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px; padding: 7px 10px;
+  background: var(--card, rgba(255,255,255,0.04)); border: 1px solid var(--border, rgba(255,255,255,0.09)); border-radius: 8px;
+  font-size: 12px; color: var(--text-dim, #8a8fa3); cursor: pointer; user-select: none;
+}
+.queue-line .q-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queue-line .q-text b { color: var(--text, #e8eaf0); font-weight: 600; }
+.queue-line .q-chev { flex-shrink: 0; font-size: 14px; transition: transform 0.2s; color: var(--text-dim, #8a8fa3); }
+.queue-line .q-chev.open { transform: rotate(90deg); }
+/* p3.35: Elsewhere drawer (design_global_now_v1.md Rev 4.2) — one collapsed line for
+   every playing group that ISN'T yours (other houses + other groups in your house).
+   Same visual shell as .queue-line so the two drawers read as siblings. The wrap
+   carries the panel backdrop so the drawer looks attached to the house panel above. */
+.elw-wrap { background: var(--surface2); padding: 0 16px 12px; border-top: none; }
+.elw-wrap[hidden] { display: none; }
+.elw { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  background: var(--card, rgba(255,255,255,0.04)); border: 1px solid var(--border, rgba(255,255,255,0.09));
+  border-radius: 8px; font-size: 12px; color: var(--text-dim, #8a8fa3); cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent; }
+.elw .elw-label { flex-shrink: 0; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.elw .elw-sum { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elw .elw-sum b { color: var(--text, #e8eaf0); font-weight: 600; }
+.elw-play { color: var(--accent2, #6ee7b7); }
+.elw-warn { color: #fbbf24; }
+.elw-moon { color: #93a7d1; }
+.elw .elw-chev { flex-shrink: 0; font-size: 14px; transition: transform 0.2s; color: var(--text-dim, #8a8fa3); }
+.elw .elw-chev.open { transform: rotate(90deg); }
+.elw-exp { display: none; }
+.elw-exp.open { display: block; }
+.elw-row { display: flex; align-items: center; gap: 9px; padding: 7px 10px; margin-top: 5px;
+  background: var(--card, rgba(255,255,255,0.04)); border: 1px solid var(--border, rgba(255,255,255,0.09));
+  border-radius: 8px; font-size: 12px; color: var(--text-dim, #8a8fa3); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.elw-row:active { transform: scale(.99); }
+.elw-row .er-icon { flex-shrink: 0; width: 16px; text-align: center; }
+.elw-row .er-main { flex: 1; min-width: 0; }
+.elw-row .er-where { font-weight: 600; color: var(--text, #e8eaf0); }
+.elw-row .er-where .er-house { color: var(--accent2, #6ee7b7); }
+.elw-row .er-track { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elw-row .er-track b { color: var(--text, #e8eaf0); font-weight: 600; }
+.elw-row .er-go { flex-shrink: 0; color: var(--text-dim, #8a8fa3); }
+.elw-row.er-warn { cursor: default; }
+.elw-row.er-warn .er-icon, .elw-row.er-warn .er-where { color: #fbbf24; }
+.elw-row.er-warn .er-track { font-style: italic; }
+.elw-row.er-moon { cursor: default; }
+.elw-row.er-moon .er-icon, .elw-row.er-moon .er-where { color: #93a7d1; }
+.elw-row.er-moon .er-track { font-style: italic; }
+/* p3.41: "stale" is informative, not a problem — dim outline pill, no ⚠️/amber (Andrew 2026-09-09). */
+.q-stale-badge {
+  font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 8px;
+  background: transparent; color: var(--text-dim, #8a8fa3); border: 1px solid var(--border, rgba(255,255,255,0.14)); flex-shrink: 0; opacity: 0.8;
+}
+/* p3.41: header machine/version chips — color = actionable only. Dim by default; red bold only on
+   version mismatch vs versions.json; dim 💤 suffix after ≥12h silence (same "alive" threshold as tabs). */
+.hdr-machine { white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--text-dim, #8a8fa3); }
+.hdr-machine .hm-ver { font-weight: 400; opacity: 0.8; }
+.hdr-machine.hm-mismatch, .hdr-machine.hm-mismatch .hm-ver { color: #f87171; font-weight: 700; opacity: 1; }
+.hdr-machine .hm-zz { font-weight: 400; opacity: 0.6; margin-left: 2px; }
+.hdr-page { white-space: nowrap; font-size: 10px; opacity: 0.45; font-weight: 400; }
+.hdr-page.hm-mismatch { color: #f87171; font-weight: 700; opacity: 1; cursor: pointer; }
+.q-inline-expand { display: none; margin-top: 5px; padding: 9px 12px;
+  background: var(--card, rgba(255,255,255,0.04)); border: 1px solid var(--border, rgba(255,255,255,0.09)); border-radius: 8px; }
+.q-inline-expand.open { display: block; }
+/* p3.04: speaker hub lives INSIDE the expando — Speakers section above Up next.
+   Chips render into a persistent child (q-rooms-wrap); queue rows into a sibling
+   (q-rows-wrap) so the two renderers never fight over innerHTML. */
+.qexp-sec-label { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; color: var(--text-dim, #8a8fa3); text-transform: uppercase; margin-bottom: 2px; }
+.q-rooms-wrap .room-selector-row { margin: 4px 0 2px; }
+.q-rows-wrap:not(:empty) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border, rgba(255,255,255,0.09)); }
+.q-upnext-label { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; color: var(--text-dim, #8a8fa3); text-transform: uppercase; margin-bottom: 4px; }
+.q-track { display: flex; gap: 8px; font-size: 12px; padding: 3px 0; align-items: baseline; }
+.q-track .q-pos { color: var(--text-dim, #8a8fa3); font-size: 10px; width: 14px; text-align: right; flex-shrink: 0; }
+.q-track .q-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text, #e8eaf0); }
+/* p3.10: dim artist on up-next rows + sources-chain typography */
+.q-track .q-a { color: var(--text-dim); font-size: 11px; }
+.q-src-type { color: var(--text-dim); font-size: 0.85em; }
+.q-src-sep { opacity: 0.55; }
+.q-more { font-size: 11px; color: var(--text-dim, #8a8fa3); padding: 3px 0 0 22px; }
+.q-maint { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border, rgba(255,255,255,0.09)); display: flex; gap: 18px; font-size: 12px; }
+.q-maint span { color: #f87171; font-weight: 600; cursor: pointer; }
+.q-maint span.disabled { opacity: 0.35; pointer-events: none; }
+.q-freshness { font-size: 10px; color: var(--text-dim, #8a8fa3); margin-top: 6px; font-style: italic; }
+/* ===== p2.94: ＋ queue sheet (design_queue_management_v2 Phase 3, mockup v3.1) ===== */
+.sheet-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 240; }
+.sheet-scrim.open { opacity: 1; pointer-events: auto; }
+/* ===== p3.60: the speaker picker (＋ menu strip + Speakers drawer) — design_grouping_ux_v2.md ===== */
+.sp { margin: 2px 12px 6px; padding: 9px 10px 8px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.03); }
+.sp.changed { border-color: rgba(74,222,128,0.55); }
+.sp-aim { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--text); }
+.sp-lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-dim); flex: none; }
+.sp-where { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sp-st { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; flex: none; }
+.sp-sec { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin: 8px 0 4px; display: flex; align-items: center; gap: 8px; }
+.sp-tog { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--accent2); padding: 4px 6px; cursor: pointer; touch-action: manipulation; }
+/* pills WRAP (no sideways scroll): every usual group is visible without a swipe */
+.sp-pills { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.sp-pill { font-size: 12.5px; padding: 7px 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sp-pill.on { background: rgba(74,222,128,0.12); color: var(--accent); border-color: var(--accent); }
+.sp-pill.add { border-style: dashed; color: var(--accent2); }
+.sp-pill.add.on { color: var(--accent); border-style: solid; }
+.sp-k { color: var(--text-dim); font-size: 11px; margin-right: 4px; }
+.sp-pill.on .sp-k { color: var(--accent); }
+.sp-rooms { display: flex; flex-wrap: wrap; gap: 8px 7px; align-items: center; }
+.sp-cap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 3px 5px 3px 0; border: 1px dashed var(--border); border-radius: 18px; max-width: 100%; }
+.sp-cap-h { font-size: 11.5px; font-weight: 700; padding: 5px 6px 5px 10px; color: var(--text-dim); cursor: pointer; border-radius: 16px; white-space: nowrap;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sp-cap.all { border-style: solid; border-color: rgba(74,222,128,0.55); }
+.sp-cap.all .sp-cap-h { color: var(--accent); }
+.sp-cap .room-chip, .sp-cap .sp-chip { padding: 5px 9px; font-size: 11.5px; }
+.sp-chip { font-size: 12px; padding: 5px 11px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim);
+  cursor: pointer; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sp-chip.on { background: rgba(74,222,128,0.12); color: var(--accent); border-color: var(--accent); }
+.sp-chip.live::after { content: ' ⛓'; font-size: 9px; opacity: 0.8; }
+.sp-chip.playing::after { content: ' ▶'; font-size: 10px; }
+.sp-chip.more { border-style: dotted; }
+.sp-change { margin-top: 8px; font-size: 12.5px; line-height: 1.4; padding: 7px 9px; border-radius: 9px; color: var(--text);
+  background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.3); overflow-wrap: anywhere; }
+.sp-change.warn { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.4); }
+.sp-lnk { color: var(--accent2); text-decoration: underline; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.qs-verb .v-onto { font-size: 12.5px; color: var(--accent); font-weight: 400; }
+/* drawer: the Usual row and the change line take a full line of the chip row's flex-wrap flow */
+.sp-usual-row { flex: 0 0 100%; min-width: 0; display: flex; align-items: flex-start; gap: 8px; }
+.sp-usual-row .sp-lab { padding-top: 9px; }
+.sp-change.sp-drawer-change { flex: 0 0 100%; margin-top: 0; box-sizing: border-box; }
+.sp-change[hidden] { display: none; }
+.qsheet { position: fixed; left: 50%; transform: translate(-50%, 105%); bottom: 0; width: 100%; max-width: 560px;
+  background: var(--panel, #171a26); border: 1px solid var(--border, rgba(255,255,255,0.09)); border-bottom: none;
+  border-radius: 18px 18px 0 0; transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1); z-index: 250;
+  padding-bottom: env(safe-area-inset-bottom, 12px); max-height: 85dvh; overflow-y: auto; }
+.qsheet.open { transform: translate(-50%, 0); }
+/* v3.1: no grabber — the sheet is not a drawer; explicit ✕ close */
+.qs-close { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border, rgba(255,255,255,0.09)); color: var(--text-dim, #8a8fa3);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; z-index: 2; }
+.qs-item { display: flex; gap: 10px; align-items: center; padding: 14px 52px 10px 16px; }
+.qs-item-art { width: 44px; height: 44px; border-radius: 6px; background: var(--card, rgba(255,255,255,0.06));
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; overflow: hidden; }
+.qs-item-art img { width: 100%; height: 100%; object-fit: cover; }
+.qs-item-title { font-size: 14px; font-weight: 700; color: var(--text, #e8eaf0); }
+.qs-item-sub { font-size: 12px; color: var(--text-dim, #8a8fa3); }
+/* p3.14: "On playlists" chips in the queue sheet */
+.qs-onpl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 2px 8px; }
+.qs-onpl-label { font-size: 11px; color: var(--text-dim, #8a8fa3); text-transform: uppercase; letter-spacing: .4px; margin-right: 2px; }
+.qs-onpl-chip { background: none; border: 1px solid var(--border, #2a2f45); border-radius: 12px; color: var(--accent, #7c9eff); cursor: pointer; padding: 3px 10px; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-onpl-chip:active { opacity: .7; }
+.qs-verb { display: flex; align-items: center; gap: 12px; padding: 13px 18px; font-size: 15px; cursor: pointer; color: var(--text, #e8eaf0); }
+.qs-verb:active { background: var(--card, rgba(255,255,255,0.06)); }
+.qs-verb .v-icon { width: 24px; text-align: center; font-size: 17px; flex-shrink: 0; }
+.qs-verb .v-label { flex: 1; font-weight: 600; min-width: 0; }
+.qs-verb .v-hint { font-size: 11px; color: var(--text-dim, #8a8fa3); font-weight: 400; }
+.qs-verb.disabled { opacity: 0.35; pointer-events: none; }
+.qs-verb .v-confirm-chip { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 8px;
+  background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.35); flex-shrink: 0; }
+.qs-verb.v-danger .v-label, .qs-verb.v-danger .v-icon { color: #f87171; }
+.qs-divider { height: 1px; background: var(--border, rgba(255,255,255,0.09)); margin: 4px 16px; }
+.qs-qcontext { margin: 8px 12px 10px; padding: 10px 12px; background: var(--card, rgba(255,255,255,0.04));
+  border: 1px solid var(--border, rgba(255,255,255,0.09)); border-radius: 10px; }
+.qs-qcontext-head { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.qs-qcontext-head .q-label { color: var(--text, #e8eaf0); font-weight: 700; flex-shrink: 0; }
+.qs-qcontext-head .q-prov { color: var(--text-dim, #8a8fa3); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qs-grouprow { font-size: 11px; color: var(--text-dim, #8a8fa3); margin: 4px 0 2px; line-height: 1.5; } /* p3.02: full group membership under queue header */
+.qs-upnext { margin-top: 8px; border-top: 1px solid var(--border, rgba(255,255,255,0.09)); padding-top: 6px; }
+.qs-empty { font-size: 12px; color: var(--text-dim, #8a8fa3); font-style: italic; }
+.qs-choose { margin: 8px 16px; padding: 10px 12px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-radius: 10px; font-size: 13px; color: var(--text, #e8eaf0); }
+.qs-choose-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.qs-choose-btns button { padding: 7px 12px; border-radius: 12px; border: 1px solid var(--border, rgba(255,255,255,0.2));
+  background: var(--card, rgba(255,255,255,0.06)); color: var(--text, #e8eaf0); font-size: 12px; font-weight: 600; cursor: pointer; }
+  /* ── p3.03 items 1+2: Tracks & Playlists inherit the Sessions gutter (#sh-main 620px
+     pattern, widened to 720px — track/playlist rows carry more metadata: room lists,
+     owner badges). Centered column keeps per-row action buttons (▶/+/♥/💿/⋯ and ▶/+/›)
+     near the content on wide screens; ≤720px viewports are unaffected. Date headers and
+     the Music|Podcasts toggle row live inside the constrained containers so alignment holds. */
+  #tab-history .sub-tabs, #tab-history .history-toolbar, #tab-history .history-list,
+  #tab-playlists .playlist-controls, #tab-playlists .playlist-list {
+    max-width: 720px; margin-left: auto; margin-right: auto;
+  }
+
+  /* p3.03 item 3: ✨ New badge — never-played playlist created/edited ≤7 days ago,
+     shown under the Recently Listened sort only (floated to top by the comparator). */
+  .pc-new-badge {
+    display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px;
+    border-radius: 8px; background: rgba(240,185,64,0.12); color: #f0b940;
+    border: 1px solid rgba(240,185,64,0.3); margin-left: 4px; vertical-align: 1px;
+  }
+  /* p3.56 (design_playlist_recency_v1.md §3–4): "↑ 53 new" — tracks added to a playlist AFTER you last
+     played it (server field added_since_play). The one cue that says "worth reopening". Phones (≤480,
+     info column ~120px) get the short form "↑53". Track rows added since that play carry a tiny `new`. */
+  .pc-upd-badge {
+    display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px;
+    border-radius: 8px; background: rgba(74,222,128,0.12); color: #4ade80;
+    border: 1px solid rgba(74,222,128,0.3); margin-left: 4px; vertical-align: 1px; white-space: nowrap;
+  }
+  .pc-upd-badge .pc-upd-short { display: none; }
+  .pc-tail-short { display: none; }
+  @media (max-width: 480px) {
+    .pc-upd-badge .pc-upd-long { display: none; }
+    .pc-upd-badge .pc-upd-short { display: inline; }
+    .pc-tail-long { display: none; }      /* phones: the ↑53 badge already carries the count — keep meta to 2 lines */
+    .pc-tail-short { display: inline; }
+  }
+  .pc-reason { white-space: nowrap; }
+  /* p3.56: name row = ellipsizing text + non-shrinking badges, so "↑53" survives a long name on a 141px column */
+  .pc-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .pc-name .pc-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-name .pc-new-badge, .pc-name .pc-upd-badge { flex-shrink: 0; margin-left: 0; }
+  .tr-new { font-size: 9px; font-weight: 600; color: #4ade80; margin-left: 4px; vertical-align: 1px; letter-spacing: 0.03em; }
+/* p3.13: geo structure-chip hint (design_geo_ux_v1.md Rev 2, G5) */
+.geo-hint { margin: 6px 0 2px; padding: 7px 10px; background: rgba(80,160,255,.08); border: 1px solid rgba(80,160,255,.25); border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.geo-hint b { font-weight: 600; }
+.geo-hint button { margin: 0 2px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(80,160,255,.4); background: rgba(80,160,255,.15); color: inherit; font-size: 13px; cursor: pointer; }
+/* p3.43 P2 (design_geo_house_v1.md Rev 2): house auto-switch note under the header, all views.
+   Neutral tone on purpose — informational, not an alarm (color = actionable only). Stays until acted on. */
+.house-note { position: relative; margin: 6px 16px 0; padding: 5px 28px 5px 10px; font-size: 12px; line-height: 1.6; color: var(--text-dim); background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; }
+.house-note b { color: var(--text); font-weight: 600; }
+.house-note button { margin: 0 1px; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; line-height: 1.5; cursor: pointer; vertical-align: baseline; }
+.house-note button:hover { border-color: var(--accent2); }
+.house-note .hn-x { position: absolute; right: 4px; top: 3px; border: none; background: none; color: var(--text-dim); padding: 0 5px; font-size: 13px; }
+/* p3.26 (D7): roaming — play verbs deep-link into Spotify. Tint by ONCLICK attribute
+   (play-verb callers only; queue/+ verbs stay untinted because they stay API-backed).
+   ::after ↗ marks the app-switch; suppressed on icon-only .action-btn to avoid wrap. */
+body.house-roaming [onclick^="playDiscovery('play'"],
+body.house-roaming [onclick^="directPlay('play'"],
+body.house-roaming [onclick^="playContext('play'"] { color: #1DB954 !important; }
+body.house-roaming [onclick^="playDiscovery('play'"]:not(.action-btn)::after,
+body.house-roaming [onclick^="directPlay('play'"]:not(.action-btn)::after,
+body.house-roaming [onclick^="playContext('play'"]:not(.action-btn)::after { content: '↗'; font-size: .75em; vertical-align: super; margin-left: 2px; opacity: .8; }
+/* p3.58 (roaming review row 4): a track with NO Spotify address shows a hollow, dim triangle in
+   Roaming (not a magnifier - that glyph is the Explore button). Tapping it looks the track up
+   and shows the match BEFORE anything opens. At home the same button stays the solid play
+   triangle (the speakers resolve it). Both glyphs are in the DOM; CSS picks. */
+.pf-find { display: none; }
+body.house-roaming [data-find="1"] { color: var(--text-dim) !important; }
+body.house-roaming [data-find="1"] .pf-play { display: none; }
+body.house-roaming [data-find="1"] .pf-find { display: inline; }
+body.house-roaming [data-find="1"]::after { content: none !important; }
+/* p3.26 (D6): shortcut tiles gray in roaming (guard toast in runShortcut explains) */
+body.house-roaming .shortcut-card { opacity: .4; }
+
+</style>
+<style>
+/* ================= mock additions ================= */
+.mk-banner { background: #1c2338; border-bottom: 1px solid var(--border); padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px; font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.mk-banner b { color: #f0b940; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+.mk-tour { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-tour span { padding: 3px 9px; border: 1px solid var(--border); border-radius: 12px; font-size: 11px; cursor: pointer; color: var(--text); background: var(--surface); white-space: nowrap; user-select: none; }
+.mk-tour span:hover { border-color: var(--text-dim); }
+.mk-new { font-style: normal; font-size: 9px; font-weight: 700; color: #06201d; background: #f0b940; border-radius: 6px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; letter-spacing: .04em; text-transform: uppercase; }
+.content-tab.mk-ghost { opacity: .35; cursor: default; }
+.sh-zoomseg button:disabled { opacity: .4; cursor: default; }
+#mk-err { display: none; background: #7f1d1d; color: #fff; padding: 8px 16px; font-size: 12px; white-space: pre-wrap; }
+
+/* ---- History: jump bar + filter bar ---- */
+.mk-hbar { padding: 8px 16px 6px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.mk-jrow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); flex-wrap: wrap; }
+.mk-jhint { font-size: 11px; opacity: .75; }
+.mk-jmonths { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 780px; }
+.mk-jm { background: #1c2338; border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 4px 0 3px; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.mk-jm i { font-style: normal; font-size: 10px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.mk-jm.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.mk-jm.on i { color: var(--accent); }
+.mk-jm.off { opacity: .32; cursor: default; }
+.mk-hbar .disc-browse { padding: 0; }
+.mk-monthhdr { margin: 22px 2px 0; font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: baseline; gap: 10px; scroll-margin-top: 10px; }
+.mk-monthhdr:first-child { margin-top: 8px; }
+.mk-monthhdr span { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+.mk-stag { display: block; margin-top: 3px; font-size: 10.5px; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-tilemore { margin: 2px 0 10px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.mk-tilemore b { color: var(--text); font-weight: 600; }
+.mk-up { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); z-index: 50; background: #1c2338; border: 1px solid var(--border); color: var(--text); border-radius: 18px; padding: 7px 12px; font-size: 12px; cursor: pointer; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.mk-up.show { display: block; }
+
+/* ---- History: Months view ---- */
+.mk-months { max-width: 920px; margin: 0 auto; }
+.mk-monrow { display: grid; grid-template-columns: 84px 96px minmax(0, 1fr) auto 12px; align-items: center; column-gap: 12px; padding: 9px 8px; border-radius: 8px; cursor: pointer; }
+.mk-monrow:hover { background: var(--surface); }
+.mk-monrow.off { opacity: .35; cursor: default; }
+.mk-mr-name { font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+.mk-mr-name .mk-s { display: none; }
+.mk-mr-arts { display: flex; gap: 3px; }
+.mk-mr-arts img { width: 21px; height: 21px; border-radius: 3px; object-fit: cover; }
+.mk-mr-mid { min-width: 0; }
+.mk-mr-top { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-mr-bar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin-top: 5px; background: var(--border); max-width: 440px; }
+.mk-mr-bar i { display: block; height: 100%; }
+.mk-mr-bar .c { background: var(--caphill); } .mk-mr-bar .v { background: var(--vashon); } .mk-mr-bar .r { background: var(--roaming); }
+.mk-mr-stats { font-size: 12px; color: var(--text-dim); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.mk-mr-stats b { color: var(--text); font-weight: 600; }
+.mk-legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-dim); margin: 10px 2px 0; flex-wrap: wrap; }
+.mk-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+/* ---- Discovery: view switch, shelf, album grid ---- */
+.mk-viewrow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); flex-wrap: wrap; }
+.mk-viewseg span { padding: 5px 14px; font-size: 12.5px; }
+.mk-viewseg span.on { background: var(--accent); color: #06201d; font-weight: 700; }
+.mk-shelf { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.mk-shelf:hover { border-color: var(--text-dim); }
+.mk-shelf-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
+.mk-shelf-fan { display: flex; flex: 0 0 auto; }
+.mk-shelf-fan img { width: 44px; height: 44px; border-radius: 6px; border: 2px solid var(--surface2); margin-left: -24px; object-fit: cover; }
+.mk-shelf-fan img:first-child { margin-left: 0; }
+.mk-shelf-info { flex: 1; min-width: 0; }
+.mk-shelf-title { font-size: 15px; font-weight: 700; color: var(--accent); }
+.mk-shelf-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.mk-shelf-body { display: none; padding: 2px 16px 14px; border-top: 1px solid var(--border); }
+.mk-shelf.open .mk-shelf-body { display: block; }
+.mk-shelf.open .disc-expand { transform: rotate(90deg); }
+.mk-shelf-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); margin: 14px 0 0; }
+.mk-shelf-foot { font-size: 11px; color: var(--text-dim); margin-top: 12px; }
+.mk-shelf-foot a { color: var(--accent2); text-decoration: none; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px 12px; padding-top: 10px; }
+.mk-alb { cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.mk-alb-art { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.mk-alb-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mk-alb:hover .mk-alb-art { outline: 1px solid var(--text-dim); }
+.mk-alb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; color: rgba(255,255,255,.8); }
+.mk-alb-dot { position: absolute; right: 5px; bottom: 5px; font-size: 9px; line-height: 1; padding: 3px 5px; border-radius: 8px; background: rgba(10,14,26,.8); }
+.mk-alb-dot.heard { color: var(--accent); } .mk-alb-dot.new { color: var(--text); }
+.mk-alb-rank { position: absolute; left: 5px; top: 5px; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: rgba(10,14,26,.8); color: #f0b940; }
+.mk-alb-full { position: absolute; left: 5px; bottom: 5px; font-size: 9.5px; font-weight: 600; padding: 2px 5px; border-radius: 8px; background: rgba(10,14,26,.8); color: var(--accent2); }
+.mk-alb-name { font-size: 12.5px; font-weight: 600; margin-top: 6px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mk-alb-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-sortseg span { padding: 3px 9px; }
+.mk-count { font-size: 12px; color: var(--text-dim); }
+.mk-count b { color: var(--text); }
+
+/* ---- sheet + toast ---- */
+#mk-sheet { position: fixed; inset: 0; z-index: 1000; display: none; }
+#mk-sheet.show { display: block; }
+.mk-backdrop { position: absolute; inset: 0; background: rgba(4,6,12,.68); }
+.mk-box { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); -webkit-overflow-scrolling: touch; }
+.mk-x { float: right; position: sticky; top: 0; z-index: 3; margin: -4px -6px 0 8px; width: 30px; height: 30px; border-radius: 15px; border: 1px solid var(--border); background: #1c2338; color: var(--text); font-size: 13px; cursor: pointer; }
+.mk-sh-head { display: flex; gap: 14px; align-items: flex-start; }
+.mk-sh-art { flex: 0 0 auto; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; background: var(--bg); }
+.mk-sh-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mk-sh-info { min-width: 0; flex: 1; }
+.mk-sh-name { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.mk-sh-sub { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+.mk-sh-state { font-size: 12px; margin-top: 8px; color: var(--text-dim); }
+.mk-sh-state .heard { color: var(--accent); }
+.mk-sh-actions { display: flex; gap: 8px; margin: 14px 0 10px; clear: both; }
+.mk-btn { background: #1c2338; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+.mk-btn.pri { background: var(--accent); color: #06201d; border-color: var(--accent); font-weight: 700; }
+.mk-sh-note { font-size: 13px; line-height: 1.5; color: var(--text); margin: 4px 0 12px; }
+.mk-sh-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); font-weight: 700; margin: 12px 0 6px; }
+.mk-cardlink { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 13px; margin-bottom: 6px; background: var(--surface2); }
+.mk-cardlink:hover { border-color: var(--text-dim); }
+.mk-cardlink span.g { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-cardlink small { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.mk-merge { border: 1px dashed #f0b940; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--text-dim); margin: 0 0 12px; line-height: 1.45; clear: both; }
+.mk-merge b { color: #f0b940; }
+.mk-vnote { border-left: 3px solid #f0b940; padding: 6px 0 6px 10px; margin: 10px 0; font-size: 13px; line-height: 1.5; }
+.mk-vnote b { color: #f0b940; }
+.mk-sibs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--text-dim); margin: 2px 0 10px; }
+.mk-sib { padding: 3px 9px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; color: var(--accent2); white-space: nowrap; background: var(--surface2); }
+.mk-sib:hover { border-color: var(--text-dim); }
+.mk-box .discovery-card { border: none; background: none; border-radius: 0; }
+.mk-box .disc-header { padding: 0 0 8px; cursor: default; }
+.mk-box .disc-body { display: block; padding: 0; }
+.mk-box .disc-expand { display: none; }
+.suggestion-item.mk-hl { box-shadow: inset 3px 0 0 #f0b940; padding-left: 10px; }
+#mk-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); background: #1c2338; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 18px; font-size: 12.5px; z-index: 1100; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 92vw; text-align: center; }
+#mk-toast.show { opacity: 1; }
+
+/* ---- small fixes on top of the live sheet ---- */
+.content-panel { overflow: visible !important; }
+.mk-monrow .sh-dr-chev { color: var(--sh-dim2); font-size: 13px; }
+.mk-vtag { color: #f0b940; font-weight: 600; }
+.mk-yseg span { padding: 4px 14px; font-size: 12.5px; }
+.mk-yseg span.on { background: var(--accent); color: #06201d; font-weight: 700; }
+.mk-yseg span i { font-style: normal; font-size: 10.5px; opacity: .75; margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+#discovery-list.mk-unplayed .suggestion-item[data-heard="1"] { display: none; }
+#discovery-list .sh-loadrow { width: 100%; }
+.mk-alb-art .sh-art-ph { width: 100%; height: 100%; font-size: 22px; }
+.mk-sh-art .sh-art-ph { width: 100%; height: 100%; font-size: 26px; border-radius: 0; }
+/* MARKER: BROWSE_MOCK_CSS_V1 */
+
+@media (min-width: 700px) {
+  .mk-box { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 620px; max-height: 84vh; border: 1px solid var(--border); border-radius: 16px; }
+}
+@media (max-width: 480px) {
+  .mk-banner { padding-left: 12px; padding-right: 12px; }
+  .mk-jmonths { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+  .mk-shelf-head { padding: 12px; } .mk-shelf-body { padding: 2px 12px 12px; }
+  .mk-shelf-fan img { width: 38px; height: 38px; }
+  .mk-monrow { grid-template-columns: 34px minmax(0, 1fr) 12px; row-gap: 3px; column-gap: 10px; padding: 9px 4px; align-items: start; }
+  .mk-mr-name .mk-l { display: none; } .mk-mr-name .mk-s { display: inline; }
+  .mk-mr-top { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  .mk-mr-arts { display: none; }
+  .mk-mr-name { grid-column: 1; grid-row: 1; font-size: 13px; }
+  .mk-mr-mid { grid-column: 2; grid-row: 1; }
+  .mk-mr-stats { grid-column: 2; grid-row: 2; text-align: left; }
+  .mk-monrow .sh-dr-chev { grid-column: 3; grid-row: 1; }
+  .mk-sh-art { width: 92px; height: 92px; }
+  .mk-jhint { display: none; }
+  .mk-mr-sess { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="mk-err"></div>
+<div class="mk-banner">
+  <b>Mock</b><span>Nothing here plays, queues or saves. Your data as of <span id="mk-asof">Dec 4</span>.</span>
+  <span class="mk-tour">
+    <span onclick="MK.tour('shelf')">1 · Shelf</span>
+    <span onclick="MK.tour('albums')">1 · Albums view</span>
+    <span onclick="MK.tour('jump')">2 · Jump bar</span>
+    <span onclick="MK.tour('filters')">3 · Filters</span>
+    <span onclick="MK.tour('months')">3 · Months</span>
+  </span>
+</div>
+<div class="bottom-section">
+  <div class="content-tabs">
+    <div class="content-tab" data-tab="sessions" onclick="MK.tab('sessions')">History</div>
+    <div class="content-tab" data-tab="discovery" onclick="MK.tab('discovery')">Discovery</div>
+    <div class="content-tab mk-ghost" title="Not part of this mock">Playlists</div>
+    <div class="content-tab mk-ghost" title="Not part of this mock">Shortcuts</div>
+  </div>
+
+  <div id="tab-sessions">
+    <div class="sh-toolbar">
+      <span class="sh-updated" id="sh-updated"></span>
+      <div class="sh-zoomseg" id="sh-zoomseg">
+        <button disabled title="Not part of this mock">Tracks</button>
+        <button id="sh-zoomS" onclick="MK.zoom('sessions')">Sessions</button>
+        <button id="sh-zoomD" onclick="MK.zoom('days')">Days</button>
+        <button id="sh-zoomM" onclick="MK.zoom('months')">Months<em class="mk-new">new</em></button>
+      </div>
+    </div>
+    <div class="mk-hbar" id="mk-hbar"></div>
+    <div class="content-panel">
+      <div id="sh-main" class="sh-vG"></div>
+    </div>
+  </div>
+
+  <div id="tab-discovery" hidden>
+    <div class="content-panel">
+      <div class="discovery-list" id="discovery-list"></div>
+    </div>
+  </div>
+</div>
+<div class="mk-up" id="mk-up" onclick="MK.up()">⌃ Jump bar</div>
+<div id="mk-sheet"><div class="mk-backdrop" onclick="MK.closeSheet()"></div><div class="mk-box" id="mk-box"></div></div>
+<div id="mk-toast"></div>
+
+<script>
+window.addEventListener('error', function (e) {
+  var el = document.getElementById('mk-err');
+  if (el) { el.style.display = 'block'; el.textContent = (el.textContent ? el.textContent + '\n' : '') + 'Mock error: ' + (e.message || e) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); }
+});
+</script>
+<script src="test_browse_data.js?v=4557a0a608"></script>
+<script>
+// ===== LifeLog browsing mock (design_browse_v2.md steps 1-3) =====
+// MOCK ONLY. This file has NO send path: no fetch, no XMLHttpRequest, no EventSource, no WebSocket, no beacon.
+// Every tap changes local state only. The only network traffic is the browser loading cover images.
+// Marker: BROWSE_MOCK_JS_V1
+(function () {
+'use strict';
+const M = window.MOCK;
+if (!M) throw new Error('mock data did not load');
+const TZ = 'America/Los_Angeles', IMG = 'https://i.scdn.co/image/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const art = a => !a ? '' : (/^https?:/.test(a) ? a : IMG + a);
+const num = n => Number(n).toLocaleString('en-US');
+const plural = (n, w, ws) => num(n) + ' ' + (n === 1 ? w : (ws || w + 's'));
+const fdur = ms => { const m = Math.round(ms / 60000); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? ' ' + r + 'm' : ''); };
+const fhrs = ms => { const h = ms / 3600000; if (h < 1) return Math.round(ms / 60000) + ' min'; return (h >= 10 ? num(Math.round(h)) : Math.round(h * 10) / 10) + ' h'; };
+const ftime = t => new Date(t).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(' ', '\u202f');
+const fday = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' });
+const fdayShort = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monLong = ym => MONL[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const monShort = ym => MON[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const hashHue = str => { let h = 0; const s = String(str || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; };
+const initials = l => { const w = String(l || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); if (!w.length) return '?'; return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[1][0]).toUpperCase(); };
+const isPhone = () => window.matchMedia('(max-width: 480px)').matches;
+const LOCI = { c: ['\u{1F3E0}', 'Cap Hill'], v: ['\u{1F332}', 'Vashon'], r: ['\u{1F4F1}', 'Roaming'] };
+const GL = M.vocab.genres, ML = M.vocab.moods;
+const KINDS = { album: 'Album', playlist: 'Playlist', radio: 'Radio', artist: 'One artist', mix: 'Mix' };
+const PARTS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' };
+const log = (...a) => console.log('[mock]', ...a);
+
+function toast(msg) {
+  const t = $('mk-toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function phArt(label, cls) {
+  const h = hashHue(label);
+  return `<div class="sh-art-ph ${cls || ''}" style="background:linear-gradient(135deg, hsl(${h},55%,32%), hsl(${(h + 45) % 360},55%,20%))">${esc(initials(label))}</div>`;
+}
+
+// =====================================================================================
+// HISTORY
+// =====================================================================================
+const byMonth = {};
+M.months.forEach(m => { byMonth[m.m] = { s: [], q: [] }; });
+M.sessions.forEach(s => { s.ym = s.day.slice(0, 7); (byMonth[s.ym] || (byMonth[s.ym] = { s: [], q: [] })).s.push(s); });
+M.ledgers.forEach(q => { q.ym = q.day.slice(0, 7); (byMonth[q.ym] || (byMonth[q.ym] = { s: [], q: [] })).q.push(q); });
+const MONTHS = Object.keys(byMonth).sort().reverse();          // newest first
+const YEARS = [...new Set(MONTHS.map(m => m.slice(0, 4)))];     // newest first
+const H = { zoom: 'sessions', ym: MONTHS[0], yr: MONTHS[0].slice(0, 4), span: 1, f: { w: [], g: [], k: [], p: [] }, open: ['when'] };
+const AXES = ['w', 'g', 'k', 'p'];
+const AX_LBL = { w: 'Where', g: 'Genre', k: 'Kind', p: 'Time of day' };
+const AX_KEYS = { w: Object.keys(LOCI), g: Object.keys(GL), k: Object.keys(KINDS), p: Object.keys(PARTS) };
+const axLabel = (a, k) => a === 'w' ? LOCI[k][1] : a === 'g' ? (GL[k] || k) : a === 'k' ? KINDS[k] : PARTS[k];
+const anyF = () => AXES.some(a => H.f[a].length);
+
+function sMatch(s, skip) {
+  const f = H.f;
+  if (skip !== 'w' && f.w.length && f.w.indexOf(s.L) < 0) return false;
+  if (skip !== 'g' && f.g.length && !s.g.some(g => f.g.indexOf(g) >= 0)) return false;
+  if (skip !== 'k' && f.k.length && f.k.indexOf(s.k) < 0) return false;
+  if (skip !== 'p' && f.p.length && f.p.indexOf(s.p) < 0) return false;
+  return true;
+}
+// Quick-play lines carry a place but no genre, kind or time of day: they show only under a Where filter (or none).
+function qMatch(q) {
+  const f = H.f;
+  if (f.g.length || f.k.length || f.p.length) return false;
+  if (f.w.length && !f.w.some(w => q.L.indexOf(w) >= 0)) return false;
+  return true;
+}
+function monthSlice(ym) {
+  const b = byMonth[ym] || { s: [], q: [] };
+  const s = b.s.filter(x => sMatch(x, null)), q = b.q.filter(qMatch);
+  const days = new Set(); let dur = 0;
+  s.forEach(x => { days.add(x.day); dur += x.d; });
+  q.forEach(x => { days.add(x.day); dur += x.d; });
+  return { ym, s, q, days, dur };
+}
+
+function locChip(L, iconOnly) {
+  const l = LOCI[L]; if (!l) return '';
+  return `<span class="sh-b-locus${iconOnly ? ' sh-dim' : ''}" title="${l[1]}">${l[0]}${iconOnly ? '' : '\u2009' + l[1]}</span>`;
+}
+function genreTag(s) { return s.g.length ? `<div class="mk-stag">${s.g.map(g => esc(GL[g] || g)).join(' \u00b7 ')}</div>` : ''; }
+function bigArt(s) {
+  const a = s.arts || [];
+  if (!a.length) return phArt(s.al, 'sh-gsolo');
+  if (a.length === 1) return `<img class="sh-art sh-gsolo" src="${esc(art(a[0]))}" loading="lazy" alt="">`;
+  let c = '';
+  for (let i = 0; i < Math.min(3, a.length); i++) c += `<img class="sh-art" src="${esc(art(a[i]))}" loading="lazy" alt="">`;
+  return `<div class="sh-gfan">${c}${s.ax > 0 ? `<span class="sh-gplus">+${s.ax}</span>` : ''}</div>`;
+}
+function tileHtml(s) {
+  const top = `${ftime(s.s)} \u00b7 ${fdur(s.d)} \u00b7 ${s.u} track${s.u === 1 ? '' : 's'}${locChip(s.L)}`;
+  if (s.k === 'radio') {
+    return `<div class="sh-station" onclick="MK.tile()"><div class="sh-top"><span>${top}</span></div><div class="sh-name">\u{1F4FB} ${esc(s.t)}</div><div class="sh-sub">live radio</div>${genreTag(s)}</div>`;
+  }
+  if (s.tier === 1) {
+    const th = (s.arts && s.arts[0]) ? `<img class="sh-art sh-thumb18g" src="${esc(art(s.arts[0]))}" loading="lazy" alt="">` : '<span class="sh-thumb18ph"></span>';
+    const plus = s.u > 1 ? ` <span class="sh-muted">(+${s.u - 1})</span>` : '';
+    return `<div class="sh-t1" onclick="MK.tile()"><span class="sh-time">${ftime(s.s)}</span>${th}<span class="sh-txt"><b>${esc(s.oa || s.al)}</b> \u2014 ${esc(s.one || '')}${plus}</span>${locChip(s.L, true)}</div>`;
+  }
+  let title;
+  if (s.k === 'playlist') title = `<b>\u{1F4C3} ${esc(s.t)}</b>`;
+  else if (s.k === 'mix' && /^led by /.test(s.t)) title = `led by <b>${esc(s.t.slice(7))}</b>`;
+  else if (s.k === 'mix' && / \+ various$/.test(s.t)) title = `${esc(s.t.slice(0, -10))} <span class="sh-muted">+ various</span>`;
+  else title = `<b>${esc(s.t)}</b>`;
+  return `<div class="sh-t3" onclick="MK.tile()"><div class="sh-top"><span>${top}</span></div><div class="sh-body">${bigArt(s)}<div class="sh-textblock"><div class="sh-title">${title}</div>${s.sub ? `<div class="sh-sub">${esc(s.sub)}</div>` : ''}${genreTag(s)}</div></div></div>`;
+}
+function ledgerHtml(q) {
+  return `<div class="sh-t1 sh-qled" onclick="MK.tile()"><span class="sh-qmark">\u25ab</span><span class="sh-txt"><b>${q.q} quick play${q.q === 1 ? '' : 's'}</b> \u00b7 ${fdur(q.d)}</span><span class="sh-qloci">${q.L.split('').map(l => locChip(l, true)).join('')}</span></div>`;
+}
+
+// ---- the bar: jump (When) + filters ----
+function renderHBar() {
+  const cnt = { w: {}, g: {}, k: {}, p: {} }, mc = {}, yc = {};
+  let total = 0, dur = 0; const days = new Set();
+  for (const s of M.sessions) {
+    if (sMatch(s, 'w')) cnt.w[s.L] = (cnt.w[s.L] || 0) + 1;
+    if (sMatch(s, 'g')) s.g.forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
+    if (sMatch(s, 'k')) cnt.k[s.k] = (cnt.k[s.k] || 0) + 1;
+    if (sMatch(s, 'p')) cnt.p[s.p] = (cnt.p[s.p] || 0) + 1;
+    if (sMatch(s, null)) { mc[s.ym] = (mc[s.ym] || 0) + 1; yc[s.ym.slice(0, 4)] = (yc[s.ym.slice(0, 4)] || 0) + 1; total++; dur += s.d; days.add(s.day); }
+  }
+  H._mc = mc;
+  const showWhen = H.zoom !== 'months';
+  let b = '<div class="disc-browse"><div class="disc-browse-row">';
+  if (showWhen) {
+    const o = H.open.indexOf('when') >= 0;
+    b += `<span class="disc-pill${o ? ' open' : ''}" id="mk-whenpill" onclick="MK.hAxis('when')">\u{1F4C5} ${monShort(H.ym)} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`;
+  }
+  for (const a of AXES) {
+    const n = H.f[a].length, o = H.open.indexOf(a) >= 0;
+    b += `<span class="disc-pill${o ? ' open' : ''}${n ? ' active' : ''}" data-axis="${a}" onclick="MK.hAxis('${a}')">${AX_LBL[a]}${n ? ` <span class="db-n">${n}</span>` : ''} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`;
+  }
+  b += '<span class="spacer"></span>';
+  if (anyF()) b += '<span class="db-clear" onclick="MK.hClear()">\u2715 clear</span>';
+  b += '</div>';
+  if (showWhen && H.open.indexOf('when') >= 0) {
+    b += '<div class="mk-jrow"><span class="disc-seg mk-yseg">' + YEARS.map(y => `<span class="${H.yr === y ? 'on' : ''}" data-yr="${y}" onclick="MK.year('${y}')">${y}<i>${num(yc[y] || 0)}</i></span>`).join('') + '</span>' +
+      `<span class="mk-jhint">${MONTHS.length} months on this page, ${monLong(MONTHS[MONTHS.length - 1])} to today. Numbers are sessions.</span></div>`;
+    b += '<div class="mk-jmonths">';
+    for (let i = 0; i < 12; i++) {
+      const ym = H.yr + '-' + String(i + 1).padStart(2, '0');
+      const has = !!byMonth[ym], n = mc[ym] || 0;
+      if (!has || !n) b += `<button class="mk-jm off" disabled>${MON[i]}<i>${has ? '0' : '\u2013'}</i></button>`;
+      else b += `<button class="mk-jm${H.ym === ym ? ' on' : ''}" data-ym="${ym}" onclick="MK.jump('${ym}')">${MON[i]}<i>${n}</i></button>`;
+    }
+    b += '</div>';
+  }
+  for (const a of H.open) {
+    if (a === 'when') continue;
+    let chips = '';
+    for (const k of AX_KEYS[a]) {
+      const n = cnt[a][k] || 0, on = H.f[a].indexOf(k) >= 0;
+      chips += `<span class="disc-chip${on ? ' on' : ''}${n ? '' : ' zero'}" data-k="${k}" onclick="MK.hChip('${a}','${k}')">${a === 'w' ? LOCI[k][0] + ' ' : ''}${esc(axLabel(a, k))}<span class="db-c">${n}</span></span>`;
+    }
+    b += `<div class="disc-chips" data-axis="${a}">${chips}</div>`;
+  }
+  if (anyF()) {
+    const parts = AXES.filter(a => H.f[a].length).map(a => H.f[a].map(k => axLabel(a, k)).join(', '));
+    b += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count" id="mk-hcount">${plural(total, 'session')}</span><span>on ${plural(days.size, 'day')} \u00b7 ${fhrs(dur)}</span></div>`;
+  }
+  b += '</div>';
+  $('mk-hbar').innerHTML = b;
+  H._total = total;
+}
+
+function emptyHtml(idx) {
+  return (idx > 0 ? newerRow(idx) : '') + `<div class="sh-status">Nothing matches these filters from ${monLong(H.ym)} back. <span class="db-clear" onclick="MK.hClear()">clear filters</span></div>`;
+}
+const newerRow = idx => `<div class="sh-loadrow" onclick="MK.jump('${MONTHS[idx - 1]}')">\u2191 Newer: ${monLong(MONTHS[idx - 1])}</div>`;
+function olderRow(i) {
+  if (i < MONTHS.length) return `<div class="sh-loadrow" id="mk-older" onclick="MK.older()">Load ${monLong(MONTHS[i])} \u2193</div>`;
+  return `<div class="sh-status">That\u2019s everything on this page. History here starts in ${monLong(MONTHS[MONTHS.length - 1])}.</div>`;
+}
+// months to draw: start at the chosen month, keep going until H.span months are drawn AND at least `min` things are on screen
+function spanSlices(min, unit) {
+  const idx = Math.max(0, MONTHS.indexOf(H.ym));
+  const out = []; let i = idx, shown = 0, drawn = 0;
+  while (i < MONTHS.length && (drawn < H.span || shown < min) && drawn < 36) {
+    const sl = monthSlice(MONTHS[i]); i++;
+    const n = unit === 'days' ? sl.days.size : sl.s.length + sl.q.length;
+    if (!n) continue;
+    out.push(sl); shown += n; drawn++;
+  }
+  H.span = Math.max(H.span, drawn);
+  return { idx, next: i, slices: out };
+}
+function monthHdr(sl) {
+  return `<div class="mk-monthhdr" id="mk-m-${sl.ym}">${monLong(sl.ym)}<span>${plural(sl.s.length, 'session')} \u00b7 ${plural(sl.days.size, 'day')} \u00b7 ${fhrs(sl.dur)}</span></div>`;
+}
+
+function renderSessions() {
+  const sp = spanSlices(30, 'sessions');
+  if (!sp.slices.length) { $('sh-main').innerHTML = emptyHtml(sp.idx); return; }
+  let out = sp.idx > 0 ? newerRow(sp.idx) : '';
+  for (const sl of sp.slices) {
+    out += monthHdr(sl);
+    const days = new Map();
+    for (const s of sl.s) { if (!days.has(s.day)) days.set(s.day, { s: [], q: null, t: s.s }); days.get(s.day).s.push(s); }
+    for (const q of sl.q) { if (!days.has(q.day)) days.set(q.day, { s: [], q: null, t: q.s }); days.get(q.day).q = q; }
+    for (const k of [...days.keys()].sort().reverse()) {
+      const d = days.get(k);
+      out += `<section class="sh-daygrp" id="sh-day-${k}"><div class="sh-dayhdr">${fday(d.t)}</div><div class="sh-daygrid">`;
+      for (const s of d.s) out += `<div class="sh-cell">${tileHtml(s)}</div>`;
+      if (d.q) out += `<div class="sh-cell sh-qcell">${ledgerHtml(d.q)}</div>`;
+      out += '</div></section>';
+    }
+  }
+  out += olderRow(sp.next);
+  $('sh-main').innerHTML = out;
+}
+
+function renderDays() {
+  const sp = spanSlices(10, 'days');
+  if (!sp.slices.length) { $('sh-main').innerHTML = emptyHtml(sp.idx); return; }
+  const headBase = s => {
+    if (s.k === 'radio') return `\u{1F4FB} ${esc(s.t)}`;
+    if (s.k === 'album') return `\u{1F4BF} ${esc(s.t)}${s.sub ? ' \u2014 ' + esc(s.sub.split(' \u00b7 ')[0]) : ''}`;
+    if (s.k === 'playlist') return `\u{1F4C3} ${esc(s.t)}`;
+    return esc(s.t);
+  };
+  const thumbs = list => { const seen = new Set(); let t = ''; for (const s of list) for (const a of (s.arts || [])) { if (seen.has(a)) continue; seen.add(a); t += `<img class="sh-art" src="${esc(art(a))}" loading="lazy" alt="">`; if (seen.size >= 4) return t; } return t; };
+  let out = (sp.idx > 0 ? newerRow(sp.idx) : '') + '<div class="sh-daysledger">';
+  for (const sl of sp.slices) {
+    out += monthHdr(sl);
+    const days = new Map();
+    for (const s of sl.s) { if (!days.has(s.day)) days.set(s.day, { s: [], q: null, t: s.s }); days.get(s.day).s.push(s); }
+    for (const q of sl.q) { if (!days.has(q.day)) days.set(q.day, { s: [], q: null, t: q.s }); days.get(q.day).q = q; }
+    const weeks = new Map();
+    for (const k of [...days.keys()].sort().reverse()) {
+      const p = k.split('-').map(Number), dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+      const wk = dt.toISOString().slice(0, 10);
+      if (!weeks.has(wk)) weeks.set(wk, { label: dt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }), days: [] });
+      weeks.get(wk).days.push([k, days.get(k)]);
+    }
+    for (const [, w] of weeks) {
+      const dd = d => d.s.reduce((a, s) => a + s.d, 0) + (d.q ? d.q.d : 0);
+      const wDur = w.days.reduce((a, kv) => a + dd(kv[1]), 0);
+      out += `<div class="sh-weekhdr"><b>Week of ${w.label}</b> \u00b7 ${fdur(wDur)} \u00b7 ${w.days.length} day${w.days.length === 1 ? '' : 's'} listened</div>`;
+      for (const [k, d] of w.days) {
+        const tot = d.s.reduce((a, s) => a + s.u, 0) + (d.q ? d.q.q : 0);
+        const stats = `<span class="sh-st-dur">${fdur(dd(d))}</span><span class="sh-st-trk"> \u00b7 ${tot} tracks</span><span class="sh-st-sess"> \u00b7 ${d.s.length} session${d.s.length === 1 ? '' : 's'}</span>${d.q ? ` \u00b7 \u25ab${d.q.q}` : ''}`;
+        const loci = new Set(d.s.map(s => s.L)); if (d.q) d.q.L.split('').forEach(l => loci.add(l));
+        const multi = loci.size >= 2;
+        const anchors = d.s.filter(s => s.u >= 8 || s.d >= 45 * 60000);
+        if (anchors.length >= 2) {
+          const shown = anchors.slice().sort((a, b) => b.d - a.d).slice(0, 3).sort((a, b) => a.s - b.s);
+          shown.forEach((a, i) => {
+            const last = i === shown.length - 1;
+            const rl = multi ? `<span class="sh-dr-loci" title="${LOCI[a.L][1]}">${LOCI[a.L][0]}</span>` : '';
+            const head = `${headBase(a)}${rl} <span class="sh-muted">\u00b7 ${a.p}<span class="sh-mut-len"> \u00b7 ${fdur(a.d)} \u00b7 ${a.u} tracks</span></span>`;
+            out += `<div class="sh-dayrow${i ? ' sh-dr-cont' : ''}" data-day="${k}" onclick="MK.toDay('${k}')"><span class="sh-dr-date">${i ? '<span class="sh-dr-ditto">\u3003</span>' : fdayShort(d.t)}</span><span class="sh-dr-arts">${thumbs([a])}</span><span class="sh-dr-head">${head}</span><span class="sh-dr-stats">${last ? stats : ''}</span><span class="sh-dr-chev">\u203a</span></div>`;
+          });
+          continue;
+        }
+        const anchor = d.s.slice().sort((a, b) => b.u - a.u)[0] || null;
+        let head = '\u25ab quick plays only';
+        if (anchor) head = anchor.k === 'radio' ? `\u{1F4FB} ${esc(anchor.t)} ${anchor.p}` : headBase(anchor);
+        if (multi) head += `<span class="sh-dr-loci">${[...loci].map(l => `<span title="${LOCI[l][1]}">${LOCI[l][0]}</span>`).join('')}</span>`;
+        out += `<div class="sh-dayrow" data-day="${k}" onclick="MK.toDay('${k}')"><span class="sh-dr-date">${fdayShort(d.t)}</span><span class="sh-dr-arts">${thumbs(d.s)}</span><span class="sh-dr-head">${head}</span><span class="sh-dr-stats">${stats}</span><span class="sh-dr-chev">\u203a</span></div>`;
+      }
+    }
+  }
+  out += '</div>' + olderRow(sp.next);
+  $('sh-main').innerHTML = out;
+}
+
+function renderMonths() {
+  let out = '<div class="mk-months"><div class="mk-legend"><span>Bar shows where:</span>' +
+    Object.keys(LOCI).map(l => `<span><i style="background:var(--${l === 'c' ? 'caphill' : l === 'v' ? 'vashon' : 'roaming'})"></i>${LOCI[l][1]}</span>`).join('') + '</div>';
+  let any = false;
+  for (const y of YEARS) {
+    let slices = MONTHS.filter(m => m.slice(0, 4) === y).map(monthSlice);
+    if (anyF()) { slices = slices.filter(sl => sl.s.length + sl.q.length); if (!slices.length) continue; }
+    any = true;
+    const yd = slices.reduce((a, s) => a + s.dur, 0), ydays = slices.reduce((a, s) => a + s.days.size, 0);
+    out += `<div class="sh-weekhdr"><b>${y}</b> \u00b7 ${fhrs(yd)} \u00b7 ${plural(ydays, 'day')} listened</div>`;
+    for (const sl of slices) {
+      const n = sl.s.length + sl.q.length;
+      if (!n) { out += `<div class="mk-monrow off" data-ym="${sl.ym}"><span class="mk-mr-name"><span class="mk-l">${MONL[+sl.ym.slice(5, 7) - 1]}</span><span class="mk-s">${MON[+sl.ym.slice(5, 7) - 1]}</span></span><span class="mk-mr-arts"></span><span class="mk-mr-mid"><div class="mk-mr-top sh-muted">nothing matches</div></span><span class="mk-mr-stats"></span><span></span></div>`; continue; }
+      const sec = new Map(), loc = { c: 0, v: 0, r: 0 };
+      for (const s of sl.s) { loc[s.L] += s.d; for (const [ix, v] of s.ta) sec.set(ix, (sec.get(ix) || 0) + v); }
+      for (const q of sl.q) { loc[q.L[0] || 'r'] += q.d; for (const [ix, v] of q.ta) sec.set(ix, (sec.get(ix) || 0) + v); }
+      const top = [...sec.entries()].filter(e => M.artists[e[0]] !== 'Unknown artist').sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => M.artists[e[0]]);
+      const covers = []; for (const s of sl.s.slice().sort((a, b) => b.d - a.d)) { const a = (s.arts || [])[0]; if (a && covers.indexOf(a) < 0) covers.push(a); if (covers.length >= 3) break; }
+      const bar = Object.keys(loc).filter(l => loc[l] > 0).map(l => `<i class="${l}" style="width:${(100 * loc[l] / sl.dur).toFixed(1)}%" title="${LOCI[l][1]} ${fhrs(loc[l])}"></i>`).join('');
+      out += `<div class="mk-monrow" data-ym="${sl.ym}" onclick="MK.openMonth('${sl.ym}')"><span class="mk-mr-name"><span class="mk-l">${MONL[+sl.ym.slice(5, 7) - 1]}</span><span class="mk-s">${MON[+sl.ym.slice(5, 7) - 1]}</span></span><span class="mk-mr-arts">${covers.map(a => `<img src="${esc(art(a))}" loading="lazy" alt="">`).join('')}</span><span class="mk-mr-mid"><div class="mk-mr-top">${esc(top.join(' \u00b7 '))}</div><div class="mk-mr-bar">${bar}</div></span><span class="mk-mr-stats"><b>${fhrs(sl.dur)}</b> \u00b7 ${plural(sl.days.size, 'day')}<span class="mk-mr-sess"> \u00b7 ${plural(sl.s.length, 'session')}</span></span><span class="sh-dr-chev">\u203a</span></div>`;
+    }
+  }
+  if (!any) out += '<div class="sh-status">Nothing matches these filters. <span class="db-clear" onclick="MK.hClear()">clear filters</span></div>';
+  out += `</div><div class="sh-status">History on this page starts in ${monLong(MONTHS[MONTHS.length - 1])}. Earlier years are step 5, not in this mock.</div>`;
+  $('sh-main').innerHTML = out;
+}
+
+function renderHistory() {
+  renderHBar();
+  const main = $('sh-main');
+  main.className = H.zoom === 'sessions' ? 'sh-vG' : 'sh-vG sh-zdays';
+  ({ sessions: renderSessions, days: renderDays, months: renderMonths })[H.zoom]();
+  ['S', 'D', 'M'].forEach(k => $('sh-zoom' + k).classList.toggle('sh-on', H.zoom === { S: 'sessions', D: 'days', M: 'months' }[k]));
+  log('history zoom=' + H.zoom + ' ym=' + H.ym + ' span=' + H.span + ' filters=' + JSON.stringify(H.f) + ' matched=' + H._total);
+}
+
+// =====================================================================================
+// DISCOVERY
+// =====================================================================================
+const D = { view: 'cards', by: 'recent', g: [], m: [], w: [], d: [], open: [], unplayed: false, sort: 'added', shelfOpen: false, limit: 120, openCards: {} };
+const cardBy = {}; M.cards.forEach(c => { cardBy[c.eid] = c; });
+// PROPOSED (Andrew 2026-12-04: "artist links should keep previous explorations"): two mock-only behaviours.
+//  1. mergedInto: a one-album list card whose album already sits on a fuller artist card is shown INSIDE that
+//     fuller card (list note on top, album highlighted). Keyed by the fuller card's eid.
+//  2. siblings: an artist with several full explorations keeps every card; each one links to the others.
+// Nothing here changes the live cards. Marker: BROWSE_MOCK_MERGE_V1
+const mergedInto = {}; M.cards.forEach(c => { if (c.list && c.list.full && c.list.full_has_album && cardBy[c.list.full]) mergedInto[c.list.full] = c; });
+const isFolded = c => !!(c.list && c.list.full && mergedInto[c.list.full] === c);
+const artistKey = c => String(c.artist || '').trim().toLowerCase();
+const byArtist = {}; M.cards.forEach(c => { const k = artistKey(c); if (k && !isFolded(c)) (byArtist[k] = byArtist[k] || []).push(c); });
+const siblings = c => (byArtist[artistKey(c)] || []).filter(x => x !== c);
+const albBy = {}; M.albums.forEach(a => { albBy[a.id] = a; (a.alt || []).forEach(x => { albBy[x] = a; }); });
+const SHELF = M.shelves[0];
+const discMonthKey = ts => { const d = new Date(ts); return isNaN(d.getTime()) ? 'unknown' : d.toLocaleDateString('en-CA', { timeZone: TZ }).slice(0, 7); };
+M.cards.forEach(c => { c.mk = discMonthKey(c.ts); c.un = c.rows.filter(r => r.k === 'r' && r.h === 0).length; });
+const DECADES = [['2020s', '2020s'], ['2010s', '2010s'], ['2000s', '2000s'], ['1990s', '1990s'], ['1980s', '1980s'], ['1970s', '1970s'], ['1960s', '1960s'], ['early', '1950s & earlier'], ['none', 'No year']];
+const decadeOf = a => !a.year ? 'none' : a.year < 1960 ? 'early' : String(a.year).slice(0, 3) + '0s';
+const D_MONTHS = [...new Set(M.cards.map(c => c.mk))].sort().reverse();
+const dAny = () => D.g.length + D.m.length + (D.view === 'cards' ? D.w.length : D.d.length) > 0;
+
+function cMatch(c, skip) {
+  if (skip !== 'g' && D.g.length && !(c.t && c.t.g.some(g => D.g.indexOf(g) >= 0))) return false;
+  if (skip !== 'm' && D.m.length && !(c.t && D.m.indexOf(c.t.m) >= 0)) return false;
+  if (skip !== 'w' && D.w.length && D.w.indexOf(c.mk) < 0) return false;
+  if (D.unplayed && !c.un) return false;
+  return true;
+}
+function aMatch(a, skip) {
+  if (skip !== 'g' && D.g.length && !a.g.some(g => D.g.indexOf(g) >= 0)) return false;
+  if (skip !== 'm' && D.m.length && !a.m.some(m => D.m.indexOf(m) >= 0)) return false;
+  if (skip !== 'd' && D.d.length && D.d.indexOf(decadeOf(a)) < 0) return false;
+  if (D.unplayed && a.heard) return false;
+  return true;
+}
+const dot = h => h === 1 ? ' <span class="heard-dot heard" title="You\u2019ve played this">\u25cf</span>' : h === 0 ? ' <span class="heard-dot new" title="New to you">\u25cb</span>' : '';
+const fmtNar = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+const inertBtns = (like) => `<button class="sugg-btn sugg-btn-play" onclick="MK.inert(event,'Play')">\u25b6</button><button class="sugg-btn sugg-btn-queue" onclick="MK.inert(event,'Queue')">+</button>${like ? `<button class="sugg-btn" onclick="MK.inert(event,'Like')">\u2661</button>` : ''}`;
+
+function tagsHtml(t, tap) {
+  if (!t) return '';
+  let h = `<span class="disc-tag mood"${tap ? ` onclick="event.stopPropagation();MK.dTag('m','${esc(t.m)}')"` : ''}>${esc((ML[t.m] && ML[t.m].label) || t.m)}</span>`;
+  for (const g of t.g) h += `<span class="disc-tag genre"${tap ? ` onclick="event.stopPropagation();MK.dTag('g','${esc(g)}')"` : ''}>${esc(GL[g] || g)}</span>`;
+  for (const s of (t.s || [])) h += `<span class="disc-tag sub">${esc(s)}</span>`;
+  return `<div class="disc-tags">${h}</div>`;
+}
+function cardHeadHtml(c, onclick) {
+  const d = new Date(c.ts).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+  const lv = c.list || (mergedInto[c.eid] && mergedInto[c.eid].list);
+  const v = lv ? `<span class="mk-vtag">${lv.rank ? 'Vulture #' + lv.rank : 'Vulture pick'}</span> \u00b7 ` : '';
+  return `<div class="disc-header"${onclick ? ` onclick="${onclick}"` : ''}><div class="disc-artist-badge">${esc(c.artist || c.title)}</div><div class="disc-hinfo"><div class="disc-meta">${v}from ${esc(c.from)} \u00b7 ${d}${c.sc ? ' \u00b7 ' + c.sc + ' suggestion' + (c.sc === 1 ? '' : 's') : ''}</div>${tagsHtml(c.t, !!onclick)}</div><div class="disc-expand">\u203a</div></div>`;
+}
+const vnoteHtml = v => `<div class="mk-vnote"><b>${v.list.rank ? 'Vulture #' + v.list.rank : 'Vulture pick'} of 2026.</b> ${fmtNar(v.nar)}</div>`;
+function sibsHtml(c) {
+  const sib = siblings(c); if (!sib.length) return '';
+  const fd = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+  return `<div class="mk-sibs"><span>Also explored<em class="mk-new">new</em></span>${sib.map(x => `<span class="mk-sib" data-eid="${x.eid}" onclick="event.stopPropagation();MK.openCard(${x.eid})">${fd(x.ts)} \u00b7 ${x.sc} suggestion${x.sc === 1 ? '' : 's'} \u203a</span>`).join('')}</div>`;
+}
+function cardBodyHtml(c, hl) {
+  let h = '';
+  if (mergedInto[c.eid]) h += vnoteHtml(mergedInto[c.eid]);
+  h += sibsHtml(c);
+  if (c.src) h += `<div class="disc-source-track"><div class="disc-source-icon">\u{1F3B5}</div><div class="disc-source-info"><span class="disc-source-label">Started from</span><span class="disc-source-title">${esc(c.src.l)}</span></div><div class="sugg-actions">${c.src.u ? inertBtns(false) : ''}</div></div>`;
+  if (c.nar) h += `<div class="disc-narrative">${fmtNar(c.nar)}</div>`;
+  let section = '', explicit = false;
+  for (const r of c.rows) {
+    if (r.k === 'h') { h += `<div class="suggestion-section-label">${esc(r.l)}</div>`; explicit = true; section = r.l; continue; }
+    if (!explicit && !c.cls) {
+      const sec = /^(\u{1F39B}|\u{1F91D}|\u{1F4FB})/u.test(r.l) ? 'Related Artists' : 'By ' + (c.artist || c.title);
+      if (sec !== section) { section = sec; h += `<div class="suggestion-section-label">${esc(sec)}</div>`; }
+    }
+    const isHl = hl && r.a === hl;
+    h += `<div class="suggestion-item${isHl ? ' mk-hl' : ''}" data-heard="${r.h === 1 ? 1 : 0}"${r.a ? ` data-aid="${r.a}"` : ''}><div class="suggestion-info"><div class="suggestion-title">${esc(r.l)}${dot(r.h)}</div>${r.n ? `<div class="suggestion-detail">${esc(r.n)}</div>` : ''}</div><div class="sugg-actions">${r.u ? inertBtns(/^spotify:(album|track):/.test(r.u)) : ''}</div></div>`;
+  }
+  return h;
+}
+function cardHtml(c, open) {
+  return `<div class="discovery-card${open ? ' open' : ''}" id="disc-x${c.eid}" data-eid="${c.eid}">${cardHeadHtml(c, `MK.card(${c.eid})`)}<div class="disc-body">${open ? cardBodyHtml(c) : ''}</div></div>`;
+}
+function albTileHtml(a, o) {
+  o = o || {};
+  const img = a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : `<div class="mk-alb-ph" style="background:linear-gradient(135deg, hsl(${hashHue(a.name)},55%,32%), hsl(${(hashHue(a.name) + 45) % 360},55%,20%))">${esc(initials(a.name))}</div>`;
+  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">in artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div></div>`;
+}
+const shelfAlbum = c => { const r = c.rows.find(x => x.a); return r ? albBy[r.a] : null; };
+function shelfHtml(cards) {
+  const all = SHELF.eids.length;
+  const fresh = cards.filter(c => { const a = shelfAlbum(c); return a && !a.heard; }).length;
+  const fan = cards.slice(0, 4).map(c => { const a = shelfAlbum(c); return a && a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : ''; }).join('');
+  const meta = cards.length === all ? `${all} albums \u00b7 ${fresh} new to you \u00b7 added ${new Date(cardBy[SHELF.eids[0]].ts).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' })}` : `${cards.length} of ${all} albums match \u00b7 ${fresh} new to you`;
+  let body = '';
+  const tile = c => { const a = shelfAlbum(c); if (!a) return ''; const full = c.list.full && c.list.full_has_album; return albTileHtml(a, { rank: c.list.rank, full, onclick: `MK.openCard(${c.eid},'${a.id}')` }); };
+  const top = cards.filter(c => c.list.rank), rest = cards.filter(c => !c.list.rank);
+  if (top.length) body += `<div class="mk-shelf-sec">Top ten</div><div class="mk-grid">${top.map(tile).join('')}</div>`;
+  if (rest.length) body += `<div class="mk-shelf-sec">Other musical highlights</div><div class="mk-grid">${rest.map(tile).join('')}</div>`;
+  body += `<div class="mk-shelf-foot">From Vulture\u2019s list. Two of its 32 albums are not on Spotify, so they have no card.</div>`;
+  return `<div class="mk-shelf${D.shelfOpen ? ' open' : ''}" id="mk-shelf"><div class="mk-shelf-head" onclick="MK.shelf()"><div class="mk-shelf-fan">${fan}</div><div class="mk-shelf-info"><div class="mk-shelf-title">${esc(SHELF.title)}</div><div class="mk-shelf-meta">${meta}</div></div><div class="disc-expand">\u203a</div></div><div class="mk-shelf-body">${body}</div></div>`;
+}
+
+function discBarHtml(cnt, matched, total) {
+  const cards = D.view === 'cards';
+  const axes = cards ? ['g', 'm', 'w'] : ['g', 'm', 'd'];
+  const lbl = { g: 'Genre', m: 'Mood', w: 'Explored', d: 'Decade' };
+  let b = '<div class="disc-browse">';
+  b += `<div class="disc-browse-row mk-viewrow"><span>View</span><span class="disc-seg mk-viewseg"><span class="${cards ? 'on' : ''}" data-view="cards" onclick="MK.view('cards')">Cards</span><span class="${cards ? '' : 'on'}" data-view="albums" onclick="MK.view('albums')">Albums<em class="mk-new">new</em></span></span></div>`;
+  b += '<div class="disc-browse-row">';
+  if (cards) b += '<span>Group by</span><span class="disc-seg">' + [['recent', 'Recent'], ['genre', 'Genre'], ['mood', 'Mood']].map(x => `<span class="${D.by === x[0] ? 'on' : ''}" onclick="MK.dBy('${x[0]}')">${x[1]}</span>`).join('') + '</span>';
+  else b += '<span>Sort</span><span class="disc-seg mk-sortseg">' + [['added', 'Newest card'], ['year', 'Year'], ['az', 'A\u2013Z']].map(x => `<span class="${D.sort === x[0] ? 'on' : ''}" onclick="MK.dSort('${x[0]}')">${x[1]}</span>`).join('') + '</span>';
+  b += `<span class="spacer"></span><span class="disc-filter-chip${D.unplayed ? ' on' : ''}" id="mk-unplayed" style="margin-left:0" onclick="MK.dUnplayed()">\u25cb Unplayed only</span></div>`;
+  b += '<div class="disc-browse-row">';
+  for (const a of axes) {
+    const n = D[a].length, o = D.open.indexOf(a) >= 0;
+    b += `<span class="disc-pill${o ? ' open' : ''}${n ? ' active' : ''}" data-axis="${a}" onclick="MK.dAxis('${a}')">${lbl[a]}${n ? ` <span class="db-n">${n}</span>` : ''} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`;
+  }
+  b += '<span class="spacer"></span>';
+  if (dAny()) b += '<span class="db-clear" onclick="MK.dClear()">\u2715 clear</span>';
+  b += '</div>';
+  const multiYear = new Set(D_MONTHS.map(k => k.slice(0, 4))).size > 1;
+  for (const a of D.open) {
+    if (axes.indexOf(a) < 0) continue;
+    const keys = a === 'g' ? Object.keys(GL).map(k => [k, GL[k]]) : a === 'm' ? Object.keys(ML).map(k => [k, ML[k].label]) : a === 'w' ? D_MONTHS.map(k => [k, MON[+k.slice(5, 7) - 1] + (multiYear ? ' \u2019' + k.slice(2, 4) : '')]) : DECADES;
+    let chips = '';
+    for (const [k, l] of keys) { const n = cnt[a][k] || 0; chips += `<span class="disc-chip${D[a].indexOf(k) >= 0 ? ' on' : ''}${n ? '' : ' zero'}" data-k="${k}" onclick="MK.dChip('${a}','${k}')">${esc(l)}<span class="db-c">${n}</span></span>`; }
+    b += `<div class="disc-chips" data-axis="${a}">${chips}</div>`;
+  }
+  if (dAny() || D.unplayed) {
+    const parts = [];
+    if (D.g.length) parts.push(D.g.map(k => GL[k] || k).join(', '));
+    if (D.m.length) parts.push(D.m.map(k => ML[k].label).join(', '));
+    if (cards && D.w.length) parts.push(D.w.slice().sort().map(k => MON[+k.slice(5, 7) - 1]).join(', '));
+    if (!cards && D.d.length) parts.push(D.d.map(k => (DECADES.find(x => x[0] === k) || [k, k])[1]).join(', '));
+    if (D.unplayed) parts.push('Unplayed');
+    b += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count" id="mk-dcount">${num(matched)} ${cards ? 'card' : 'album'}${matched === 1 ? '' : 's'}</span><span>of ${num(total)}</span></div>`;
+  }
+  return b + '</div>';
+}
+
+function renderCards() {
+  const cnt = { g: {}, m: {}, w: {} };
+  for (const c of M.cards) {
+    if (c.t && cMatch(c, 'g')) c.t.g.forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
+    if (c.t && cMatch(c, 'm')) cnt.m[c.t.m] = (cnt.m[c.t.m] || 0) + 1;
+    if (cMatch(c, 'w')) cnt.w[c.mk] = (cnt.w[c.mk] || 0) + 1;
+  }
+  const matched = M.cards.filter(c => cMatch(c, null));
+  const shelfMode = D.by === 'recent';
+  const shelfCards = shelfMode ? SHELF.eids.map(e => cardBy[e]).filter(c => c && matched.indexOf(c) >= 0) : [];
+  // groups: [{label, items:[{card}|{shelf}]}]
+  const groups = []; const gmap = {};
+  const push = (key, label, item) => { if (!gmap[key]) { gmap[key] = { key, label, items: [] }; groups.push(gmap[key]); } gmap[key].items.push(item); };
+  if (D.by === 'recent') {
+    let placed = false;
+    for (const c of matched) {
+      if (c.list) { if (!placed) { placed = true; push(c.mk, monLong(c.mk), { shelf: true }); } continue; }
+      push(c.mk, monLong(c.mk), { card: c });
+    }
+  } else if (D.by === 'genre') {
+    // folded list cards live inside their fuller artist card (proposed merge), so they are not drawn twice
+    for (const k of Object.keys(GL)) for (const c of matched) if (!isFolded(c) && c.t && c.t.g[0] === k) push('g:' + k, GL[k], { card: c });
+    for (const c of matched) if (!isFolded(c) && !c.t) push('untagged', 'Untagged', { card: c });
+  } else {
+    for (const k of Object.keys(ML)) for (const c of matched) if (!isFolded(c) && c.t && c.t.m === k) push('m:' + k, ML[k].label, { card: c });
+    for (const c of matched) if (!isFolded(c) && !c.t) push('untagged', 'Untagged', { card: c });
+  }
+  let html = `<div class="discovery-stat">${num(M.cards.length)} cards \u00b7 ${num(M.albums.length)} albums on them \u00b7 ${num(M.albums.filter(a => !a.heard).length)} unplayed</div>`;
+  html += discBarHtml(cnt, matched.length, M.cards.length);
+  if (!matched.length) html += '<div class="disc-none">No cards match \u2014 <span class="db-clear" onclick="MK.dClear()">clear filters</span></div>';
+  let i = 0;
+  for (const g of groups) {
+    const nc = g.items.filter(x => x.card).length, hasShelf = g.items.some(x => x.shelf);
+    const gc = [nc ? plural(nc, 'card') : '', hasShelf ? '1 list' : ''].filter(Boolean).join(' \u00b7 ');
+    html += `<div class="disc-group" data-group="${esc(g.key)}"><div class="disc-group-head">${esc(g.label)}<span class="db-gc">${gc}</span></div>`;
+    for (const it of g.items) {
+      if (it.shelf) { html += shelfHtml(shelfCards); continue; }
+      const c = it.card, key = 'x' + c.eid;
+      const open = (key in D.openCards) ? D.openCards[key] : (D.by === 'recent' && i < 3);
+      html += cardHtml(c, open); i++;
+    }
+    html += '</div>';
+  }
+  const el = $('discovery-list');
+  el.classList.toggle('mk-unplayed', D.unplayed);
+  el.innerHTML = html;
+  log('discovery view=cards by=' + D.by + ' matched=' + matched.length + '/' + M.cards.length + ' shelf=' + shelfCards.length + ' filters=' + JSON.stringify({ g: D.g, m: D.m, w: D.w, unplayed: D.unplayed }));
+}
+
+function sortedAlbums(list) {
+  if (D.sort === 'year') return list.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name));
+  if (D.sort === 'az') return list.slice().sort((a, b) => a.artist.localeCompare(b.artist) || (a.year || 0) - (b.year || 0));
+  return list;   // card order: newest card first
+}
+function renderAlbums() {
+  const cnt = { g: {}, m: {}, d: {} };
+  for (const a of M.albums) {
+    if (aMatch(a, 'g')) a.g.forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
+    if (aMatch(a, 'm')) a.m.forEach(m => { cnt.m[m] = (cnt.m[m] || 0) + 1; });
+    if (aMatch(a, 'd')) { const k = decadeOf(a); cnt.d[k] = (cnt.d[k] || 0) + 1; }
+  }
+  const matched = sortedAlbums(M.albums.filter(a => aMatch(a, null)));
+  D._albums = matched;
+  const un = matched.filter(a => !a.heard).length;
+  let html = `<div class="discovery-stat">${num(M.cards.length)} cards \u00b7 ${num(M.albums.length)} albums on them \u00b7 ${num(M.albums.filter(a => !a.heard).length)} unplayed</div>`;
+  html += discBarHtml(cnt, matched.length, M.albums.length);
+  html += `<div class="mk-count"><b>${num(matched.length)}</b> album${matched.length === 1 ? '' : 's'}${D.unplayed ? '' : ` \u00b7 ${num(un)} unplayed`}</div>`;
+  if (!matched.length) html += '<div class="disc-none">No albums match \u2014 <span class="db-clear" onclick="MK.dClear()">clear filters</span></div>';
+  html += `<div class="mk-grid" id="mk-albgrid">${matched.slice(0, D.limit).map(a => albTileHtml(a)).join('')}</div>`;
+  if (matched.length > D.limit) html += `<div class="sh-loadrow" id="mk-more" onclick="MK.more()">Show ${Math.min(120, matched.length - D.limit)} more (${num(matched.length - D.limit)} left)</div>`;
+  const el = $('discovery-list');
+  el.classList.remove('mk-unplayed');
+  el.innerHTML = html;
+  log('discovery view=albums sort=' + D.sort + ' matched=' + matched.length + '/' + M.albums.length + ' shown=' + Math.min(D.limit, matched.length) + ' filters=' + JSON.stringify({ g: D.g, m: D.m, d: D.d, unplayed: D.unplayed }));
+}
+function renderDisc() { (D.view === 'cards' ? renderCards : renderAlbums)(); }
+
+// ---- sheets ----
+function openSheet(html) { $('mk-box').innerHTML = `<button class="mk-x" onclick="MK.closeSheet()" title="Close">\u2715</button>` + html; $('mk-sheet').classList.add('show'); $('mk-box').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function closeSheet() { $('mk-sheet').classList.remove('show'); document.body.style.overflow = ''; }
+function openCard(eid, hlAid) {
+  let c = cardBy[eid]; if (!c) return;
+  if (isFolded(c)) c = cardBy[c.list.full];          // a folded list card always opens its fuller artist card
+  const merged = !!mergedInto[c.eid];
+  if (merged && !hlAid) { const r = mergedInto[c.eid].rows.find(x => x.a); hlAid = r ? r.a : hlAid; }
+  const pre = merged ? `<div class="mk-merge"><b>Proposed merge.</b> Vulture\u2019s album was already on your ${esc(c.artist)} card (${c.sc} suggestions), so there is one card: the earlier exploration with Vulture\u2019s note on top. Today they are two cards.</div>` : '';
+  openSheet(pre + `<div class="discovery-card open" data-eid="${c.eid}">${cardHeadHtml(c, '')}<div class="disc-body">${cardBodyHtml(c, hlAid)}</div></div>`);
+  const hl = $('mk-box').querySelector('.mk-hl'); if (hl && !merged) hl.scrollIntoView({ block: 'center' });
+  log('sheet card eid=' + c.eid + (pre ? ' (merged view from ' + eid + ')' : '') + ' highlight=' + (hlAid || '-'));
+}
+function openAlbum(aid) {
+  const a = albBy[aid]; if (!a) return;
+  const img = a.art ? `<img src="${esc(art(a.art))}" alt="">` : phArt(a.name, '');
+  const last = a.last ? new Date(a.last + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const state = a.heard ? `<span class="heard">\u25cf Played${a.n ? ' ' + a.n + '\u00d7' : ' before'}</span>${last ? ' \u00b7 last ' + last : ''}` : '\u25cb New to you';
+  const tags = `<div class="disc-tags">${a.m.map(m => `<span class="disc-tag mood">${esc(ML[m] ? ML[m].label : m)}</span>`).join('')}${a.g.map(g => `<span class="disc-tag genre">${esc(GL[g] || g)}</span>`).join('')}</div>`;
+  let h = `<div class="mk-sh-head"><div class="mk-sh-art">${img}</div><div class="mk-sh-info"><div class="mk-sh-name">${esc(a.name)}</div><div class="mk-sh-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div><div class="mk-sh-state">${state}</div>${tags}</div></div>`;
+  h += `<div class="mk-sh-actions"><button class="mk-btn pri" onclick="MK.inert(event,'Play')">\u25b6 Play</button><button class="mk-btn" onclick="MK.inert(event,'Queue')">\uff0b Queue</button><button class="mk-btn" onclick="MK.inert(event,'Like')">\u2661</button></div>`;
+  if (a.note) h += `<div class="mk-sh-note">${esc(a.note)}</div>`;
+  const on = a.cards.filter(e => cardBy[e] && !(isFolded(cardBy[e]) && a.cards.indexOf(cardBy[e].list.full) >= 0));
+  h += `<div class="mk-sh-lbl">On ${on.length === 1 ? 'this card' : 'these ' + on.length + ' cards'}</div>`;
+  for (const e of on) { const c = cardBy[e]; h += `<div class="mk-cardlink" data-eid="${e}" onclick="MK.openCard(${e},'${a.id}')"><span class="g"><b>${esc(c.artist || c.title)}</b>${c.list || mergedInto[e] ? ' \u00b7 Vulture\u2019s list' : ''}</span><small>${c.sc} suggestion${c.sc === 1 ? '' : 's'} \u203a</small></div>`; }
+  openSheet(h);
+  log('sheet album ' + aid + ' cards=' + a.cards.join(','));
+}
+
+// =====================================================================================
+// wiring
+// =====================================================================================
+let TAB = 'sessions';
+function setTab(t) {
+  TAB = t;
+  $('tab-sessions').hidden = t !== 'sessions'; $('tab-discovery').hidden = t !== 'discovery';
+  document.querySelectorAll('.content-tab[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  if (t === 'sessions') renderHistory(); else renderDisc();
+  try { history.replaceState(null, '', t === 'sessions' ? '#history' : '#discovery'); } catch (e) {}
+}
+const toggleIn = (arr, k) => arr.indexOf(k) >= 0 ? arr.filter(x => x !== k) : arr.concat([k]);
+const openAxis = (open, a) => open.indexOf(a) >= 0 ? open.filter(x => x !== a) : (isPhone() ? [a] : open.concat([a]));
+const topOf = el => { if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 8; window.scrollTo(0, Math.max(0, y)); };
+
+window.MK = {
+  tab: setTab,
+  zoom(z) { H.zoom = z; H.span = 1; renderHistory(); },
+  hAxis(a) { H.open = openAxis(H.open, a); renderHBar(); },
+  hChip(a, k) {
+    H.f[a] = toggleIn(H.f[a], k); H.span = 1;
+    const first = MONTHS.find(m => byMonth[m].s.some(s => sMatch(s, null)) || byMonth[m].q.some(qMatch));
+    if (first) { H.ym = first; H.yr = first.slice(0, 4); }   // show results from the newest match down, wherever the jump bar was
+    renderHistory();
+  },
+  hClear() { AXES.forEach(a => { H.f[a] = []; }); H.span = 1; renderHistory(); },
+  year(y) { H.yr = y; renderHBar(); },
+  jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; if (H.zoom === 'months') H.zoom = 'days'; renderHistory(); topOf($('mk-hbar')); },
+  older() { H.span += 1; const y = window.scrollY; renderHistory(); window.scrollTo(0, y); },
+  openMonth(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; H.zoom = 'days'; renderHistory(); topOf($('mk-hbar')); },
+  toDay(day) { H.ym = day.slice(0, 7); H.yr = day.slice(0, 4); H.span = 1; H.zoom = 'sessions'; renderHistory(); const el = $('sh-day-' + day); if (el) topOf(el); },
+  tile() { toast('In LifeLog this opens the track list. Not part of this mock.'); },
+  up() { topOf($('mk-hbar')); },
+
+  view(v) { D.view = v; D.limit = 120; renderDisc(); },
+  dBy(b) { D.by = b; renderDisc(); },
+  dSort(s) { D.sort = s; D.limit = 120; renderDisc(); },
+  dAxis(a) { D.open = openAxis(D.open, a); renderDisc(); },
+  dChip(a, k) { D[a] = toggleIn(D[a], k); D.limit = 120; renderDisc(); },
+  dTag(a, k) { D[a] = [k]; if (D.open.indexOf(a) < 0) D.open = isPhone() ? [a] : D.open.concat([a]); renderDisc(); topOf($('discovery-list')); },
+  dClear() { D.g = []; D.m = []; D.w = []; D.d = []; D.limit = 120; renderDisc(); },
+  dUnplayed() { D.unplayed = !D.unplayed; D.limit = 120; renderDisc(); },
+  more() { D.limit += 120; const y = window.scrollY; renderAlbums(); window.scrollTo(0, y); },
+  shelf() { D.shelfOpen = !D.shelfOpen; const el = $('mk-shelf'); if (el) el.classList.toggle('open', D.shelfOpen); },
+  card(eid) {
+    const el = $('disc-x' + eid); if (!el) return;
+    const open = !el.classList.contains('open');
+    if (open) { const b = el.querySelector('.disc-body'); if (!b.innerHTML) b.innerHTML = cardBodyHtml(cardBy[eid]); }
+    el.classList.toggle('open', open); D.openCards['x' + eid] = open;
+  },
+  openCard, album: openAlbum, closeSheet,
+  inert(ev, what) { if (ev) ev.stopPropagation(); toast(what + ': this is a mock, nothing was sent.'); },
+  tour(k) {
+    if (k === 'shelf') { D.view = 'cards'; D.by = 'recent'; D.g = []; D.m = []; D.w = []; D.unplayed = false; D.shelfOpen = true; setTab('discovery'); topOf($('mk-shelf')); }
+    else if (k === 'albums') { D.view = 'albums'; D.limit = 120; setTab('discovery'); topOf($('discovery-list')); }
+    else if (k === 'jump') { if (H.zoom === 'months') H.zoom = 'sessions'; if (H.open.indexOf('when') < 0) H.open = isPhone() ? ['when'] : H.open.concat(['when']); setTab('sessions'); topOf($('mk-hbar')); }
+    else if (k === 'filters') { if (H.zoom === 'months') H.zoom = 'sessions'; H.open = isPhone() ? ['g'] : ['w', 'g', 'k', 'p']; setTab('sessions'); topOf($('mk-hbar')); }
+    else if (k === 'months') { H.zoom = 'months'; setTab('sessions'); topOf($('mk-hbar')); }
+  },
+  _state: () => ({ TAB, H, D })
+};
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+window.addEventListener('scroll', () => {
+  const bar = $('mk-hbar'); if (!bar) return;
+  $('mk-up').classList.toggle('show', TAB === 'sessions' && H.zoom !== 'months' && bar.getBoundingClientRect().bottom < -200);
+}, { passive: true });
+
+// ---- boot ----
+(function boot() {
+  const allDays = new Set(); M.sessions.forEach(s => allDays.add(s.day)); M.ledgers.forEach(q => allDays.add(q.day));
+  const gen = new Date(M.sessions_generated);
+  // phones have ~80px beside the view switch: the long form would be cut to "1,354 sessio..."
+  $('sh-updated').textContent = isPhone() ? `${MONTHS.length} months` : `${num(M.sessions.length)} sessions on ${num(allDays.size)} days \u00b7 ${monShort(MONTHS[MONTHS.length - 1])} to today`;
+  $('mk-asof').textContent = gen.toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Pacific';
+  if (isPhone()) H.open = ['when'];
+  const h = (location.hash || '').replace('#', '');
+  if (h === 'albums') { D.view = 'albums'; setTab('discovery'); }
+  else if (h === 'discovery' || h === 'shelf') { if (h === 'shelf') D.shelfOpen = true; setTab('discovery'); }
+  else if (h === 'months' || h === 'days') { H.zoom = h; setTab('sessions'); }
+  else setTab('sessions');
+  log('boot ok \u00b7 cards=' + M.cards.length + ' albums=' + M.albums.length + ' sessions=' + M.sessions.length + ' months=' + MONTHS.length + ' \u00b7 data generated ' + M.generated);
+})();
+})();
+
+</script>
+</body>
+</html>
