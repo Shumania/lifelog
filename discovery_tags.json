@@ -1,6 +1,6 @@
 {
- "version": 11,
- "generated_at": "2026-12-03T01:38:01Z",
+ "version": 12,
+ "generated_at": "2026-12-04T17:16:51Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,23 +37,23 @@
   }
  },
  "counts": {
-  "cards": 160,
+  "cards": 190,
   "moods": {
-   "mellow": 60,
-   "upbeat": 47,
-   "loud": 9,
-   "heady": 29,
-   "atmospheric": 15
+   "mellow": 69,
+   "upbeat": 53,
+   "loud": 16,
+   "heady": 36,
+   "atmospheric": 16
   },
   "genres": {
    "jazz": 36,
-   "rock_indie": 47,
-   "soul_rnb_hiphop": 32,
-   "folk_country_americana": 19,
-   "electronic": 26,
-   "global": 20,
+   "rock_indie": 60,
+   "soul_rnb_hiphop": 44,
+   "folk_country_americana": 23,
+   "electronic": 33,
+   "global": 22,
    "classical": 21,
-   "pop": 8
+   "pop": 14
   }
  },
  "cards": {
@@ -2050,6 +2050,367 @@
     "música criolla",
     "festejo",
     "landó"
+   ],
+   "src": "explore-run"
+  },
+  "305": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "heady",
+   "s": [
+    "hip-hop",
+    "boom bap",
+    "drumless"
+   ],
+   "src": "explore-run"
+  },
+  "306": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "upbeat",
+   "s": [
+    "neo soul",
+    "funk",
+    "philly soul"
+   ],
+   "src": "explore-run"
+  },
+  "307": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "mellow",
+   "s": [
+    "r&b",
+    "neo soul",
+    "hip-hop"
+   ],
+   "src": "explore-run"
+  },
+  "308": {
+   "g": [
+    "soul_rnb_hiphop",
+    "folk_country_americana"
+   ],
+   "m": "mellow",
+   "s": [
+    "soul",
+    "folk",
+    "r&b"
+   ],
+   "src": "explore-run"
+  },
+  "309": {
+   "g": [
+    "global",
+    "soul_rnb_hiphop"
+   ],
+   "m": "upbeat",
+   "s": [
+    "afrobeat",
+    "hip-hop",
+    "plunderphonics"
+   ],
+   "src": "explore-run"
+  },
+  "310": {
+   "g": [
+    "pop",
+    "electronic"
+   ],
+   "m": "upbeat",
+   "s": [
+    "dance-pop",
+    "electropop",
+    "industrial pop"
+   ],
+   "src": "explore-run"
+  },
+  "311": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "atmospheric",
+   "s": [
+    "drone metal",
+    "drone",
+    "doom"
+   ],
+   "src": "explore-run"
+  },
+  "312": {
+   "g": [
+    "folk_country_americana",
+    "pop"
+   ],
+   "m": "mellow",
+   "s": [
+    "country",
+    "country pop"
+   ],
+   "src": "explore-run"
+  },
+  "313": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "progressive metal",
+    "doom"
+   ],
+   "src": "explore-run"
+  },
+  "314": {
+   "g": [
+    "global",
+    "electronic"
+   ],
+   "m": "heady",
+   "s": [
+    "dub",
+    "krautrock",
+    "electronic"
+   ],
+   "src": "explore-run"
+  },
+  "315": {
+   "g": [
+    "pop",
+    "electronic"
+   ],
+   "m": "upbeat",
+   "s": [
+    "dance-pop",
+    "disco",
+    "house"
+   ],
+   "src": "explore-run"
+  },
+  "316": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "mellow",
+   "s": [
+    "r&b",
+    "neo soul"
+   ],
+   "src": "explore-run"
+  },
+  "317": {
+   "g": [
+    "soul_rnb_hiphop",
+    "rock_indie"
+   ],
+   "m": "mellow",
+   "s": [
+    "alternative r&b",
+    "power pop"
+   ],
+   "src": "explore-run"
+  },
+  "318": {
+   "g": [
+    "rock_indie",
+    "pop"
+   ],
+   "m": "loud",
+   "s": [
+    "grunge",
+    "britpop",
+    "alt-pop"
+   ],
+   "src": "explore-run"
+  },
+  "319": {
+   "g": [
+    "electronic"
+   ],
+   "m": "heady",
+   "s": [
+    "experimental electronic",
+    "ambient",
+    "noise"
+   ],
+   "src": "explore-run"
+  },
+  "320": {
+   "g": [
+    "rock_indie",
+    "folk_country_americana"
+   ],
+   "m": "mellow",
+   "s": [
+    "indie folk",
+    "indie rock"
+   ],
+   "src": "explore-run"
+  },
+  "321": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "heady",
+   "s": [
+    "experimental",
+    "art pop",
+    "psychedelic"
+   ],
+   "src": "explore-run"
+  },
+  "322": {
+   "g": [
+    "rock_indie",
+    "soul_rnb_hiphop"
+   ],
+   "m": "loud",
+   "s": [
+    "southern rock",
+    "blues rock",
+    "soul"
+   ],
+   "src": "explore-run"
+  },
+  "323": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "noise rock",
+    "sludge metal"
+   ],
+   "src": "explore-run"
+  },
+  "324": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "industrial metal",
+    "metal"
+   ],
+   "src": "explore-run"
+  },
+  "325": {
+   "g": [
+    "rock_indie",
+    "electronic"
+   ],
+   "m": "loud",
+   "s": [
+    "electropunk",
+    "punk"
+   ],
+   "src": "explore-run"
+  },
+  "326": {
+   "g": [
+    "folk_country_americana"
+   ],
+   "m": "mellow",
+   "s": [
+    "country",
+    "americana",
+    "tex-mex"
+   ],
+   "src": "explore-run"
+  },
+  "327": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "sludge metal",
+    "metal"
+   ],
+   "src": "explore-run"
+  },
+  "328": {
+   "g": [
+    "soul_rnb_hiphop",
+    "electronic"
+   ],
+   "m": "heady",
+   "s": [
+    "alternative r&b",
+    "electronic"
+   ],
+   "src": "explore-run"
+  },
+  "329": {
+   "g": [
+    "soul_rnb_hiphop",
+    "pop"
+   ],
+   "m": "upbeat",
+   "s": [
+    "r&b",
+    "dance-pop",
+    "drum and bass"
+   ],
+   "src": "explore-run"
+  },
+  "330": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "heady",
+   "s": [
+    "neo-psychedelia",
+    "psychedelic pop",
+    "elephant 6"
+   ],
+   "src": "explore-run"
+  },
+  "331": {
+   "g": [
+    "electronic"
+   ],
+   "m": "heady",
+   "s": [
+    "idm",
+    "downtempo",
+    "ambient"
+   ],
+   "src": "explore-run"
+  },
+  "332": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "mellow",
+   "s": [
+    "r&b",
+    "soul"
+   ],
+   "src": "explore-run"
+  },
+  "333": {
+   "g": [
+    "rock_indie",
+    "pop"
+   ],
+   "m": "mellow",
+   "s": [
+    "pop rock",
+    "singer-songwriter"
+   ],
+   "src": "explore-run"
+  },
+  "334": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "upbeat",
+   "s": [
+    "soul",
+    "funk"
    ],
    "src": "explore-run"
   }
