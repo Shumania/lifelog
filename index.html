@@ -1557,7 +1557,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.60';
+const PAGE_VERSION = 'p3.61';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -1615,6 +1615,11 @@ const SP_BLOCKS = {
   vashon: [...CLUSTERS.vashon, { id: 'shed', label: 'Shed', members: ['Shed Arc', 'Shed Boombox'], unit: true }],
   caphill: [...CLUSTERS.caphill] };
 const SP_GF_MIN = [2, 75];   // house computer version that understands group_first
+// p3.61: house computer version that (a) holds a second tile tap and runs it next, (b) stages
+// Start-here volumes itself (sync_rooms + stage_volumes) and (c) looks a missing address up
+// itself (resolve). One tap = one message; the old several-step paths stay only for a house
+// computer KNOWN to be older.
+const SVC_ONE_SHOT_MIN = [2, 76];
 const USUAL_URL = 'https://shumania.github.io/lifelog/usual_groups.json';   // weekly data file (scripts/build_usual_groups.py)
 let _usualGroups = null, _usualFetchedAt = 0, _usualFetching = null, _usualFailedAt = 0;
 
@@ -2603,21 +2608,29 @@ function updateSyncButton(h) {
   }
 }
 
-async function syncRooms(h) {
-  if (h === 'roaming') return;
+// p3.61: syncRooms(h, opts) → null when nothing was sent, else { ok, cmd_ts, rooms }.
+//   opts.force        send even when the button says the selection already matches (Start-here:
+//                     the regroup is then a no-op on the house computer, the volumes still land)
+//   opts.stageVolumes the one message also sets every member's default volume once the group
+//                     has formed (house computer 2.76+; see geoStartHere)
+//   opts.quiet        the caller shows its own toasts
+// The Group Speakers button calls it with no opts — unchanged.
+async function syncRooms(h, opts) {
+  if (h === 'roaming') return null;
+  const o = opts || {};
   const btn = document.getElementById('sync-btn-' + h);
   const sel = selectedRooms[h] || [];
-  console.log('[syncRooms] h=' + h, 'sel=' + JSON.stringify(sel), '_roomsPlaying=' + JSON.stringify(_rpGet(h)), 'commanderId=' + commanderId);
-  if (btn && btn.classList.contains('disabled')) {
+  console.log('[syncRooms] h=' + h, 'sel=' + JSON.stringify(sel), '_roomsPlaying=' + JSON.stringify(_rpGet(h)), 'commanderId=' + commanderId, (o.force || o.stageVolumes || o.quiet) ? 'opts=' + JSON.stringify(o) : '');
+  if (!o.force && btn && btn.classList.contains('disabled')) {
     const _pm = btn.dataset.spMode === 'pending';
     console.log('[syncRooms] Button disabled — ' + (_pm ? 'a regroup is still in progress' : 'selection matches live state'));
     showToast(_pm ? 'Grouping in progress…' : 'Selection matches current speakers');
-    return;
+    return null;
   }
-  if (sel.length === 0) { showToast('No speakers selected', true); return; }
+  if (sel.length === 0) { showToast('No speakers selected', true); return null; }
   // Filter offline rooms
   const rooms = filterOfflineRooms([...sel], h);
-  if (rooms.length === 0) { showToast('All selected rooms are offline', true); return; }
+  if (rooms.length === 0) { showToast('All selected rooms are offline', true); return null; }
   // Resolve commander for this specific house (not the global tab-dependent one)
   let cmdrForH = (data && data.client_status) ? data.client_status.find(c => c.house === h && c.sonos_commander) : null;
   // Fallback: recent client for this house (data-head.json may have stale sonos_commander=0)
@@ -2626,9 +2639,9 @@ async function syncRooms(h) {
       (Date.now() - new Date(c.last_seen).getTime()) < 600000);
   }
   const cmdrId = cmdrForH ? cmdrForH.client_id : null;
-  if (!cmdrId) { showToast('No commander online for ' + h, true); console.error('[syncRooms] No commanderId for house=' + h); return; }
+  if (!cmdrId) { showToast('No commander online for ' + h, true); console.error('[syncRooms] No commanderId for house=' + h); return null; }
   if (btn) { btn.classList.add('syncing'); btn.textContent = 'Syncing…'; }
-  showToast(`🔊 Syncing ${rooms.length} speaker${rooms.length > 1 ? 's' : ''}…`);
+  if (!o.quiet) showToast(`🔊 Syncing ${rooms.length} speaker${rooms.length > 1 ? 's' : ''}…`);
   // p3.21: join-volume — every room NEWLY added to the group resets to its default
   // volume (defaults.volume_by_room, fallback 18) BEFORE the topology change lands.
   // Join = fresh intent (same principle as replace_queue shuffle-off). A room parked
@@ -2657,8 +2670,12 @@ async function syncRooms(h) {
       console.log('[syncRooms] join-volume: no newly-added rooms — no volume resets');
     }
   } catch (jve) { console.warn('[syncRooms] join-volume failed (continuing with sync):', jve && jve.message); }
-  console.log('[syncRooms] Sending sync_rooms:', rooms, 'commander:', cmdrId);
-  const ok = await postNtfy({ action: 'sync_rooms', rooms: rooms, target_client_id: cmdrId, t_requested: new Date().toISOString() });
+  console.log('[syncRooms] Sending sync_rooms:', rooms, 'commander:', cmdrId, o.stageVolumes ? '+ stage_volumes (one message: the house computer sets the default volumes after the group forms)' : '');
+  const _srPayload = { action: 'sync_rooms', rooms: rooms, target_client_id: cmdrId, t_requested: new Date().toISOString() };
+  if (o.stageVolumes) _srPayload.stage_volumes = true;   // p3.61
+  // p3.61: sent to h's own topic (was: the selected house's topic — same thing for the button,
+  // but a caller naming another house would have reached the wrong computer).
+  const ok = await postNtfy(_srPayload, h);
   if (btn) { btn.classList.remove('syncing'); }
   if (ok) {
     // Optimistically update rooms state so the button reflects new state
@@ -2669,12 +2686,14 @@ async function syncRooms(h) {
     console.log('[syncRooms] fresh-intent window armed for', h, '(2 min):', rooms.join(', '));
     // p2.69: rarely-used rooms NOT in the new group tuck back behind ⋯ immediately
     _demotedTucked[h] = _spRare(h).filter(r => !rooms.includes(r));  // p3.60: same rarely-used list the drawer draws
-    showToast(`✓ Speakers grouped`);
+    if (!o.quiet) showToast(`✓ Speakers grouped`);
     renderRooms(h);
   } else {
     if (btn) btn.textContent = 'Group Speakers';
-    showToast('✗ Sync failed', true);
+    if (!o.quiet) showToast('✗ Sync failed', true);
+    if (o.force) { try { updateSyncButton(h); } catch (e) { console.warn('[syncRooms] button refresh failed: ' + e); } }   // a forced send may have started from a disabled button
   }
+  return { ok: ok, cmd_ts: _srPayload.cmd_ts || '', rooms: rooms };
 }
 
 function updateCommander() {
@@ -3923,18 +3942,33 @@ let _lastNtfyTime = 0;
 // Must stay well under the service's command dedup window (CMD_DEDUP_TTL_SECONDS = 360 s) so
 // the retry can never run a command twice, and short enough that music never starts "late".
 const _NTFY_KA_RETRY_MS = 120000;
+// p3.61 (p3.60 follow-up (d)): a play that still has to look something up IN THE PAGE (house
+// computer older than 2.76, or its version not known yet) must not go out long after the tap.
+// An iPhone that suspends the web app in the middle of the lookup resumes it on return, and
+// the play would then start minutes late. Past this age it is dropped with an honest toast.
+// A normal lookup answers in about a second.
+const _TAP_LOOKUP_MAX_MS = 20000;
+function _tapTooOld(t0, what) {
+  const age = Date.now() - t0;
+  if (age <= _TAP_LOOKUP_MAX_MS) return false;
+  console.warn('[' + what + '] the lookup returned ' + Math.round(age / 1000) + 's after the tap (the page was probably suspended) — NOT sent');
+  showToast('✗ That took too long — tap again', true);
+  return true;
+}
 
 async function postNtfy(payload, houseOverride, opts) {
   // p3.11: optional houseOverride lets Shortcuts target a specific house regardless of the
   // page's current house selection. All existing callers pass one arg — behavior unchanged.
-  // p3.57: optional opts.keepalive — used ONLY by the one-send tile path (runShortcut); every
-  // other caller sends exactly as before. keepalive asks the browser to finish this request
-  // even if the page is hidden or unloaded right after the tap. It is UNTESTED on the iPhone
-  // home-screen app, and Safari has refused keepalive + cross-origin sends in some page-hide
-  // cases — so a REJECTED keepalive send is retried ONCE as a plain send, with the IDENTICAL
-  // body, and only while the tap is fresh (_NTFY_KA_RETRY_MS). Identical body = the service
-  // drops it if the first copy did arrive (md5 of the body, 360 s), so a tile can never run
-  // twice. Past the fresh window nothing is resent: a page waking up must not start music.
+  // p3.61: EVERY send is marked keepalive (opts.keepalive === false opts out; nothing does).
+  // keepalive asks the browser to finish the request even if the page is hidden or closed
+  // right after the tap. p3.57 used it for tiles only; Andrew confirmed on the iPhone
+  // home-screen app (2026-12-03) that a tile still plays when the app is killed as it starts,
+  // so plain taps (▶, Play next, Add to queue, pause, volume, Group Speakers) now get the same
+  // protection. Safari has refused keepalive + cross-origin sends in some page-hide cases —
+  // so a REJECTED keepalive send is retried ONCE as a plain send, with the IDENTICAL body, and
+  // only while the tap is fresh (_NTFY_KA_RETRY_MS). Identical body = the service drops it if
+  // the first copy did arrive (md5 of the body, 360 s), so nothing can run twice. Past the
+  // fresh window nothing is resent: a page waking up must not start music.
   const h = houseOverride || house;
   const topic = NTFY[h];
   if (!topic) { showToast('No ntfy topic for ' + h, true); return false; }
@@ -3949,7 +3983,7 @@ async function postNtfy(payload, houseOverride, opts) {
   console.log('[postNtfy] → ' + topic + ' house=' + h + ' body=' + body.substring(0, 200));
   try {
     const hdrs = NTFY_TOKEN ? { 'Authorization': 'Bearer ' + NTFY_TOKEN } : {};
-    const _ka = !!(opts && opts.keepalive);
+    const _ka = !(opts && opts.keepalive === false);   // p3.61: on for every send
     const _t0 = Date.now();
     let r;
     if (!_ka) {
@@ -3976,7 +4010,7 @@ async function postNtfy(payload, houseOverride, opts) {
       // playlist) and album searches expand asynchronously on the speaker.
       const _u = String(payload.uri || '');
       const _kind = _u.includes(':album:') ? 'album' : _u.includes(':playlist:') ? 'playlist'
-        : (payload.search_type === 'albums' ? 'album' : 'track');
+        : ((payload.search_type === 'albums' || (payload.resolve && payload.resolve.kind === 'album')) ? 'album' : 'track');  // p3.61: resolve.kind
       _qMarkCmd(h, _kind); _queueScheduleCatchup();  // p3.11: h = actual target house
     }
     return true;
@@ -6424,7 +6458,7 @@ async function directPlay(action, encodedData, sheetOpts) {
       // p3.14: normalized spotify track uri for the "On playlists" lookup (null-safe)
       trackUri: info.track_id ? (String(info.track_id).startsWith('spotify:') ? info.track_id : 'spotify:track:' + info.track_id)
         : (info.uri && String(info.uri).startsWith('spotify:track:') ? info.uri : null),
-      canReplace: (info.uri || info.sonos_uri || info.track_id || hasSpotifyAuth()) ? undefined : false, // replace needs a resolvable URI (no service-search replace)
+      canReplace: (info.uri || info.sonos_uri || info.track_id || hasSpotifyAuth() || _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) ? undefined : false, // replace needs a resolvable URI (no service-search replace); p3.61: a 2.76+ house computer resolves it itself
       send: (mode, coord, members, gf) => directPlay('queue', encodedData, { mode, coord, members, gf }) });
     return;
   }
@@ -6470,7 +6504,21 @@ async function directPlay(action, encodedData, sheetOpts) {
     // x-sonos-vli: URIs are virtual library items — NOT directly playable (UPnP 804).
     const sonosUri = (info.sonos_uri && !info.sonos_uri.startsWith('x-sonos-vli:')) ? info.sonos_uri : '';
     const playUri = uri || sonosUri;
-    if (!playUri) {
+    // p3.61 ONE SEND (backlog 2026-11-23 sibling audit (d)): a row with no playable address used
+    // to be looked up HERE (Spotify search from the page) and only then sent — two steps in
+    // the browser; an iPhone that suspends the web app between them sends the play minutes
+    // later, on return. A 2.76+ house computer looks it up itself: the SAME verb goes out once,
+    // with no uri and resolve = {kind, title, artist, album}. It plays only a result whose
+    // title agrees AND, when the row names an artist, is by that artist (the same title by
+    // somebody else is not played); otherwise the red toast names the closest result.
+    // Nothing is regrouped for music it cannot find. The old page-side lookup below remains
+    // only for a house computer that is older, or whose version is not known yet.
+    let resolveRef = null;
+    if (!playUri && [info.artist, info.title].filter(Boolean).length && _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) {
+      resolveRef = { kind: 'track', title: info.title || '', artist: info.artist || '', album: info.album || '' };
+      console.log('[directPlay] no playable address — ONE send: the house computer looks up "' + [info.artist, info.title].filter(Boolean).join(' ') + '" and runs the verb itself (resolve)');
+    }
+    if (!playUri && !resolveRef) {
       // No Spotify URI or playable Sonos URI — resolve via client-side Spotify search first,
       // then send play_next with the resolved URI. This bypasses Sonos's Spotify service auth
       // (which can expire independently). Falls back to service-side search_and_play if no PKCE token.
@@ -6481,6 +6529,7 @@ async function directPlay(action, encodedData, sheetOpts) {
         showToast('Searching...');
         try {
           const r = await spotifyApi('GET', '/search?type=track&limit=1&q=' + encodeURIComponent(q));
+          if (_tapTooOld(now, 'directPlay')) return;   // p3.61: `now` = the tap
           const resolvedUri = r?.tracks?.items?.[0]?.uri;
           if (resolvedUri) {
             uri = resolvedUri;
@@ -6525,8 +6574,9 @@ async function directPlay(action, encodedData, sheetOpts) {
       verbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
     }
     payload.target_client_id = commanderId;
+    if (resolveRef) { delete payload.uri; payload.resolve = resolveRef; }   // p3.61: no address — the house computer finds it, then runs this same verb
     const ok = await postNtfy(_gfStamp(payload, sheetOpts));
-    if (ok) showToast(verbToast + (info.title || '') + ' → ' + rooms.join(', '));
+    if (ok) showToast(resolveRef ? ('🔍 ' + verbToast.replace(/^\S+\s/, '') + (info.title || '') + ' → ' + rooms.join(', ') + ' · looking it up') : (verbToast + (info.title || '') + ' → ' + rooms.join(', ')));
     return;
   }
 
@@ -6942,7 +6992,15 @@ async function playContext(action, encodedData, sheetOpts) {
   }
 
   // If no context_uri, search for album on Spotify
-  if (!contextUri && info.album) {
+  // p3.61 ONE SEND (same reason as directPlay): on a Sonos house with a 2.76+ house computer
+  // the album is looked up THERE — the verb goes out once with no uri and resolve =
+  // {kind:'album', album, artist}; an album whose title does not agree is never played.
+  // Roaming, and a house computer that is older or not known yet, keep the page-side lookup.
+  let resolveRef = null;
+  if (!contextUri && info.album && house !== 'roaming' && _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) {
+    resolveRef = { kind: 'album', album: info.album, artist: info.artist || '' };
+    console.log('[playContext] no album address — ONE send: the house computer looks up "' + info.album + '"' + (info.artist ? ' by ' + info.artist : '') + ' and runs the verb itself (resolve)');
+  } else if (!contextUri && info.album) {
     if (!hasSpotifyAuth()) {
       // p2.73: Sonos houses must NOT require browser-side Spotify auth (PKCE token
       // is per-browser localStorage — fresh devices have none). Fall back to
@@ -6974,15 +7032,17 @@ async function playContext(action, encodedData, sheetOpts) {
       showToast('Connect Spotify first', true); return;
     }
     showToast('Searching album…');
+    const _tTap = Date.now();   // p3.61: tap-age guard for the Sonos houses (see _tapTooOld)
     try {
       const q = 'album:' + info.album + (info.artist ? ' artist:' + info.artist : '');
       const r = await spotifyApi('GET', '/search?type=album&limit=1&q=' + encodeURIComponent(q));
+      if (house !== 'roaming' && _tapTooOld(_tTap, 'playContext')) return;
       contextUri = r?.albums?.items?.[0]?.uri;
       if (!contextUri) { showToast('Album not found on Spotify', true); return; }
     } catch(e) { showToast('Search failed', true); return; }
   }
 
-  if (!contextUri) { showToast('No URI available', true); return; }
+  if (!contextUri && !resolveRef) { showToast('No URI available', true); return; }
 
   const label = info.playlist_name || info.album || 'context';
 
@@ -7005,8 +7065,10 @@ async function playContext(action, encodedData, sheetOpts) {
       ctxVerbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
     }
     payload.target_client_id = commanderId;
-    await postNtfy(_gfStamp(payload, sheetOpts));
-    showToast(ctxVerbToast + label + ' → ' + rooms.join(', '));
+    if (resolveRef) { delete payload.uri; payload.resolve = resolveRef; }   // p3.61: the house computer finds the album, then runs this same verb
+    const okCtx = await postNtfy(_gfStamp(payload, sheetOpts));
+    // p3.61: the green line only after the send went out (it used to show even when the send failed)
+    if (okCtx) showToast(resolveRef ? ('🔍 ' + ctxVerbToast.replace(/^\S+\s/, '') + label + ' → ' + rooms.join(', ') + ' · looking it up') : (ctxVerbToast + label + ' → ' + rooms.join(', ')));
     return;
   }
 
@@ -7338,9 +7400,19 @@ function connectSSE() {
       // the tile's own ✗ toast, so the generic red toast below is muted for that command.
       let _scErrMine = false;
       try {
-        if (events.includes('shortcut_result')) _scOnResult(msg, evtAge);
+        if (events.includes('shortcut_result')) {
+          // p3.61: verdicts ride as a LIST on a 2.76+ house computer (two tiles can finish inside
+          // one push: a held "Pause all rooms" ends 0.2 s after the tile before it, and the flat
+          // sc_* keys hold only the newest). Older house computers send the flat keys alone.
+          const _scList = (Array.isArray(msg.sc_results) && msg.sc_results.length) ? msg.sc_results : [msg];
+          if (_scList.length > 1) console.log('[shortcuts] ' + _scList.length + ' verdicts in one push: ' + _scList.map(v => (v && v.sc_id) || '?').join(', '));
+          for (const _v of _scList) { if (_v) _scOnResult(_v, evtAge); }
+        }
         if (events.includes('command_error')) _scErrMine = _scOnError(msg);
       } catch (e) { console.error('[shortcuts] verdict handler ERROR:', e); }
+      // p3.61: the answer to a one-send "Start <place>" (sync_rooms + stage_volumes), matched on OUR cmd_ts
+      try { if (events.includes('sync_rooms_result')) _geoStartOnResult(msg, evtAge); }
+      catch (e) { console.error('[geo] start-here answer handler ERROR:', e); }
 
       if (events.includes('command_error') && evtAge < 120000) {
         const errKey = (msg.cmd_action || '') + '|' + (msg.cmd_err_ts || '');
@@ -7903,6 +7975,18 @@ function _geoDecideTie(w, ru, margin, gate) {
   } catch (e) { console.log('[geo] decideTie ERROR: ' + e); }
 }
 
+// p3.61 — "Start <place>" is ONE send (backlog 2026-11-23 sibling audit (b); Andrew 2026-12-03:
+// "the other places where the page does orchestration itself"). Until p3.60 this banner sent
+// sync_rooms, waited 6 s, then one set_volume per room with 0.4 s pauses — a hidden iPhone web
+// app stalls inside those waits and the volumes land minutes later, on return. Now the single
+// sync_rooms carries stage_volumes:true and the house computer (2.76+) sets every member's
+// default volume itself once the group has formed (nothing is staged if it did not form).
+// The honest result is the house computer's answer — SSE sync_rooms_result for OUR cmd_ts,
+// naming the volumes it set (_geoStartOnResult). The old several-send path runs ONLY for a
+// house computer KNOWN to be older than 2.76.
+let _geoStartPending = null;            // { cmd_ts, rooms, sentAt, done } — the Start-here send waiting for its answer
+const _GEO_START_CONFIRM_MS = 30000;    // no answer this long after the send → honest "no confirmation yet"
+
 async function geoStartHere(idx) {
   try {
     const opt = _geoPendingOptions && _geoPendingOptions[idx];
@@ -7911,17 +7995,64 @@ async function geoStartHere(idx) {
     console.log('[geo] ═══ START HERE → ' + opt.rooms.join(', ') + ' ═══');
     geoSelectRooms(opt.rooms, 'start-here accept');
     showToast('📍 Staging ' + opt.rooms.join(' + ') + '…');
-    await syncRooms('vashon'); // sync_rooms with ONLY these rooms = the ungroup-first stage (Bach pattern)
-    await _scSleep(6000);      // proven Bach pacing: topology settles before volume
-    const vols = await _geoVolDefaults();
-    for (const room of opt.rooms) {
-      const vol = vols[room] || _scVolFallback;
-      console.log('[geo] set_volume ' + room + ' → ' + vol + ' (D8)');
-      await postNtfy({ action: 'set_volume', room, volume: vol, t_requested: new Date().toISOString() }, 'vashon');
-      await _scSleep(400);
+    if (_svcAtLeast('vashon', SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === false) {
+      // House computer known to be older than 2.76: it would ignore stage_volumes — the old path.
+      console.log('[geo] start-here: house computer ' + ((_queueState.vashon || {}).version || '?') + ' is older than 2.76 — several sends (sync, 6 s, volumes)');
+      await syncRooms('vashon'); // sync_rooms with ONLY these rooms = the ungroup-first stage (Bach pattern)
+      await _scSleep(6000);      // proven Bach pacing: topology settles before volume
+      const vols = await _geoVolDefaults();
+      for (const room of opt.rooms) {
+        const vol = vols[room] || _scVolFallback;
+        console.log('[geo] set_volume ' + room + ' → ' + vol + ' (D8)');
+        await postNtfy({ action: 'set_volume', room, volume: vol, t_requested: new Date().toISOString() }, 'vashon');
+        await _scSleep(400);
+      }
+      showToast('📍 ' + opt.rooms.join(' + ') + ' staged — ready to play');
+      return;
     }
-    showToast('📍 ' + opt.rooms.join(' + ') + ' staged — ready to play');
+    const res = await syncRooms('vashon', { force: true, stageVolumes: true, quiet: true });
+    if (!res) { console.warn('[geo] start-here: nothing sent (no usable rooms, or no house computer online)'); return; }
+    if (!res.ok) { console.warn('[geo] start-here: the send FAILED — nothing staged'); showToast('✗ Start-here not sent — tap a speaker and try again', true); return; }
+    _geoStartPending = { cmd_ts: res.cmd_ts, rooms: res.rooms.slice(), sentAt: Date.now(), done: false };
+    console.log('[geo] start-here: ONE send (sync_rooms + stage_volumes), cmd_ts=' + res.cmd_ts + ' — waiting up to ' + (_GEO_START_CONFIRM_MS / 1000) + 's for the house computer\'s answer');
+    setTimeout(_geoStartCheck, _GEO_START_CONFIRM_MS, res.cmd_ts);
   } catch (e) { console.log('[geo] startHere ERROR: ' + e); showToast('✗ Start-here failed: ' + e.message, true); }
+}
+
+function _geoStartCheck(ts) {
+  const p = _geoStartPending;
+  if (!p || p.cmd_ts !== ts || p.done) return;
+  if (document.hidden) { console.log('[geo] start-here confirm check: page hidden — the answer, if any, comes with the replay on return'); return; }
+  console.warn('[geo] start-here: NO ANSWER ' + Math.round((Date.now() - p.sentAt) / 1000) + 's after the send (cmd_ts ' + ts + ')');
+  showToast('📍 ' + p.rooms.map(_spShort).join(' + ') + ': no confirmation yet — check the speakers', true);
+}
+
+// SSE sync_rooms_result carrying OUR cmd_ts. State, not an event (Rule 27): applied once,
+// live or from the replay. A failed regroup also arrives as command_error (the generic red
+// toast names the cause), so a failure is only logged here.
+function _geoStartOnResult(msg, evtAge) {
+  const p = _geoStartPending;
+  if (!p || p.done || !msg.cmd_ts || String(msg.cmd_ts) !== p.cmd_ts) return false;
+  p.done = true;
+  const _secs = (Math.round((Date.now() - p.sentAt) / 100) / 10) + 's after the send';
+  if (!msg.success) {
+    console.error('[geo] ═══ START HERE FAILED (' + _secs + '): ' + String(msg.message || 'unknown error') + ' — no volumes staged ═══');
+    return true;
+  }
+  const sv = (msg.staged_volumes && typeof msg.staged_volumes === 'object') ? msg.staged_volumes : null;
+  const names = p.rooms.map(_spShort).join(' + ');
+  if (!sv) {
+    console.warn('[geo] ═══ START HERE grouped (' + _secs + ') but the answer names NO staged volumes — house computer older than 2.76? ═══');
+    showToast('📍 ' + names + ' grouped — volumes NOT set (house computer needs its update)', true);
+    return true;
+  }
+  const set = Object.keys(sv).map(r => _spShort(r) + ' ' + sv[r]).join(', ');
+  const missing = p.rooms.filter(r => sv[r] == null);
+  console.log('[geo] ═══ START HERE done (' + _secs + (evtAge > 15000 ? ', event ' + Math.round(evtAge / 1000) + 's old — replay' : '') + '): volumes ' + (set || '(none)') +
+    (missing.length ? ' · NOT set: ' + missing.join(', ') : '') + ' :: ' + String(msg.message || '').slice(0, 200) + ' ═══');
+  if (missing.length) showToast('📍 ' + names + ' grouped — volume NOT set on ' + missing.map(_spShort).join(', ') + (set ? ' (set: ' + set + ')' : ''), true);
+  else showToast('📍 ' + names + ' staged · volume ' + set + ' — ready to play' + (evtAge > 60000 ? ' · ' + fmtAge(evtAge) : ''));
+  return true;
 }
 
 async function geoExtendHere(idx) {
@@ -8988,7 +9119,7 @@ async function _garageFetchPick(force) {
   return _garagePick;
 }
 let _shortcuts = [];
-let _scBusy = null;  // id of currently-running shortcut (one at a time)
+let _scBusy = null;  // id of the tile showing the spinner = the NEWEST tap still waiting for its answer (p3.61: no longer a lock)
 const _scSleep = ms => new Promise(r => setTimeout(r, ms));
 const _SC_HOUSE_BADGE = { caphill: '🏠 Cap Hill', vashon: '🌲 Vashon' };
 
@@ -9137,7 +9268,20 @@ function _scRefreshSelHeader(h) {
 // selection / structure). push_shortcuts.ts refuses to publish a tile using a resolver
 // the engine does not know, so the page needs no parity check. Tile subs (today's pick
 // on the tile) keep their own display-only fetch above.
-let _scPending = null;                  // the ONE tile run this page is waiting on (shape: see runShortcut)
+// p3.61 LAST TAP WINS (Andrew 2026-12-03: tapped KCRW while KEXP was still starting → "A
+// shortcut is already running", and the tap was dropped). The page no longer locks the tiles
+// while one waits for its answer. A different tile tapped meanwhile is SENT; the house
+// computer (2.76+) lets the running tile finish, then runs the newest tap (one held, newest
+// wins; a tap it replaces is answered sc_skipped). The spinner and the chips belong to the
+// NEWEST tap (_scPending); earlier unanswered taps move to _scEarlier so their answers are
+// still matched (✓ / ✗ toast, never chips, never the spinner). The SAME tile tapped again
+// while it spins is not re-sent: it is already doing what was asked. Rule 11: the spinner is
+// released by the answer, a failed send, or the confirm window — never held open forever.
+// A house computer KNOWN to be older than 2.76 would refuse the second tile itself, so for
+// that house the page keeps the old "already running" message.
+let _scPending = null;                  // the NEWEST tile tap this page is waiting on (shape: see runShortcut)
+let _scEarlier = [];                    // p3.61: earlier unanswered taps, superseded on this page (newest last, 4 at most)
+const _SC_HELD_EXTRA_MS = 20000;        // p3.61: a tap sent while another tile is still starting waits this much longer for its answer
 let _scCheckTimer = null;
 let _scVisibleAt = Date.now();          // last time the page came to the foreground
 const _SC_CONFIRM_MS = 30000;           // no answer this long after the tap → honest "no confirmation yet"
@@ -9203,9 +9347,23 @@ async function runShortcut(id) {
   // (they'd command distant home speakers). Guard here, not pointer-events, so
   // the tap gets an honest explanation instead of dead silence.
   if (house === 'roaming') { showToast('📱 Roaming — shortcuts drive home speakers. Pick a house first.', true); return; }
-  if (_scBusy) { showToast('⏳ A shortcut is already running', true); return; }
   const sc = _shortcuts.find(s => s.id === id);
   if (!sc) { console.error('[shortcuts] unknown id: ' + id); return; }
+  // p3.61 last tap wins (see the block above _scPending).
+  if (_scBusy === id) {
+    console.log('[shortcuts] tap on "' + sc.label + '" ignored: this tile is still starting (its answer has not arrived)');
+    showToast('⏳ ' + sc.label + ' is already starting');
+    return;
+  }
+  if (_scBusy && _scPending && !_scPending.done) {
+    const _bh = _scPending.house;
+    const _th = sc.target === 'selection' ? house : sc.house;
+    if (_bh === _th && _svcAtLeast(_th, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === false) {
+      console.log('[shortcuts] tap on "' + sc.label + '" refused: "' + _scPending.label + '" is still starting and the ' + _th + ' house computer (' + ((_queueState[_th] || {}).version || '?') + ') is older than 2.76 — it cannot hold a second tile');
+      showToast('⏳ A shortcut is already running', true);
+      return;
+    }
+  }
   // p3.46: target:"selection" tiles have no house of their own — they aim at the chips of the
   // SELECTED house (D9: the selector always wins, no inference). Same two gates Playlists ▶ runs
   // before a play-class send: explicit selection (p2.62) and the stale-selection confirm (p3.32 D2).
@@ -9225,6 +9383,18 @@ async function runShortcut(id) {
   const cmd_ts = new Date().toISOString();  // Rule 22: fresh on every tap — and the key the answer is matched on
   const payload = { action: 'run_shortcut', shortcut_id: id, origin: 'page', page_version: PAGE_VERSION, cmd_ts: cmd_ts };
   if (selRooms) payload.rooms = selRooms;
+  // p3.61: an earlier tap that has no answer yet stays matchable (its ✓ / ✗ still shows) but
+  // gives up the spinner and the chips to this one. heldBehind = that earlier tile is still
+  // starting in the SAME house, so the house computer runs this tap right after it.
+  const _prev = _scPending;
+  const heldBehind = !!(_prev && !_prev.done && !_prev.gaveUp && !_prev.restored && _prev.house === h) ? _prev.label : '';
+  if (_prev && !_prev.done) {
+    _scEarlier = _scEarlier.filter(e => !e.done && (Date.now() - e.sentAt) < _SC_PENDING_TTL_MS);
+    _scEarlier.push(_prev);
+    while (_scEarlier.length > 4) _scEarlier.shift();
+    clearTimeout(_scCheckTimer);   // the confirm timer belongs to the newest tap only
+    console.log('[shortcuts] earlier tap "' + _prev.label + '" (' + _prev.id + ', cmd_ts ' + _prev.cmd_ts + ') has no answer yet — kept for its answer; spinner and chips move to "' + sc.label + '"');
+  }
   _scBusy = id; renderShortcuts();
   // Recorded BEFORE the send so the answer can be matched whenever it arrives — even if the
   // page is suspended inside the request and the SSE replay beats the request's own result.
@@ -9233,17 +9403,27 @@ async function runShortcut(id) {
   _scPending = { id: id, cmd_ts: cmd_ts, house: h, label: sc.label, isSel: isSel, playClass: decl.playClass,
                  rooms: decl.rooms, kind: decl.kind, sentAt: Date.now(),
                  selAtTap: JSON.stringify(selectedRooms[h] || []),
+                 confirmMs: _SC_CONFIRM_MS + (heldBehind ? _SC_HELD_EXTRA_MS : 0), heldBehind: heldBehind,
                  done: false, gaveUp: false, sendFailed: false, failAt: 0 };
   _scPersistPending();
   console.log('[shortcuts] ═══ TAP "' + sc.label + '" (' + id + ') house=' + h +
     (isSel ? ' [selection tile] rooms=[' + selRooms.join(', ') + ']' : '') +
     ' → ONE run_shortcut send, cmd_ts=' + cmd_ts + ' · declared ' +
-    (decl.playClass ? 'play-class [' + decl.rooms.join(', ') + '] (' + decl.kind + ')' : 'not play-class (chips stay)') + ' ═══');
+    (decl.playClass ? 'play-class [' + decl.rooms.join(', ') + '] (' + decl.kind + ')' : 'not play-class (chips stay)') +
+    (heldBehind ? ' · tapped while "' + heldBehind + '" is still starting — the house computer runs this one next' : '') + ' ═══');
   let ok = false;
   try { ok = await postNtfy(payload, h, { keepalive: true }); }
   catch (e) { console.error('[shortcuts] send threw:', e); ok = false; }
   const p = _scPending;
-  if (!p || p.cmd_ts !== cmd_ts) { console.log('[shortcuts] send returned for a superseded tap (' + id + ') — ignored'); return; }
+  if (!p || p.cmd_ts !== cmd_ts) {
+    // p3.61: a newer tile was tapped while this send was in flight. Its record lives on in
+    // _scEarlier, so its answer is still matched; a failed send is only logged (the newer tap
+    // is what the user wants now — no toast for the one they moved on from).
+    const _e = _scFind(cmd_ts);
+    if (!ok && _e && !_e.done) { _e.sendFailed = true; _e.failAt = Date.now(); }
+    console[ok ? 'log' : 'warn']('[shortcuts] send returned for an EARLIER tap (' + id + ', ok=' + ok + ') — a newer tile has been tapped since' + (ok ? '' : '; this send FAILED and is not retried'));
+    return;
+  }
   const took = Date.now() - p.sentAt;
   // D9 (p3.12 / p3.13): a play tile is a statement of focus from the tap on — geo degrades to
   // a hint. Queue strip (p2.93 / p3.01): the engine's play step replaces or starts the queue,
@@ -9270,9 +9450,9 @@ async function runShortcut(id) {
     _scGiveUp(p, took);
     return;
   }
-  showToast('⏳ ' + sc.label + ' — sent');
-  console.log('[shortcuts] sent OK in ' + took + 'ms — waiting up to ' + (_SC_CONFIRM_MS / 1000) + 's for shortcut_result (cmd_ts ' + cmd_ts + ')');
-  _scArmCheck(_SC_CONFIRM_MS - took);
+  showToast('⏳ ' + sc.label + (p.heldBehind ? ' — next, after ' + p.heldBehind : ' — sent'));
+  console.log('[shortcuts] sent OK in ' + took + 'ms — waiting up to ' + (p.confirmMs / 1000) + 's for shortcut_result (cmd_ts ' + cmd_ts + ')');
+  _scArmCheck(p.confirmMs - took);
 }
 
 function _scArmCheck(ms) {
@@ -9289,7 +9469,7 @@ function _scPendingCheck() {
   // The answer may be sitting in the SSE replay: after a foreground, or after a slow failed
   // send, wait the grace period from whichever happened last.
   const graceFrom = Math.max(_scVisibleAt > p.sentAt ? _scVisibleAt : 0, p.failAt || 0);
-  const wait = Math.max(p.sendFailed ? 0 : _SC_CONFIRM_MS - age, graceFrom ? _SC_RESUME_GRACE_MS - (now - graceFrom) : 0);
+  const wait = Math.max(p.sendFailed ? 0 : (p.confirmMs || _SC_CONFIRM_MS) - age, graceFrom ? _SC_RESUME_GRACE_MS - (now - graceFrom) : 0);  // p3.61: per-tap window
   if (wait > 0) { _scArmCheck(wait); return; }
   _scGiveUp(p, age);
 }
@@ -9349,10 +9529,33 @@ function _scShortErr(m) {
   return String(m || 'unknown error').replace(/^".*?" FAILED after \d+ ok step\(s\) \([\d.]+s\): /, '').slice(0, 140);
 }
 
-function _scFail(p, message, via) {
-  p.done = true; clearTimeout(_scCheckTimer); _scPersistPending();
+// p3.61: the spinner, the confirm timer and the saved record belong to the NEWEST tap only —
+// an earlier tap's verdict must never clear them.
+function _scRelease(p) {
+  if (p !== _scPending) return false;
+  clearTimeout(_scCheckTimer); _scPersistPending();
   if (_scBusy === p.id) { _scBusy = null; renderShortcuts(); }
-  console.error('[shortcuts] ═══ FAILED "' + p.label + '" (' + p.id + ', via ' + via + ', ' + (Math.round((Date.now() - p.sentAt) / 100) / 10) + 's after the tap): ' + String(message || 'unknown error') + ' ═══');
+  return true;
+}
+// p3.61: does a NEWER tap than p aim at the same house? If not, p's answer still owns that
+// house's chips (tile at Vashon, then a tile at Cap Hill: each house keeps its own chips).
+function _scNewerSameHouse(p) {
+  if (p === _scPending) return false;
+  if (_scPending && _scPending.house === p.house) return true;
+  const i = _scEarlier.indexOf(p);
+  return _scEarlier.some((e, j) => j > i && e.house === p.house);
+}
+function _scFind(ts) {
+  if (!ts) return null;
+  if (_scPending && _scPending.cmd_ts === ts) return _scPending;
+  for (let i = _scEarlier.length - 1; i >= 0; i--) if (_scEarlier[i].cmd_ts === ts) return _scEarlier[i];
+  return null;
+}
+
+function _scFail(p, message, via) {
+  p.done = true;
+  const newest = _scRelease(p);
+  console.error('[shortcuts] ═══ FAILED "' + p.label + '" (' + p.id + ', via ' + via + ', ' + (Math.round((Date.now() - p.sentAt) / 100) / 10) + 's after the tap' + (newest ? '' : ', an EARLIER tap — a newer tile has been tapped since') + '): ' + String(message || 'unknown error') + ' ═══');
   showToast('✗ ' + p.label + ': ' + _scShortErr(message), true);
 }
 
@@ -9362,21 +9565,58 @@ function _scFail(p, message, via) {
 // (the Watch, the agent) are logged and ignored — chips are this browser's own aim.
 function _scOnResult(msg, evtAge) {
   const ts = String(msg.sc_cmd_ts || '');
-  const p = _scPending;
-  if (!p || !ts || p.cmd_ts !== ts) {
-    console.log('[shortcuts] shortcut_result for another run — ignored: ' + (msg.sc_id || '?') + ' origin=' + (msg.sc_origin || '?') + ' cmd_ts=' + (ts || '—') + (p ? ' (this page waits on ' + p.cmd_ts + ')' : ' (this page is not waiting)'));
+  const p = _scFind(ts);   // p3.61: the newest tap, or an earlier one still waiting for its answer
+  if (!p) {
+    console.log('[shortcuts] shortcut_result for another run — ignored: ' + (msg.sc_id || '?') + ' origin=' + (msg.sc_origin || '?') + ' cmd_ts=' + (ts || '—') + (_scPending ? ' (this page waits on ' + _scPending.cmd_ts + ')' : ' (this page is not waiting)'));
     return false;
   }
+  const newest = p === _scPending;
+  const chipsMine = newest || !_scNewerSameHouse(p);   // p3.61
   if (p.done) { console.log('[shortcuts] shortcut_result replay ignored (already applied): ' + p.id); return true; }
+  const _secs = (Math.round((Date.now() - p.sentAt) / 100) / 10) + 's after the tap';
+  // p3.61: the house computer did NOT run this tap. "superseded" = a newer tap replaced it while
+  // it was held (a change of mind — quiet). Anything else (held too long behind a slow tile)
+  // is a real failure and gets the red toast.
+  if (msg.sc_skipped) {
+    const _why = String(msg.sc_skip_reason || (/replaced by a newer tap/.test(String(msg.sc_message || '')) ? 'superseded' : 'not run'));
+    if (_why === 'already_running') {
+      // A, B, A: this tile was tapped again while its FIRST tap was still starting and another
+      // tile (B) waited behind it. The house computer dropped B and keeps the first run going.
+      // Hand the spinner and the chips back to the first tap's record: ITS answer finishes the job.
+      p.done = true;
+      const first = _scEarlier.slice().reverse().find(e => !e.done && e.id === p.id && e.house === p.house);
+      console.log('[shortcuts] ═══ ALREADY RUNNING "' + p.label + '" (' + p.id + ') — ' + _secs + ': ' + String(msg.sc_message || '').slice(0, 200) +
+        (first ? ' · waiting on the first tap (cmd_ts ' + first.cmd_ts + ') again' : ' · no earlier tap of this tile on this page') + ' ═══');
+      if (newest && first) {
+        _scEarlier = _scEarlier.filter(e => e !== first);
+        first.confirmMs = Math.max(first.confirmMs || _SC_CONFIRM_MS, (Date.now() - first.sentAt) + 15000);   // Rule 11: still bounded
+        _scPending = first; _scBusy = first.id; _scPersistPending(); renderShortcuts();
+        _scArmCheck(first.confirmMs - (Date.now() - first.sentAt));
+      } else if (newest) {
+        _scRelease(p);
+      }
+      if (newest) showToast('⏳ ' + p.label + ' is already starting');
+      return true;
+    }
+    if (_why === 'superseded') {
+      p.done = true; _scRelease(p);
+      console.log('[shortcuts] ═══ SKIPPED "' + p.label + '" (' + p.id + ') — ' + _secs + ': ' + String(msg.sc_message || '').slice(0, 200) + ' ═══');
+      if (newest) showToast('⏭ ' + p.label + ' — skipped, a newer tap replaced it');
+      return true;
+    }
+    _scFail(p, msg.sc_message, 'shortcut_result (not run: ' + _why + ')');
+    return true;
+  }
   if (!msg.sc_success) { _scFail(p, msg.sc_message, 'shortcut_result'); return true; }
-  p.done = true; clearTimeout(_scCheckTimer); _scPersistPending();
-  if (_scBusy === p.id) { _scBusy = null; renderShortcuts(); }
+  p.done = true; _scRelease(p);
   const rooms = Array.isArray(msg.sc_rooms_played) ? msg.sc_rooms_played.filter(Boolean) : [];
-  console.log('[shortcuts] ═══ DONE "' + p.label + '" (' + p.id + ') — answer ' + (Math.round((Date.now() - p.sentAt) / 100) / 10) + 's after the tap' +
+  console.log('[shortcuts] ═══ DONE "' + p.label + '" (' + p.id + ') — answer ' + _secs +
     (evtAge > 15000 ? ' (event ' + Math.round(evtAge / 1000) + 's old — replay)' : '') +
     (p.restored ? ' [restored tap]' : '') + (p.gaveUp ? ' [late: after "no confirmation"]' : '') + (p.sendFailed ? ' [the send had looked failed]' : '') +
+    (p.heldBehind ? ' [ran after "' + p.heldBehind + '"]' : '') +
+    (newest ? '' : chipsMine ? ' [an EARLIER tap — the newer tap is in the other house, so this one still moves its own chips]' : ' [an EARLIER tap — a newer tile has been tapped since; chips are left to the newer one]') +
     ' rooms_played=[' + rooms.join(', ') + '] :: ' + String(msg.sc_message || '').slice(0, 200) + ' ═══');
-  if (p.playClass && rooms.length) {
+  if (chipsMine && p.playClass && rooms.length) {
     if (p.isSel) {
       // p3.46: the target IS the selection — chips stay put; the tap is fresh intent (p3.27 clock).
       _stampSelTouch(p.house);
@@ -9396,9 +9636,9 @@ function _scOnResult(msg, evtAge) {
 // failed shortcut_result follows and is then a no-op). Either way it is this tile's verdict.
 // Returns true when the error belongs to this page's tile — the caller mutes the generic toast.
 function _scOnError(msg) {
-  const p = _scPending;
   const ts = String(msg.cmd_err_ts || '');
-  if (!p || !ts || p.cmd_ts !== ts) return false;
+  const p = _scFind(ts);   // p3.61: also an earlier tap still waiting for its answer
+  if (!p) return false;
   if (!p.done) _scFail(p, msg.cmd_message, 'command_error:' + (msg.cmd_action || '?'));
   return true;
 }
