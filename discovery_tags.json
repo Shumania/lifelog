@@ -1,6 +1,6 @@
 {
- "version": 14,
- "generated_at": "2026-12-04T21:10:49Z",
+ "version": 15,
+ "generated_at": "2026-12-04T21:41:31Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,17 +37,17 @@
   }
  },
  "counts": {
-  "cards": 192,
+  "cards": 193,
   "moods": {
    "mellow": 69,
    "upbeat": 53,
    "loud": 17,
-   "heady": 37,
+   "heady": 38,
    "atmospheric": 16
   },
   "genres": {
    "jazz": 36,
-   "rock_indie": 60,
+   "rock_indie": 61,
    "soul_rnb_hiphop": 46,
    "folk_country_americana": 23,
    "electronic": 34,
@@ -2436,6 +2436,18 @@
     "instrumental hip-hop",
     "trip-hop",
     "turntablism"
+   ],
+   "src": "explore-run"
+  },
+  "337": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "heady",
+   "s": [
+    "krautrock",
+    "experimental rock",
+    "avant-funk"
    ],
    "src": "explore-run"
   }
