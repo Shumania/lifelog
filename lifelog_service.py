@@ -61,7 +61,7 @@ import requests
 # The VERSION file is the SINGLE SOURCE OF TRUTH for the service version number.
 # The same file on GitHub is fetched during update checks — no versions.json needed.
 # On update, both lifelog_service.py AND VERSION are downloaded together.
-_FALLBACK_VERSION = "2.75.0"  # Only used if VERSION file is missing (bootstrap)
+_FALLBACK_VERSION = "2.76.0"  # Only used if VERSION file is missing (bootstrap)
 
 def _read_version():
     """Read version from VERSION file next to this script."""
@@ -2409,6 +2409,26 @@ SSE_DEBOUNCE_S    = 3.0               # merge window — events within 3s collap
 SSE_MIN_GAP_S     = 15.0              # absolute floor between sends — 240/hr max, under ntfy 250/hr limit
 SSE_BACKOFF_STEPS = [30, 120, 300, 600, 900, 1800]  # 30s, 2m, 5m, 10m, 15m, 30m (caps at 30m)
 
+# --- [sse-urgent v2.76] ANSWERS TO A TAP SKIP THE FLOOR (Andrew 2026-12-03) ------------
+# WHY: a tile's verdict (shortcut_result) and a failed command (command_error) rode the
+# bundler like any state wiggle: 3 s debounce, then up to 15 s behind the previous send.
+# 2026-12-03 Cap Hill: KCRW ran 4.8 s, its verdict left 11.3 s after the tap, and the
+# page kept every tile locked until it arrived ("A shortcut is already running").
+# WHAT: publish_ui_event(..., urgent=True) arms a flush SSE_URGENT_DEBOUNCE_S out that a
+# later non-urgent event cannot push back (the tile worker publishes shortcut_result and
+# status_update back to back). An urgent send does NOT advance _sse_last_send_ts, so the
+# poller's own now_playing push keeps its normal slot instead of waiting 15 s behind the
+# verdict. Rule 11 budget: at most SSE_URGENT_MAX_PER_MIN urgent sends per rolling 60 s;
+# past that an "urgent" event simply rides the normal schedule. 429 backoff and the
+# quiet-hours gate apply unchanged. The 15 s floor itself dates from the free ntfy tier
+# (250 messages/day); the account is on a 20,000/day tier (read 2026-12-03), so six
+# extra sends a minute at the very worst are well inside it.
+SSE_URGENT_DEBOUNCE_S  = 0.4
+SSE_URGENT_MAX_PER_MIN = 6
+_sse_urgent_sends = deque(maxlen=64)  # epochs of urgent sends (rolling budget)
+_sse_urgent_due   = 0.0               # epoch an armed urgent flush is due; 0 = none armed
+_sse_sched_lock   = threading.Lock()  # guards _sse_flush_timer / _sse_urgent_due
+
 # --- v2.56 SSE LIVE HISTORY (design_sse_live_history_v1.md Rev 2, Rule 27) ---
 # D1: every SSE push carries pending_session — a compact STATE SNAPSHOT of the
 #     history buffer (never deltas: any push may be lost; the next carries all).
@@ -2530,30 +2550,49 @@ def _sse_enrich_state(payload):
     if np_tracks:
         payload["now_playing_tracks"] = np_tracks
 
-def publish_ui_event(event_type, data):
+def publish_ui_event(event_type, data, urgent=False):
     """Queue event data for bundled SSE publish (v1.70).
     Multiple events within the debounce window merge into one ntfy message.
-    Every message includes full state snapshot for the browser."""
+    Every message includes full state snapshot for the browser.
+    v2.76: urgent=True marks the ANSWER to a tap (shortcut_result, command_error) --
+    it flushes SSE_URGENT_DEBOUNCE_S out instead of waiting for the 15 s floor; see
+    the [sse-urgent v2.76] block above for the budget and why the floor is not advanced."""
     if not ntfy_ui_topic:
         return
-    log(f"SSE queue: {event_type}")
+    log(f"SSE queue: {event_type}{' [urgent]' if urgent else ''}")
     with _sse_bundle_lock:
         _sse_bundle.update(data)
         evts = _sse_bundle.setdefault("_event_types", [])
         if event_type not in evts:
             evts.append(event_type)
-    _sse_schedule_flush()
+    _sse_schedule_flush(urgent=urgent)
 
-def _sse_schedule_flush():
-    """Schedule a debounced flush. Respects SSE_MIN_GAP_S between sends."""
-    global _sse_flush_timer
-    if _sse_flush_timer:
-        _sse_flush_timer.cancel()
-    elapsed = time.time() - _sse_last_send_ts
-    wait = max(SSE_DEBOUNCE_S, SSE_MIN_GAP_S - elapsed)
-    _sse_flush_timer = threading.Timer(wait, _sse_do_flush)
-    _sse_flush_timer.daemon = True
-    _sse_flush_timer.start()
+def _sse_schedule_flush(urgent=False):
+    """Schedule a debounced flush. Respects SSE_MIN_GAP_S between sends -- except for an
+    urgent event inside its budget, which arms a flush SSE_URGENT_DEBOUNCE_S out. While an
+    urgent flush is armed (_sse_urgent_due != 0; cleared only by _sse_do_flush) no later
+    call, urgent or not, can move it later."""
+    global _sse_flush_timer, _sse_urgent_due
+    with _sse_sched_lock:
+        now = time.time()
+        wait = max(SSE_DEBOUNCE_S, SSE_MIN_GAP_S - (now - _sse_last_send_ts))
+        if urgent:
+            recent = [t for t in list(_sse_urgent_sends) if now - t < 60.0]
+            if len(recent) < SSE_URGENT_MAX_PER_MIN:
+                if not _sse_urgent_due:
+                    _sse_urgent_due = now + SSE_URGENT_DEBOUNCE_S
+                log(f"[sse-urgent v2.76] flush armed in {max(0.0, _sse_urgent_due - now):.1f}s "
+                    f"(normal schedule: {wait:.1f}s; {len(recent)}/{SSE_URGENT_MAX_PER_MIN} urgent sends in the last 60s)")
+            else:
+                log(f"[sse-urgent v2.76] budget spent ({len(recent)} urgent sends in the last 60s) -- "
+                    f"this one rides the normal schedule ({wait:.1f}s)")
+        if _sse_urgent_due:
+            wait = min(wait, max(0.05, _sse_urgent_due - now))
+        if _sse_flush_timer:
+            _sse_flush_timer.cancel()
+        _sse_flush_timer = threading.Timer(wait, _sse_do_flush)
+        _sse_flush_timer.daemon = True
+        _sse_flush_timer.start()
 
 def _sse_schedule_recovery(delay_s):
     """Schedule a flush after backoff expires so queued data eventually sends."""
@@ -2570,8 +2609,13 @@ def _sse_do_flush():
     v1.75-v1.82: disabled due to IP rate-limiting. v1.80 fixed the root cause
     (stopped rooms polling at ~240 pushes/hr). Organic rate is ~10-15/hr,
     well within ntfy free tier (250/hr). Backoff logic retained as safety net."""
-    global _sse_send_attempts, _sse_last_send_ts, _sse_consecutive_429, _sse_backoff_until
+    global _sse_send_attempts, _sse_last_send_ts, _sse_consecutive_429, _sse_backoff_until, _sse_urgent_due
     _sse_send_attempts += 1
+    # [sse-urgent v2.76] this flush consumes any armed urgent slot -- whatever happens
+    # below (backoff, empty bundle, POST error), the next event schedules afresh.
+    with _sse_sched_lock:
+        _was_urgent = bool(_sse_urgent_due)
+        _sse_urgent_due = 0.0
     if not ntfy_ui_topic:
         log(f"SSE flush: no ntfy_ui_topic configured, dropping")
         return
@@ -2624,6 +2668,22 @@ def _sse_do_flush():
     # POST as plain text body (JSON string) -- browser does JSON.parse(event.data)
     url = f"https://ntfy.sh/{ntfy_ui_topic}"
     body = json.dumps(payload)
+    # v2.76 body guard: ntfy turns a body of 4096+ bytes into an attachment the page cannot
+    # read (measured 2026-07-30). _attach_pending_session trims the live-history rows to
+    # SSE_BODY_BUDGET, but a list of tile verdicts (sc_results) is not trimmable there. If the
+    # body is still over the cliff margin, keep only the newest verdict, then none -- the flat
+    # sc_* keys always carry the newest one. Never silent.
+    _SSE_BODY_HARD = 3900
+    if len(body.encode("utf-8")) > _SSE_BODY_HARD and isinstance(payload.get("sc_results"), list):
+        _bg_before = len(body.encode("utf-8"))
+        if len(payload["sc_results"]) > 1:
+            payload["sc_results"] = payload["sc_results"][-1:]
+            body = json.dumps(payload)
+        if len(body.encode("utf-8")) > _SSE_BODY_HARD:
+            payload.pop("sc_results", None)
+            body = json.dumps(payload)
+        log(f"[sse-urgent v2.76] body guard: {_bg_before}B -> {len(body.encode('utf-8'))}B "
+            f"(verdict list cut to {len(payload.get('sc_results') or [])}; flat sc_* keys keep the newest)")
     ntfy_headers = {"Authorization": f"Bearer {NTFY_TOKEN}"} if NTFY_TOKEN else {}
     try:
         r = requests.post(url, data=body.encode("utf-8"), headers=ntfy_headers, timeout=10)
@@ -2640,6 +2700,10 @@ def _sse_do_flush():
                 for k, v in payload.items():
                     if k not in _sse_bundle:
                         _sse_bundle[k] = v
+                    elif k == "sc_results" and isinstance(v, list) and isinstance(_sse_bundle.get(k), list):
+                        # v2.76: tile verdicts are answers, not state -- the unsent ones go back
+                        # in FRONT of any that arrived meanwhile (newest 4 kept)
+                        _sse_bundle[k] = (v + _sse_bundle[k])[-4:]
                 evts = _sse_bundle.setdefault("_event_types", [])
                 for et in event_types:
                     if et not in evts:
@@ -2649,8 +2713,14 @@ def _sse_do_flush():
         else:
             _sse_consecutive_429 = 0
             _sse_backoff_until = 0.0
-            _sse_last_send_ts = time.time()
-            log(f"SSE push: {event_types} -> HTTP {r.status_code}")
+            if _was_urgent:
+                # the answer to a tap: counted against its own budget, and the normal
+                # floor is NOT advanced (the poller's now_playing keeps its usual slot)
+                _sse_urgent_sends.append(time.time())
+                log(f"SSE push [urgent v2.76]: {event_types} -> HTTP {r.status_code} (floor not advanced)")
+            else:
+                _sse_last_send_ts = time.time()
+                log(f"SSE push: {event_types} -> HTTP {r.status_code}")
     except Exception as e:
         log(f"SSE push failed: {e}")
 
@@ -3461,6 +3531,156 @@ def _spotify_pick_album(items, want_title):
     kind = "exact" if exact else ("substring" if sub else "first-full")
     log(f"play_album: Spotify Web-API title match={kind} for '{want_title}'")
     return chosen
+
+
+# --- [resolve v2.76] THE HOUSE COMPUTER LOOKS IT UP (Andrew 2026-12-03) ---------------
+# WHY: a History row without a playable address (radio finds, Shazam, Apple approximate
+# rows) made the PAGE search Spotify first and only then send the play -- two steps in the
+# browser. An iPhone that suspends the web app between them sends the play minutes later,
+# on return (backlog 2026-11-23 sibling audit (d)). One tap = one message: the page now
+# sends the verb with NO uri and resolve = {kind:"track"|"album", title, artist, album};
+# this block finds the Spotify item and fills cmd["uri"] BEFORE anything touches a speaker
+# (before group_first too -- nothing is regrouped for music that cannot be found), then the
+# verb runs exactly as if the page had sent the uri: same queue semantics per verb.
+# Search = the Web API with the self-refreshing app token (the v2.54 B2 path search_and_play
+# already uses; independent of the per-speaker Sonos sign-in). Queries mirror the page's own:
+# track -> "<artist> <title>", album -> "album:<album> artist:<artist>". Pick (the page's own
+# Roaming rule, index.html _pickTrackMatch): best of the hits by title agreement (+ artist);
+# the TITLE MUST AGREE -- same title once "(...)" / " - ..." suffixes are dropped, or one a
+# cut-off form of the other (Sonos truncates long titles; AD-008, 10+ characters). A hit whose
+# title does not agree is a different song: it is NOT played (Rule 30 -- wrong audio in a room
+# is worse than a red toast). The page's old lookup took the first hit whatever it was.
+# [artist-must-agree v2.76] When the row names an artist, a hit must ALSO be by that artist
+# (any credited artist, either name containing the other on word boundaries, or equal once
+# spaces are dropped). The same title by somebody else is a cover or another song -- the
+# "Makita" class of mistake -- and is NOT played; the red toast names it. Rows with no
+# artist, or a placeholder ("Various Artists", "Unknown"), go by title in Spotify's own order.
+# Not found / no agreeing title / search failed = the verb is NOT run and fails honestly
+# (red toast via command_error, naming the closest hit).
+_RESOLVE_MARKER  = "[resolve v2.76]"
+_RESOLVE_ACTIONS = ("play_next", "add_to_queue", "queue", "queue_next", "replace_queue")
+
+def _resolve_spotify_ref(cmd, action):
+    """Returns (ok, note, data). On ok, cmd['uri'] is set (and title/artist/album are
+    filled where the caller left them empty). Never raises."""
+    import unicodedata as _ud
+    def _strict(s):
+        # letters and digits only; case, accents and punctuation ignored ("&" = "and")
+        s = _ud.normalize("NFKD", str(s or "").casefold())
+        s = "".join(ch for ch in s if not _ud.combining(ch)).replace("&", " and ")
+        return " ".join("".join(ch if ch.isalnum() else " " for ch in s).split())
+    def _loose(s):
+        # as _strict, after dropping "(Live)" / "[2011 Remaster]" / " - Remastered" suffixes
+        s = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", " ", str(s or ""))
+        s = re.sub(r"\s+-\s+.*$", " ", s)
+        return _strict(s)
+    def _agree(a, b):
+        if not a or not b:
+            return False
+        if a == b:
+            return True
+        short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+        return len(short) >= 10 and long_.startswith(short)   # a cut-off title (AD-008)
+    try:
+        import urllib.parse as _up
+        ref    = cmd.get("resolve") or {}
+        kind   = "album" if str(ref.get("kind") or "track").lower().startswith("album") else "track"
+        title  = str(ref.get("title") or "").strip()
+        artist = str(ref.get("artist") or "").strip()
+        album  = str(ref.get("album") or "").strip()
+        if kind == "album":
+            want = album or title
+            q = str(ref.get("q") or "").strip() or (("album:" + want + (" artist:" + artist if artist else "")) if want else "")
+        else:
+            want = title
+            q = str(ref.get("q") or "").strip() or " ".join(x for x in (artist, title) if x)
+        if not q:
+            note = f"Nothing to look up (no title/artist) -- {action} NOT run"
+            log(f"{_RESOLVE_MARKER} ABORT {note}")
+            return False, note, None
+        t0 = time.time()
+        try:
+            resp = requests.get(
+                "https://api.spotify.com/v1/search?q=" + _up.quote(q) + f"&type={kind}&limit={10 if kind == 'album' else 5}",
+                headers={"Authorization": f"Bearer {_spotify_app_token()}"}, timeout=10)
+            resp.raise_for_status()
+            items = [i for i in (resp.json().get(kind + "s", {}).get("items") or []) if i]
+        except Exception as e:
+            note = f"Spotify lookup failed ({str(e)[:100]}) -- {action} NOT run"
+            log(f"{_RESOLVE_MARKER} ABORT {note} q={q!r}")
+            return False, note, None
+        ms = int((time.time() - t0) * 1000)
+        if not items:
+            note = f"Not found on Spotify: '{q[:80]}' -- {action} NOT run"
+            log(f"{_RESOLVE_MARKER} ABORT {note} ({ms}ms)")
+            return False, note, None
+        def _artist_hit(t, wa):
+            names = [_strict((a or {}).get("name")) for a in (t.get("artists") or [])]
+            return bool(wa) and any(n and (n == wa or (" " + n + " ") in (" " + wa + " ") or (" " + wa + " ") in (" " + n + " ")
+                                           or n.replace(" ", "") == wa.replace(" ", "")) for n in names)
+        def _closest(t):
+            return f"'{t.get('name', '?')}' by {((t.get('artists') or [{}])[0] or {}).get('name', '?')}"
+        if kind == "album":
+            chosen = _spotify_pick_album(items, want)
+            cl, wl = _loose(chosen.get("name")), _loose(want)
+            if not (cl and wl and (cl == wl or wl in cl or cl in wl)):
+                note = f"No matching album on Spotify for '{want[:60]}' (closest: {_closest(chosen)[:90]}) -- {action} NOT run"
+                log(f"{_RESOLVE_MARKER} ABORT {note} q={q!r} ({len(items)} hit(s), {ms}ms)")
+                return False, note, None
+            match = "album title" + ("+artist" if _artist_hit(chosen, _strict(artist)) else "")
+        else:
+            wt, wl, wa = _strict(want), _loose(want), _strict(artist)
+            if wa in ("various artists", "various", "unknown", "unknown artist", "va", "n a"):
+                wa = ""   # a placeholder is not an artist to hold a hit to
+            best = None   # (score, track, title_ok, exact, rank)
+            for _rank, t in enumerate(items):
+                tt, tl = _strict(t.get("name")), _loose(t.get("name"))
+                t_exact = bool(wt) and tt == wt
+                t_loose = _agree(wl, tl)
+                a_hit = _artist_hit(t, wa)
+                # With an artist to go on, an exact title outranks a "(Live)" / "- Remastered"
+                # variant by the same artist. With NO artist, exactness must not outrank
+                # Spotify's own order: "Song (feat. X)" by the original sits first and a
+                # cover band's bare "Song" second (seen 2026-12-03, "Lose Yourself to Dance").
+                if wa:
+                    score = (4 if t_exact else 2 if t_loose else 0) + (3 if a_hit else 0)
+                else:
+                    score = 2 if (t_exact or t_loose) else 0
+                if best is None or score > best[0]:
+                    best = (score, t, t_exact or t_loose, t_exact and a_hit, _rank + 1, a_hit)
+            chosen = best[1]
+            if not best[2]:
+                note = f"No matching track on Spotify for '{want[:60]}' (closest: {_closest(chosen)[:90]}) -- {action} NOT run"
+                log(f"{_RESOLVE_MARKER} ABORT {note} q={q!r} ({len(items)} hit(s), {ms}ms)")
+                return False, note, None
+            if wa and not best[5]:
+                # [artist-must-agree v2.76] right title, wrong artist: not played (Rule 30)
+                note = f"Not on Spotify by {artist[:40]}: '{want[:60]}' (closest: {_closest(chosen)[:90]}) -- {action} NOT run"
+                log(f"{_RESOLVE_MARKER} ABORT {note} q={q!r} ({len(items)} hit(s), {ms}ms) [artist-must-agree v2.76]")
+                return False, note, None
+            match = "exact" if best[3] else ("title+artist" if best[5] else "title")
+            match += f", result {best[4]} of {len(items)}"
+        uri = chosen.get("uri") or (f"spotify:{kind}:{chosen.get('id')}" if chosen.get("id") else "")
+        if not uri:
+            note = f"Spotify returned an item without an address for '{q[:80]}' -- {action} NOT run"
+            log(f"{_RESOLVE_MARKER} ABORT {note}")
+            return False, note, None
+        got_artist = ((chosen.get("artists") or [{}])[0] or {}).get("name", "")
+        got_title  = chosen.get("name", "")
+        cmd["uri"] = uri
+        if not cmd.get("title"):  cmd["title"] = got_title
+        if not cmd.get("artist"): cmd["artist"] = got_artist
+        if kind == "track" and not cmd.get("album"):
+            cmd["album"] = (chosen.get("album") or {}).get("name", "")
+        data = {"kind": kind, "query": q, "uri": uri, "title": got_title, "artist": got_artist, "match": match,
+                "hits": len(items), "ms": ms}
+        note = f"looked up '{q[:60]}' -> '{got_title}'{' by ' + got_artist if got_artist else ''} ({match}, {len(items)} hit(s), {ms}ms)"
+        log(f"{_RESOLVE_MARKER} {action}: {note} uri={uri}")
+        return True, note, data
+    except Exception as e:
+        note = f"Lookup raised ({str(e)[:100]}) -- {action} NOT run"
+        log(f"{_RESOLVE_MARKER} ABORT {note}")
+        return False, note, None
 
 
 # --- v2.59 G8: CASE-INSENSITIVE MUSIC-SERVICE NAME RESOLUTION ------------------
@@ -5312,10 +5532,19 @@ def _clamp_volume(v, room=""):
 # EVERY room of the formed group, not just the play step's lead room.
 # Runs on a worker thread (precedent: update_check/restart) so the 6 s settle
 # sleeps never block the ntfy listener -- a volume tap mid-shortcut still runs
-# instantly. One shortcut at a time per machine (_sc_running, service twin of
-# the page's _scBusy); a second tap mid-run gets an immediate "still running"
-# error, nothing is queued. Rule 11 release: the marker clears when the worker
-# ends, and a marker older than _SC_RUN_TTL_S is treated as dead.
+# instantly. One shortcut RUNS at a time per machine (_sc_running).
+# [last-tap-wins v2.76] (Andrew 2026-12-03: tapped KCRW while KEXP was still
+# starting and got "A shortcut is already running"; nothing was queued, the tap
+# was lost). A DIFFERENT tile tapped mid-run is now HELD in a one-deep slot
+# (_sc_held) and runs the moment the current worker ends; a newer tap replaces
+# the held one (the replaced tap is recorded and answered as "skipped", never as
+# an error -- the user changed their mind). The SAME tile tapped again mid-run is
+# still refused ("still running"): it is already doing what was asked. The running
+# tile is never cut short -- each tile declares its whole target state, so the held
+# one simply overwrites it. Rule 11 releases: the running marker clears when the
+# worker ends (try/finally) and a marker older than _SC_RUN_TTL_S is treated as
+# dead; a held tap older than _SC_HOLD_MAX_S is dropped with an honest error
+# instead of starting music late.
 # The PARENT result is recorded AT COMPLETION (not at accept) so the debounced
 # heartbeat carries the final truth: "3/3 ok . sync_rooms ... . replace_queue ...".
 _SHORTCUTS_URL   = "https://shumania.github.io/lifelog/shortcuts.json"
@@ -5323,10 +5552,13 @@ _BACH_PICK_URL   = "https://shumania.github.io/lifelog/bach_pick.json"
 _GARAGE_PICK_URL = "https://shumania.github.io/lifelog/garage_pick.json"
 _SC_STALE_MAX_S  = 24 * 3600   # last-good shortcuts.json usable this long after a failed fetch
 _SC_RUN_TTL_S    = 180         # Rule 11: a 'running' marker older than this is dead (worker crashed hard)
+_SC_HOLD_MAX_S   = 45          # Rule 11: a held tap older than this is dropped, not run (never start music late)
 _SC_STEP_GAP_S   = 0.4         # page parity: 400 ms between sends
 _sc_last_good    = {"data": None, "at": 0.0}
 _sc_running      = None        # {"id","label","started_at"} while a worker runs
+_sc_held         = None        # v2.76: {"cmd","tile","data","stale","held_at"} -- the NEWEST tile tapped mid-run
 _sc_lock         = threading.Lock()
+_LTW_MARKER      = "[last-tap-wins v2.76]"
 
 def _sc_fetch_shortcuts():
     """Fresh fetch of shortcuts.json (6 s). Returns (data, stale). On failure
@@ -5515,12 +5747,114 @@ def _sc_child(payload, parent_cmd, sc_id):
 def _sc_short_room(name):
     return re.sub(r"^Main ", "", str(name))
 
-def _sc_worker(cmd, tile, data, stale):
+def _sc_publish_result(res):
+    """Queue one tile verdict for the page (urgent: it is the answer to a tap).
+    v2.76: verdicts ALSO ride as a list, sc_results, because two can now share one
+    push -- a held "Pause all rooms" finishes 0.2 s after the tile before it, inside
+    the urgent debounce, and the flat sc_* keys of a bundle hold only the latest.
+    Pages older than p3.61 read the flat keys; p3.61+ reads the list. Never raises."""
+    try:
+        if not ntfy_ui_topic:
+            return
+        with _sse_bundle_lock:
+            lst = _sse_bundle.setdefault("sc_results", [])
+            lst.append(dict(res))
+            del lst[:-4]   # body budget: at most 4 verdicts in one push (newest kept)
+        publish_ui_event("shortcut_result", res, urgent=True)
+    except Exception as e:
+        log(f"[run_shortcut] verdict publish failed: {e}")
+
+def _sc_skip_held(h, why, by_label=None, too_old=False):
+    """A held tap that will NOT run: record its parent result and answer its page.
+    Replaced by a newer tap = status ok + skipped (the user changed their mind; no
+    error row, no red toast). Held past _SC_HOLD_MAX_S = a real failure (error +
+    post_error): the tile before it took far too long. Never raises."""
+    try:
+        cmd, tile = h.get("cmd") or {}, h.get("tile") or {}
+        sc_id = tile.get("id", "?")
+        label = tile.get("label", sc_id)
+        origin = str(cmd.get("origin") or "unknown")[:40]
+        waited = round(time.time() - h.get("held_at", time.time()), 1)
+        message = f"\"{label}\" not run ({why}; held {waited}s)"
+        log(f"{_LTW_MARKER} SKIP {message} origin={origin} cmd_ts={cmd.get('cmd_ts')}")
+        record_command_result(
+            action="run_shortcut", success=not too_old, message=message, cmd_ts=cmd.get("cmd_ts"), detail=sc_id,
+            shortcut={"shortcut_id": sc_id, "label": label, "origin": origin, "steps": [], "rooms_played": [],
+                      "elapsed_s": 0, "stale_data": bool(h.get("stale")),
+                      "skipped": "held_too_long" if too_old else "superseded", "superseded_by": by_label, "held_s": waited},
+        )
+        _sc_publish_result({
+            "sc_id": sc_id, "sc_label": label, "sc_success": False, "sc_skipped": True, "sc_rooms_played": [],
+            "sc_skip_reason": "held_too_long" if too_old else "superseded",
+            "sc_message": message[:300], "sc_cmd_ts": cmd.get("cmd_ts", ""), "sc_origin": origin,
+        })
+        if too_old:
+            post_error(f"run_shortcut {sc_id} dropped: {message}", context=f"origin={origin} cmd_ts={cmd.get('cmd_ts')}", module="shortcuts")
+            publish_ui_event("command_error", {"cmd_action": "run_shortcut", "cmd_message": message[:200],
+                                               "cmd_err_ts": cmd.get("cmd_ts") or now_iso()}, urgent=True)
+    except Exception as e:
+        log(f"{_LTW_MARKER} skip bookkeeping failed (benign): {e}")
+
+def _sc_handoff(done_tile, marker=None):
+    """[last-tap-wins v2.76] Runs exactly once when a tile worker ends (from its
+    finally): start the tile held behind it, or release the running marker.
+    Only the worker that OWNS the marker may hand over -- if the marker was declared
+    dead (_SC_RUN_TTL_S) and another worker took it meanwhile, this one leaves the
+    marker and the held slot alone (they belong to that worker's own handoff)."""
+    global _sc_running, _sc_held
+    nxt, dropped, next_marker = None, None, None
+    done_label = (done_tile or {}).get("label", (done_tile or {}).get("id", "?"))
+    with _sc_lock:
+        mine = (_sc_running is marker) if marker is not None else bool(_sc_running and _sc_running.get("id") == (done_tile or {}).get("id"))
+        if not mine:
+            log(f"{_LTW_MARKER} \"{done_label}\" ended but no longer owns the running marker -- nothing handed over")
+            return
+        held, _sc_held = _sc_held, None
+        if held and (time.time() - held.get("held_at", 0)) <= _SC_HOLD_MAX_S:
+            nxt = held
+            next_marker = {"id": nxt["tile"].get("id", "?"), "label": nxt["tile"].get("label", nxt["tile"].get("id", "?")), "started_at": time.time()}
+            _sc_running = next_marker
+        else:
+            dropped = held
+            _sc_running = None
+    if dropped:
+        _sc_skip_held(dropped, f"held longer than {_SC_HOLD_MAX_S}s behind \"{done_label}\"", too_old=True)
+    if nxt:
+        waited = round(time.time() - nxt.get("held_at", time.time()), 1)
+        log(f"{_LTW_MARKER} \"{done_label}\" ended -- running held \"{next_marker['label']}\" now (held {waited}s) cmd_ts={nxt['cmd'].get('cmd_ts')}")
+        try:
+            threading.Thread(target=_sc_worker, args=(nxt["cmd"], nxt["tile"], nxt["data"], nxt["stale"], next_marker),
+                             daemon=True, name=f"shortcut-{next_marker['id']}").start()
+        except Exception as e:
+            log(f"{_LTW_MARKER} could not start the held tile ({e}) -- releasing the marker")
+            with _sc_lock:
+                if _sc_running is next_marker:
+                    _sc_running = None
+            _sc_skip_held(nxt, f"worker thread could not start: {str(e)[:80]}", too_old=True)
+
+def _sc_worker(cmd, tile, data, stale, marker=None):
+    """Thread entry for one tile run. v2.76: the run itself lives in _sc_run_one;
+    this wrapper guarantees the handoff (start the held tile / release the running
+    marker) in a finally, so a crash in the run's bookkeeping can never leave the
+    engine stuck "running" until the 180 s TTL."""
+    try:
+        _sc_run_one(cmd, tile, data, stale)
+    except Exception as e:
+        log(f"[run_shortcut] worker crashed outside the step loop ({(tile or {}).get('id', '?')}): {e}")
+        try:
+            post_error(f"run_shortcut {(tile or {}).get('id', '?')} worker crashed: {str(e)[:200]}",
+                       context=f"origin={(cmd or {}).get('origin')} cmd_ts={(cmd or {}).get('cmd_ts')}", module="shortcuts")
+        except Exception:
+            pass
+    finally:
+        _sc_handoff(tile, marker)
+
+def _sc_run_one(cmd, tile, data, stale):
     """The run itself. Mirrors runShortcut step-for-step; stops at first failure;
     records the PARENT command_results entry at completion; publishes SSE
-    shortcut_result; schedules the debounced heartbeat (the confirmation path
-    every tile already uses)."""
-    global _sc_running
+    shortcut_result (urgent since v2.76); schedules the debounced heartbeat (the
+    confirmation path every tile already uses). The running marker is released by
+    the caller (_sc_worker -> _sc_handoff), not here."""
     sc_id   = tile.get("id", "?")
     label   = tile.get("label", sc_id)
     origin  = str(cmd.get("origin") or "unknown")[:40]
@@ -5573,7 +5907,7 @@ def _sc_worker(cmd, tile, data, stale):
         for i, step in enumerate(steps):
             payloads = _sc_expand_step(step, cmd, devices, data)
             log(f"[run_shortcut] step {i+1}/{len(steps)} ({step.get('action')}) -> {len(payloads)} send(s)")
-            for p in payloads:
+            for _pi, p in enumerate(payloads):
                 act = str(p.get("action", ""))
                 is_play = act.startswith("play") or act == "replace_queue"
                 targets = p.get("rooms") or ([p["room"]] if p.get("room") else [])
@@ -5609,7 +5943,11 @@ def _sc_worker(cmd, tile, data, stale):
                         last_sync = None
                 # v2.73 R8: pacing gap only after play-class and regroup sends; volume /
                 # pause sends go back-to-back (13 x 0.4 s was ~5 s of Pause-all's 5.6 s).
-                if is_play or act == "sync_rooms":
+                # v2.76: no gap after the run's LAST send -- there is nothing left to pace,
+                # and it held the verdict back 0.4 s. Kept when a tile is held behind this
+                # one: its first send follows straight away and still gets the spacing.
+                _last_send = (i == len(steps) - 1) and (_pi == len(payloads) - 1)
+                if (is_play or act == "sync_rooms") and (not _last_send or _sc_held is not None):
                     time.sleep(_SC_STEP_GAP_S)
             delay = step.get("delay_after_ms")
             if delay and i < len(steps) - 1:
@@ -5647,22 +5985,20 @@ def _sc_worker(cmd, tile, data, stale):
                   "rooms_played": footprint, "elapsed_s": elapsed, "stale_data": bool(stale)},
     )
     try:
-        publish_ui_event("shortcut_result", {
+        # v2.76: the verdict is the answer to a tap -- urgent, and listed in sc_results
+        _sc_publish_result({
             "sc_id": sc_id, "sc_label": label, "sc_success": status == "ok", "sc_rooms_played": footprint,
             "sc_message": message[:300], "sc_cmd_ts": cmd.get("cmd_ts", ""), "sc_origin": origin,
         })
         publish_ui_event("status_update", {})
         if status != "ok":
-            publish_ui_event("command_error", {"cmd_action": "run_shortcut", "cmd_message": message[:200], "cmd_err_ts": cmd.get("cmd_ts") or now_iso()})
+            publish_ui_event("command_error", {"cmd_action": "run_shortcut", "cmd_message": message[:200], "cmd_err_ts": cmd.get("cmd_ts") or now_iso()}, urgent=True)
     except Exception as _se:
         log(f"[run_shortcut] SSE publish failed: {_se}")
     try:
         _schedule_debounced_heartbeat("run_shortcut")
     except Exception as _de:
         log(f"[run_shortcut] debounce-hb scheduling failed: {_de}")
-    with _sc_lock:
-        if _sc_running and _sc_running.get("id") == sc_id:
-            _sc_running = None
 
 def _sc_menu_ids(data):
     try:
@@ -5718,7 +6054,7 @@ def execute_command(cmd, source="unknown"):
         return
 
     # Track command for diagnostics
-    global _last_command_at, _last_command_action, _last_command_source, _commands_received_count, last_post_ts, current_devices_by_name, _sc_running
+    global _last_command_at, _last_command_action, _last_command_source, _commands_received_count, last_post_ts, current_devices_by_name, _sc_running, _sc_held
     _last_command_at = time.time()
     _last_command_action = action
     _last_command_source = source
@@ -5741,6 +6077,7 @@ def execute_command(cmd, source="unknown"):
         result["t_requested"] = cmd["t_requested"]
 
     _gf_res, _gf_note, _gf_block, _gf_ran = None, "", False, False   # v2.75 group-first (see _group_first)
+    _rs_block, _rs_note, _rs_data = False, "", None                  # v2.76 lookup on the house computer (see _resolve_spotify_ref)
 
     try:
         devices = current_devices_by_name
@@ -5756,9 +6093,23 @@ def execute_command(cmd, source="unknown"):
                     _jit_discover(r)
                 devices = current_devices_by_name  # re-read after JIT update
 
+        # v2.76 resolve: a content verb that arrives WITHOUT a uri but with resolve={...} is
+        # looked up here, before anything touches a speaker (and before group_first: no
+        # regroup for music that cannot be found). See the [resolve v2.76] block.
+        if isinstance(cmd.get("resolve"), dict) and not cmd.get("uri") and action in _RESOLVE_ACTIONS:
+            _rs_ok, _rs_note, _rs_data = _resolve_spotify_ref(cmd, action)
+            if not _rs_ok:
+                _rs_block = True
+                result["message"] = _rs_note
+                result["data"] = {"resolved": None, "resolve": cmd.get("resolve")}
+        elif cmd.get("resolve") and not cmd.get("uri"):
+            log(f"{_RESOLVE_MARKER} ignored on '{action}' (not a lookup verb, or resolve is not an object)")
+
         # v2.75 group-first: the + menu's verb carries the speaker change in ONE message.
         # Opt-in (cmd.group_first) and only for content verbs; see the _group_first block.
-        if cmd.get("group_first") and action in _GROUP_FIRST_ACTIONS:
+        if _rs_block:
+            pass
+        elif cmd.get("group_first") and action in _GROUP_FIRST_ACTIONS:
             _gf_ran = True
             _gf_ok, _gf_res, _gf_note = _group_first(cmd, devices, action)
             if not _gf_ok:
@@ -5769,7 +6120,7 @@ def execute_command(cmd, source="unknown"):
         elif cmd.get("group_first"):
             log(f"{_GF_MARKER} ignored on '{action}' (not a content verb) -- running it unchanged")
 
-        if _gf_block:
+        if _gf_block or _rs_block:
             pass   # honest abort: the verb is NOT run; result already carries why
         elif action == "update_check":
             # [ROLLBACK-UNSAFE] This code path triggers self_update_check() from the
@@ -5880,25 +6231,73 @@ def execute_command(cmd, source="unknown"):
                 elif tile.get("target") == "selection" and not cmd.get("rooms"):
                     result["message"] = f"selection tile '{sc_id}' needs rooms"
                     tile = None
+            _sc_marker, _sc_hold, _sc_replaced, _sc_stale_held, _sc_again = None, None, None, None, None
             if tile is not None:
                 with _sc_lock:
                     running = _sc_running
                     if running and (time.time() - running.get("started_at", 0)) > _SC_RUN_TTL_S:
                         log(f"[run_shortcut] stale running marker for '{running.get('id')}' ({int(time.time() - running.get('started_at', 0))}s) -- clearing (Rule 11)")
                         running = None
-                    if running:
+                        # a tap held behind a dead worker can never be handed over: drop it honestly
+                        _sc_stale_held, _sc_held = _sc_held, None
+                    if running and running.get("id") == sc_id and _sc_held is not None:
+                        # [last-tap-wins v2.76] A, B, A: the tile that is running was tapped again
+                        # while another tap waits behind it. The newest wish is the running tile,
+                        # so the waiting tap must not replace it when it ends: drop the waiting one.
+                        _sc_replaced, _sc_held = _sc_held, None
+                        _sc_again = running
+                    elif running and running.get("id") == sc_id:
+                        # the SAME tile again: it is already doing what was asked
                         result["message"] = f"\"{running.get('label')}\" still running (started {int(time.time() - running.get('started_at', 0))}s ago)"
                         tile = None
+                    elif running:
+                        # [last-tap-wins v2.76] a DIFFERENT tile mid-run: hold it (newest wins)
+                        _sc_replaced = _sc_held
+                        _sc_hold = {"cmd": dict(cmd), "tile": tile, "data": data, "stale": stale, "held_at": time.time()}
+                        _sc_held = _sc_hold
                     else:
-                        _sc_running = {"id": sc_id, "label": tile.get("label", sc_id), "started_at": time.time()}
+                        _sc_marker = {"id": sc_id, "label": tile.get("label", sc_id), "started_at": time.time()}
+                        _sc_running = _sc_marker
+            if _sc_stale_held:
+                _sc_skip_held(_sc_stale_held, "the tile before it never finished", too_old=True)
             if tile is None:
                 log(f"[run_shortcut] REJECTED: {result['message']}")
                 post_error(f"run_shortcut rejected: {result['message']}", context=f"origin={cmd.get('origin')} cmd_ts={cmd.get('cmd_ts')}", module="shortcuts")
+            elif _sc_again is not None:
+                _ag_label = tile.get("label", sc_id)
+                _ag_origin = str(cmd.get("origin") or "unknown")[:40]
+                _ag_waiting = ((_sc_replaced or {}).get("tile") or {}).get("label", "?")
+                _sc_skip_held(_sc_replaced, f"replaced by a newer tap, \"{_ag_label}\" (already running)", by_label=_ag_label)
+                result["success"] = True
+                result["message"] = (f"\"{_ag_label}\" already running (started {int(time.time() - _sc_again.get('started_at', 0))}s ago) -- "
+                                     f"\"{_ag_waiting}\" that was waiting behind it will not run")
+                log(f"{_LTW_MARKER} {result['message']} origin={_ag_origin} cmd_ts={cmd.get('cmd_ts')}")
+                try:
+                    record_command_result(
+                        action="run_shortcut", success=True, message=result["message"], cmd_ts=cmd.get("cmd_ts"), detail=sc_id,
+                        shortcut={"shortcut_id": sc_id, "label": _ag_label, "origin": _ag_origin, "steps": [], "rooms_played": [],
+                                  "elapsed_s": 0, "stale_data": bool(stale), "skipped": "already_running"})
+                except Exception as _ag_err:
+                    log(f"{_LTW_MARKER} already-running bookkeeping failed (benign): {_ag_err}")
+                # the page's answer for THIS tap: not run again, the first run's own verdict follows
+                _sc_publish_result({
+                    "sc_id": sc_id, "sc_label": _ag_label, "sc_success": False, "sc_skipped": True, "sc_rooms_played": [],
+                    "sc_skip_reason": "already_running", "sc_message": result["message"][:300],
+                    "sc_cmd_ts": cmd.get("cmd_ts", ""), "sc_origin": _ag_origin})
+                return result  # early return: nothing new to run; the running tile's worker reports its own result
+            elif _sc_hold is not None:
+                if _sc_replaced:
+                    _sc_skip_held(_sc_replaced, f"replaced by a newer tap, \"{tile.get('label', sc_id)}\"", by_label=tile.get("label", sc_id))
+                result["success"] = True
+                result["message"] = (f"held \"{tile.get('label', sc_id)}\" behind \"{running.get('label')}\" "
+                                     f"(running {int(time.time() - running.get('started_at', 0))}s) -- runs when it ends")
+                log(f"{_LTW_MARKER} {result['message']} origin={cmd.get('origin')} cmd_ts={cmd.get('cmd_ts')}")
+                return result  # early return: the held tile's worker records the parent entry when it has run
             else:
                 result["success"] = True
                 result["message"] = f"accepted \"{tile.get('label', sc_id)}\" ({len(tile.get('steps') or [])} steps) -- running on worker"
                 log(f"[run_shortcut] {result['message']} origin={cmd.get('origin')} cmd_ts={cmd.get('cmd_ts')}")
-                threading.Thread(target=_sc_worker, args=(dict(cmd), tile, data, stale), daemon=True, name=f"shortcut-{sc_id}").start()
+                threading.Thread(target=_sc_worker, args=(dict(cmd), tile, data, stale, _sc_marker), daemon=True, name=f"shortcut-{sc_id}").start()
                 return result  # early return: the worker records the parent entry at completion
 
         elif action == "run_extract":
@@ -6065,8 +6464,41 @@ def execute_command(cmd, source="unknown"):
                                          f"observed {_sr.get('members')} after {_sr.get('settle_s')}s; ops={[(o['type'], o['room'], o['ok']) for o in _sr['ops']]}")
                 else:
                     result["message"] = f"Room(s) not usable: missing={_sr['missing']} unreachable={_sr['skipped_unreachable']} {'; '.join(_sr['warnings'])}"
+                # [stage-volumes v2.76] "Start <place>" in ONE message (backlog 2026-11-23
+                # sibling audit (b)). The page used to send sync_rooms, wait 6 s, then one
+                # set_volume per room -- a hidden iPhone web app stalls inside that wait.
+                # With cmd.stage_volumes the house computer does the second half itself:
+                # once the group has FORMED, every member gets its default volume
+                # (defaults.volume_by_room, fallback, ceiling) -- every member, not only the
+                # rooms that newly joined (join-volume covers those before the regroup; a
+                # single already-solo room joins nothing and would keep a stale level).
+                # Nothing is staged when the group did not form. Per-room failures are
+                # reported in the message but do not fail the regroup that did happen.
+                _sv_staged, _sv_failed = {}, {}
+                if cmd.get("stage_volumes") and result["success"]:
+                    _sv_map, _sv_fb = _recon_volume_defaults()
+                    for _sv_rm in (_sr.get("members") or rooms):
+                        _sv_dev = devices.get(_sv_rm)
+                        _sv_vol, _sv_note = _clamp_volume(_sv_map.get(_sv_rm, _sv_fb), _sv_rm)
+                        try:
+                            if _sv_dev is None:
+                                raise RuntimeError("no device")
+                            _sv_dev.volume = _sv_vol
+                            _sv_staged[_sv_rm] = _sv_vol
+                        except Exception as _sv_err:
+                            _sv_failed[_sv_rm] = str(_sv_err)[:80]
+                    log(f"[stage-volumes v2.76] staged {_sv_staged}" + (f" FAILED {_sv_failed}" if _sv_failed else "")
+                        + f" (defaults from shortcuts.json, fallback {_sv_fb})")
+                    result["message"] += " (volumes: " + ", ".join(f"{_sc_short_room(k)} {v}" for k, v in _sv_staged.items()) + ")"
+                    if _sv_failed:
+                        result["message"] += f" (volume NOT set: {', '.join(_sv_failed)})"
+                elif cmd.get("stage_volumes"):
+                    log("[stage-volumes v2.76] group did not form -- no volumes staged")
                 result["data"] = {"reconcile": _sr_c, "coordinator": _sr.get("coordinator"),
                                   "group_members": _sr.get("members"), "rooms": rooms}
+                if cmd.get("stage_volumes"):
+                    result["data"]["staged_volumes"] = _sv_staged
+                    result["data"]["staged_failed"] = _sv_failed
                 # v2.54 rider: sync_rooms results travel over SSE ONLY (added to
                 # SILENT_ACTIONS -> no Tasklet webhook POST). The page is the only
                 # consumer; the agent never needed these posts. Failures still land
@@ -6082,7 +6514,9 @@ def execute_command(cmd, source="unknown"):
                         "moved_from": _sr.get("delegated_from"), "affected_playing": _sr.get("affected_playing"),
                         "ops": [{"type": o["type"], "room": o["room"], "ok": o["ok"]} for o in _sr["ops"]],
                         "groups_after": _poll_snapshot.get("groups"),
-                    })
+                        "staged_volumes": (_sv_staged if cmd.get("stage_volumes") else None),   # v2.76
+                    }, urgent=not _sr_sc)   # v2.76: the answer to a Group Speakers / Start-here tap (a tile's own
+                    #                          sync step is not: the tile's verdict is its answer -- one urgent send per run)
                     publish_ui_event("status_update", {})
                 except Exception as _sr_err:
                     log(f"sync_rooms: SSE publish failed: {_sr_err}")
@@ -6150,7 +6584,7 @@ def execute_command(cmd, source="unknown"):
                     "message": result["message"],
                     "cmd_ts": cmd.get("cmd_ts", ""),
                     "groups_after": _poll_snapshot.get("groups"),
-                })
+                }, urgent=True)   # v2.76: the answer to a Move / Play-just-here tap
                 publish_ui_event("status_update", {})
                 schedule_state_push()
             except Exception as _mm_sse:
@@ -6856,7 +7290,11 @@ def execute_command(cmd, source="unknown"):
                 result["data"]    = {"title":title,"uri":spotify_uri,"share_url":share_url,"was_grouped_with":was_grouped,"room":rooms[0],"rooms":rooms}
 
         elif action in ("queue_next", "queue", "add_to_queue"):
-            # Add to Sonos queue WITHOUT clearing it or starting playback
+            # Add to the Sonos queue WITHOUT clearing it. While something is PLAYING or PAUSED
+            # this never changes what is heard. On a STOPPED coordinator it is NOT silent:
+            # since v2.58 A1 the inserted track is started (see the stopped-queue branch
+            # below) -- 2026-12-03, a "silent" test built on the old wording of this comment
+            # played ~20 s in two Vashon rooms (Rule 38).
             # v2.75: with cmd.group_first the speakers were regrouped (audio keep) by
             # _group_first() before this branch; room/rooms now name the formed group.
             # v1.65: handles both Spotify URIs (ShareLinkPlugin) and raw Sonos URIs (DIDL metadata)
@@ -8223,6 +8661,16 @@ def execute_command(cmd, source="unknown"):
         result["message"] = f"Error: {e}"
         post_error(f"Command error ({action}): {e}", context=f"cmd_id={cmd_id}", module="sonos")
 
+    # v2.76 resolve: say what the lookup found in the verb's own result (ring, ledger).
+    if _rs_data and not _rs_block:
+        try:
+            result["message"] = f"{result.get('message', '')} | {_rs_note}"
+            if not isinstance(result.get("data"), dict):
+                result["data"] = {} if result.get("data") is None else {"value": result["data"]}
+            result["data"]["resolved"] = _rs_data
+        except Exception as _rs_err:
+            log(f"{_RESOLVE_MARKER} result annotation failed (benign): {_rs_err}")
+
     # v2.75 group-first: say what was formed in the verb's own result (toast, ring, ledger)
     # and tell the page over SSE. Never raises.
     if _gf_ran:
@@ -8241,7 +8689,7 @@ def execute_command(cmd, source="unknown"):
                 "action": action, "formed": not _gf_block, "verb_ok": bool(result.get("success")),
                 "cmd_ts": cmd.get("cmd_ts", ""), "note": _gf_note[:200],
                 "coordinator": (_gf_res or {}).get("coordinator"), "members": (_gf_res or {}).get("members"),
-                "moved_from": (_gf_res or {}).get("delegated_from")}})
+                "moved_from": (_gf_res or {}).get("delegated_from")}}, urgent=True)   # v2.76: answer to a + menu tap
             publish_ui_event("status_update", {})
         except Exception as _gf_err:
             log(f"{_GF_MARKER} result annotation failed (benign): {_gf_err}")
@@ -8314,7 +8762,7 @@ def execute_command(cmd, source="unknown"):
                 "cmd_action": action,
                 "cmd_message": (result.get("message") or "unknown error")[:200],
                 "cmd_err_ts": cmd.get("cmd_ts") or now_iso(),
-            })
+            }, urgent=True)   # v2.76: a failure is the answer to a tap -- the red toast must not wait out the 15 s floor
         except Exception as _ce_err:
             log(f"[sse] command_error publish failed: {_ce_err}")
 
@@ -8409,6 +8857,8 @@ def ntfy_listener_thread():
     _ntfy_backoff_s = 0.0
     log(f"ntfy listener: topic={ntfy_topic} [reconnect-backoff v2.69: {_BACKOFF_MIN_S:.0f}s->{_BACKOFF_MAX_S:.0f}s on short-lived streams, reset on keepalive/message]")
     log(f"[run_shortcut v2.72] shortcut engine ready: verb run_shortcut (shortcuts.json fetched fresh per run, last-good fallback {_SC_STALE_MAX_S // 3600}h); volume ceiling {VOLUME_CEILING}")
+    log(f"{_LTW_MARKER} tiles: a different tile tapped mid-run is held (one deep, newest wins, max {_SC_HOLD_MAX_S}s) and runs when the current one ends; "
+        f"tap answers flush in {SSE_URGENT_DEBOUNCE_S}s (<= {SSE_URGENT_MAX_PER_MIN}/min); one-message verbs: sync_rooms+stage_volumes, resolve on {', '.join(_RESOLVE_ACTIONS)}")
     while True:
         # Use since=5m so commands sent during restart/reconnect gaps are caught.
         # In-memory dedup (_already_executed) prevents double-execution within same process.
