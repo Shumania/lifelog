@@ -1,6 +1,6 @@
 {
- "version": 12,
- "generated_at": "2026-12-04T17:16:51Z",
+ "version": 13,
+ "generated_at": "2026-12-04T20:30:11Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,18 +37,18 @@
   }
  },
  "counts": {
-  "cards": 190,
+  "cards": 191,
   "moods": {
    "mellow": 69,
    "upbeat": 53,
-   "loud": 16,
+   "loud": 17,
    "heady": 36,
    "atmospheric": 16
   },
   "genres": {
    "jazz": 36,
    "rock_indie": 60,
-   "soul_rnb_hiphop": 44,
+   "soul_rnb_hiphop": 45,
    "folk_country_americana": 23,
    "electronic": 33,
    "global": 22,
@@ -2411,6 +2411,18 @@
    "s": [
     "soul",
     "funk"
+   ],
+   "src": "explore-run"
+  },
+  "335": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "loud",
+   "s": [
+    "alternative hip-hop",
+    "underground hip-hop",
+    "southern hip-hop"
    ],
    "src": "explore-run"
   }
