@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a0e1a">
 <title>Year in music · test</title>
 <!--
-  Year page TEST BUILD (y0.2, 2026-12-02). Standalone on purpose: it does not touch index.html, sends no
+  Year page TEST BUILD (y0.3, 2026-12-05: teenbloods export folded in; y0.2 was 2026-12-02). Standalone on purpose: it does not touch index.html, sends no
   commands and needs no page release. Reads year_2026.json (scripts/year/build_year.py). When Andrew has
   looked at it, the sections move into the main page as a "Year" tab with the usual play / queue buttons.
   Phone-first: one breakpoint at 480px like the main page; checked at 375 / 393 / 430 / 440 / 480 / 481.
@@ -129,7 +129,7 @@
 </div>
 <script>
 'use strict';
-const YEAR_PAGE_VERSION = 'y0.2';
+const YEAR_PAGE_VERSION = 'y0.3';
 const pl = (n, w) => `${Number(n).toLocaleString('en-US')} ${w}${Number(n) === 1 ? '' : 's'}`;
 const DATA_URL = 'year_2026.json';
 const $ = id => document.getElementById(id);
@@ -165,7 +165,7 @@ function render(D) {
   const tf = d => d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
   $('fresh').textContent = `Plays through ${tf(thr)} · built ${tf(built)} Pacific · test page ${YEAR_PAGE_VERSION}`;
   $('preview-note').style.display = '';
-  $('preview-note').innerHTML = `<b>Preview, not the final year.</b> Rooms are recorded from ${dstr(M.rooms_since)}. Vashon speakers before then and Apple Music before mid-November are missing until the exports arrive. About ${pct(C.estimated_share)} of the time is estimated from track length.`;
+  $('preview-note').innerHTML = `<b>Preview, not the final year.</b> Rooms are recorded from ${dstr(M.rooms_since)}. Vashon before then comes from Spotify’s export for teenbloods, placed by home network, so it has no rooms. Apple Music before mid-November is still missing until its export arrives. About ${pct(C.estimated_share)} of the time is estimated from track length.`;
 
   const S = [];
   // ---------- totals
@@ -300,6 +300,7 @@ function render(D) {
     <li>Everything played on the house speakers counts, in every room, and both Spotify accounts count as you.</li></ul>
     <p style="margin-top:10px"><b style="color:var(--text)">What it is built from</b></p><ul>
     <li>House speakers: ${fmtN((by.speakers || {}).plays || 0)} plays.</li><li>Spotify’s export for shuzamin (through October): ${fmtN((by.spotify_export || {}).plays || 0)} plays.</li>
+    <li>Spotify’s export for teenbloods (last play ${dstr((M.export_through || {}).teenbloods)}): ${fmtN((by.spotify_export_teenbloods || {}).plays || 0)} plays.</li>
     <li>Daily phone collection: ${fmtN(((by.poll_shuzamin || {}).plays || 0) + ((by.poll_teenbloods || {}).plays || 0))} plays, with time estimated from track length.</li>
     <li>Apple Music on the phone: ${fmtN((by.apple_phone || {}).plays || 0)} plays, since mid-November, with approximate times.</li></ul>
     <p style="margin-top:10px">${esc(M.build)} · data built ${esc(M.built_at)}</p>`;
