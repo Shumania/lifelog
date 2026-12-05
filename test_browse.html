@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>LifeLog — browsing mock</title>
-<!-- MOCK ONLY (2026-12-04). Design mock for design_browse_v2.md steps 1-3: Discovery shelves + Albums view,
-     History jump bar, History filters + Months view. Static snapshot; no ntfy, no Spotify, no webhooks — nothing
+<!-- MOCK ONLY (2026-12-04, extended 2026-12-05). Design mock for design_browse_v2.md steps 1-3: Discovery shelves + Albums view,
+     History jump bar, History filters + Months view. Added 12-05 after Andrew's feedback: last-played sorts in Discovery > Albums,
+     History > Albums, and the In rotation card (one set of album facts behind all three). Static snapshot; no ntfy, no Spotify, no webhooks — nothing
      on this page can play, queue, like or save. Styles below are the live page's own stylesheet (so it looks like
      LifeLog) followed by the mock's additions. Built by work/browse_mock/build_page.py. -->
 <style>
@@ -1401,7 +1402,66 @@ body.house-roaming .shortcut-card { opacity: .4; }
 #discovery-list .sh-loadrow { width: 100%; }
 .mk-alb-art .sh-art-ph { width: 100%; height: 100%; font-size: 22px; }
 .mk-sh-art .sh-art-ph { width: 100%; height: 100%; font-size: 26px; border-radius: 0; }
-/* MARKER: BROWSE_MOCK_CSS_V1 */
+/* ---- 2026-12-05: last-played line, sections, History > Albums, In rotation ---- */
+.mk-alb-last { font-size: 11px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.mk-pl { margin-left: 4px; font-size: 10.5px; }
+.mk-sep { margin: 0 4px; opacity: .6; }
+.mk-trn { display: none; }
+@media (max-width: 392px) { .mk-trw { display: none; } .mk-trn { display: inline; } .mk-sep { margin: 0 3px; } }
+.mk-secthdr { margin: 20px 2px 0; font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; align-items: baseline; gap: 10px; }
+.mk-secthdr:first-child { margin-top: 6px; }
+.mk-secthdr span { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+.mk-select { background: #1c2338; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px; font-size: 12px; font-family: inherit; max-width: 100%; }
+.mk-alb-oncard { position: absolute; right: 5px; bottom: 5px; font-size: 9.5px; font-weight: 600; padding: 2px 5px; border-radius: 8px; background: rgba(10,14,26,.8); color: var(--accent2); }
+.mk-alb-mark { position: absolute; left: 5px; top: 5px; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: rgba(10,14,26,.85); white-space: nowrap; }
+.mk-alb-mark.new, .mk-mark.new { color: #f0b940; }
+.mk-alb-mark.back, .mk-mark.back { color: var(--accent2); }
+.mk-mark { font-style: normal; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.mk-hacount { margin: 8px 2px 0; }
+#sh-main.mk-halb { max-width: 1720px; padding: 6px 16px 40px; }
+.mk-amode span i { font-style: normal; font-size: 10.5px; opacity: .75; margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.mk-noexp .mk-btn { margin-left: 8px; padding: 5px 10px; font-size: 12px; }
+.mk-rot { margin: 10px 16px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); }
+.mk-rot-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer; font-size: 13px; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.mk-rot-head b { font-size: 14px; white-space: nowrap; }
+.mk-rot-head .spacer { flex: 1; min-width: 0; }
+.mk-rot-head .mk-new { margin-left: 0; }
+/* hours first; the plays/days part drops to a hidden second line when the row is too narrow (no ellipsis, no extra breakpoint) */
+.mk-rot-sum { font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; column-gap: 5px; height: 17px; line-height: 17px; overflow: hidden; min-width: 0; }
+.mk-rot-sum span { white-space: nowrap; }
+.mk-rot-caret { font-size: 10px; color: var(--text-dim); }
+.mk-rot-body { padding: 0 12px 10px; border-top: 1px solid var(--border); }
+.mk-rot-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); margin: 12px 0 6px; }
+.mk-rot-lbl span { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; opacity: .85; }
+.mk-rot-arts { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-rchip { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 14px; font-size: 12.5px; cursor: pointer; background: var(--surface); max-width: 100%; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.mk-rchip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mk-rchip i { font-style: normal; font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+.mk-rchip.on { border-color: var(--accent); }
+.mk-rchip.on b { color: var(--accent); }
+.mk-rot-albs { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.mk-rot-albs::-webkit-scrollbar { display: none; }
+.mk-ralb { flex: 0 0 112px; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mk-ralb-name { font-size: 12px; font-weight: 600; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-rot-gbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); }
+.mk-rot-gbar i { display: block; height: 100%; }
+.mk-rot-gbar i.un { background: #3a4460; }
+.mk-rot-gens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mk-gchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 12px; font-size: 12px; cursor: pointer; white-space: nowrap; background: var(--surface); -webkit-tap-highlight-color: transparent; }
+.mk-gchip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.mk-gchip b { font-weight: 600; }
+.mk-gchip small { font-size: 10px; }
+.mk-gchip small.up { color: #6fd08c; } .mk-gchip small.dn { color: #e58a8a; }
+.mk-gchip.on { border-color: var(--accent); }
+.mk-gchip.un { cursor: default; opacity: .6; }
+.mk-rot-tease { display: flex; align-items: baseline; gap: 8px; padding: 0 12px 9px; margin-top: -3px; font-size: 12.5px; color: var(--text-dim); cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.mk-rot-tease span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; color: var(--text); }
+.mk-rot-tease i { font-style: normal; font-size: 11px; white-space: nowrap; }
+.mk-sortlbl { white-space: nowrap; }
+.mk-arow .disc-seg span { white-space: nowrap; }
+.mk-rot-foot { font-size: 11px; color: var(--text-dim); margin-top: 10px; line-height: 1.45; }
+.mk-tour span .mk-new { margin-left: 5px; }
+/* MARKER: BROWSE_MOCK_CSS_V2 */
 
 @media (min-width: 700px) {
   .mk-box { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 620px; max-height: 84vh; border: 1px solid var(--border); border-radius: 16px; }
@@ -1423,19 +1483,28 @@ body.house-roaming .shortcut-card { opacity: .4; }
   .mk-sh-art { width: 92px; height: 92px; }
   .mk-jhint { display: none; }
   .mk-mr-sess { display: none; }
+  .mk-rot { margin: 8px 12px 2px; }
+  .mk-rot-x { display: none; }
+  .mk-sortlbl { display: none; }
+  .mk-rot-tease { padding: 0 10px 9px; }
+  .mk-ralb { flex: 0 0 29%; }
+  .mk-rot-head { gap: 6px; padding: 9px 10px; }
+  #sh-main.mk-halb { padding: 6px 12px 40px; }
 }
 </style>
 </head>
 <body>
 <div id="mk-err"></div>
 <div class="mk-banner">
-  <b>Mock</b><span>Nothing here plays, queues or saves. Your data as of <span id="mk-asof">Dec 4</span>.</span>
+  <b>Mock</b><span>Nothing here plays, queues or saves. Your data as of <span id="mk-asof">Dec 5</span>.</span>
   <span class="mk-tour">
-    <span onclick="MK.tour('shelf')">1 · Shelf</span>
-    <span onclick="MK.tour('albums')">1 · Albums view</span>
-    <span onclick="MK.tour('jump')">2 · Jump bar</span>
-    <span onclick="MK.tour('filters')">3 · Filters</span>
-    <span onclick="MK.tour('months')">3 · Months</span>
+    <span onclick="MK.tour('rot')">In rotation<em class="mk-new">new</em></span>
+    <span onclick="MK.tour('halbums')">History albums<em class="mk-new">new</em></span>
+    <span onclick="MK.tour('albums')">Last-played sort<em class="mk-new">new</em></span>
+    <span onclick="MK.tour('shelf')">Shelf</span>
+    <span onclick="MK.tour('jump')">Jump bar</span>
+    <span onclick="MK.tour('filters')">Filters</span>
+    <span onclick="MK.tour('months')">Months</span>
   </span>
 </div>
 <div class="bottom-section">
@@ -1447,13 +1516,14 @@ body.house-roaming .shortcut-card { opacity: .4; }
   </div>
 
   <div id="tab-sessions">
+    <div class="mk-rot" id="mk-rot"></div>
     <div class="sh-toolbar">
       <span class="sh-updated" id="sh-updated"></span>
       <div class="sh-zoomseg" id="sh-zoomseg">
         <button disabled title="Not part of this mock">Tracks</button>
         <button id="sh-zoomS" onclick="MK.zoom('sessions')">Sessions</button>
         <button id="sh-zoomD" onclick="MK.zoom('days')">Days</button>
-        <button id="sh-zoomM" onclick="MK.zoom('months')">Months<em class="mk-new">new</em></button>
+        <button id="sh-zoomA" onclick="MK.zoom('albums')">Albums<em class="mk-new">new</em></button>
       </div>
     </div>
     <div class="mk-hbar" id="mk-hbar"></div>
@@ -1478,12 +1548,12 @@ window.addEventListener('error', function (e) {
   if (el) { el.style.display = 'block'; el.textContent = (el.textContent ? el.textContent + '\n' : '') + 'Mock error: ' + (e.message || e) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); }
 });
 </script>
-<script src="test_browse_data.js?v=4557a0a608"></script>
+<script src="test_browse_data.js?v=a5ba1e755c"></script>
 <script>
 // ===== LifeLog browsing mock (design_browse_v2.md steps 1-3) =====
 // MOCK ONLY. This file has NO send path: no fetch, no XMLHttpRequest, no EventSource, no WebSocket, no beacon.
 // Every tap changes local state only. The only network traffic is the browser loading cover images.
-// Marker: BROWSE_MOCK_JS_V1
+// Marker: BROWSE_MOCK_JS_V2 (2026-12-05: last-played facts, History > Albums, In rotation)
 (function () {
 'use strict';
 const M = window.MOCK;
@@ -1511,6 +1581,17 @@ const GL = M.vocab.genres, ML = M.vocab.moods;
 const KINDS = { album: 'Album', playlist: 'Playlist', radio: 'Radio', artist: 'One artist', mix: 'Mix' };
 const PARTS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' };
 const log = (...a) => console.log('[mock]', ...a);
+// ---- album facts: ONE set (last played + where, first played, plays) behind the Discovery sorts, History > Albums
+// and the In rotation card. Days are Pacific days ('YYYY-MM-DD'); "now" is when the facts were built.
+const NOW = Date.parse(M.facts.built), CY = M.facts.built.slice(0, 4);
+const ymd = d => d.split('-').map(Number);
+const ageDays = d => { const p = ymd(d); return (NOW - Date.UTC(p[0], p[1] - 1, p[2])) / 86400000; };
+const fLast = d => { if (!d) return ''; const p = ymd(d); return ageDays(d) < 330 ? MON[p[1] - 1] + ' ' + p[2] : MON[p[1] - 1] + ' ' + p[0]; };   // "Dec 4" / "Jun 2023"
+const fLastLong = d => { const p = ymd(d); return MON[p[1] - 1] + ' ' + p[2] + ', ' + p[0]; };
+const fMonY = d => { const p = ymd(d); return MON[p[1] - 1] + ' ' + p[0]; };
+const placeIc = L => LOCI[L] ? `<span class="mk-pl" title="${LOCI[L][1]}">${LOCI[L][0]}</span>` : '';
+const placeLong = L => LOCI[L] ? LOCI[L][0] + '\u2009' + LOCI[L][1] : '';
+const SEP = '<span class="mk-sep">\u00b7</span>';
 
 function toast(msg) {
   const t = $('mk-toast'); t.textContent = msg; t.classList.add('show');
@@ -1530,15 +1611,18 @@ M.sessions.forEach(s => { s.ym = s.day.slice(0, 7); (byMonth[s.ym] || (byMonth[s
 M.ledgers.forEach(q => { q.ym = q.day.slice(0, 7); (byMonth[q.ym] || (byMonth[q.ym] = { s: [], q: [] })).q.push(q); });
 const MONTHS = Object.keys(byMonth).sort().reverse();          // newest first
 const YEARS = [...new Set(MONTHS.map(m => m.slice(0, 4)))];     // newest first
-const H = { zoom: 'sessions', ym: MONTHS[0], yr: MONTHS[0].slice(0, 4), span: 1, f: { w: [], g: [], k: [], p: [] }, open: ['when'] };
+// am = which albums History > Albums lists ('sat' = 3+ different tracks in one sitting, 'all' = any track); as = its sort;
+// fa = an artist picked on the In rotation card ({k, name, ss:Set of session keys, ld:Set of quick-play days, hi:Set of album rows})
+const H = { zoom: 'sessions', ym: MONTHS[0], yr: MONTHS[0].slice(0, 4), span: 1, f: { w: [], g: [], k: [], p: [] }, open: ['when'], am: 'sat', as: 'recent', alimit: 60, fa: null };
 const AXES = ['w', 'g', 'k', 'p'];
 const AX_LBL = { w: 'Where', g: 'Genre', k: 'Kind', p: 'Time of day' };
 const AX_KEYS = { w: Object.keys(LOCI), g: Object.keys(GL), k: Object.keys(KINDS), p: Object.keys(PARTS) };
 const axLabel = (a, k) => a === 'w' ? LOCI[k][1] : a === 'g' ? (GL[k] || k) : a === 'k' ? KINDS[k] : PARTS[k];
-const anyF = () => AXES.some(a => H.f[a].length);
+const anyF = () => AXES.some(a => H.f[a].length) || !!H.fa;
 
 function sMatch(s, skip) {
   const f = H.f;
+  if (H.fa && !H.fa.ss.has(s.s + s.L)) return false;
   if (skip !== 'w' && f.w.length && f.w.indexOf(s.L) < 0) return false;
   if (skip !== 'g' && f.g.length && !s.g.some(g => f.g.indexOf(g) >= 0)) return false;
   if (skip !== 'k' && f.k.length && f.k.indexOf(s.k) < 0) return false;
@@ -1549,6 +1633,7 @@ function sMatch(s, skip) {
 function qMatch(q) {
   const f = H.f;
   if (f.g.length || f.k.length || f.p.length) return false;
+  if (H.fa && !H.fa.ld.has(q.day)) return false;
   if (f.w.length && !f.w.some(w => q.L.indexOf(w) >= 0)) return false;
   return true;
 }
@@ -1595,34 +1680,90 @@ function ledgerHtml(q) {
   return `<div class="sh-t1 sh-qled" onclick="MK.tile()"><span class="sh-qmark">\u25ab</span><span class="sh-txt"><b>${q.q} quick play${q.q === 1 ? '' : 's'}</b> \u00b7 ${fdur(q.d)}</span><span class="sh-qloci">${q.L.split('').map(l => locChip(l, true)).join('')}</span></div>`;
 }
 
+// ---- History > Albums: rows, and what date/place a row shows under the current mode + Where filter ----
+const HC = M.halbCols;
+const HALB = M.halb.map((r, i) => { const o = { i }; HC.forEach((c, j) => { o[c] = r[j] == null ? null : r[j]; }); o.st = o.st || []; o.W = o.W || ''; return o; });
+const HALB_SAT = HALB.filter(o => o.sit >= 3).length;
+const hPlaces = o => H.am === 'sat' ? [...new Set(o.st.map(x => x[1]))] : o.W.split('');
+function hKey(o) {
+  const w = H.f.w;
+  if (H.am === 'sat') {                                   // the latest SITTING (at one of the chosen places, if any are chosen)
+    const st = w.length ? o.st.filter(x => w.indexOf(x[1]) >= 0) : o.st;
+    return st.length ? { d: st[0][0], L: st[0][1], tr: st[0][2] } : null;
+  }
+  if (!w.length) return { d: o.lp, L: o.lh };             // the latest play of any track
+  let best = null;
+  for (const x of w) { const d = o.lw ? o.lw[x] : (o.W === x ? o.lp : null); if (d && (!best || d > best.d)) best = { d, L: x }; }
+  return best;
+}
+function hPrep() {
+  const list = [];
+  for (const o of HALB) {
+    if (H.am === 'sat' && o.sit < 3) continue;
+    if (H.fa && !H.fa.hi.has(o.i)) continue;
+    if (H.f.g.length && H.f.g.indexOf(o.g) < 0) continue;
+    const k = hKey(o); if (!k) continue;
+    list.push({ o, k });
+  }
+  if (H.as === 'time') list.sort((a, b) => b.o.sec - a.o.sec);
+  else list.sort((a, b) => a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : b.o.sec - a.o.sec);
+  const by = {}; list.forEach(x => { const ym = x.k.d.slice(0, 7); (by[ym] = by[ym] || []).push(x); });
+  H._al = list; H._by = by;
+  if (H.as !== 'time' && list.length && !by[H.ym]) {      // the chosen month has no albums: nearest older month that has, else nearest newer
+    const i = Math.max(0, MONTHS.indexOf(H.ym));
+    const pick = MONTHS.slice(i).find(m => by[m]) || MONTHS.slice(0, i).reverse().find(m => by[m]);
+    if (pick) { H.ym = pick; H.yr = pick.slice(0, 4); }
+  }
+}
+
 // ---- the bar: jump (When) + filters ----
 function renderHBar() {
+  const alb = H.zoom === 'albums';
+  const axes = alb ? ['w', 'g'] : AXES;
   const cnt = { w: {}, g: {}, k: {}, p: {} }, mc = {}, yc = {};
   let total = 0, dur = 0; const days = new Set();
-  for (const s of M.sessions) {
-    if (sMatch(s, 'w')) cnt.w[s.L] = (cnt.w[s.L] || 0) + 1;
-    if (sMatch(s, 'g')) s.g.forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
-    if (sMatch(s, 'k')) cnt.k[s.k] = (cnt.k[s.k] || 0) + 1;
-    if (sMatch(s, 'p')) cnt.p[s.p] = (cnt.p[s.p] || 0) + 1;
-    if (sMatch(s, null)) { mc[s.ym] = (mc[s.ym] || 0) + 1; yc[s.ym.slice(0, 4)] = (yc[s.ym.slice(0, 4)] || 0) + 1; total++; dur += s.d; days.add(s.day); }
+  if (alb) {
+    for (const o of HALB) {
+      if (H.am === 'sat' && o.sit < 3) continue;
+      if (H.fa && !H.fa.hi.has(o.i)) continue;
+      const gOk = !H.f.g.length || H.f.g.indexOf(o.g) >= 0, k = hKey(o);
+      if (gOk) hPlaces(o).forEach(w => { cnt.w[w] = (cnt.w[w] || 0) + 1; });
+      if (k && o.g) cnt.g[o.g] = (cnt.g[o.g] || 0) + 1;
+      if (k && gOk) { const ym = k.d.slice(0, 7); mc[ym] = (mc[ym] || 0) + 1; yc[ym.slice(0, 4)] = (yc[ym.slice(0, 4)] || 0) + 1; total++; }
+    }
+  } else {
+    for (const s of M.sessions) {
+      if (sMatch(s, 'w')) cnt.w[s.L] = (cnt.w[s.L] || 0) + 1;
+      if (sMatch(s, 'g')) s.g.forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
+      if (sMatch(s, 'k')) cnt.k[s.k] = (cnt.k[s.k] || 0) + 1;
+      if (sMatch(s, 'p')) cnt.p[s.p] = (cnt.p[s.p] || 0) + 1;
+      if (sMatch(s, null)) { mc[s.ym] = (mc[s.ym] || 0) + 1; yc[s.ym.slice(0, 4)] = (yc[s.ym.slice(0, 4)] || 0) + 1; total++; dur += s.d; days.add(s.day); }
+    }
   }
   H._mc = mc;
-  const showWhen = H.zoom !== 'months';
+  const showWhen = H.zoom !== 'months' && !(alb && H.as === 'time');
   let b = '<div class="disc-browse"><div class="disc-browse-row">';
   if (showWhen) {
     const o = H.open.indexOf('when') >= 0;
     b += `<span class="disc-pill${o ? ' open' : ''}" id="mk-whenpill" onclick="MK.hAxis('when')">\u{1F4C5} ${monShort(H.ym)} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`;
   }
-  for (const a of AXES) {
+  for (const a of axes) {
     const n = H.f[a].length, o = H.open.indexOf(a) >= 0;
     b += `<span class="disc-pill${o ? ' open' : ''}${n ? ' active' : ''}" data-axis="${a}" onclick="MK.hAxis('${a}')">${AX_LBL[a]}${n ? ` <span class="db-n">${n}</span>` : ''} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`;
   }
+  if (H.fa) b += `<span class="disc-pill active" id="mk-artpill" title="Stop filtering by this artist" onclick="MK.clearArtist()">${esc(H.fa.name)} \u2715</span>`;
   b += '<span class="spacer"></span>';
-  if (anyF()) b += '<span class="db-clear" onclick="MK.hClear()">\u2715 clear</span>';
+  if (axes.some(a => H.f[a].length) || H.fa) b += '<span class="db-clear" onclick="MK.hClear()">\u2715 clear</span>';
   b += '</div>';
+  if (alb) {
+    b += '<div class="disc-browse-row mk-arow"><span class="disc-seg mk-amode">' +
+      [['sat', '3+ tracks', HALB_SAT], ['all', 'Any track', HALB.length]].map(x => `<span class="${H.am === x[0] ? 'on' : ''}" data-am="${x[0]}" onclick="MK.aMode('${x[0]}')">${x[1]}<i>${num(x[2])}</i></span>`).join('') +
+      '</span><span class="spacer"></span><span class="mk-sortlbl">Sort</span><span class="disc-seg mk-asort">' +
+      [['recent', 'Recent'], ['time', 'Most time']].map(x => `<span class="${H.as === x[0] ? 'on' : ''}" data-as="${x[0]}" onclick="MK.aSort('${x[0]}')">${x[1]}</span>`).join('') + '</span></div>';
+  }
   if (showWhen && H.open.indexOf('when') >= 0) {
     b += '<div class="mk-jrow"><span class="disc-seg mk-yseg">' + YEARS.map(y => `<span class="${H.yr === y ? 'on' : ''}" data-yr="${y}" onclick="MK.year('${y}')">${y}<i>${num(yc[y] || 0)}</i></span>`).join('') + '</span>' +
-      `<span class="mk-jhint">${MONTHS.length} months on this page, ${monLong(MONTHS[MONTHS.length - 1])} to today. Numbers are sessions.</span></div>`;
+      `<span class="mk-jhint">${MONTHS.length} months on this page, ${monLong(MONTHS[MONTHS.length - 1])} to today. Numbers are ${alb ? 'albums' : 'sessions'}.</span></div>`;
     b += '<div class="mk-jmonths">';
     for (let i = 0; i < 12; i++) {
       const ym = H.yr + '-' + String(i + 1).padStart(2, '0');
@@ -1633,7 +1774,7 @@ function renderHBar() {
     b += '</div>';
   }
   for (const a of H.open) {
-    if (a === 'when') continue;
+    if (a === 'when' || axes.indexOf(a) < 0) continue;
     let chips = '';
     for (const k of AX_KEYS[a]) {
       const n = cnt[a][k] || 0, on = H.f[a].indexOf(k) >= 0;
@@ -1641,9 +1782,10 @@ function renderHBar() {
     }
     b += `<div class="disc-chips" data-axis="${a}">${chips}</div>`;
   }
-  if (anyF()) {
-    const parts = AXES.filter(a => H.f[a].length).map(a => H.f[a].map(k => axLabel(a, k)).join(', '));
-    b += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count" id="mk-hcount">${plural(total, 'session')}</span><span>on ${plural(days.size, 'day')} \u00b7 ${fhrs(dur)}</span></div>`;
+  if (axes.some(a => H.f[a].length) || H.fa) {
+    const parts = axes.filter(a => H.f[a].length).map(a => H.f[a].map(k => axLabel(a, k)).join(', '));
+    if (H.fa) parts.unshift(H.fa.name);
+    b += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count" id="mk-hcount">${plural(total, alb ? 'album' : 'session')}</span>${alb ? '' : `<span>on ${plural(days.size, 'day')} \u00b7 ${fhrs(dur)}</span>`}</div>`;
   }
   b += '</div>';
   $('mk-hbar').innerHTML = b;
@@ -1752,8 +1894,93 @@ function renderDays() {
   $('sh-main').innerHTML = out;
 }
 
+// ---- History > Albums ----
+function hAlbTileHtml(x) {
+  const o = x.o, k = x.k;
+  const img = o.art ? `<img src="${esc(art(o.art))}" loading="lazy" alt="">` : phArt(o.name, '');
+  return `<div class="mk-alb" data-hi="${o.i}" onclick="MK.hAlbum(${o.i})"><div class="mk-alb-art">${img}${o.card ? '<span class="mk-alb-oncard" title="On a Discovery card">card</span>' : ''}</div>` +
+    `<div class="mk-alb-name">${esc(o.name)}</div><div class="mk-alb-sub">${esc(o.artist)}${o.year ? ' \u00b7 ' + o.year : ''}</div>` +
+    `<div class="mk-alb-last">${fLast(k.d)}${placeIc(k.L)}${SEP}${H.am === 'sat' ? k.tr + '<span class="mk-trw"> tracks</span><span class="mk-trn"> trk</span>' : o.n + '\u00d7'}</div></div>`;
+}
+function renderHAlbums() {
+  const list = H._al, by = H._by;
+  const what = H.am === 'sat' ? 'with three or more tracks in one sitting' : 'with any track played';
+  let out = `<div class="mk-count mk-hacount"><b id="mk-hacount">${num(list.length)}</b> album${list.length === 1 ? '' : 's'} ${what} \u00b7 ${monShort(MONTHS[MONTHS.length - 1])} to today \u00b7 radio left out</div>`;
+  if (!list.length) { $('sh-main').innerHTML = out + '<div class="sh-status">No albums match. <span class="db-clear" onclick="MK.hClear()">clear filters</span></div>'; return; }
+  if (H.as === 'time') {
+    out += `<div class="mk-grid mk-hagrid">${list.slice(0, H.alimit).map(hAlbTileHtml).join('')}</div>`;
+    if (list.length > H.alimit) out += `<div class="sh-loadrow" id="mk-hamore" onclick="MK.hMore()">Show ${Math.min(60, list.length - H.alimit)} more (${num(list.length - H.alimit)} left)</div>`;
+    $('sh-main').innerHTML = out; return;
+  }
+  const have = MONTHS.filter(m => by[m]);                  // newest first, only months that hold an album
+  const idx = Math.max(0, have.indexOf(H.ym));
+  if (idx > 0) out += `<div class="sh-loadrow" onclick="MK.jump('${have[idx - 1]}')">\u2191 Newer: ${monLong(have[idx - 1])}</div>`;
+  let i = idx, shown = 0, drawn = 0;
+  while (i < have.length && (drawn < H.span || shown < 36)) {
+    const g = by[have[i]];
+    out += `<div class="mk-monthhdr" id="mk-m-${have[i]}">${monLong(have[i])}<span>${plural(g.length, 'album')}</span></div><div class="mk-grid mk-hagrid">${g.map(hAlbTileHtml).join('')}</div>`;
+    shown += g.length; drawn++; i++;
+  }
+  H.span = Math.max(H.span, drawn);
+  out += i < have.length ? `<div class="sh-loadrow" id="mk-older" onclick="MK.older()">Load ${monLong(have[i])} \u2193</div>`
+    : `<div class="sh-status">That\u2019s every album here. History on this page starts in ${monLong(MONTHS[MONTHS.length - 1])}.</div>`;
+  $('sh-main').innerHTML = out;
+}
+function openHAlbum(i) {
+  const o = HALB[i]; if (!o) return;
+  const img = o.art ? `<img src="${esc(art(o.art))}" alt="">` : phArt(o.name, '');
+  let h = `<div class="mk-sh-head"><div class="mk-sh-art">${img}</div><div class="mk-sh-info"><div class="mk-sh-name">${esc(o.name)}</div><div class="mk-sh-sub">${esc(o.artist)}${o.year ? ' \u00b7 ' + o.year : ''}</div>` +
+    `<div class="mk-sh-state"><span class="heard">\u25cf Last played ${fLastLong(o.lp)}</span>${LOCI[o.lh] ? ' \u00b7 ' + placeLong(o.lh) : ''}<br>${plural(o.n, 'play')}${o.n > 1 && o.fp ? ' since ' + fMonY(o.fp) : ''}${o.g ? ' \u00b7 ' + esc(GL[o.g] || o.g) : ''}</div></div></div>`;
+  h += `<div class="mk-sh-actions"><button class="mk-btn pri" onclick="MK.inert(event,'Play')">\u25b6 Play</button><button class="mk-btn" onclick="MK.inert(event,'Queue')">\uff0b Queue</button><button class="mk-btn" onclick="MK.inert(event,'Like')">\u2661</button></div>`;
+  if (o.st.length) {
+    h += `<div class="mk-sh-lbl">Sat down with it${o.ns > o.st.length ? ' \u00b7 latest ' + o.st.length + ' of ' + o.ns + ' times' : o.ns > 1 ? ' \u00b7 ' + o.ns + ' times' : ''}</div>`;
+    for (const t of o.st) h += `<div class="mk-cardlink mk-sit" data-day="${t[0]}" onclick="MK.sitDay('${t[0]}')"><span class="g"><b>${fLastLong(t[0])}</b>${LOCI[t[1]] ? ' \u00b7 ' + placeLong(t[1]) : ''}</span><small>${t[2]} tracks \u203a</small></div>`;
+  } else h += '<div class="mk-sh-note">Never three or more of its tracks in one sitting: single songs, from playlists or shuffle.</div>';
+  const a = o.card ? albBy[o.card] : null;
+  if (a) {
+    const on = a.cards.filter(e => cardBy[e] && !(isFolded(cardBy[e]) && a.cards.indexOf(cardBy[e].list.full) >= 0));
+    h += `<div class="mk-sh-lbl">In Discovery</div>`;
+    for (const e of on) { const c = cardBy[e]; h += `<div class="mk-cardlink" data-eid="${e}" onclick="MK.openCard(${e},'${a.id}')"><span class="g"><b>${esc(c.artist || c.title)}</b>${c.list || mergedInto[e] ? ' \u00b7 Vulture\u2019s list' : ''}</span><small>${c.sc} suggestion${c.sc === 1 ? '' : 's'} \u203a</small></div>`; }
+  } else h += `<div class="mk-sh-lbl">In Discovery</div><div class="mk-sh-note mk-noexp">Not on a card. <button class="mk-btn" onclick="MK.inert(event,'Explore this album')">\u2728 Explore this album</button></div>`;
+  openSheet(h);
+  log('sheet history album #' + i + ' ' + o.name + ' sittings=' + o.st.length + ' card=' + (o.card || '-'));
+}
+
+// ---- In rotation (top of History) ----
+// On a phone the open card is about a screen tall and pushes History off the first screen, so it starts FOLDED there
+// (title line + a one-line teaser of the top artists); wide screens start open. MOCK CHOICE, not Andrew's decision yet.
+const R = { w: '30', open: !(window.matchMedia && window.matchMedia('(max-width: 480px)').matches) };
+const GCOL = { jazz: '#e0a84f', rock_indie: '#e8615a', soul_rnb_hiphop: '#b98cf5', folk_country_americana: '#8fbf6a', electronic: '#4cc9f0', global: '#f28c38', classical: '#d8d2b8', pop: '#ff7eb6' };
+const shortSince = t => String(t || '').replace(/ \d\d(\d\d)$/, ' \u2019$1');
+function renderRot() {
+  const r = M.rot[R.w], el = $('mk-rot'); if (!r || !el) return;
+  let h = `<div class="mk-rot-head" onclick="MK.rotToggle()"><b>In rotation</b><em class="mk-new">new</em><span class="mk-rot-sum"><span class="mk-rot-h">${fhrs(r.sec * 1000)}</span><span class="mk-rot-x">\u00b7 ${num(r.plays)} plays on ${r.ldays} days</span></span><span class="spacer"></span>` +
+    `<span class="disc-seg mk-rotseg" onclick="event.stopPropagation()">${[['30', '30 days'], ['7', '7 days']].map(x => `<span class="${R.w === x[0] ? 'on' : ''}" data-w="${x[0]}" onclick="MK.rotWin('${x[0]}')">${x[1]}</span>`).join('')}</span><span class="mk-rot-caret">${R.open ? '\u25b4' : '\u25be'}</span></div>`;
+  if (R.open) {
+    h += '<div class="mk-rot-body">';
+    h += `<div class="mk-rot-lbl">Artists <span>by days heard</span></div><div class="mk-rot-arts">` + r.artists.map((a, i) =>
+      `<span class="mk-rchip${H.fa && H.fa.k === a.k ? ' on' : ''}" data-i="${i}" onclick="MK.rotArtist('${R.w}',${i})"><b>${esc(a.name)}</b><i>${a.days} day${a.days === 1 ? '' : 's'}</i>${a.m === 'new' ? '<em class="mk-mark new">new</em>' : a.m === 'back' ? `<em class="mk-mark back">back${a.since ? ' \u00b7 last ' + esc(a.since) : ''}</em>` : ''}</span>`).join('') + '</div>';
+    h += `<div class="mk-rot-lbl">Albums <span>by time listened, three or more tracks</span></div><div class="mk-rot-albs">` + r.albums.map(a => {
+      const img = a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : phArt(a.name, '');
+      const mk = a.m === 'new' ? '<span class="mk-alb-mark new">new</span>' : a.m === 'back' ? `<span class="mk-alb-mark back">back${a.since ? ' \u00b7 ' + esc(shortSince(a.since)) : ''}</span>` : '';
+      return `<div class="mk-ralb" data-hi="${a.i}" onclick="MK.hAlbum(${a.i})"><div class="mk-alb-art">${img}${mk}</div><div class="mk-ralb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}</div><div class="mk-alb-last">${fdur(a.sec * 1000)}${SEP}${a.days} day${a.days === 1 ? '' : 's'}</div></div>`;
+    }).join('') + '</div>';
+    h += `<div class="mk-rot-lbl">Genres <span>share of listening time \u00b7 arrows: change from the ${r.days} days before</span></div>` +
+      `<div class="mk-rot-gbar">${r.genres.map(g => `<i style="width:${g.pct}%;background:${GCOL[g.g] || '#888'}" title="${esc(GL[g.g] || g.g)} ${g.pct}%"></i>`).join('')}${r.untagged ? `<i class="un" style="width:${r.untagged}%" title="Not tagged ${r.untagged}%"></i>` : ''}</div>` +
+      '<div class="mk-rot-gens">' + r.genres.map(g => { const d = Math.round(g.d); return `<span class="mk-gchip${H.f.g.length === 1 && H.f.g[0] === g.g ? ' on' : ''}" data-g="${g.g}" onclick="MK.rotGenre('${g.g}')"><i style="background:${GCOL[g.g] || '#888'}"></i>${esc(GL[g.g] || g.g)} <b>${Math.round(g.pct)}%</b>${d ? `<small class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '\u25b2' : '\u25bc'}${Math.abs(d)}</small>` : ''}</span>`; }).join('') +
+      (r.untagged ? `<span class="mk-gchip un">Not tagged <b>${Math.round(r.untagged)}%</b></span>` : '') + '</div>';
+    h += `<div class="mk-rot-foot">Radio is left out: the DJ chose those ${num(r.radio)} tracks. \u201cnew\u201d is a first play ever, \u201cback\u201d a first play in six months or more. Tap an artist or genre to filter History, an album to open it.</div>`;
+    h += '</div>';
+  }
+  else {
+    const top = r.artists.slice(0, 3).map(a => esc(a.name)).join(' \u00b7 '), more = r.artists.length - 3;
+    h += `<div class="mk-rot-tease" onclick="MK.rotToggle()"><span>${top}</span>${more > 0 ? `<i>+${more} more</i>` : ''}</div>`;
+  }
+  el.innerHTML = h; el.classList.toggle('closed', !R.open);
+}
+
 function renderMonths() {
-  let out = '<div class="mk-months"><div class="mk-legend"><span>Bar shows where:</span>' +
+  let out = '<div class="mk-months"><div class="mk-tilemore"><b>Months view, from yesterday\u2019s mock.</b> With Albums in the switch there are four views, so I would drop this one and let the jump bar do its job. It is still here to compare.</div><div class="mk-legend"><span>Bar shows where:</span>' +
     Object.keys(LOCI).map(l => `<span><i style="background:var(--${l === 'c' ? 'caphill' : l === 'v' ? 'vashon' : 'roaming'})"></i>${LOCI[l][1]}</span>`).join('') + '</div>';
   let any = false;
   for (const y of YEARS) {
@@ -1780,18 +2007,20 @@ function renderMonths() {
 }
 
 function renderHistory() {
+  if (H.zoom === 'albums') hPrep();                      // settles H.ym before the bar draws it
   renderHBar();
   const main = $('sh-main');
-  main.className = H.zoom === 'sessions' ? 'sh-vG' : 'sh-vG sh-zdays';
-  ({ sessions: renderSessions, days: renderDays, months: renderMonths })[H.zoom]();
-  ['S', 'D', 'M'].forEach(k => $('sh-zoom' + k).classList.toggle('sh-on', H.zoom === { S: 'sessions', D: 'days', M: 'months' }[k]));
-  log('history zoom=' + H.zoom + ' ym=' + H.ym + ' span=' + H.span + ' filters=' + JSON.stringify(H.f) + ' matched=' + H._total);
+  main.className = H.zoom === 'sessions' ? 'sh-vG' : H.zoom === 'albums' ? 'sh-vG mk-halb' : 'sh-vG sh-zdays';
+  ({ sessions: renderSessions, days: renderDays, months: renderMonths, albums: renderHAlbums })[H.zoom]();
+  ['S', 'D', 'A'].forEach(k => $('sh-zoom' + k).classList.toggle('sh-on', H.zoom === { S: 'sessions', D: 'days', A: 'albums' }[k]));
+  renderRot();
+  log('history zoom=' + H.zoom + ' ym=' + H.ym + ' span=' + H.span + ' filters=' + JSON.stringify(H.f) + ' artist=' + (H.fa ? H.fa.k : '-') + ' albums=' + H.am + '/' + H.as + ' matched=' + H._total);
 }
 
 // =====================================================================================
 // DISCOVERY
 // =====================================================================================
-const D = { view: 'cards', by: 'recent', g: [], m: [], w: [], d: [], open: [], unplayed: false, sort: 'added', shelfOpen: false, limit: 120, openCards: {} };
+const D = { view: 'cards', by: 'recent', g: [], m: [], w: [], d: [], open: [], unplayed: false, sort: 'played', shelfOpen: false, limit: 120, openCards: {} };
 const cardBy = {}; M.cards.forEach(c => { cardBy[c.eid] = c; });
 // PROPOSED (Andrew 2026-12-04: "artist links should keep previous explorations"): two mock-only behaviours.
 //  1. mergedInto: a one-album list card whose album already sits on a fuller artist card is shown INSIDE that
@@ -1806,7 +2035,16 @@ const siblings = c => (byArtist[artistKey(c)] || []).filter(x => x !== c);
 const albBy = {}; M.albums.forEach(a => { albBy[a.id] = a; (a.alt || []).forEach(x => { albBy[x] = a; }); });
 const SHELF = M.shelves[0];
 const discMonthKey = ts => { const d = new Date(ts); return isNaN(d.getTime()) ? 'unknown' : d.toLocaleDateString('en-CA', { timeZone: TZ }).slice(0, 7); };
-M.cards.forEach(c => { c.mk = discMonthKey(c.ts); c.un = c.rows.filter(r => r.k === 'r' && r.h === 0).length; });
+// THE DOT FIX: a row's dot reads the album facts (the same check as the tile and the sort), not the card's stored flag.
+const rowHeard = r => r.a && albBy[r.a] ? (albBy[r.a].heard ? 1 : 0) : r.h;
+// ...and the row's opening words follow the same facts where the matcher found the plays itself ("\u{1F501} 9 plays, last May" -> today's count).
+const STATUS_RE = /^(?:\u{1F501}|\u2728)[^\u2014]*\u2014\s*/u;
+function factNote(text, a) {
+  const t = String(text || '');
+  if (!a || !a.nf || !STATUS_RE.test(t)) return t;
+  return `\u{1F501} ${a.n} play${a.n === 1 ? '' : 's'}, last ${fLast(a.lp)}${LOCI[a.lh] ? ' at ' + LOCI[a.lh][1] : ''} \u2014 ` + t.replace(STATUS_RE, '');
+}
+M.cards.forEach(c => { c.mk = discMonthKey(c.ts); c.un = c.rows.filter(r => r.k === 'r' && rowHeard(r) === 0).length; });
 const DECADES = [['2020s', '2020s'], ['2010s', '2010s'], ['2000s', '2000s'], ['1990s', '1990s'], ['1980s', '1980s'], ['1970s', '1970s'], ['1960s', '1960s'], ['early', '1950s & earlier'], ['none', 'No year']];
 const decadeOf = a => !a.year ? 'none' : a.year < 1960 ? 'early' : String(a.year).slice(0, 3) + '0s';
 const D_MONTHS = [...new Set(M.cards.map(c => c.mk))].sort().reverse();
@@ -1847,7 +2085,7 @@ const vnoteHtml = v => `<div class="mk-vnote"><b>${v.list.rank ? 'Vulture #' + v
 function sibsHtml(c) {
   const sib = siblings(c); if (!sib.length) return '';
   const fd = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
-  return `<div class="mk-sibs"><span>Also explored<em class="mk-new">new</em></span>${sib.map(x => `<span class="mk-sib" data-eid="${x.eid}" onclick="event.stopPropagation();MK.openCard(${x.eid})">${fd(x.ts)} \u00b7 ${x.sc} suggestion${x.sc === 1 ? '' : 's'} \u203a</span>`).join('')}</div>`;
+  return `<div class="mk-sibs"><span>Also explored</span>${sib.map(x => `<span class="mk-sib" data-eid="${x.eid}" onclick="event.stopPropagation();MK.openCard(${x.eid})">${fd(x.ts)} \u00b7 ${x.sc} suggestion${x.sc === 1 ? '' : 's'} \u203a</span>`).join('')}</div>`;
 }
 function cardBodyHtml(c, hl) {
   let h = '';
@@ -1863,7 +2101,8 @@ function cardBodyHtml(c, hl) {
       if (sec !== section) { section = sec; h += `<div class="suggestion-section-label">${esc(sec)}</div>`; }
     }
     const isHl = hl && r.a === hl;
-    h += `<div class="suggestion-item${isHl ? ' mk-hl' : ''}" data-heard="${r.h === 1 ? 1 : 0}"${r.a ? ` data-aid="${r.a}"` : ''}><div class="suggestion-info"><div class="suggestion-title">${esc(r.l)}${dot(r.h)}</div>${r.n ? `<div class="suggestion-detail">${esc(r.n)}</div>` : ''}</div><div class="sugg-actions">${r.u ? inertBtns(/^spotify:(album|track):/.test(r.u)) : ''}</div></div>`;
+    const rh = rowHeard(r), rn = r.a ? factNote(r.n, albBy[r.a]) : r.n;
+    h += `<div class="suggestion-item${isHl ? ' mk-hl' : ''}" data-heard="${rh === 1 ? 1 : 0}"${r.a ? ` data-aid="${r.a}"` : ''}><div class="suggestion-info"><div class="suggestion-title">${esc(r.l)}${dot(rh)}</div>${rn ? `<div class="suggestion-detail">${esc(rn)}</div>` : ''}</div><div class="sugg-actions">${r.u ? inertBtns(/^spotify:(album|track):/.test(r.u)) : ''}</div></div>`;
   }
   return h;
 }
@@ -1873,7 +2112,7 @@ function cardHtml(c, open) {
 function albTileHtml(a, o) {
   o = o || {};
   const img = a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : `<div class="mk-alb-ph" style="background:linear-gradient(135deg, hsl(${hashHue(a.name)},55%,32%), hsl(${(hashHue(a.name) + 45) % 360},55%,20%))">${esc(initials(a.name))}</div>`;
-  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">in artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div></div>`;
+  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">in artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div>${a.lp ? `<div class="mk-alb-last">${fLast(a.lp)}${placeIc(a.lh)}${a.n ? SEP + a.n + '\u00d7' : ''}</div>` : ''}</div>`;
 }
 const shelfAlbum = c => { const r = c.rows.find(x => x.a); return r ? albBy[r.a] : null; };
 function shelfHtml(cards) {
@@ -1895,10 +2134,10 @@ function discBarHtml(cnt, matched, total) {
   const axes = cards ? ['g', 'm', 'w'] : ['g', 'm', 'd'];
   const lbl = { g: 'Genre', m: 'Mood', w: 'Explored', d: 'Decade' };
   let b = '<div class="disc-browse">';
-  b += `<div class="disc-browse-row mk-viewrow"><span>View</span><span class="disc-seg mk-viewseg"><span class="${cards ? 'on' : ''}" data-view="cards" onclick="MK.view('cards')">Cards</span><span class="${cards ? '' : 'on'}" data-view="albums" onclick="MK.view('albums')">Albums<em class="mk-new">new</em></span></span></div>`;
+  b += `<div class="disc-browse-row mk-viewrow"><span>View</span><span class="disc-seg mk-viewseg"><span class="${cards ? 'on' : ''}" data-view="cards" onclick="MK.view('cards')">Cards</span><span class="${cards ? '' : 'on'}" data-view="albums" onclick="MK.view('albums')">Albums</span></span></div>`;
   b += '<div class="disc-browse-row">';
   if (cards) b += '<span>Group by</span><span class="disc-seg">' + [['recent', 'Recent'], ['genre', 'Genre'], ['mood', 'Mood']].map(x => `<span class="${D.by === x[0] ? 'on' : ''}" onclick="MK.dBy('${x[0]}')">${x[1]}</span>`).join('') + '</span>';
-  else b += '<span>Sort</span><span class="disc-seg mk-sortseg">' + [['added', 'Newest card'], ['year', 'Year'], ['az', 'A\u2013Z']].map(x => `<span class="${D.sort === x[0] ? 'on' : ''}" onclick="MK.dSort('${x[0]}')">${x[1]}</span>`).join('') + '</span>';
+  else b += '<span>Sort</span><select class="mk-select" id="mk-dsort" onchange="MK.dSort(this.value)">' + SORTS.map(x => `<option value="${x[0]}"${D.sort === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('') + '</select><em class="mk-new">new</em>';
   b += `<span class="spacer"></span><span class="disc-filter-chip${D.unplayed ? ' on' : ''}" id="mk-unplayed" style="margin-left:0" onclick="MK.dUnplayed()">\u25cb Unplayed only</span></div>`;
   b += '<div class="disc-browse-row">';
   for (const a of axes) {
@@ -1977,10 +2216,23 @@ function renderCards() {
   log('discovery view=cards by=' + D.by + ' matched=' + matched.length + '/' + M.cards.length + ' shelf=' + shelfCards.length + ' filters=' + JSON.stringify({ g: D.g, m: D.m, w: D.w, unplayed: D.unplayed }));
 }
 
+const SORTS = [['played', 'Recently played'], ['longest', 'Longest since played'], ['added', 'Newest card'], ['year', 'Year'], ['az', 'A\u2013Z']];
 function sortedAlbums(list) {
   if (D.sort === 'year') return list.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name));
   if (D.sort === 'az') return list.slice().sort((a, b) => a.artist.localeCompare(b.artist) || (a.year || 0) - (b.year || 0));
   return list;   // card order: newest card first
+}
+// The two last-played sorts come in sections (last 30 days, earlier this year, then a year at a time); albums never
+// played keep their own section at the end, in card order.
+function albumSections(list) {
+  if (D.sort !== 'played' && D.sort !== 'longest') return [{ key: 'all', label: '', items: sortedAlbums(list) }];
+  const played = list.filter(a => a.lp), never = list.filter(a => !a.lp), dir = D.sort === 'longest' ? 1 : -1;
+  played.sort((a, b) => a.lp === b.lp ? 0 : (a.lp < b.lp ? -1 : 1) * dir);
+  const bucket = a => ageDays(a.lp) <= 30 ? ['d30', 'Played in the last 30 days'] : a.lp.slice(0, 4) === CY ? ['cy', 'Earlier in ' + CY] : [a.lp.slice(0, 4), 'Last played in ' + a.lp.slice(0, 4)];
+  const secs = []; let cur = null;
+  for (const a of played) { const b = bucket(a); if (!cur || cur.key !== b[0]) { cur = { key: b[0], label: b[1], items: [] }; secs.push(cur); } cur.items.push(a); }
+  if (never.length) secs.push({ key: 'never', label: 'Never played', items: never });
+  return secs;
 }
 function renderAlbums() {
   const cnt = { g: {}, m: {}, d: {} };
@@ -1989,19 +2241,27 @@ function renderAlbums() {
     if (aMatch(a, 'm')) a.m.forEach(m => { cnt.m[m] = (cnt.m[m] || 0) + 1; });
     if (aMatch(a, 'd')) { const k = decadeOf(a); cnt.d[k] = (cnt.d[k] || 0) + 1; }
   }
-  const matched = sortedAlbums(M.albums.filter(a => aMatch(a, null)));
+  const secs = albumSections(M.albums.filter(a => aMatch(a, null)));
+  const matched = [].concat(...secs.map(x => x.items));
   D._albums = matched;
   const un = matched.filter(a => !a.heard).length;
   let html = `<div class="discovery-stat">${num(M.cards.length)} cards \u00b7 ${num(M.albums.length)} albums on them \u00b7 ${num(M.albums.filter(a => !a.heard).length)} unplayed</div>`;
   html += discBarHtml(cnt, matched.length, M.albums.length);
-  html += `<div class="mk-count"><b>${num(matched.length)}</b> album${matched.length === 1 ? '' : 's'}${D.unplayed ? '' : ` \u00b7 ${num(un)} unplayed`}</div>`;
+  html += `<div class="mk-count"><b>${num(matched.length)}</b> album${matched.length === 1 ? '' : 's'}${D.unplayed ? '' : ` \u00b7 ${num(un)} unplayed`}${D.sort === 'played' || D.sort === 'longest' ? ' \u00b7 last played on any speaker in either house, or on either Spotify account or Apple Music' : ''}</div>`;
   if (!matched.length) html += '<div class="disc-none">No albums match \u2014 <span class="db-clear" onclick="MK.dClear()">clear filters</span></div>';
-  html += `<div class="mk-grid" id="mk-albgrid">${matched.slice(0, D.limit).map(a => albTileHtml(a)).join('')}</div>`;
+  let left = D.limit, body = '';
+  for (const sec of secs) {
+    if (left <= 0) break;
+    const items = sec.items.slice(0, left); left -= items.length;
+    if (sec.label) body += `<div class="mk-secthdr" data-sec="${sec.key}">${esc(sec.label)}<span>${plural(sec.items.length, 'album')}</span></div>`;
+    body += `<div class="mk-grid">${items.map(a => albTileHtml(a)).join('')}</div>`;
+  }
+  html += `<div id="mk-albgrid">${body}</div>`;
   if (matched.length > D.limit) html += `<div class="sh-loadrow" id="mk-more" onclick="MK.more()">Show ${Math.min(120, matched.length - D.limit)} more (${num(matched.length - D.limit)} left)</div>`;
   const el = $('discovery-list');
   el.classList.remove('mk-unplayed');
   el.innerHTML = html;
-  log('discovery view=albums sort=' + D.sort + ' matched=' + matched.length + '/' + M.albums.length + ' shown=' + Math.min(D.limit, matched.length) + ' filters=' + JSON.stringify({ g: D.g, m: D.m, d: D.d, unplayed: D.unplayed }));
+  log('discovery view=albums sort=' + D.sort + ' matched=' + matched.length + '/' + M.albums.length + ' shown=' + Math.min(D.limit, matched.length) + ' sections=' + secs.map(x => x.key + ':' + x.items.length).join(',') + ' filters=' + JSON.stringify({ g: D.g, m: D.m, d: D.d, unplayed: D.unplayed }));
 }
 function renderDisc() { (D.view === 'cards' ? renderCards : renderAlbums)(); }
 
@@ -2021,12 +2281,11 @@ function openCard(eid, hlAid) {
 function openAlbum(aid) {
   const a = albBy[aid]; if (!a) return;
   const img = a.art ? `<img src="${esc(art(a.art))}" alt="">` : phArt(a.name, '');
-  const last = a.last ? new Date(a.last + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-  const state = a.heard ? `<span class="heard">\u25cf Played${a.n ? ' ' + a.n + '\u00d7' : ' before'}</span>${last ? ' \u00b7 last ' + last : ''}` : '\u25cb New to you';
+  const state = a.heard ? `<span class="heard">\u25cf Played${a.n ? ' ' + a.n + '\u00d7' : ' before'}</span>${a.lp ? ' \u00b7 last ' + fLastLong(a.lp) + (LOCI[a.lh] ? ' \u00b7 ' + placeLong(a.lh) : '') : ''}${a.fp && a.fp !== a.lp ? '<br>first played ' + fMonY(a.fp) : ''}` : '\u25cb New to you';
   const tags = `<div class="disc-tags">${a.m.map(m => `<span class="disc-tag mood">${esc(ML[m] ? ML[m].label : m)}</span>`).join('')}${a.g.map(g => `<span class="disc-tag genre">${esc(GL[g] || g)}</span>`).join('')}</div>`;
   let h = `<div class="mk-sh-head"><div class="mk-sh-art">${img}</div><div class="mk-sh-info"><div class="mk-sh-name">${esc(a.name)}</div><div class="mk-sh-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div><div class="mk-sh-state">${state}</div>${tags}</div></div>`;
   h += `<div class="mk-sh-actions"><button class="mk-btn pri" onclick="MK.inert(event,'Play')">\u25b6 Play</button><button class="mk-btn" onclick="MK.inert(event,'Queue')">\uff0b Queue</button><button class="mk-btn" onclick="MK.inert(event,'Like')">\u2661</button></div>`;
-  if (a.note) h += `<div class="mk-sh-note">${esc(a.note)}</div>`;
+  if (a.note) h += `<div class="mk-sh-note">${esc(String(a.note).replace(STATUS_RE, ''))}</div>`;
   const on = a.cards.filter(e => cardBy[e] && !(isFolded(cardBy[e]) && a.cards.indexOf(cardBy[e].list.full) >= 0));
   h += `<div class="mk-sh-lbl">On ${on.length === 1 ? 'this card' : 'these ' + on.length + ' cards'}</div>`;
   for (const e of on) { const c = cardBy[e]; h += `<div class="mk-cardlink" data-eid="${e}" onclick="MK.openCard(${e},'${a.id}')"><span class="g"><b>${esc(c.artist || c.title)}</b>${c.list || mergedInto[e] ? ' \u00b7 Vulture\u2019s list' : ''}</span><small>${c.sc} suggestion${c.sc === 1 ? '' : 's'} \u203a</small></div>`; }
@@ -2049,17 +2308,39 @@ const toggleIn = (arr, k) => arr.indexOf(k) >= 0 ? arr.filter(x => x !== k) : ar
 const openAxis = (open, a) => open.indexOf(a) >= 0 ? open.filter(x => x !== a) : (isPhone() ? [a] : open.concat([a]));
 const topOf = el => { if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 8; window.scrollTo(0, Math.max(0, y)); };
 
+// show results from the newest match down, wherever the jump bar was (History > Albums settles its own month in hPrep)
+function newestMatch() {
+  if (H.zoom === 'albums') { H.ym = MONTHS[0]; H.yr = H.ym.slice(0, 4); return; }
+  const first = MONTHS.find(m => byMonth[m].s.some(s => sMatch(s, null)) || byMonth[m].q.some(qMatch));
+  if (first) { H.ym = first; H.yr = first.slice(0, 4); }
+}
 window.MK = {
   tab: setTab,
-  zoom(z) { H.zoom = z; H.span = 1; renderHistory(); },
+  zoom(z) { H.zoom = z; H.span = 1; H.alimit = 60; renderHistory(); },
   hAxis(a) { H.open = openAxis(H.open, a); renderHBar(); },
-  hChip(a, k) {
-    H.f[a] = toggleIn(H.f[a], k); H.span = 1;
-    const first = MONTHS.find(m => byMonth[m].s.some(s => sMatch(s, null)) || byMonth[m].q.some(qMatch));
-    if (first) { H.ym = first; H.yr = first.slice(0, 4); }   // show results from the newest match down, wherever the jump bar was
-    renderHistory();
+  hChip(a, k) { H.f[a] = toggleIn(H.f[a], k); H.span = 1; H.alimit = 60; newestMatch(); renderHistory(); },
+  hClear() { AXES.forEach(a => { H.f[a] = []; }); H.fa = null; H.span = 1; H.alimit = 60; renderHistory(); },
+  clearArtist() { H.fa = null; H.span = 1; H.alimit = 60; renderHistory(); },
+  aMode(m) { H.am = m; H.span = 1; H.alimit = 60; newestMatch(); renderHistory(); },
+  aSort(x) { H.as = x; H.span = 1; H.alimit = 60; renderHistory(); },
+  hMore() { H.alimit += 60; const y = window.scrollY; renderHistory(); window.scrollTo(0, y); },
+  hAlbum: openHAlbum,
+  // a sitting in the album sheet -> that day in Sessions (filters cleared, or the day might be hidden)
+  sitDay(day) { closeSheet(); AXES.forEach(a => { H.f[a] = []; }); H.fa = null; MK.toDay(day); },
+  rotToggle() { R.open = !R.open; renderRot(); },
+  rotWin(w) { R.w = w; R.open = true; renderRot(); },
+  rotArtist(w, i) {
+    const a = M.rot[w] && M.rot[w].artists[i]; if (!a) return;
+    H.fa = H.fa && H.fa.k === a.k ? null : { k: a.k, name: a.name, ss: new Set(a.ss), ld: new Set(a.ld), hi: new Set(a.hi) };
+    if (H.zoom === 'months') H.zoom = 'sessions';
+    H.span = 1; H.alimit = 60; newestMatch(); renderHistory(); topOf($('mk-hbar'));
   },
-  hClear() { AXES.forEach(a => { H.f[a] = []; }); H.span = 1; renderHistory(); },
+  rotGenre(g) {
+    H.f.g = H.f.g.length === 1 && H.f.g[0] === g ? [] : [g];
+    if (H.f.g.length && H.open.indexOf('g') < 0) H.open = isPhone() ? ['g'] : H.open.concat(['g']);
+    if (H.zoom === 'months') H.zoom = 'sessions';
+    H.span = 1; H.alimit = 60; newestMatch(); renderHistory(); topOf($('mk-hbar'));
+  },
   year(y) { H.yr = y; renderHBar(); },
   jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; if (H.zoom === 'months') H.zoom = 'days'; renderHistory(); topOf($('mk-hbar')); },
   older() { H.span += 1; const y = window.scrollY; renderHistory(); window.scrollTo(0, y); },
@@ -2071,6 +2352,7 @@ window.MK = {
   view(v) { D.view = v; D.limit = 120; renderDisc(); },
   dBy(b) { D.by = b; renderDisc(); },
   dSort(s) { D.sort = s; D.limit = 120; renderDisc(); },
+  dSection(k) { const el = document.querySelector('.mk-secthdr[data-sec="' + k + '"]'); if (el) topOf(el); },
   dAxis(a) { D.open = openAxis(D.open, a); renderDisc(); },
   dChip(a, k) { D[a] = toggleIn(D[a], k); D.limit = 120; renderDisc(); },
   dTag(a, k) { D[a] = [k]; if (D.open.indexOf(a) < 0) D.open = isPhone() ? [a] : D.open.concat([a]); renderDisc(); topOf($('discovery-list')); },
@@ -2088,7 +2370,9 @@ window.MK = {
   inert(ev, what) { if (ev) ev.stopPropagation(); toast(what + ': this is a mock, nothing was sent.'); },
   tour(k) {
     if (k === 'shelf') { D.view = 'cards'; D.by = 'recent'; D.g = []; D.m = []; D.w = []; D.unplayed = false; D.shelfOpen = true; setTab('discovery'); topOf($('mk-shelf')); }
-    else if (k === 'albums') { D.view = 'albums'; D.limit = 120; setTab('discovery'); topOf($('discovery-list')); }
+    else if (k === 'albums') { D.view = 'albums'; D.sort = 'played'; D.unplayed = false; D.limit = 120; setTab('discovery'); topOf($('discovery-list')); }
+    else if (k === 'halbums') { H.zoom = 'albums'; H.am = 'sat'; H.as = 'recent'; H.span = 1; H.ym = MONTHS[0]; H.yr = H.ym.slice(0, 4); setTab('sessions'); topOf($('mk-hbar')); }
+    else if (k === 'rot') { R.open = true; if (H.zoom === 'months') H.zoom = 'sessions'; setTab('sessions'); window.scrollTo(0, 0); }
     else if (k === 'jump') { if (H.zoom === 'months') H.zoom = 'sessions'; if (H.open.indexOf('when') < 0) H.open = isPhone() ? ['when'] : H.open.concat(['when']); setTab('sessions'); topOf($('mk-hbar')); }
     else if (k === 'filters') { if (H.zoom === 'months') H.zoom = 'sessions'; H.open = isPhone() ? ['g'] : ['w', 'g', 'k', 'p']; setTab('sessions'); topOf($('mk-hbar')); }
     else if (k === 'months') { H.zoom = 'months'; setTab('sessions'); topOf($('mk-hbar')); }
@@ -2099,7 +2383,7 @@ window.MK = {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 window.addEventListener('scroll', () => {
   const bar = $('mk-hbar'); if (!bar) return;
-  $('mk-up').classList.toggle('show', TAB === 'sessions' && H.zoom !== 'months' && bar.getBoundingClientRect().bottom < -200);
+  $('mk-up').classList.toggle('show', TAB === 'sessions' && H.zoom !== 'months' && !(H.zoom === 'albums' && H.as === 'time') && bar.getBoundingClientRect().bottom < -200);
 }, { passive: true });
 
 // ---- boot ----
@@ -2107,15 +2391,16 @@ window.addEventListener('scroll', () => {
   const allDays = new Set(); M.sessions.forEach(s => allDays.add(s.day)); M.ledgers.forEach(q => allDays.add(q.day));
   const gen = new Date(M.sessions_generated);
   // phones have ~80px beside the view switch: the long form would be cut to "1,354 sessio..."
-  $('sh-updated').textContent = isPhone() ? `${MONTHS.length} months` : `${num(M.sessions.length)} sessions on ${num(allDays.size)} days \u00b7 ${monShort(MONTHS[MONTHS.length - 1])} to today`;
+  $('sh-updated').textContent = isPhone() ? '' : `${num(M.sessions.length)} sessions on ${num(allDays.size)} days \u00b7 ${monShort(MONTHS[MONTHS.length - 1])} to today`;
   $('mk-asof').textContent = gen.toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Pacific';
   if (isPhone()) H.open = ['when'];
   const h = (location.hash || '').replace('#', '');
   if (h === 'albums') { D.view = 'albums'; setTab('discovery'); }
   else if (h === 'discovery' || h === 'shelf') { if (h === 'shelf') D.shelfOpen = true; setTab('discovery'); }
   else if (h === 'months' || h === 'days') { H.zoom = h; setTab('sessions'); }
+  else if (h === 'halbums') { H.zoom = 'albums'; setTab('sessions'); }
   else setTab('sessions');
-  log('boot ok \u00b7 cards=' + M.cards.length + ' albums=' + M.albums.length + ' sessions=' + M.sessions.length + ' months=' + MONTHS.length + ' \u00b7 data generated ' + M.generated);
+  log('boot ok \u00b7 cards=' + M.cards.length + ' albums=' + M.albums.length + ' sessions=' + M.sessions.length + ' months=' + MONTHS.length + ' history-albums=' + HALB.length + ' (3+ tracks ' + HALB_SAT + ') rotation=' + Object.keys(M.rot).join('/') + ' \u00b7 data generated ' + M.generated + ' \u00b7 facts built ' + M.facts.built);
 })();
 })();
 
