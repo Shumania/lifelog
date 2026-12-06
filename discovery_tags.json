@@ -1,6 +1,6 @@
 {
- "version": 17,
- "generated_at": "2026-12-06T05:01:09Z",
+ "version": 18,
+ "generated_at": "2026-12-06T16:50:26Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,12 +37,12 @@
   }
  },
  "counts": {
-  "cards": 193,
+  "cards": 194,
   "moods": {
    "mellow": 70,
    "upbeat": 53,
    "loud": 17,
-   "heady": 37,
+   "heady": 38,
    "atmospheric": 16
   },
   "genres": {
@@ -52,7 +52,7 @@
    "folk_country_americana": 23,
    "electronic": 34,
    "global": 22,
-   "classical": 21,
+   "classical": 22,
    "pop": 14
   }
  },
@@ -2449,6 +2449,19 @@
     "trip-hop",
     "downtempo",
     "chamber jazz"
+   ],
+   "src": "explore-run"
+  },
+  "339": {
+   "g": [
+    "classical"
+   ],
+   "m": "heady",
+   "s": [
+    "contemporary classical",
+    "violin concerto",
+    "string orchestra",
+    "baltic contemporary"
    ],
    "src": "explore-run"
   }
