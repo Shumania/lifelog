@@ -1557,7 +1557,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.61';
+const PAGE_VERSION = 'p3.62';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -5855,7 +5855,7 @@ function renderSuggRow(s, explorationId, cardArtist) {
   const likeBtn = (isTrack || isAlbum) ? likeButton(isAlbum ? 'album' : 'track', s.uri, s.label || '', s.artist || '', 'discovery', 'spotify') : '';
   h += `<div class="suggestion-item" data-heard="${isHeardItem(s) ? 1 : 0}">
     <div class="suggestion-info">
-      <div class="suggestion-title">${esc(s.label)}${(isTrack || isAlbum) ? heardDot(s.uri, isAlbum ? 'album' : 'track') : ''}</div>
+      <div class="suggestion-title">${esc(s.label)}${(isTrack || isAlbum) ? heardDotRow(s, isAlbum ? 'album' : 'track') : ''}</div>
       ${s.note ? '<div class="suggestion-detail">' + esc(freshNote(s)) + '</div>' : ''}
       ${canonicalAlbumLine(s.canonical_album, s.canonical_album_year, s.album || '')}
     </div>
@@ -6247,6 +6247,7 @@ function renderDiscovery() {
   for (const grp of br.groups) grp.cards.forEach((cmd, j) => seq.push({ cmd, head: j === 0 ? grp : null, last: j === grp.cards.length - 1 }));
   html += `<div class="disc-none"${seq.length ? ' hidden' : ''}>No cards match \u2014 <span class="db-clear" onclick="discClearFilters()">clear filters</span></div>`;
 
+  _dotStats = { both: 0, card: 0, lookup: 0, fresh: 0, unknown: 0 };  // p3.62: per-render tally, logged below
   for (let i = 0; i < seq.length; i++) {
     const cmd = seq[i].cmd;
     if (seq[i].head) html += `<div class="disc-group" data-group="${esc(seq[i].head.key)}"><div class="disc-group-head">${esc(seq[i].head.label)}<span class="db-gc">${seq[i].head.cards.length} card${seq[i].head.cards.length === 1 ? '' : 's'}</span></div>`;
@@ -6392,6 +6393,13 @@ function renderDiscovery() {
   }
   el.innerHTML = html;
   _discPostPass(br);
+  // p3.62: one line per render so a dot regression is visible in the console — `card` = filled
+  // from the row's own grade alone (the rows that used to be hollow), `lookup` = filled from the
+  // ID lookup alone, `unknown` = no dot drawn because nothing was known yet.
+  console.log('[heard] discovery dots: filled ' + (_dotStats.both + _dotStats.card + _dotStats.lookup)
+    + ' (card+lookup ' + _dotStats.both + ', card only ' + _dotStats.card + ', lookup only ' + _dotStats.lookup + ')'
+    + ' \u00b7 new ' + _dotStats.fresh + ' \u00b7 unknown ' + _dotStats.unknown
+    + ' \u00b7 rollups ' + (_heardTracks ? 'loaded' : 'not loaded'));
   // p3.21: restore scroll — rebuild must not yank a reading user to the top
   // p3.55: after a filter/group action, come back up to the bar instead (only if we were below it)
   if (_discScrollTopNext) {
@@ -8790,6 +8798,34 @@ function heardDot(uriOrId, kind) {
   const n = _heardCount(uriOrId, kind || 'track');
   if (n === null) return '';
   if (n) return ' <span class="heard-dot heard" title="You\u2019ve played this ' + n + '\u00d7">\u25cf</span>';
+  return ' <span class="heard-dot new" title="New to you">\u25cb</span>';
+}
+// p3.62: Discovery CARD rows — the dot follows the row's own grade (Andrew 2026-12-06).
+// WHY: a card row is graded by song + artist across every service (`heard` / `play_count`
+// stamped at explore build and at each re-grade), while heardDot() above only counts plays
+// filed under this exact Spotify album/track ID. Phone plays (no album id), Qobuz / Apple /
+// radio plays and plays filed under a single's or another edition's ID never lit it — so a
+// note said "15 plays" beside a hollow ○ (328 album rows on 2026-12-06).
+// RULE: union, never lowered — filled if EITHER the row grade or the ID lookup says heard;
+// the tooltip shows the larger of the two counts. The row grade ships with the card, so a
+// graded row is filled even before rollups load. This matches isHeardItem() (the ○ Unplayed
+// filter), which has always trusted s.heard. NOT covered: the per-track rows inside an
+// expanded album still use heardDot() by track ID, so a played album can open onto hollow
+// track dots when its plays were filed under another edition's track IDs.
+let _dotStats = { both: 0, card: 0, lookup: 0, fresh: 0, unknown: 0 };
+function heardDotRow(s, kind) {
+  const graded = !!(s && s.heard === true);
+  const gradedN = graded ? (parseInt(s.play_count, 10) || 0) : 0;
+  let n = null;
+  if (s && s.uri && (_heardTracks || allItems.length)) n = _heardCount(s.uri, kind || 'track');
+  if (!graded && n === null) { _dotStats.unknown++; return ''; }  // nothing known yet — same as heardDot()
+  const best = Math.max(gradedN, n || 0);
+  if (graded || best > 0) {
+    _dotStats[graded ? (n ? 'both' : 'card') : 'lookup']++;
+    const tip = best > 0 ? 'You\u2019ve played this ' + best + '\u00d7' : 'You\u2019ve played this';
+    return ' <span class="heard-dot heard" title="' + tip + '">\u25cf</span>';
+  }
+  _dotStats.fresh++;
   return ' <span class="heard-dot new" title="New to you">\u25cb</span>';
 }
 // p2.87: level-triggered badge (Rule 27) — the "✨ New to you" prefix is stamped
