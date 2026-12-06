@@ -1,18 +1,28 @@
 {
-  "pick_date": "2026-11-29",
-  "playlist_id": "4CrAyOeCchediscKweOrlp",
-  "playlist_uri": "spotify:playlist:4CrAyOeCchediscKweOrlp",
-  "name": "Burn – French Touch",
-  "track_count": 27,
-  "approx_minutes": 112,
-  "pool_index": 2,
+  "pick_date": "2026-12-06",
+  "playlist_id": "1u2tc6IoPTEq6SaFUKQzNt",
+  "playlist_uri": "spotify:playlist:1u2tc6IoPTEq6SaFUKQzNt",
+  "name": "Burn – 90s Club",
+  "track_count": 24,
+  "approx_minutes": 96,
+  "pool_index": 1,
   "pool_size": 8,
-  "week_start": "2026-11-29",
-  "week_end": "2026-12-06",
+  "week_start": "2026-12-06",
+  "week_end": "2026-12-13",
   "week_days": 8,
   "week": [
     {
-      "pick_date": "2026-11-29",
+      "pick_date": "2026-12-06",
+      "playlist_id": "1u2tc6IoPTEq6SaFUKQzNt",
+      "playlist_uri": "spotify:playlist:1u2tc6IoPTEq6SaFUKQzNt",
+      "name": "Burn – 90s Club",
+      "track_count": 24,
+      "approx_minutes": 96,
+      "pool_index": 1,
+      "pool_size": 8
+    },
+    {
+      "pick_date": "2026-12-07",
       "playlist_id": "4CrAyOeCchediscKweOrlp",
       "playlist_uri": "spotify:playlist:4CrAyOeCchediscKweOrlp",
       "name": "Burn – French Touch",
@@ -22,7 +32,7 @@
       "pool_size": 8
     },
     {
-      "pick_date": "2026-11-30",
+      "pick_date": "2026-12-08",
       "playlist_id": "7kAz73w7nahDFpIXoJWBBI",
       "playlist_uri": "spotify:playlist:7kAz73w7nahDFpIXoJWBBI",
       "name": "Burn – Eurodance",
@@ -32,7 +42,7 @@
       "pool_size": 8
     },
     {
-      "pick_date": "2026-12-01",
+      "pick_date": "2026-12-09",
       "playlist_id": "66GSKbCala2s2h5Kz0LV99",
       "playlist_uri": "spotify:playlist:66GSKbCala2s2h5Kz0LV99",
       "name": "Burn – UK Club",
@@ -42,7 +52,7 @@
       "pool_size": 8
     },
     {
-      "pick_date": "2026-12-02",
+      "pick_date": "2026-12-10",
       "playlist_id": "00yGhGC07FWDcqrmaM0wrh",
       "playlist_uri": "spotify:playlist:00yGhGC07FWDcqrmaM0wrh",
       "name": "Burn – Hip-Hop",
@@ -52,7 +62,7 @@
       "pool_size": 8
     },
     {
-      "pick_date": "2026-12-03",
+      "pick_date": "2026-12-11",
       "playlist_id": "6krNi2dy59vc48IiNE8gn5",
       "playlist_uri": "spotify:playlist:6krNi2dy59vc48IiNE8gn5",
       "name": "Burn – Rock",
@@ -62,7 +72,7 @@
       "pool_size": 8
     },
     {
-      "pick_date": "2026-12-04",
+      "pick_date": "2026-12-12",
       "playlist_id": "1o5AHT19VyJK43CmLTjbLl",
       "playlist_uri": "spotify:playlist:1o5AHT19VyJK43CmLTjbLl",
       "name": "Burn – Disco Goth",
@@ -72,23 +82,13 @@
       "pool_size": 8
     },
     {
-      "pick_date": "2026-12-05",
+      "pick_date": "2026-12-13",
       "playlist_id": "7mCv3RbsJnsfbbPGvntjwD",
       "playlist_uri": "spotify:playlist:7mCv3RbsJnsfbbPGvntjwD",
       "name": "Burn – Peloton Pop",
       "track_count": 21,
       "approx_minutes": 84,
       "pool_index": 0,
-      "pool_size": 8
-    },
-    {
-      "pick_date": "2026-12-06",
-      "playlist_id": "1u2tc6IoPTEq6SaFUKQzNt",
-      "playlist_uri": "spotify:playlist:1u2tc6IoPTEq6SaFUKQzNt",
-      "name": "Burn – 90s Club",
-      "track_count": 24,
-      "approx_minutes": 96,
-      "pool_index": 1,
       "pool_size": 8
     }
   ]
