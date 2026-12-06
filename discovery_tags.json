@@ -1,6 +1,6 @@
 {
- "version": 16,
- "generated_at": "2026-12-04T22:02:57Z",
+ "version": 17,
+ "generated_at": "2026-12-06T05:01:09Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,9 +37,9 @@
   }
  },
  "counts": {
-  "cards": 192,
+  "cards": 193,
   "moods": {
-   "mellow": 69,
+   "mellow": 70,
    "upbeat": 53,
    "loud": 17,
    "heady": 37,
@@ -47,10 +47,10 @@
   },
   "genres": {
    "jazz": 36,
-   "rock_indie": 61,
+   "rock_indie": 62,
    "soul_rnb_hiphop": 45,
    "folk_country_americana": 23,
-   "electronic": 33,
+   "electronic": 34,
    "global": 22,
    "classical": 21,
    "pop": 14
@@ -2435,6 +2435,20 @@
     "krautrock",
     "experimental rock",
     "avant-funk"
+   ],
+   "src": "explore-run"
+  },
+  "338": {
+   "g": [
+    "rock_indie",
+    "electronic"
+   ],
+   "m": "mellow",
+   "s": [
+    "avant-pop",
+    "trip-hop",
+    "downtempo",
+    "chamber jazz"
    ],
    "src": "explore-run"
   }
