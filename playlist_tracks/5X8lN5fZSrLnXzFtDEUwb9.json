@@ -1,10 +1,10 @@
 [
  {
   "position": 0,
-  "track_id": "2ekc3qtWgMQeduDsf96BuZ",
-  "track_name": "New Music Friday: The best albums out Nov. 20",
-  "track_uri": "spotify:episode:2ekc3qtWgMQeduDsf96BuZ",
-  "duration_ms": 2640953,
+  "track_id": "1ZnQzRL1o4EbDOwEn3rAKW",
+  "track_name": "New Music Friday: The best albums out Dec. 4",
+  "track_uri": "spotify:episode:1ZnQzRL1o4EbDOwEn3rAKW",
+  "duration_ms": 2713835,
   "artists": [
    {
     "name": null,
@@ -14,7 +14,7 @@
   "album_name": "NPR Music",
   "album_id": "10LYbliXlNZe1VStsTkcC0",
   "album_image_url": "https://i.scdn.co/image/ab6765630000ba8a22b9a6fc111a7e865f6cba1e",
-  "added_at": "2026-11-20T15:27:45Z"
+  "added_at": "2026-12-04T13:31:01Z"
  },
  {
   "position": 1,
@@ -124,27 +124,6 @@
  },
  {
   "position": 7,
-  "track_id": "2u3kLqyJuBpiKjeguKOskX",
-  "track_name": "Subliminals",
-  "track_uri": "spotify:track:2u3kLqyJuBpiKjeguKOskX",
-  "duration_ms": 182535,
-  "artists": [
-   {
-    "name": "Pz'",
-    "id": "1lLUEzsrrtS8LRMtg5xTGT"
-   },
-   {
-    "name": "Don Toliver",
-    "id": "4Gso3d4CscCijv0lmajZWs"
-   }
-  ],
-  "album_name": "Subliminals",
-  "album_id": "1DqLBriOvyyDpCSLE9jRWd",
-  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27368ebd3c8107059bd7883e690",
-  "added_at": "2026-12-04T03:55:13Z"
- },
- {
-  "position": 8,
   "track_id": "1WwPlmneXG71vStRDHf6m5",
   "track_name": "Born Again - Bonus Track",
   "track_uri": "spotify:track:1WwPlmneXG71vStRDHf6m5",
@@ -161,7 +140,7 @@
   "added_at": "2026-12-04T03:55:25Z"
  },
  {
-  "position": 9,
+  "position": 8,
   "track_id": "2tX5Ov7Ualejv6PYWFHZ6t",
   "track_name": "american dream",
   "track_uri": "spotify:track:2tX5Ov7Ualejv6PYWFHZ6t",
@@ -178,7 +157,7 @@
   "added_at": "2026-12-04T03:55:39Z"
  },
  {
-  "position": 10,
+  "position": 9,
   "track_id": "7jr0fIRxEJF53BWdtGslzH",
   "track_name": "Gira Tudo Arig",
   "track_uri": "spotify:track:7jr0fIRxEJF53BWdtGslzH",
@@ -195,7 +174,7 @@
   "added_at": "2026-12-04T03:56:43Z"
  },
  {
-  "position": 11,
+  "position": 10,
   "track_id": "7yvzMIqwbGRMjqBriuUUmm",
   "track_name": "Reign",
   "track_uri": "spotify:track:7yvzMIqwbGRMjqBriuUUmm",
@@ -220,7 +199,7 @@
   "added_at": "2026-12-04T03:57:00Z"
  },
  {
-  "position": 12,
+  "position": 11,
   "track_id": "1PNTI6hlNDKsENjtRrEgoc",
   "track_name": "Caught - Demo",
   "track_uri": "spotify:track:1PNTI6hlNDKsENjtRrEgoc",
@@ -237,7 +216,7 @@
   "added_at": "2026-12-04T03:57:14Z"
  },
  {
-  "position": 13,
+  "position": 12,
   "track_id": "1Q7dOWmS6gBVlroydzXIjC",
   "track_name": "King Of The Lower East Side",
   "track_uri": "spotify:track:1Q7dOWmS6gBVlroydzXIjC",
@@ -254,7 +233,7 @@
   "added_at": "2026-12-04T03:57:32Z"
  },
  {
-  "position": 14,
+  "position": 13,
   "track_id": "7kSztpOvcDTHCGyYcGUZ8I",
   "track_name": "Bagga 1, Lagga 1",
   "track_uri": "spotify:track:7kSztpOvcDTHCGyYcGUZ8I",
@@ -271,7 +250,7 @@
   "added_at": "2026-12-04T03:57:47Z"
  },
  {
-  "position": 15,
+  "position": 14,
   "track_id": "6JhrD6oQhd6EHlqsVATb8y",
   "track_name": "sentinel",
   "track_uri": "spotify:track:6JhrD6oQhd6EHlqsVATb8y",
@@ -288,7 +267,7 @@
   "added_at": "2026-12-04T03:58:04Z"
  },
  {
-  "position": 16,
+  "position": 15,
   "track_id": "5CqFucVVLieRCMARsJwGom",
   "track_name": "Good God",
   "track_uri": "spotify:track:5CqFucVVLieRCMARsJwGom",
@@ -305,7 +284,7 @@
   "added_at": "2026-12-04T03:58:35Z"
  },
  {
-  "position": 17,
+  "position": 16,
   "track_id": "2oGeigyglGpblrUKg4oFEP",
   "track_name": "Facing The Storm",
   "track_uri": "spotify:track:2oGeigyglGpblrUKg4oFEP",
@@ -322,7 +301,7 @@
   "added_at": "2026-12-04T03:59:43Z"
  },
  {
-  "position": 18,
+  "position": 17,
   "track_id": "1XZq2ElCbutssyl1cjNmRD",
   "track_name": "Sweet Nō1 - Live",
   "track_uri": "spotify:track:1XZq2ElCbutssyl1cjNmRD",
@@ -341,5 +320,22 @@
   "album_id": "7zFdKlC37VIx1F5mukhUNY",
   "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a33fcf056d56864e7cf51360",
   "added_at": "2026-12-04T04:00:21Z"
+ },
+ {
+  "position": 18,
+  "track_id": "0w4DcGgLm1D2VRtDqJWuWD",
+  "track_name": "Let's Get Back",
+  "track_uri": "spotify:track:0w4DcGgLm1D2VRtDqJWuWD",
+  "duration_ms": 126378,
+  "artists": [
+   {
+    "name": "Don Toliver",
+    "id": "4Gso3d4CscCijv0lmajZWs"
+   }
+  ],
+  "album_name": "NITROUS",
+  "album_id": "7x7rZk8fM299wJZSD7yy3n",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737daa0908e25a26eb577f6f26",
+  "added_at": "2026-12-04T13:46:02Z"
  }
 ]
