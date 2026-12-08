@@ -1,6 +1,6 @@
 {
- "version": 18,
- "generated_at": "2026-12-06T16:50:26Z",
+ "version": 19,
+ "generated_at": "2026-12-08T17:13:51Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,23 +37,23 @@
   }
  },
  "counts": {
-  "cards": 194,
+  "cards": 204,
   "moods": {
-   "mellow": 70,
-   "upbeat": 53,
-   "loud": 17,
-   "heady": 38,
+   "mellow": 73,
+   "upbeat": 56,
+   "loud": 20,
+   "heady": 39,
    "atmospheric": 16
   },
   "genres": {
    "jazz": 36,
-   "rock_indie": 62,
-   "soul_rnb_hiphop": 45,
-   "folk_country_americana": 23,
-   "electronic": 34,
+   "rock_indie": 70,
+   "soul_rnb_hiphop": 47,
+   "folk_country_americana": 26,
+   "electronic": 35,
    "global": 22,
    "classical": 22,
-   "pop": 14
+   "pop": 15
   }
  },
  "cards": {
@@ -2462,6 +2462,118 @@
     "violin concerto",
     "string orchestra",
     "baltic contemporary"
+   ],
+   "src": "explore-run"
+  },
+  "340": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "heady",
+   "s": [
+    "hip-hop"
+   ],
+   "src": "explore-run"
+  },
+  "341": {
+   "g": [
+    "folk_country_americana",
+    "rock_indie"
+   ],
+   "m": "mellow",
+   "s": [
+    "indie folk",
+    "singer-songwriter"
+   ],
+   "src": "explore-run"
+  },
+  "342": {
+   "g": [
+    "rock_indie",
+    "soul_rnb_hiphop"
+   ],
+   "m": "upbeat",
+   "s": [
+    "art rock",
+    "disco",
+    "punk"
+   ],
+   "src": "explore-run"
+  },
+  "343": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "new wave",
+    "punk"
+   ],
+   "src": "explore-run"
+  },
+  "344": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "metalcore"
+   ],
+   "src": "explore-run"
+  },
+  "345": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "loud",
+   "s": [
+    "garage rock",
+    "punk"
+   ],
+   "src": "explore-run"
+  },
+  "346": {
+   "g": [
+    "pop",
+    "electronic"
+   ],
+   "m": "upbeat",
+   "s": [
+    "hyperpop"
+   ],
+   "src": "explore-run"
+  },
+  "347": {
+   "g": [
+    "folk_country_americana",
+    "rock_indie"
+   ],
+   "m": "mellow",
+   "s": [
+    "freak folk",
+    "psychedelic folk"
+   ],
+   "src": "explore-run"
+  },
+  "348": {
+   "g": [
+    "rock_indie",
+    "folk_country_americana"
+   ],
+   "m": "mellow",
+   "s": [
+    "singer-songwriter",
+    "indie folk"
+   ],
+   "src": "explore-run"
+  },
+  "349": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "upbeat",
+   "s": [
+    "indie rock"
    ],
    "src": "explore-run"
   }
