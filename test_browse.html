@@ -1365,7 +1365,12 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .mk-sh-info { min-width: 0; flex: 1; }
 .mk-sh-name { font-size: 17px; font-weight: 700; line-height: 1.25; }
 .mk-sh-sub { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
-.mk-sh-state { font-size: 12px; margin-top: 8px; color: var(--text-dim); }
+.mk-sh-state { font-size: 12px; margin-top: 8px; color: var(--text-dim); line-height: 1.45; }
+/* a line of facts with middle dots between them; a fact that wraps to a new line loses its dot (it is clipped at the left edge) */
+.mk-dots { overflow: hidden; }
+.mk-dots > span { display: flex; flex-wrap: wrap; margin-left: -14px; }
+.mk-dots > span > span { position: relative; padding-left: 14px; white-space: nowrap; }
+.mk-dots > span > span::before { content: '\00b7'; position: absolute; left: 5px; opacity: .7; }
 .mk-sh-state .heard { color: var(--accent); }
 .mk-sh-actions { display: flex; gap: 8px; margin: 14px 0 10px; clear: both; }
 .mk-btn { background: #1c2338; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
@@ -1406,6 +1411,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .mk-alb-last { font-size: 11px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .mk-pl { margin-left: 4px; font-size: 10.5px; }
 .mk-sep { margin: 0 4px; opacity: .6; }
+.mk-alb-cnt { font-size: 11px; color: var(--text-dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .mk-trn { display: none; }
 @media (max-width: 392px) { .mk-trw { display: none; } .mk-trn { display: inline; } .mk-sep { margin: 0 3px; } }
 .mk-secthdr { margin: 20px 2px 0; font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; align-items: baseline; gap: 10px; }
@@ -1591,13 +1597,13 @@ window.addEventListener('error', function (e) {
   if (el) { el.style.display = 'block'; el.textContent = (el.textContent ? el.textContent + '\n' : '') + 'Mock error: ' + (e.message || e) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); }
 });
 </script>
-<script src="test_browse_data.js?v=95ecb938b0"></script>
-<script src="test_browse_tracks.js?v=2c45f005bb"></script>
+<script src="test_browse_data.js?v=ba2f8a1db6"></script>
+<script src="test_browse_tracks.js?v=da6f2c005f"></script>
 <script>
 // ===== LifeLog browsing mock (design_browse_v2.md steps 1-3) =====
 // MOCK ONLY. This file has NO send path: no fetch, no XMLHttpRequest, no EventSource, no WebSocket, no beacon.
 // Every tap changes local state only. The only network traffic is the browser loading cover images.
-// Marker: BROWSE_MOCK_JS_V3 (2026-12-05: last-played facts, History > Albums, In rotation; 2026-12-08: ONE ALBUM SHEET)
+// Marker: BROWSE_MOCK_JS_V4 (2026-12-05: last-played facts, History > Albums, In rotation; 2026-12-08: ONE ALBUM SHEET; 12-08 pm: SONG PLAYS ON N DAYS)
 (function () {
 'use strict';
 const M = window.MOCK;
@@ -1607,9 +1613,29 @@ if (!M) throw new Error('mock data did not load');
 //   row    = [title, seconds, plays, last-play day as days since T.d0]   (plays/last absent = never played)
 //   listen = [day, place, [row indices], session start in minutes (0 = not a session), playlist index (-1 none), 1 if radio]
 //   meta   = { s: where the listing came from ('p' = none stored: rows are only the tracks played), x: how many rows
-//              at the end are "also played, not on the listing", ds: row index each disc starts at, nl: listens ever }
+//              at the end are "also played, not on the listing", ds: row index each disc starts at, nl: listens ever,
+//              np: the plays on the rows (their sum), nd: the Pacific days those plays fall on, pt: sittings that held
+//              three quarters of the listing ("played through") }
 const T = window.MOCK_T;
 if (!T) throw new Error('album track data did not load');
+// ---- ONE COUNT (2026-12-08 pm). Andrew: "it says album was played 65 times, but tracks have different counts". ----
+// An album's number is SONG PLAYS -- one song from it played for 30 s or more, by anyone, on speakers or a phone,
+// since 2015 -- never "times the album was played". Every place that shows the number reads albCount(), so a tile, a
+// card row and the sheet cannot disagree, and none of them writes a bare "65x" next to an album any more.
+//   n  = the album's song plays (a Discovery card's own count where that is higher than what the matcher found:
+//        Andrew's rule is that an existing count is never lowered)
+//   np = how many of them sit on a track row of the sheet (the rows add up to np)
+//   nd = the Pacific days those np plays fall on        pt = sittings that held three quarters of the listing
+// Days are quoted only when every play is on a row (np === n): days for plays nobody can point to would be a guess.
+const TK = {}; T.k.forEach((k, i) => { TK[k] = i; });
+function albCount(key, a, o) {
+  const m = TK[key] != null ? T.s[TK[key]][2] : {};
+  const np = m.np || 0;
+  return { n: Math.max(a ? (a.n || 0) : (o ? (o.n || 0) : 0), np), np, nd: m.nd || 0, pt: m.pt || 0 };
+}
+const songPlays = n => num(n) + ' song play' + (n === 1 ? '' : 's');
+const countPhrase = c => songPlays(c.n) + (c.np === c.n && c.n > 1 && c.nd ? ' on ' + num(c.nd) + ' day' + (c.nd === 1 ? '' : 's') : '');
+const timesWord = n => n === 1 ? 'once' : n === 2 ? 'twice' : num(n) + ' times';
 const TZ = 'America/Los_Angeles', IMG = 'https://i.scdn.co/image/';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1947,12 +1973,16 @@ function renderDays() {
 }
 
 // ---- History > Albums ----
+// the count of a History row = the count of the sheet it opens (a row can share a card album's sheet, or one looked-up sheet)
+const hCount = o => { const key = T.k[T.h[o.i]]; return albCount(key, /^h\d+$/.test(key) ? null : albBy[key], o); };
 function hAlbTileHtml(x) {
   const o = x.o, k = x.k;
   const img = o.art ? `<img src="${esc(art(o.art))}" loading="lazy" alt="">` : phArt(o.name, '');
   return `<div class="mk-alb" data-hi="${o.i}" onclick="MK.hAlbum(${o.i})"><div class="mk-alb-art">${img}${o.card ? '<span class="mk-alb-oncard" title="On a Discovery card">card</span>' : ''}</div>` +
     `<div class="mk-alb-name">${esc(o.name)}</div><div class="mk-alb-sub">${esc(o.artist)}${o.year ? ' \u00b7 ' + o.year : ''}</div>` +
-    `<div class="mk-alb-last">${fLast(k.d)}${placeIc(k.L)}${SEP}${H.am === 'sat' ? k.tr + '<span class="mk-trw"> tracks</span><span class="mk-trn"> trk</span>' : o.n + '\u00d7'}</div></div>`;
+    (H.am === 'sat' ? `<div class="mk-alb-last">${fLast(k.d)}${placeIc(k.L)}${SEP}${k.tr}<span class="mk-trw"> tracks</span><span class="mk-trn"> trk</span></div></div>`
+      // "Any track": the date keeps its own line and the count is spelled out under it (was "Nov 22 . 65x", which read as 65 plays of the album)
+      : `<div class="mk-alb-last">${fLast(k.d)}${placeIc(k.L)}</div><div class="mk-alb-cnt">${songPlays(hCount(o).n)}</div></div>`);
 }
 function renderHAlbums() {
   const list = H._al, by = H._by;
@@ -2088,8 +2118,10 @@ const rowHeard = r => r.a && albBy[r.a] ? (albBy[r.a].heard ? 1 : 0) : r.h;
 const STATUS_RE = /^(?:\u{1F501}|\u2728)[^\u2014]*\u2014\s*/u;
 function factNote(text, a) {
   const t = String(text || '');
-  if (!a || !a.nf || !STATUS_RE.test(t)) return t;
-  return `\u{1F501} ${a.n} play${a.n === 1 ? '' : 's'}, last ${fLast(a.lp)}${LOCI[a.lh] ? ' at ' + LOCI[a.lh][1] : ''} \u2014 ` + t.replace(STATUS_RE, '');
+  if (!STATUS_RE.test(t)) return t;
+  // a status the card stored keeps its own words; only its "N plays" becomes "N song plays"
+  if (!a || !a.nf) return t.replace(STATUS_RE, m => m.replace(/\b(\d[\d,]*) play(s?)\b/g, '$1 song play$2'));
+  return `\u{1F501} ${countPhrase(albCount(a.id, a, null))}, last ${fLast(a.lp)}${LOCI[a.lh] ? ' at ' + LOCI[a.lh][1] : ''} \u2014 ` + t.replace(STATUS_RE, '');
 }
 M.cards.forEach(c => { c.mk = discMonthKey(c.ts); c.un = c.rows.filter(r => r.k === 'r' && rowHeard(r) === 0).length; });
 const DECADES = [['2020s', '2020s'], ['2010s', '2010s'], ['2000s', '2000s'], ['1990s', '1990s'], ['1980s', '1980s'], ['1970s', '1970s'], ['1960s', '1960s'], ['early', '1950s & earlier'], ['none', 'No year']];
@@ -2161,8 +2193,9 @@ function cardHtml(c, open) {
 }
 function albTileHtml(a, o) {
   o = o || {};
+  const cnt = albCount(a.id, a, null);                    // spelled out on its own line: "65 song plays" (was "65x" after the date)
   const img = a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : `<div class="mk-alb-ph" style="background:linear-gradient(135deg, hsl(${hashHue(a.name)},55%,32%), hsl(${(hashHue(a.name) + 45) % 360},55%,20%))">${esc(initials(a.name))}</div>`;
-  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">in artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div>${a.lp ? `<div class="mk-alb-last">${fLast(a.lp)}${placeIc(a.lh)}${a.n ? SEP + a.n + '\u00d7' : ''}</div>` : ''}</div>`;
+  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">in artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div>${a.lp ? `<div class="mk-alb-last">${fLast(a.lp)}${placeIc(a.lh)}</div>` : ''}${cnt.n ? `<div class="mk-alb-cnt">${songPlays(cnt.n)}</div>` : ''}</div>`;
 }
 const shelfAlbum = c => { const r = c.rows.find(x => x.a); return r ? albBy[r.a] : null; };
 function shelfHtml(cards) {
@@ -2359,7 +2392,6 @@ function openAlbum(aid) {
 //   hl  = what is tinted now: 'ctx' (the entry point's own reason), 'all' (every play), or a listen index.
 // NOT in the mock, on purpose (Andrew 12-08): a "play the ones I haven't heard" button.
 // =====================================================================================
-const TK = {}; T.k.forEach((k, i) => { TK[k] = i; });
 const T0 = Date.parse(T.d0 + 'T00:00:00Z');
 const offDay = n => new Date(T0 + n * 86400000).toISOString().slice(0, 10);
 const dayOff = d => Math.round((Date.parse(d + 'T00:00:00Z') - T0) / 86400000);
@@ -2382,13 +2414,24 @@ function albumSheet(key, ctx, hl) {
   const f = a || o;
   const listed = meta.s !== 'p', nList = rows.length - (listed ? (meta.x || 0) : 0);
   const nPlayed = rows.filter((r, i) => r[2] && i < nList).length, nMatched = rows.reduce((s, r) => s + (r[2] || 0), 0);
-  const n = a ? a.n : Math.max(o.n, nMatched), lp = a ? a.lp : o.lp, lh = a ? a.lh : o.lh, fp = a ? a.fp : o.fp, heard = a ? a.heard : true;
+  const C = albCount(key, a, o);                           // song plays / on rows / days / played through -- the same numbers the tiles show
+  const n = C.n, fp = a ? a.fp : o.fp, heard = a ? a.heard : true;
+  // THE DATE FOLLOWS THE ROWS: the header's "last" is never older than the latest row below it. A card album's date
+  // already is its latest row (the builder sees to that). A History row's own date leaves radio out (the DJ chose
+  // it), so where the latest play of all was on the radio the sheet shows that day and says "on the radio".
+  let lp = a ? a.lp : o.lp, lh = a ? a.lh : o.lh, lastRadio = false;
+  { const mx = rows.reduce((m, r) => r[2] && r[3] > m ? r[3] : m, -1);
+    if (!a && mx >= 0 && offDay(mx) > (lp || '')) { const e = listens.find(x => x[0] === mx) || listens.find(x => x[0] === mx - 1); lp = offDay(mx); lh = e ? e[1] : 'u'; lastRadio = !!(e && e[5]); } }
 
   // ---- header ----
   const img = f.art ? `<img src="${esc(art(f.art))}" alt="">` : phArt(f.name, '');
   const state = !heard ? `\u25cb New to you${listed ? ' \u00b7 ' + plural(nList, 'track') : ''}`
-    : `<span class="heard">\u25cf Played${n ? ' ' + n + '\u00d7' : ' before'}</span>${lp ? ' \u00b7 last ' + fLastLong(lp) + (LOCI[lh] ? ' \u00b7 <span class="mk-nw">' + placeLong(lh) + '</span>' : '') : ''}` +
-      `<br><span id="mk-shcount">${listed ? nPlayed + ' of ' + nList + ' tracks played' : plural(rows.length, 'track') + ' played'}</span>${fp && fp !== lp ? ' \u00b7 first ' + fMonY(fp) : ''}`;
+    // three short lines: how much and since when ("65 song plays on 44 days since Dec 2017"), how complete ("8 of 10
+    // tracks played", plus "played through twice" only when a sitting held most of the listing), and the last play.
+    // .mk-dots draws the middle dots itself and drops the one a wrapped line would start or end with.
+    : `<span class="heard" id="mk-shplays">\u25cf ${n ? countPhrase(C) : 'Played before'}</span>${n && fp && fp !== lp ? ` <span class="mk-nw" id="mk-shsince">since ${fMonY(fp)}</span>` : ''}` +
+      `<div class="mk-dots"><span><span id="mk-shcount">${listed ? nPlayed + ' of ' + nList + ' tracks played' : plural(rows.length, 'track') + ' played'}</span>${C.pt ? `<span id="mk-shpt">played through ${timesWord(C.pt)}</span>` : ''}</span></div>` +
+      (lp ? `<div class="mk-dots"><span id="mk-shlast"><span>last ${fLastLong(lp)}</span>${lastRadio ? '<span>on the radio</span>' : LOCI[lh] ? '<span>' + placeLong(lh) + '</span>' : ''}</span></div>` : '');
   const tags = a ? `<div class="disc-tags">${a.m.map(m => `<span class="disc-tag mood">${esc(ML[m] ? ML[m].label : m)}</span>`).join('')}${a.g.map(g => `<span class="disc-tag genre">${esc(GL[g] || g)}</span>`).join('')}</div>`
     : (o.g ? `<div class="disc-tags"><span class="disc-tag genre">${esc(GL[o.g] || o.g)}</span></div>` : '');
   let h = `<div class="mk-sh-head"><div class="mk-sh-art">${img}</div><div class="mk-sh-info"><div class="mk-sh-name">${esc(f.name)}</div><div class="mk-sh-sub">${esc(meta.ar || f.artist)}${f.year ? ' \u00b7 ' + f.year : ''}</div><div class="mk-sh-state">${state}</div>${tags}</div></div>`;
@@ -2406,7 +2449,7 @@ function albumSheet(key, ctx, hl) {
   } else if (hl === 'all') {
     rows.forEach((r, i) => { if (r[2]) tint.add(i); });
     lbl = 'Every play';
-    why = `<b>${listed ? nPlayed + ' of ' + nList + ' tracks' : plural(rows.length, 'track')}</b> \u00b7 ${plural(nMatched, 'play')}${fp ? ' since ' + fMonY(fp) : ''}`;
+    why = `<b>${listed ? nPlayed + ' of ' + nList + ' tracks' : plural(rows.length, 'track')}</b> \u00b7 ${songPlays(nMatched)}${fp ? ' since ' + fMonY(fp) : ''}`;
   } else if (ctx.from === 'rot') {
     const r = M.rot[ctx.w], from = dayOff(r.from), ra = r.albums.find(x => x.i === ctx.hi);
     rows.forEach((x, i) => { if (x[2] && x[3] >= from) tint.add(i); });
@@ -2457,7 +2500,9 @@ function albumSheet(key, ctx, hl) {
   h += `<div class="mk-trks${nMatched ? ' mk-anyplays' : ''}" id="mk-trks">${list}</div>`;
   let foot = '';
   if (!listed) foot += 'No full track list is stored for this album yet, so these are only the tracks that were played. LifeLog would fetch the list the first time the album is opened. ';
-  if (a && a.heard && a.n !== nMatched) foot += nMatched ? `The card counts ${plural(a.n, 'play')}; ${num(nMatched)} are matched to tracks here. ` : 'The card says this album was played, but no play could be matched to a track here. ';
+  if (a && a.heard && C.n !== nMatched) foot += nMatched ? `The card counts ${songPlays(C.n)}; ${num(nMatched)} are matched to tracks here, on ${plural(C.nd, 'day')}. ` : 'The card says this album was played, but no play could be matched to a track here. ';
+  if (a && a.lpo) foot += `\u201c${esc(a.lpo[1])}\u201d was also played on ${fLastLong(a.lpo[0])}, from another release${a.lpo[2] && a.lpo[2] !== a.lpo[1] ? ' (' + esc(a.lpo[2]) + ')' : ''}; that play is not counted here. `;
+  if (C.pt) foot += 'Played through = one sitting with at least three quarters of the tracks. ';
   if (foot) h += `<div class="mk-trk-foot">${foot}</div>`;
   h += discoverySection(a);
   openSheet(h);
