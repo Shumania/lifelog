@@ -1265,6 +1265,212 @@ body.house-roaming [data-find="1"] .pf-find { display: inline; }
 body.house-roaming [data-find="1"]::after { content: none !important; }
 /* p3.26 (D6): shortcut tiles gray in roaming (guard toast in runShortcut explains) */
 body.house-roaming .shortcut-card { opacity: .4; }
+/* ═══ LB_CSS_BEGIN (p3.63 browse: album sheet, History › Albums, Discovery › Albums) ═══ */
+.lb-jrow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); flex-wrap: wrap; }
+.lb-jmonths { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 780px; }
+.lb-jm { background: #1c2338; border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 4px 0 3px; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.lb-jm i { font-style: normal; font-size: 10px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.lb-jm.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.lb-jm.on i { color: var(--accent); }
+.lb-jm.off { opacity: .32; cursor: default; }
+.lb-monthhdr { margin: 22px 2px 0; font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: baseline; gap: 10px; scroll-margin-top: 10px; }
+.lb-monthhdr:first-child { margin-top: 8px; }
+.lb-monthhdr span { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+.lb-viewrow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); flex-wrap: wrap; }
+.lb-viewseg span { padding: 5px 14px; font-size: 12.5px; }
+.lb-viewseg span.on { background: var(--accent); color: #06201d; font-weight: 700; }
+.lb-shelf { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.lb-shelf:hover { border-color: var(--text-dim); }
+.lb-shelf-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
+.lb-shelf-fan { display: flex; flex: 0 0 auto; }
+.lb-shelf-fan img { width: 44px; height: 44px; border-radius: 6px; border: 2px solid var(--surface2); margin-left: -24px; object-fit: cover; }
+.lb-shelf-fan img:first-child { margin-left: 0; }
+.lb-shelf-info { flex: 1; min-width: 0; }
+.lb-shelf-title { font-size: 15px; font-weight: 700; color: var(--accent); }
+.lb-shelf-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.lb-shelf-body { display: none; padding: 2px 16px 14px; border-top: 1px solid var(--border); }
+.lb-shelf.open .lb-shelf-body { display: block; }
+.lb-shelf.open .disc-expand { transform: rotate(90deg); }
+.lb-shelf-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); margin: 14px 0 0; }
+.lb-shelf-foot { font-size: 11px; color: var(--text-dim); margin-top: 12px; }
+.lb-shelf-foot a { color: var(--accent2); text-decoration: none; }
+.lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px 12px; padding-top: 10px; }
+.lb-alb { cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.lb-alb-art { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.lb-alb-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lb-alb:hover .lb-alb-art { outline: 1px solid var(--text-dim); }
+.lb-alb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; color: rgba(255,255,255,.8); }
+.lb-alb-dot { position: absolute; right: 5px; bottom: 5px; font-size: 9px; line-height: 1; padding: 3px 5px; border-radius: 8px; background: rgba(10,14,26,.8); }
+.lb-alb-dot.heard { color: var(--accent); } .lb-alb-dot.new { color: var(--text); }
+.lb-alb-rank { position: absolute; left: 5px; top: 5px; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: rgba(10,14,26,.8); color: #f0b940; }
+.lb-alb-full { position: absolute; left: 5px; bottom: 5px; font-size: 9.5px; font-weight: 600; padding: 2px 5px; border-radius: 8px; background: rgba(10,14,26,.8); color: var(--accent2); }
+.lb-alb-name { font-size: 12.5px; font-weight: 600; margin-top: 6px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lb-alb-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-count { font-size: 12px; color: var(--text-dim); }
+.lb-count b { color: var(--text); }
+#lb-sheet { position: fixed; inset: 0; z-index: 1000; display: none; }
+#lb-sheet.show { display: block; }
+.lb-backdrop { position: absolute; inset: 0; background: rgba(4,6,12,.68); }
+.lb-box { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); -webkit-overflow-scrolling: touch; }
+.lb-x { float: right; position: sticky; top: 0; z-index: 3; margin: -4px -6px 0 8px; width: 30px; height: 30px; border-radius: 15px; border: 1px solid var(--border); background: #1c2338; color: var(--text); font-size: 13px; cursor: pointer; }
+.lb-sh-head { display: flex; gap: 14px; align-items: flex-start; }
+.lb-sh-art { flex: 0 0 auto; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; background: var(--bg); }
+.lb-sh-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lb-sh-info { min-width: 0; flex: 1; }
+.lb-sh-name { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.lb-sh-sub { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+.lb-sh-state { font-size: 12px; margin-top: 8px; color: var(--text-dim); line-height: 1.45; }
+.lb-dots { overflow: hidden; }
+.lb-dots > span { display: flex; flex-wrap: wrap; margin-left: -14px; }
+.lb-dots > span > span { position: relative; padding-left: 14px; white-space: nowrap; }
+.lb-dots > span > span::before { content: '\00b7'; position: absolute; left: 5px; opacity: .7; }
+.lb-sh-state .heard { color: var(--accent); }
+.lb-sh-actions { display: flex; gap: 8px; margin: 14px 0 10px; clear: both; }
+.lb-btn { background: #1c2338; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+.lb-btn.pri { background: var(--accent); color: #06201d; border-color: var(--accent); font-weight: 700; }
+.lb-sh-note { font-size: 13px; line-height: 1.5; color: var(--text); margin: 4px 0 12px; }
+.lb-sh-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); font-weight: 700; margin: 12px 0 6px; }
+.lb-cardlink { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 13px; margin-bottom: 6px; background: var(--surface2); }
+.lb-cardlink:hover { border-color: var(--text-dim); }
+.lb-cardlink span.g { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-cardlink small { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.lb-vnote { border-left: 3px solid #f0b940; padding: 6px 0 6px 10px; margin: 10px 0; font-size: 13px; line-height: 1.5; }
+.lb-vnote b { color: #f0b940; }
+.lb-sib { padding: 3px 9px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; color: var(--accent2); white-space: nowrap; background: var(--surface2); }
+.lb-sib:hover { border-color: var(--text-dim); }
+.lb-box .discovery-card { border: none; background: none; border-radius: 0; }
+.lb-box .disc-header { padding: 0 0 8px; cursor: default; }
+.lb-box .disc-body { display: block; padding: 0; }
+.lb-box .disc-expand { display: none; }
+.suggestion-item.lb-hl { box-shadow: inset 3px 0 0 #f0b940; padding-left: 10px; }
+.lb-vtag { color: #f0b940; font-weight: 600; }
+.lb-yseg span { padding: 4px 14px; font-size: 12.5px; }
+.lb-yseg span.on { background: var(--accent); color: #06201d; font-weight: 700; }
+.lb-yseg span i { font-style: normal; font-size: 10.5px; opacity: .75; margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+#discovery-list.lb-unplayed .suggestion-item[data-heard="1"] { display: none; }
+.lb-alb-art .sh-art-ph { width: 100%; height: 100%; font-size: 22px; }
+.lb-sh-art .sh-art-ph { width: 100%; height: 100%; font-size: 26px; border-radius: 0; }
+.lb-alb-last { font-size: 11px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.lb-pl { margin-left: 4px; font-size: 10.5px; }
+.lb-sep { margin: 0 4px; opacity: .6; }
+.lb-alb-cnt { font-size: 11px; color: var(--text-dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.lb-trn { display: none; }
+@media (max-width: 392px) { .lb-trw { display: none; } .lb-trn { display: inline; } .lb-sep { margin: 0 3px; } }
+.lb-secthdr { margin: 20px 2px 0; font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; align-items: baseline; gap: 10px; }
+.lb-secthdr:first-child { margin-top: 6px; }
+.lb-secthdr span { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+.lb-select { background: #1c2338; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px; font-size: 12px; font-family: inherit; max-width: 100%; }
+.lb-alb-oncard { position: absolute; right: 5px; bottom: 5px; font-size: 9.5px; font-weight: 600; padding: 2px 5px; border-radius: 8px; background: rgba(10,14,26,.8); color: var(--accent2); }
+.lb-alb-mark { position: absolute; left: 5px; top: 5px; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: rgba(10,14,26,.85); white-space: nowrap; }
+.lb-alb-mark.new, .lb-mark.new { color: #f0b940; }
+.lb-alb-mark.back, .lb-mark.back { color: var(--accent2); }
+.lb-mark { font-style: normal; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.lb-hacount { margin: 8px 2px 0; }
+#sh-main.lb-halb { max-width: 1720px; padding: 6px 16px 40px; }
+.lb-amode span i { font-style: normal; font-size: 10.5px; opacity: .75; margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.lb-noexp .lb-btn { margin-left: 8px; padding: 5px 10px; font-size: 12px; }
+.lb-sortlbl { white-space: nowrap; }
+.lb-arow .disc-seg span { white-space: nowrap; }
+.lb-nav { margin: -2px 0 6px; }
+.lb-back { background: none; border: none; color: var(--accent); font-size: 14px; padding: 6px 10px 6px 0; cursor: pointer; font-family: inherit; }
+.lb-tap { cursor: pointer; }
+.lb-nw { white-space: nowrap; }
+.lb-rowmore { font-size: 11px; font-weight: 400; color: var(--accent); white-space: nowrap; margin-left: 6px; }
+.lb-why { border-left: 3px solid #f0b940; background: rgba(240,185,64,.09); border-radius: 0 10px 10px 0; padding: 8px 10px; margin: 2px 0 8px; font-size: 13px; line-height: 1.45; display: flex; flex-wrap: wrap; gap: 1px 10px; align-items: baseline; clear: both; }
+.lb-why-lbl { flex: 0 0 100%; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; font-weight: 700; color: #f0b940; }
+.lb-why-txt { flex: 1 1 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.lb-why-txt i { font-style: normal; color: var(--text); border-bottom: 1px dotted var(--text-dim); }
+.lb-why-link { flex: 0 0 auto; color: var(--accent); font-size: 12px; white-space: nowrap; cursor: pointer; }
+.lb-why.clamp .lb-why-txt { flex: 0 0 100%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lb-why-tog { margin-left: auto; }
+.lb-why-go { cursor: pointer; padding: 5px 0; margin: -5px 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.lb-why-gotxt { min-width: 0; overflow-wrap: anywhere; }
+.lb-why-open { flex: 0 0 auto; color: var(--accent); font-size: 12px; font-weight: 400; line-height: 1.2; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.lb-why-cards { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 0 16px; min-width: 0; margin: 0 0 2px; }
+.lb-why-card { color: var(--accent); font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 3px 0; }
+.disc-tag.lb-tagcard { color: #f0b940; border-color: rgba(240,185,64,.45); }
+.lb-why.clamp .lb-why-tog .less, .lb-why:not(.clamp) .lb-why-tog .more { display: none; }
+.lb-hlrow { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.lb-hlrow::-webkit-scrollbar { display: none; }
+.lb-hchip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); background: var(--surface2); border-radius: 14px; padding: 5px 10px; font-size: 12px; color: var(--text-dim); cursor: pointer; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.lb-hchip i { font-style: normal; font-size: 11px; opacity: .75; }
+.lb-hchip .lb-pl { font-size: 11px; }
+.lb-hchip.on { border-color: #f0b940; color: #f0b940; background: rgba(240,185,64,.13); }
+.lb-hmore { flex: 0 0 auto; align-self: center; font-size: 11px; color: var(--text-dim); white-space: nowrap; padding: 0 4px; }
+.lb-trks { margin: 0 -6px 6px; }
+.lb-trk { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 8px 8px 8px 5px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.3; cursor: pointer; }
+.lb-trk + .lb-trk { margin-top: 1px; }
+.lb-trk-n { color: var(--text-dim); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.lb-trk-t { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.lb-trk-f { color: var(--text-dim); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lb-anyplays .lb-trk.un .lb-trk-t { color: var(--text-dim); }
+.lb-trk.hl { background: rgba(240,185,64,.14); border-left-color: #f0b940; }
+.lb-trk.hl .lb-trk-t { color: var(--text); font-weight: 600; }
+.lb-trk.hl .lb-trk-f { color: #f0b940; }
+.lb-trk-mark { font-style: normal; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; color: #f0b940; border: 1px solid rgba(240,185,64,.5); border-radius: 8px; padding: 0 6px; margin-left: 8px; white-space: nowrap; }
+.lb-disc { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); font-weight: 700; padding: 12px 8px 4px; }
+.lb-trk-foot { font-size: 11.5px; color: var(--text-dim); line-height: 1.45; margin: 4px 0 10px; }
+.lb-ss-head { margin: 0 40px 4px 0; }
+.lb-salb { gap: 10px; padding: 8px 10px; }
+.lb-salb-art { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--bg); display: block; }
+.lb-salb .g b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.lb-salb-sub { display: block; font-size: 11.5px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; }
+.lb-kind { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #06201d; background: #f0b940; border-radius: 6px; padding: 1px 6px; margin-right: 8px; vertical-align: 2px; white-space: nowrap; }
+.lb-shelf-title { overflow-wrap: anywhere; }
+.lb-alb-also { font-size: 10.5px; color: #f0b940; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-nexp { color: var(--accent2); font-weight: 600; }
+.lb-ltag { font-size: 10px; font-weight: 700; color: #f0b940; border: 1px solid rgba(240,185,64,.5); border-radius: 8px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
+.lb-stackline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--text-dim); margin: 0 0 10px; }
+.lb-stk-now { color: var(--accent2); font-weight: 600; white-space: nowrap; }
+.lb-earlier { border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; background: var(--surface); }
+.lb-box .lb-earlier { background: var(--surface2); }
+.lb-earlier-head { display: flex; align-items: baseline; gap: 8px; padding: 9px 10px; cursor: pointer; font-size: 12.5px; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.lb-earlier-lbl { flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--accent2); white-space: nowrap; }
+.lb-earlier-what { flex: 1 1 0; min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-earlier-caret { flex: 0 0 auto; color: var(--text-dim); transition: transform .15s; }
+.lb-earlier.open .lb-earlier-caret { transform: rotate(90deg); }
+.lb-earlier-body { display: none; padding: 10px 10px 8px; border-top: 1px solid var(--border); }
+.lb-earlier.open .lb-earlier-body { display: block; }
+.disc-narrative.lb-intro { border-left: 2px solid var(--accent2); padding-left: 10px; margin: 2px 0 8px; font-size: 12.5px; }
+@media (min-width: 700px) {
+  .lb-box { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 620px; max-height: 84vh; border: 1px solid var(--border); border-radius: 16px; }
+}
+@media (max-width: 480px) {
+  .lb-jmonths { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+  .lb-shelf-head { padding: 12px; } .lb-shelf-body { padding: 2px 12px 12px; }
+  .lb-shelf-fan img { width: 38px; height: 38px; }
+  .lb-sh-art { width: 92px; height: 92px; }
+  .lb-sortlbl { display: none; }
+  #sh-main.lb-halb { padding: 6px 12px 40px; }
+}
+
+/* ---- p3.63 additions on top of the mock's styles (lb_base.css) ---- */
+/* The sheet sits BELOW toasts (100) and the page's own ＋ / speaker sheet (scrim 240, sheet 250): a ▶ or ＋ tapped
+   inside the album sheet must show its toast and its speaker sheet on top. */
+#lb-sheet { z-index: 90; }
+.lb-sh-busy { padding: 34px 8px; text-align: center; color: var(--text-dim); font-size: 13px; clear: both; }
+.lb-asof { font-size: 11px; color: var(--text-dim); margin: 20px 2px 4px; line-height: 1.4; }
+.lb-hbar { padding-top: 2px; }
+.lb-trk-act { display: none; grid-column: 1 / -1; gap: 8px; align-items: center; padding: 8px 0 2px 30px; }
+.lb-trk.open .lb-trk-act { display: flex; }
+.lb-trk.open { background: var(--surface2); }
+.lb-trk.open.hl { background: rgba(240,185,64,.14); }
+.lb-trk-act .lb-btn { padding: 6px 12px; font-size: 12.5px; }
+.lb-sh-actions .like-btn, .lb-trk-act .like-btn { margin-left: 4px; }
+.lb-exhint { color: var(--text-dim); font-size: 12px; }
+.suggestion-info.lb-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lb-xbtn { display: none !important; }            /* the old in-place ▾: kept in the DOM only as the fallback handle */
+.sh-alb-inline.lb-albl { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+.lb-box .disc-header .disc-tag { pointer-events: none; }
+.lb-box .discovery-card { margin: 0; padding: 0; }
+.lb-alb-ph { border-radius: 0; }
+.lb-sh-art .lb-alb-ph { font-size: 26px; }
+@media (max-width: 480px) {
+  .sh-zoomseg button { padding: 5px 10px; }       /* four History views fit a 375pt phone */
+}
+
+/* ═══ LB_CSS_END ═══ */
 </style>
 </head>
 <body>
@@ -1486,6 +1692,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
         <button id="sh-zoomT" onclick="SH.setZoom('tracks')">Tracks</button><!-- p2.83: legacy track-list view -->
         <button id="sh-zoomS" class="sh-on" onclick="SH.setZoom('sessions')">Sessions</button>
         <button id="sh-zoomD" onclick="SH.setZoom('days')">Days</button>
+        <button id="sh-zoomA" onclick="SH.setZoom('albums')">Albums</button><!-- p3.63: History › Albums (LB module, browse/halb*.json) -->
       </div>
     </div>
     <div class="content-panel">
@@ -1553,11 +1760,14 @@ body.house-roaming .shortcut-card { opacity: .4; }
   </div>
 </div>
 
+<!-- p3.63: the ONE album sheet (LB module). z-index 90: under toasts and the ＋ / speaker sheet. -->
+<div id="lb-sheet"><div class="lb-backdrop" onclick="LB.closeSheet()"></div><div class="lb-box" id="lb-box"></div></div>
+
 <script>
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.62';
+const PAGE_VERSION = 'p3.64';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -5853,10 +6063,15 @@ function renderSuggRow(s, explorationId, cardArtist) {
   // p2.58: ♥ only on real Spotify track/album URIs (never artist/playlist URIs)
   const isTrack = !!(s.uri && s.uri.startsWith('spotify:track:'));
   const likeBtn = (isTrack || isAlbum) ? likeButton(isAlbum ? 'album' : 'track', s.uri, s.label || '', s.artist || '', 'discovery', 'spotify') : '';
-  h += `<div class="suggestion-item" data-heard="${isHeardItem(s) ? 1 : 0}">
-    <div class="suggestion-info">
-      <div class="suggestion-title">${esc(s.label)}${(isTrack || isAlbum) ? heardDotRow(s, isAlbum ? 'album' : 'track') : ''}</div>
-      ${s.note ? '<div class="suggestion-detail">' + esc(freshNote(s)) + '</div>' : ''}
+  // p3.63: an album row opens the album sheet (LB) — the full listing with this card's reason on top. Its dot and
+  // its opening words follow the album facts (browse/disc.json) once loaded: a union with the row's own grade, never lowered.
+  const lbOn = isAlbum && !!window.LB;
+  const lbHeard = lbOn ? LB.heardAlbum(albumId) : null;
+  const lbTap = lbOn ? ` onclick="LB.rowAlbum('${albumId}',${explorationId},this.parentNode.querySelector('.sugg-btn-expand'))"` : '';
+  h += `<div class="suggestion-item" data-heard="${(isHeardItem(s) || lbHeard === true) ? 1 : 0}"${isAlbum ? ` data-aid="${albumId}"` : ''}>
+    <div class="suggestion-info${lbOn ? ' lb-tap' : ''}"${lbTap}>
+      <div class="suggestion-title">${esc(s.label)}${(isTrack || isAlbum) ? heardDotRow(s, isAlbum ? 'album' : 'track', lbHeard) : ''}${(lbOn && LB.rowTag) ? LB.rowTag(albumId, explorationId) : ''}${lbOn ? ' <span class="lb-rowmore">tracks \u203a</span>' : ''}</div>
+      ${s.note ? '<div class="suggestion-detail">' + esc(lbOn ? LB.factNote(freshNote(s), albumId) : freshNote(s)) + '</div>' : ''}
       ${canonicalAlbumLine(s.canonical_album, s.canonical_album_year, s.album || '')}
     </div>
     <div class="sugg-actions">
@@ -5864,7 +6079,7 @@ function renderSuggRow(s, explorationId, cardArtist) {
       <button class="sugg-btn sugg-btn-queue" onclick="playDiscovery('queue',decodeURIComponent('${uri}'),decodeURIComponent('${lbl}'))">+</button>` : ''}
       ${likeBtn}
       ${suggExploreBtn(s, cardArtist, isTrack, isAlbum)}
-      ${isAlbum ? `<button class="sugg-btn sugg-btn-expand" onclick="toggleAlbumTracks(${explorationId},decodeURIComponent('${uri}'),this)">▾</button>` : ''}
+      ${isAlbum ? (lbOn ? `<button class="sugg-btn sugg-btn-expand lb-xbtn" onclick="LB.rowAlbum('${albumId}',${explorationId},this)">▾</button>` : `<button class="sugg-btn sugg-btn-expand" onclick="toggleAlbumTracks(${explorationId},decodeURIComponent('${uri}'),this)">▾</button>`) : ''}
     </div>
   </div>`;
   if (isAlbum) h += `<div class="album-tracks-panel" id="at-${explorationId}-${albumId}"></div></div>`;
@@ -6076,6 +6291,9 @@ function _discMatch(info, st, skipAxis) {
   return true;
 }
 
+// p3.64: the model with the LB cards hook switched off for one call (used only if that hook throws half way)
+let _discPlainOnce = false;
+function _discBrowseModelPlain(cmds) { _discPlainOnce = true; try { return _discBrowseModel(cmds); } finally { _discPlainOnce = false; } }
 // Builds {st, by, groups[{key,label,cards}], matched, total, barHtml} for renderDiscovery.
 function _discBrowseModel(cmds) {
   const st = _discBrowseState();
@@ -6089,10 +6307,14 @@ function _discBrowseModel(cmds) {
   // Prune persisted chips that no longer exist (vocab change, month rolled off) — state stays honest
   if (_discTags) { st.g = st.g.filter(k => k in vocabG); st.m = st.m.filter(k => k in vocabM); }
   st.w = st.w.filter(k => monthSet.has(k));
-  const matched = infos.filter(x => _discMatch(x, st, null));
+  // p3.64: lists are shelves and an artist explored more than once is ONE card (LB.cardsModel, lb_cards.js).
+  // null = no list facts yet (or the module failed): every exploration is its own card, as before.
+  let cm = null;
+  try { cm = (!_discPlainOnce && window.LB && LB.cardsModel) ? LB.cardsModel(infos, st, _discMatch) : null; } catch (e) { console.error('[disc-browse] cardsModel failed, drawing plain cards:', e); cm = null; }
+  const matched = cm ? cm.matched : infos.filter(x => _discMatch(x, st, null));
   // Live chip counts: cards passing the OTHER axes that carry this key
-  const cnt = { g: {}, m: {}, w: {} };
-  for (const x of infos) {
+  const cnt = cm ? cm.cnt : { g: {}, m: {}, w: {} };
+  for (const x of (cm ? [] : infos)) {
     if (x.t && _discMatch(x, st, 'g')) for (const g of x.t.g) cnt.g[g] = (cnt.g[g] || 0) + 1;
     if (x.t && _discMatch(x, st, 'm')) cnt.m[x.t.m] = (cnt.m[x.t.m] || 0) + 1;
     if (_discMatch(x, st, 'w')) cnt.w[x.mk] = (cnt.w[x.mk] || 0) + 1;
@@ -6113,11 +6335,18 @@ function _discBrowseModel(cmds) {
   } else {
     for (const k of monthKeys) push('w:' + k, _discMonthLabel(k, true), matched.filter(x => x.mk === k).map(x => x.cmd));
   }
+  // p3.64: the same groups, but each holds items: a card ({cmd, x}) or a list's shelf ({shelf, ents})
+  if (cm) {
+    try {
+      const g2 = cm.groups(st.by, { vocabG, vocabM, monthKeys, monthLabel: k => _discMonthLabel(k, true), tagsOk: !!_discTags });
+      groups.length = 0; for (const g of g2) groups.push(g);
+    } catch (e) { console.error('[disc-browse] cm.groups failed, drawing plain cards:', e); cm = null; return _discBrowseModelPlain(cmds); }
+  }
 
   // ── Bar ──
   const anyFilter = (st.g.length + st.m.length + st.w.length) > 0;
   const chip = (a, k, lbl, n, on, title) => `<span class="disc-chip${on ? ' on' : ''}${n ? '' : ' zero'}" onclick="discToggleChip('${a}','${esc(k)}')"${title ? ` title="${esc(title)}"` : ''}>${esc(lbl)}<span class="db-c">${n}</span></span>`;
-  let bar = '<div class="disc-browse">';
+  let bar = '<div class="disc-browse">' + (window.LB ? LB.viewRow() : '');   // p3.63: View  Cards | Albums
   bar += '<div class="disc-browse-row"><span>Group by</span><span class="disc-seg">' +
     _DISC_BY.map(b => `<span class="${st.by === b ? 'on' : ''}" onclick="discSetGroupBy('${b}')">${_DISC_BY_LBL[b]}</span>`).join('') +
     '</span><span class="spacer"></span>' +
@@ -6151,7 +6380,7 @@ function _discBrowseModel(cmds) {
     bar += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count">${matched.length} card${matched.length === 1 ? '' : 's'}</span></div>`;
   }
   bar += '</div>';
-  return { st, by: st.by, groups, matched: matched.length, total: infos.length, anyFilter, barHtml: bar };
+  return { st, by: st.by, groups, matched: matched.length, total: cm ? cm.total : infos.length, anyFilter, barHtml: bar, cm };
 }
 
 // After the DOM rebuild: hide groups the ○ Unplayed CSS emptied, and make every count tell
@@ -6167,9 +6396,13 @@ function _discPostPass(br) {
     let n = 0;
     cards.forEach(c => { if (!unplayed || getComputedStyle(c).display !== 'none') n++; });
     visible += n;
-    g.classList.toggle('db-empty', n === 0);
+    const nl = g.querySelectorAll('.lb-shelf').length;   // p3.64: a group may hold a list's shelf (never empty: its entries are filtered before it is drawn)
+    g.classList.toggle('db-empty', n === 0 && nl === 0);
     const gc = g.querySelector('.db-gc');
-    if (gc) gc.textContent = (unplayed && n !== cards.length) ? `${n} of ${cards.length} with unplayed` : `${cards.length} card${cards.length === 1 ? '' : 's'}`;
+    if (gc) {
+      const ct = (unplayed && n !== cards.length) ? `${n} of ${cards.length} with unplayed` : `${cards.length} card${cards.length === 1 ? '' : 's'}`;
+      gc.textContent = nl ? ((cards.length ? ct + ' \u00b7 ' : '') + nl + ' list' + (nl === 1 ? '' : 's')) : ct;
+    }
   });
   const cnt = el.querySelector('.db-count');
   if (cnt) cnt.textContent = `${visible} card${visible === 1 ? '' : 's'}` + (unplayed && visible !== br.matched ? ` with unplayed (of ${br.matched})` : '');
@@ -6220,43 +6453,10 @@ function discCardToggle(id, key) {
   el.classList.toggle('open');
   _discOpenState[key] = el.classList.contains('open');
 }
-function renderDiscovery() {
-  const el = document.getElementById('discovery-list');
-  // p3.21: preserve scroll across DOM rebuild when the tab is on screen
-  const _discKeepY = !document.getElementById('tab-discovery').hidden ? window.scrollY : null;
-  if (!data || !data.play_commands || data.play_commands.length === 0) {
-    el.innerHTML = '<div class="empty-state">🔍 No discoveries yet</div>';
-    return;
-  }
-  const cmds = data.play_commands;
-  // p2.60: heard dots + Unplayed filter need rollups — load once, then re-render so dots/filter appear
-  if (!_heardTracks || _heardStale()) loadHeardData().then(ok => { if (ok) { try { renderDiscovery(); } catch(e) { console.warn('[heard] re-render failed:', e && e.message); } } });
-  // p3.55: browse tags — lazy first load; the load re-renders when the file lands
-  if (!_discTags && !_discTagsLoading && !_discTagsErr) loadDiscoveryTags();
-  document.body.classList.toggle('disc-unplayed', _discUnplayedOnly());
-  // Stat line
-  const lastDate = new Date(cmds[0].timestamp);
-  const statLine = `${cmds.length} artists explored · last on ${lastDate.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} at ${fmtTime(cmds[0].timestamp)}`;
-  // p3.55: ○ Unplayed moved into the browse bar (row 1); stat line is text only now
-  let html = `<div class="discovery-stat">${esc(statLine)}</div>`;
-  // p3.55: group-by + filters decide WHICH cards render and in what order; the card body
-  // below is unchanged (ids stay disc-{i} with i running across groups; keys stay x{eid}).
-  const br = _discBrowseModel(cmds);
-  html += br.barHtml;
-  const seq = [];
-  for (const grp of br.groups) grp.cards.forEach((cmd, j) => seq.push({ cmd, head: j === 0 ? grp : null, last: j === grp.cards.length - 1 }));
-  html += `<div class="disc-none"${seq.length ? ' hidden' : ''}>No cards match \u2014 <span class="db-clear" onclick="discClearFilters()">clear filters</span></div>`;
-
-  _dotStats = { both: 0, card: 0, lookup: 0, fresh: 0, unknown: 0 };  // p3.62: per-render tally, logged below
-  for (let i = 0; i < seq.length; i++) {
-    const cmd = seq[i].cmd;
-    if (seq[i].head) html += `<div class="disc-group" data-group="${esc(seq[i].head.key)}"><div class="disc-group-head">${esc(seq[i].head.label)}<span class="db-gc">${seq[i].head.cards.length} card${seq[i].head.cards.length === 1 ? '' : 's'}</span></div>`;
-    // p3.21: card open/closed state survives re-renders (SSE like refresh, heard-data
-    // load, tab switches). Keyed by exploration_id (stable) not index. Default: first 3 open.
-    // p3.55: the first-3-open default applies to Recent only; grouped views start collapsed
-    // (the collapsed header IS the compact row — artist · from · date · tags).
-    const cardKey = (cmd.exploration_id != null) ? 'x' + cmd.exploration_id : 't' + (cmd.timestamp || i);
-    const isOpen = (cardKey in _discOpenState) ? _discOpenState[cardKey] : (br.by === 'recent' && i < 3);
+// p3.64: ONE exploration's own content: the list notes that landed on it (choice 3), its starting song, its
+// write-up, its rows. A card draws this once for its newest exploration and once inside each folded earlier one.
+function _discMemberHtml(cmd, i, inSheet, X) {
+  let html = '';
     const d = new Date(cmd.timestamp);
     const dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 
@@ -6275,25 +6475,7 @@ function renderDiscovery() {
     // p3.06: deep-dive cards carry mode/dive_level in the suggestions JSON top level
     const isDeep = !Array.isArray(rawSuggs) && rawSuggs.mode === 'deep';
     const diveLevel = isDeep ? (rawSuggs.dive_level || 2) : 0;
-    html += `<div class="discovery-card${isOpen ? ' open' : ''}" id="disc-${i}">`;
-    html += `<div class="disc-header" onclick="discCardToggle('disc-${i}','${cardKey}')">`;
-    html += `<div class="disc-artist-badge">${esc(cmd.artist || cmd.title)}</div>`;
-    html += `<div class="disc-hinfo">`;
-    html += `<div class="disc-meta">${isDeep ? `<span class="disc-deep-badge">🔬 Deep Dive ${diveLevel}</span> · ` : ''}from ${esc(fromText)} · ${dateStr}${suggCount ? ' · ' + suggCount + ' suggestions' : ''}</div>`;
-    // p3.55: tag line — mood · genre(s) · first sub-genres; mood/genre tags tap-filter ("more like this")
-    const tg = _discCardTags(cmd);
-    if (tg) {
-      const vG = _discTags.vocab.genres || {}, vM = _discTags.vocab.moods || {};
-      let tags = `<span class="disc-tag mood" onclick="event.stopPropagation();discTagTap('m','${esc(tg.m)}')" title="${esc((vM[tg.m] && vM[tg.m].hint) || '')}">${esc((vM[tg.m] && vM[tg.m].label) || tg.m)}</span>`;
-      for (const g of tg.g) tags += `<span class="disc-tag genre" onclick="event.stopPropagation();discTagTap('g','${esc(g)}')">${esc(vG[g] || g)}</span>`;
-      for (const s of (Array.isArray(tg.s) ? tg.s : []).slice(0, 3)) tags += `<span class="disc-tag sub">${esc(s)}</span>`;
-      html += `<div class="disc-tags">${tags}</div>`;
-    }
-    html += `</div><div class="disc-expand">›</div></div>`;
-
-    // Body
-    html += '<div class="disc-body">';
-
+    if (X) { try { html += LB.pickNotes(cmd.exploration_id); } catch (e) { console.warn('[disc] list notes failed:', e && e.message); } }
     // Source track — the launch point
     if (sourceTrack) {
       const stUri = (sourceTrack.uri || '').replace(/'/g, "\\'");
@@ -6309,7 +6491,7 @@ function renderDiscovery() {
       // legacy album-only expand when present.
       const stCtx = (sourceTrack.ctx && typeof sourceTrack.ctx === 'object') ? sourceTrack.ctx : null;
       const stHasCtx = !!(stCtx && (stCtx.album || stCtx.album_id || stCtx.uri || stCtx.context_uri));
-      const stCtxId = 'discctx-' + (hasExpl2 ? cmd.exploration_id : 'i' + i);
+      const stCtxId = 'discctx-' + (hasExpl2 ? cmd.exploration_id : 'i' + i) + (inSheet ? '-s' : '');
       const stCtxInfo = stHasCtx ? encodeURIComponent(JSON.stringify({
         uri: stCtx.uri || '', album: stCtx.album || '', artist: stCtx.artist || cmd.artist || '',
         title: stCtx.title || '', context_type: stCtx.context_type || '', context_uri: stCtx.context_uri || '',
@@ -6330,7 +6512,7 @@ function renderDiscovery() {
           <button class="sugg-btn sugg-btn-queue" onclick="playDiscovery('queue',decodeURIComponent('${stUri}'),decodeURIComponent('${stLbl}'))">+</button>` : ''}
           ${(sourceTrack.uri && (sourceTrack.uri.startsWith('spotify:track:') || sourceTrack.uri.startsWith('spotify:album:'))) ? likeButton(sourceTrack.uri.startsWith('spotify:album:') ? 'album' : 'track', sourceTrack.uri, sourceTrack.label || '', cmd.artist || '', 'discovery_source', 'spotify') : ''}
           ${stHasCtx ? `<button class="sugg-btn sugg-btn-expand ctx-toggle" onclick="toggleCtxPanel('${stCtxId}',this,'${stCtxInfo}')" title="Album &amp; Playlists">▾</button>` : ''}
-          ${stCanExpand ? `<button class="sugg-btn sugg-btn-expand" onclick="toggleAlbumTracks(${cmd.exploration_id},decodeURIComponent('${stAlbumUri}'),this)">▾</button>` : ''}
+          ${stCanExpand ? `<button class="sugg-btn sugg-btn-expand" onclick="${window.LB ? 'LB.srcRow' : 'toggleAlbumTracks'}(${cmd.exploration_id},decodeURIComponent('${stAlbumUri}'),this)" title="Album tracks">▾</button>` : ''}
         </div>
       </div>`;
       if (stHasCtx) html += `<div class="ctx-panel" id="${stCtxId}"></div>`;
@@ -6364,6 +6546,9 @@ function renderDiscovery() {
             currentSection = s.label;
             continue;
           }
+          // p3.64: a chapter intro (type 'narrative') is a paragraph, never a row. It is drawn on the trial cards only
+          // (Andrew 2026-12-08: "perhaps we try with a handful first"); on every other card it is skipped.
+          if (s.type === 'narrative') { if (s.text && window.LB && LB.introOn(cmd.exploration_id)) html += `<div class="disc-narrative lb-intro">${formatNarrative(s.text)}</div>`; continue; }
           // Auto-detect section from label prefix if no explicit headers
           if (!currentSection || s.type === 'source_album') {
             const section = s.label && s.label.startsWith('🎛') ? 'Related Artists' :
@@ -6379,6 +6564,58 @@ function renderDiscovery() {
         }
       }
     }
+  return html;
+}
+// p3.63: ONE card's markup (header + body), lifted out of renderDiscovery()'s loop so the album sheet can show a
+// card inside its own stack (LB.openCard -> discCardSheetHtml). `i` only makes the DOM id (disc-{i});
+// o.sheet = drawn inside the sheet: always open, header not a toggle, its own ctx-panel id.
+// p3.64: o.x (from LB.cardX / LB.cardsModel) = one card per artist: x.members are the explorations drawn inside,
+// newest first (cmd is members[0]); the earlier ones sit folded under it. No o.x = one exploration, as before.
+function _discCardHtml(cmd, i, cardKey, isOpen, o) {
+  const inSheet = !!(o && o.sheet);
+  const X = (o && o.x && window.LB) ? o.x : null;
+  let html = '';
+    const d = new Date(cmd.timestamp);
+    const dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+
+    // Normalize suggestions: may be array or {items: [...], genre, context, ...}
+    const rawSuggs = cmd.suggestions || [];
+    const allSuggs = Array.isArray(rawSuggs) ? rawSuggs : (rawSuggs.items || []);
+    const isClassical = !Array.isArray(rawSuggs) && rawSuggs.context === 'classical';
+    const sourceTrack = allSuggs.find(s => s.type === 'source_track');
+    const regularSuggs = allSuggs.filter(s => s.type !== 'source_track');
+    const playableSuggs = regularSuggs.filter(s => s.type !== 'section_header' && s.type !== 'narrative');
+    const suggCount = playableSuggs.length;
+
+    // Use source track label for "from" text instead of "Exploring: Artist"
+    const fromText = sourceTrack ? sourceTrack.label : cmd.title;
+
+    // p3.06: deep-dive cards carry mode/dive_level in the suggestions JSON top level
+    const isDeep = !Array.isArray(rawSuggs) && rawSuggs.mode === 'deep';
+    const diveLevel = isDeep ? (rawSuggs.dive_level || 2) : 0;
+    const nSugg = X ? X.sugg : suggCount;
+    html += `<div class="discovery-card${isOpen ? ' open' : ''}" id="disc-${i}"${cmd.exploration_id != null ? ` data-eid="${cmd.exploration_id}"` : ''}>`;
+    html += `<div class="disc-header"${inSheet ? '' : ` onclick="discCardToggle('disc-${i}','${cardKey}')"`}>`;
+    html += `<div class="disc-artist-badge">${esc(cmd.artist || cmd.title)}</div>`;
+    html += `<div class="disc-hinfo">`;
+    html += `<div class="disc-meta">${X ? X.headPre : ''}${isDeep ? `<span class="disc-deep-badge">🔬 Deep Dive ${diveLevel}</span> · ` : ''}from ${esc(fromText)} · ${dateStr}${nSugg ? ' · ' + nSugg + ' suggestion' + (nSugg === 1 ? '' : 's') : ''}</div>`;
+    // p3.55: tag line — mood · genre(s) · first sub-genres; mood/genre tags tap-filter ("more like this")
+    const tg = _discCardTags(cmd);
+    if (tg) {
+      const vG = _discTags.vocab.genres || {}, vM = _discTags.vocab.moods || {};
+      let tags = `<span class="disc-tag mood" onclick="event.stopPropagation();discTagTap('m','${esc(tg.m)}')" title="${esc((vM[tg.m] && vM[tg.m].hint) || '')}">${esc((vM[tg.m] && vM[tg.m].label) || tg.m)}</span>`;
+      for (const g of tg.g) tags += `<span class="disc-tag genre" onclick="event.stopPropagation();discTagTap('g','${esc(g)}')">${esc(vG[g] || g)}</span>`;
+      for (const s of (Array.isArray(tg.s) ? tg.s : []).slice(0, 3)) tags += `<span class="disc-tag sub">${esc(s)}</span>`;
+      html += `<div class="disc-tags">${tags}</div>`;
+    }
+    html += `</div><div class="disc-expand">›</div></div>`;
+
+    // Body
+    html += '<div class="disc-body">';
+
+    if (X && X.members.length > 1) html += LB.stackLine(X);
+    html += _discMemberHtml(cmd, i, inSheet, X);
+    if (X) for (const m of X.members.slice(1)) html += LB.earlierWrap(m, _discMemberHtml(m, i + 'e' + m.exploration_id, inSheet, X), X);
     // p3.06: Go Deeper — fires the explore webhook in deep mode (deep cuts, sidemen,
     // producers' other work; prior suggestions excluded by the subagent's Step 0b set).
     const deepArtist = cmd.artist || cmd.title || '';
@@ -6389,6 +6626,68 @@ function renderDiscovery() {
       html += `<div class="disc-deeper-row"><button class="disc-deeper-btn" onclick="event.stopPropagation();exploreArtist(this,'${deepData}')" title="Deeper exploration: deep cuts, sidemen, producers — no repeats">🔬 Go Deeper</button></div>`;
     }
     html += '</div></div>';
+  return html;
+}
+// the card as the album sheet shows it ('' when the exploration is not in the loaded data: LB then jumps to the tab).
+// p3.64: it is the card the Cards view draws: the artist's ONE card, with the exploration asked for unfolded.
+function discCardSheetHtml(eid, hlAid) {
+  let cmd = (data && Array.isArray(data.play_commands)) ? data.play_commands.find(c => Number(c.exploration_id) === Number(eid)) : null;
+  if (!cmd) { console.warn('[disc] card ' + eid + ' is not in the loaded data'); return ''; }
+  let x = null;
+  try { x = (window.LB && LB.cardX) ? LB.cardX(cmd, [Number(eid)]) : null; } catch (e) { console.warn('[disc] cardX failed, drawing the one exploration:', e && e.message); x = null; }
+  if (x && x.unit) cmd = x.unit;
+  return _discCardHtml(cmd, 's' + cmd.exploration_id, 'x' + cmd.exploration_id, true, { sheet: true, x });
+}
+function renderDiscovery() {
+  const el = document.getElementById('discovery-list');
+  // p3.21: preserve scroll across DOM rebuild when the tab is on screen
+  const _discKeepY = !document.getElementById('tab-discovery').hidden ? window.scrollY : null;
+  if (!data || !data.play_commands || data.play_commands.length === 0) {
+    el.innerHTML = '<div class="empty-state">🔍 No discoveries yet</div>';
+    return;
+  }
+  const cmds = data.play_commands;
+  // p3.63: Cards | Albums. The Albums view is drawn by the LB module (browse/disc.json). In Cards view LB fetches the
+  // album facts once in the background and this function redraws when they land (reworded counts; dots follow the facts).
+  if (window.LB) {
+    if (LB.discView() === 'albums') { document.body.classList.toggle('disc-unplayed', _discUnplayedOnly()); LB.dPassive(el); return; }   // draws only when Discovery is showing and something changed
+    if (LB.discShown()) LB.ensureDisc(() => { if (LB.discView() === 'cards' && data && data.play_commands) renderDiscovery(); });   // lazy: no album data is fetched while Discovery is hidden
+  }
+  // p2.60: heard dots + Unplayed filter need rollups — load once, then re-render so dots/filter appear
+  if (!_heardTracks || _heardStale()) loadHeardData().then(ok => { if (ok) { try { renderDiscovery(); } catch(e) { console.warn('[heard] re-render failed:', e && e.message); } } });
+  // p3.55: browse tags — lazy first load; the load re-renders when the file lands
+  if (!_discTags && !_discTagsLoading && !_discTagsErr) loadDiscoveryTags();
+  document.body.classList.toggle('disc-unplayed', _discUnplayedOnly());
+  // Stat line
+  const lastDate = new Date(cmds[0].timestamp);
+  const statLine = `${cmds.length} artists explored · last on ${lastDate.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} at ${fmtTime(cmds[0].timestamp)}`;
+  // p3.55: ○ Unplayed moved into the browse bar (row 1); stat line is text only now
+  let html = `<div class="discovery-stat">${esc(statLine)}</div>`;
+  // p3.55: group-by + filters decide WHICH cards render and in what order; the card body
+  // below is unchanged (ids stay disc-{i} with i running across groups; keys stay x{eid}).
+  const br = _discBrowseModel(cmds);
+  // p3.64: "N cards · 2 lists with 40 albums" (a list pick is a tile on its shelf, an artist is one card)
+  if (br.cm) { html = `<div class="discovery-stat">${esc(statLine.replace(/^\d+ artists explored/, br.cm.stat))}</div>`; console.log('[disc-browse] ' + br.cm.log); }
+  html += br.barHtml;
+  const seq = [];
+  // p3.64: a group holds items (a card, or a list's shelf); without the LB model it is the plain list of cards
+  for (const grp of br.groups) (grp.items || grp.cards.map(cmd => ({ cmd }))).forEach((it, j, arr) => seq.push({ cmd: it.cmd || null, x: it.x || null, shelf: it.shelf || null, ents: it.ents || null, head: j === 0 ? grp : null, last: j === arr.length - 1 }));
+  let nDrawn = 0;   // cards drawn so far (shelves do not count towards "the first three start open")
+  html += `<div class="disc-none"${seq.length ? ' hidden' : ''}>No cards match \u2014 <span class="db-clear" onclick="discClearFilters()">clear filters</span></div>`;
+
+  _dotStats = { both: 0, card: 0, lookup: 0, fresh: 0, unknown: 0 };  // p3.62: per-render tally, logged below
+  for (let i = 0; i < seq.length; i++) {
+    const cmd = seq[i].cmd;
+    if (seq[i].head) html += `<div class="disc-group" data-group="${esc(seq[i].head.key)}"><div class="disc-group-head">${esc(seq[i].head.label)}<span class="db-gc">${seq[i].head.cards.length} card${seq[i].head.cards.length === 1 ? '' : 's'}</span></div>`;
+    // p3.64: a best-of list is one row, its shelf (LB.shelfHtml); its picks are tiles inside, not cards
+    if (seq[i].shelf) { try { html += LB.shelfHtml(seq[i].shelf, seq[i].ents || []); } catch (e) { console.error('[disc] shelf failed:', e); } if (seq[i].last) html += '</div>'; continue; }
+    // p3.21: card open/closed state survives re-renders (SSE like refresh, heard-data
+    // load, tab switches). Keyed by exploration_id (stable) not index. Default: first 3 open.
+    // p3.55: the first-3-open default applies to Recent only; grouped views start collapsed
+    // (the collapsed header IS the compact row — artist · from · date · tags).
+    const cardKey = (cmd.exploration_id != null) ? 'x' + cmd.exploration_id : 't' + (cmd.timestamp || i);
+    const isOpen = (cardKey in _discOpenState) ? _discOpenState[cardKey] : (br.by === 'recent' && nDrawn < 3);
+    html += _discCardHtml(cmd, i, cardKey, isOpen, seq[i].x ? { x: seq[i].x } : null); nDrawn++;
     if (seq[i].last) html += '</div>';  // p3.55: close .disc-group
   }
   el.innerHTML = html;
@@ -6406,6 +6705,9 @@ function renderDiscovery() {
     _discScrollTopNext = false;
     requestAnimationFrame(() => { const b = el.querySelector('.disc-browse'); if (b) { const y = b.getBoundingClientRect().top + window.scrollY - 8; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } });
   } else if (_discKeepY !== null && _discKeepY > 0) requestAnimationFrame(() => window.scrollTo(0, _discKeepY));
+  // p3.63: album rows open the album sheet now. Panels an older page left open in place are not re-opened
+  // (their ▾ is hidden, so they could never be closed again).
+  if (window.LB) { try { localStorage.removeItem('albumExpanded'); } catch (e) {} return; }
   // Restore previously expanded album track panels
   const savedAlbums = getExpandedAlbums();
   for (const panelId of savedAlbums) {
@@ -7214,10 +7516,24 @@ function findExploredCard(artist) {
 function navigateToExploration(cardIndex) {
   // Switch to Discovery tab using existing setContentTab
   setContentTab('discovery');
-  // Open and scroll to the card
-  const card = document.getElementById('disc-' + cardIndex);
+  // p3.63: the card may not be drawn (Albums view, a filter) and under Group-by its DOM index is not its data index.
+  // Find it by exploration id; if it is not on screen, switch to Cards, then clear the chips, and look again.
+  const cmdX = (data && Array.isArray(data.play_commands)) ? data.play_commands[cardIndex] : null;
+  const eidX = cmdX && cmdX.exploration_id != null ? cmdX.exploration_id : null;
+  // p3.64: the exploration may be drawn inside another card (an earlier exploration of the artist, or a list pick
+  // folded onto the artist's card), or be a tile on a list's shelf (then its own card opens in the sheet).
+  let unitX = eidX;
+  try { if (eidX != null && window.LB && LB.unitEid) unitX = LB.unitEid(eidX); } catch (e) { unitX = eidX; }
+  try { if (eidX != null && window.LB && LB.listOf && LB.listOf(eidX) && !LB.isFolded(eidX) && _discBrowseState().by === 'recent') { console.log('[disc] card jump: ' + eidX + ' is a list pick, opening its card'); LB.openCard(eidX); return; } } catch (e) {}
+  const findX = () => eidX != null ? document.querySelector('#discovery-list .discovery-card[data-eid="' + unitX + '"]') : document.getElementById('disc-' + cardIndex);
+  let card = findX();
+  if (!card && window.LB && LB.discView() === 'albums') { console.log('[disc] card jump: leaving the Albums view'); LB.view('cards'); card = findX(); }
+  if (!card && eidX != null) { console.log('[disc] card jump: clearing filters to reach card ' + eidX); const stX = _discBrowseState(); stX.g = []; stX.m = []; stX.w = []; _discBrowseSave(stX); renderDiscovery(); card = findX(); }
+  if (!card) console.warn('[disc] card jump: card ' + (eidX != null ? eidX : '#' + cardIndex) + ' not found');
   if (card) {
     card.classList.add('open');
+    if (eidX != null) _discOpenState['x' + unitX] = true;   // stays open across the next re-render
+    if (unitX !== eidX) { const ea = card.querySelector('.lb-earlier[data-eid="' + eidX + '"]'); if (ea) { ea.classList.add('open'); try { ea.scrollIntoView({ block: 'start' }); } catch (e) {} } }   // p3.64: the earlier exploration asked for, unfolded
     setTimeout(() => {
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       // Brief highlight flash
@@ -7299,7 +7615,7 @@ function setContentTab(tab, fromPop) {
   }
   if (tab === 'playlists' && !_playlists.length) loadPlaylistData();
   if (tab === 'shortcuts' && !_shortcuts.length) loadShortcuts();  // p3.11: lazy — nothing fetched before first open
-  if (tab === 'discovery') _discTagsOnShow();  // p3.55: refresh stale browse tags / retry a failed load
+  if (tab === 'discovery') { _discTagsOnShow(); try { if (window.LB) LB.onDiscShow(); } catch (e) { console.warn('[browse] onDiscShow failed:', e && e.message); } }   // p3.63: album facts load when Discovery opens, not before  // p3.55: refresh stale browse tags / retry a failed load
   if (tab === 'sessions') SH.onShow();  // p2.70: lazy-init Sessions — nothing fetched before first open
 }
 
@@ -8813,8 +9129,8 @@ function heardDot(uriOrId, kind) {
 // expanded album still use heardDot() by track ID, so a played album can open onto hollow
 // track dots when its plays were filed under another edition's track IDs.
 let _dotStats = { both: 0, card: 0, lookup: 0, fresh: 0, unknown: 0 };
-function heardDotRow(s, kind) {
-  const graded = !!(s && s.heard === true);
+function heardDotRow(s, kind, factHeard) {   // p3.63: factHeard === true = the album facts say played (LB.heardAlbum); it joins the union
+  const graded = !!(s && s.heard === true) || factHeard === true;
   const gradedN = graded ? (parseInt(s.play_count, 10) || 0) : 0;
   let n = null;
   if (s && s.uri && (_heardTracks || allItems.length)) n = _heardCount(s.uri, kind || 'track');
@@ -8822,7 +9138,8 @@ function heardDotRow(s, kind) {
   const best = Math.max(gradedN, n || 0);
   if (graded || best > 0) {
     _dotStats[graded ? (n ? 'both' : 'card') : 'lookup']++;
-    const tip = best > 0 ? 'You\u2019ve played this ' + best + '\u00d7' : 'You\u2019ve played this';
+    // p3.63: an album's number is song plays, never a bare "65x" beside an album (Andrew 2026-12-08)
+    const tip = best > 0 ? (kind === 'album' ? best + ' song play' + (best === 1 ? '' : 's') : 'You\u2019ve played this ' + best + '\u00d7') : 'You\u2019ve played this';
     return ' <span class="heard-dot heard" title="' + tip + '">\u25cf</span>';
   }
   _dotStats.fresh++;
@@ -10267,7 +10584,7 @@ const SH = (() => {
       if (!old || JSON.stringify(old) !== JSON.stringify(nu)) { PROV.set(k, nu); dirty = true; }
     }
     renderSyncChip();
-    if (dirty && booted) { render(); setStatus(statusLine()); }
+    if (dirty && booted) { render(); syncStatus(); }
   }
   // p2.89: cold-load provisional source = state-file ring (design_sessions_freshness_v1 P1).
   // The service's state-{house}.json already carries a 30-item recent-tracks ring that is
@@ -10310,7 +10627,7 @@ const SH = (() => {
         dirty = true;
       }
     }
-    if (dirty && booted) { pruneProv(); render(); setStatus(statusLine()); }
+    if (dirty && booted) { pruneProv(); render(); syncStatus(); }
   }
   // D6 prune — called from integrate(): published truth is the only remover.
   function pruneProv() {
@@ -10436,7 +10753,7 @@ const SH = (() => {
     try {
       const doc = await fetchJson('sessions/head.json');
       integrate([doc]);
-      render(); setStatus(statusLine());
+      render(); syncStatus();
       console.log('[sessions] head refreshed (' + (reason || 'interval') + ')');
     } catch (e) { console.warn('[sessions] head refresh failed — keeping last-known:', e && e.message); }
   }
@@ -10444,7 +10761,7 @@ const SH = (() => {
     if (booted && document.visibilityState === 'visible' && Date.now() - _lastHeadFetch > 270000) refreshHead('interval');
   }, 300000);
 
-  try { const z = localStorage.getItem(LS_ZOOM); if (z === 'days' || z === 'sessions' || z === 'tracks') ZOOM = z; } catch (e) {}  // p2.83: + tracks
+  try { const z = localStorage.getItem(LS_ZOOM); if (z === 'days' || z === 'sessions' || z === 'tracks' || z === 'albums') ZOOM = z; } catch (e) {}  // p2.83: + tracks
   try { JSON.parse(localStorage.getItem(LS_EXP) || '[]').forEach(pid => pendingExpanded.add(pid)); } catch (e) {}
   try { GCOL = JSON.parse(localStorage.getItem(LS_GCOL) || '{}') || {}; } catch (e) {}
   function saveExpanded() {
@@ -10484,7 +10801,7 @@ const SH = (() => {
     ACCT = ACCT === 'all' ? 'main' : (ACCT === 'main' ? 'tb' : 'all');
     try { localStorage.setItem(LS_ACCT, ACCT); } catch (e) {}
     syncAcctChip();
-    if (booted) { render(); setStatus(statusLine()); }
+    if (booted) { render(); syncStatus(); }
   }
 
   // ---------------- published-data adapter (from live.html harness) ----------------
@@ -10550,6 +10867,7 @@ const SH = (() => {
       + (STATS.unknownFields.size ? ' ⚠ unknown fields: ' + [...STATS.unknownFields].join(',') : ''));
   }
   function setStatus(txt) { const el = document.getElementById('sh-updated'); if (el) el.textContent = txt; }
+  function syncStatus() { if (ZOOM === 'albums') return; setStatus(statusLine()); }  // p3.63: the Albums view writes its own status line (LB.hDraw)
   function statusLine() {
     // p2.72: counts reflect the account filter when one is active
     const vis = visList();
@@ -10580,7 +10898,7 @@ const SH = (() => {
       booted = true;
       syncAcctChip(); // p2.72: restore persisted account filter chip state
       setZoom(ZOOM); // renders + syncs the Sessions/Days seg buttons (zoom restored from localStorage)
-      setStatus(statusLine());
+      syncStatus();
     } catch (err) {
       console.error('[sessions] boot failed:', err);
       if (main) main.innerHTML = '<div class="sh-error">Could not load session history: ' + esc(err && err.message ? err.message : String(err)) + '</div>'
@@ -10609,7 +10927,7 @@ const SH = (() => {
       integrate([doc]);
       oldestLoadedIdx++;
       render();
-      setStatus(statusLine());
+      syncStatus();
     } catch (e) {
       console.error('[sessions] month load failed:', m.month, e);
       const r2 = document.getElementById('sh-loadmore');
@@ -10762,7 +11080,7 @@ const SH = (() => {
   }
   // Exploration link-rows → Discovery card jump (closes History × Discovery indicators)
   function gotoExploration(ci) {
-    if (!document.getElementById('disc-' + ci)) { showToast('Exploration card not found in Discovery', true); return; }
+    if (!(data && Array.isArray(data.play_commands) && data.play_commands[ci])) { showToast('Exploration card not found in Discovery', true); return; }  // p3.63: by data, not by DOM (the card may not be drawn: Albums view, filters)
     navigateToExploration(ci);
   }
   // p2.97 P-1 (C1): exploration_id is stable identity; cardIndex is a POSITION stamped at
@@ -10825,7 +11143,7 @@ const SH = (() => {
     if (albumLabel && normStr(albumLabel) === normStr(t.title)) albumLabel = null;
     return `<div class="sh-trk${indent ? ' sh-g-ind' : ''}">
       <span class="sh-tm">${ftime(t.ts)}${t.__orphan ? '<span class="sh-orph" title="not yet synced — the durable record may be lost">⚠︎</span>' : ''}</span>
-      <span class="sh-tt">${esc(t.title)}${albumLabel ? `<span class="sh-alb-inline">${esc(albumLabel)}</span>` : ''}</span>
+      <span class="sh-tt">${esc(t.title)}${albumLabel ? `<span class="sh-alb-inline lb-albl" data-alb="${esc(albumLabel)}" onclick="event.stopPropagation();LB.sessAlbumEl(this)">${esc(albumLabel)}</span>` : ''}</span>
       <span class="sh-ta">${esc(t.artist)}</span>
       <span class="sh-btns">${trackBtns(t)}</span>
     </div>`;
@@ -10853,7 +11171,7 @@ const SH = (() => {
     return `<div class="sh-albhdr sh-coll" onclick="SH.toggleRun(${sid}, ${idx}, event)">
       ${artOrPh(art, name, 'sh-thumb40g')}
       <div class="sh-ah-meta">
-        <div class="sh-ah-nm">${art ? '' : '💿 '}${esc(name)}</div>
+        <div class="sh-ah-nm">${art ? '' : '💿 '}${(name && name !== 'Unknown album' && window.LB) ? `<a class="sh-ctx-link" href="javascript:void(0)" title="The album: every track, this session\u2019s highlighted" onclick="event.stopPropagation();LB.sessAlbum(${sid},decodeURIComponent('${encodeURIComponent(name).replace(/'/g, '%27')}'))">${esc(name)}</a>` : esc(name)}</div>
         ${line2 ? `<div class="sh-ah-ar">${esc(line2)}</div>` : ''}
       </div>
       <span class="sh-btns">
@@ -10987,7 +11305,7 @@ const SH = (() => {
     return `<div class="sh-t1 sh-qledrow">
       <span class="sh-time">${ftime(t.ts)}</span>
       ${thumbG}
-      <span class="sh-txt">${esc(t.title)}${albumLabel ? `<span class="sh-alb-inline">${esc(albumLabel)}</span>` : ''}${trackAcctChip(t)}</span>
+      <span class="sh-txt">${esc(t.title)}${albumLabel ? `<span class="sh-alb-inline lb-albl" data-alb="${esc(albumLabel)}" onclick="event.stopPropagation();LB.sessAlbumEl(this)">${esc(albumLabel)}</span>` : ''}${trackAcctChip(t)}</span>
       <span class="sh-ta">${esc(t.artist)}</span>
       <span class="sh-btns">${trackBtns(t)}</span>
     </div>`;
@@ -11086,11 +11404,11 @@ const SH = (() => {
     try { localStorage.setItem(LS_ZOOM, z); } catch (e) {}
     syncZoomSeg();
     applyZoomVis();   // p2.83: 'tracks' reveals the legacy track-list pane inside this tab
-    if (booted && z !== 'tracks') { render(); setStatus(statusLine()); } // p2.96: restore sessions status after Tracks repurposed sh-updated
+    if (booted && z !== 'tracks') { render(); syncStatus(); } // p2.96: restore sessions status after Tracks repurposed sh-updated
   }
   // p2.83: three-way seg — Tracks | Sessions | Days
   function syncZoomSeg() {
-    const m = { 'sh-zoomT': 'tracks', 'sh-zoomS': 'sessions', 'sh-zoomD': 'days' };
+    const m = { 'sh-zoomT': 'tracks', 'sh-zoomS': 'sessions', 'sh-zoomD': 'days', 'sh-zoomA': 'albums' };
     for (const id in m) { const el = document.getElementById(id); if (el) el.classList.toggle('sh-on', ZOOM === m[id]); }
   }
   // p2.83: Tracks zoom = old track-list history (#tab-history pane) shown under the History tab's
@@ -11217,6 +11535,15 @@ const SH = (() => {
     if (ZOOM === 'tracks') return;  // p2.83: legacy pane owns the screen; sessions re-render on zoom-back
     const main = document.getElementById('sh-main');
     if (!main || !booted) return;
+    if (ZOOM === 'albums') {
+      // p3.63: History › Albums is drawn by the LB module from browse/halb*.json. Live-history re-renders (SSE
+      // snapshots, head refreshes, the 900px grid switch) must not rebuild it under the reader: draw only when absent.
+      if (main.className !== 'sh-vG lb-halb' || !document.getElementById('lb-hmain')) {
+        main.className = 'sh-vG lb-halb';
+        try { LB.hRender(); } catch (e) { console.error('[sessions] albums view failed:', e); main.innerHTML = '<div class="sh-error">Could not draw the albums view: ' + esc(e && e.message ? e.message : String(e)) + '</div>'; }
+      }
+      return;
+    }
     main.className = ZOOM === 'days' ? 'sh-vG sh-zdays' : 'sh-vG';
     if (ZOOM === 'days') { renderDays(); return; }
     const vis = visList(); // p2.72: account filter applies to both zoom levels
@@ -11261,9 +11588,1355 @@ const SH = (() => {
     syncAcctChip(); // p2.72
   }
   return { onShow, setZoom, toggle: toggleSession, toggleRun: toggleRunG, closePanel, zoomToDay, zoomToSession, expl: gotoExploration, loadMore, retryBoot, cycleAcct,
-           onPending, onRing, hasSync, refreshHead };  // p2.81: SSE live history entry points; p2.89: +onRing
+           onPending, onRing, hasSync, refreshHead,
+           // p3.63 (LB module): current zoom, the status line, a session by its DOM id, "is this day loaded"
+           zoom: () => ZOOM, setStatus, sess: findSessionById, hasDay: k => (RLIST || LIST).some(s => dkey(s.start) === k) };  // p2.81: SSE live history entry points; p2.89: +onRing
 })();
-window.SH = SH; // p2.90: top-level const is NOT a window property — without this, every `window.SH && ...` guard (onPending L4020, onRing L2560) silently no-ops
+window.SH = SH; /* LB_MODULE_ANCHOR */ // p2.90: top-level const is NOT a window property — without this, every `window.SH && ...` guard (onPending L4020, onRing L2560) silently no-ops
+
+/* ═══ LB_MODULE_BEGIN ═══ */
+// ══════════════════════════════════════════════════════════════════════════════
+// p3.63 BROWSE (LB) — one album sheet · History › Albums · Discovery › Albums
+// p3.64 adds (lb_cards.js): best-of lists as shelves · one card per artist · a six-card chapter-intro trial.
+// p3.63 was a test build only (test_p363.html); the first release that carries this module is p3.64.
+// Marker: LB_MODULE_V1 (2026-12-08). Design: design_browse_v2.md; data contract: browse_build/DATA_CONTRACT.md.
+//
+// WHAT THIS IS. Andrew 2026-12-07: "whenever you click on an album cover, you see all the tracks, but the reason
+// you're seeing that album is highlighted". Every album tap on the page opens ONE sheet (albumSheet): the true
+// track listing, each row with a quiet "3× · Oct 24" (every play ever, anyone, either house), an amber tint on the
+// rows that are the reason you are here, and chips that move the tint to another sitting or to every play.
+//
+// WHERE THE NUMBERS COME FROM. browse/*.json is rebuilt WEEKLY (Sunday rebuild) from one DB snapshot; every file
+// carries the same `built` stamp and the page refuses to mix builds. Plays since `built` are laid on top in the
+// page from sessions/head.json (last 14 days) — see buildRecent()/recBy(). So the weekly files are STATE and the
+// overlay is a pure function of (files + head): nothing here is an event log (Rule 27).
+//
+// AN ALBUM'S NUMBER IS SONG PLAYS (Andrew 2026-12-08: "it says album was played 65 times, but tracks have different
+// counts"): one song from it played 30 s or more. Never "times the album was played", never a bare "65×" beside an
+// album. "Played through N×" = sittings that held at least three quarters of a listing of four or more tracks.
+//
+// SEND PATHS. This module never posts to a speaker itself. Every ▶ / ＋ / ♡ calls the page's existing funnels
+// (playDiscovery, playContext, directPlay, likeButton) so speaker selection, the ＋ sheet, Roaming deep links and
+// the stale-selection gate all behave exactly as elsewhere. NOT here on purpose: "play the ones I haven't heard".
+// ══════════════════════════════════════════════════════════════════════════════
+const LB = (function () {
+'use strict';
+const TZ = 'America/Los_Angeles', IMG = 'https://i.scdn.co/image/';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const LOCI = { c: ['\u{1F3E0}', 'Cap Hill'], v: ['\u{1F332}', 'Vashon'], r: ['\u{1F4F1}', 'Roaming'] };
+const LNAME = { caphill: 'c', vashon: 'v', roaming: 'r' };
+const GL0 = { jazz: 'Jazz', rock_indie: 'Indie/Rock', soul_rnb_hiphop: 'Soul/R&B', folk_country_americana: 'Folk/Americana', electronic: 'Electronic', global: 'Global', classical: 'Classical', pop: 'Pop' };
+const ML0 = { mellow: { label: 'Mellow' }, upbeat: { label: 'Upbeat' }, loud: { label: 'Loud' }, heady: { label: 'Heady' }, atmospheric: { label: 'Atmospheric' } };
+const lg = (...a) => console.log('[browse]', ...a);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const art = a => !a ? '' : (/^https?:/.test(a) ? a : IMG + a);
+const num = n => Number(n).toLocaleString('en-US');
+const plural = (n, w, ws) => num(n) + ' ' + (n === 1 ? w : (ws || w + 's'));
+const fdur = ms => { const m = Math.round(ms / 60000); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? ' ' + r + 'm' : ''); };
+const monLong = ym => MONL[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const monShort = ym => MON[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const hashHue = str => { let h = 0; const s = String(str || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; };
+const initials = l => { const w = String(l || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); if (!w.length) return '?'; return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[1][0]).toUpperCase(); };
+const isPhone = () => { try { return window.matchMedia('(max-width: 480px)').matches; } catch (e) { return false; } };
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+const dkey = t => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ });        // Pacific day 'YYYY-MM-DD'
+const ymd = d => d.split('-').map(Number);
+const ageDays = d => { const p = ymd(d); return (Date.now() - Date.UTC(p[0], p[1] - 1, p[2])) / 86400000; };
+const fLast = d => { if (!d) return ''; const p = ymd(d); return ageDays(d) < 330 ? MON[p[1] - 1] + ' ' + p[2] : MON[p[1] - 1] + ' ' + p[0]; };   // "Dec 4" / "Jun 2023"
+const fLastLong = d => { const p = ymd(d); return MON[p[1] - 1] + ' ' + p[2] + ', ' + p[0]; };
+const fMonY = d => { const p = ymd(d); return MON[p[1] - 1] + ' ' + p[0]; };
+const placeIc = L => LOCI[L] ? `<span class="lb-pl" title="${LOCI[L][1]}">${LOCI[L][0]}</span>` : '';
+const placeLong = L => LOCI[L] ? LOCI[L][0] + '\u2009' + LOCI[L][1] : '';
+const SEP = '<span class="lb-sep">\u00b7</span>';
+const songPlays = n => num(n) + ' song play' + (n === 1 ? '' : 's');
+// Days are quoted only when every counted play sits on a row (np === n): days for plays nobody can point to would be a guess.
+const countPhrase = c => songPlays(c.n) + (c.np === c.n && c.n > 1 && c.nd ? ' on ' + num(c.nd) + ' day' + (c.nd === 1 ? '' : 's') : '');
+const timesWord = n => n === 1 ? 'once' : n === 2 ? 'twice' : num(n) + ' times';
+const GL = () => (typeof _discTags !== 'undefined' && _discTags && _discTags.vocab && _discTags.vocab.genres) || GL0;
+const ML = () => (typeof _discTags !== 'undefined' && _discTags && _discTags.vocab && _discTags.vocab.moods) || ML0;
+const toastErr = m => { try { showToast(m, true); } catch (e) { console.warn('[browse] ' + m); } };
+function phArt(label) {
+  const h = hashHue(label);
+  return `<div class="lb-alb-ph" style="background:linear-gradient(135deg, hsl(${h},55%,32%), hsl(${(h + 45) % 360},55%,20%))">${esc(initials(label))}</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA: index → files, all pinned to one `built`
+// ─────────────────────────────────────────────────────────────────────────────
+let IX = null, ixAt = 0, T0 = Date.UTC(2015, 0, 1);
+let DISC = null, albBy = {}, HS = null, HA = null, HMONTHS = [], KEYS = null;
+let keyByAid = {}, keyByName = {}, mapsVer = 0;
+const P = {};                                            // in-flight / settled promises by name (dedupe)
+const offDay = n => new Date(T0 + n * 86400000).toISOString().slice(0, 10);
+// LB_THROUGH: the weekly files count plays through `through_ms` (the newest play the build saw: it reads the published
+// History files, which are a little older than the DB copy that stamps `built`). The overlay starts right after it,
+// so a play is never counted twice and none falls in the gap. `built` only names the build (cache key).
+const throughMs = () => IX ? (IX.through_ms || Date.parse(IX.through || IX.built)) : 0;
+const dayOff = d => Math.round((Date.parse(d + 'T00:00:00Z') - T0) / 86400000);
+function once(name, fn) { if (!P[name]) P[name] = fn().catch(e => { delete P[name]; throw e; }); return P[name]; }
+async function fj(path, q) {
+  const r = await fetch('browse/' + path + (q ? '?' + q : ''));
+  if (!r.ok) throw new Error('browse/' + path + ' HTTP ' + r.status);
+  return r.json();
+}
+function dropFiles() {
+  DISC = null; albBy = {}; HS = null; HA = null; KEYS = null; keyByAid = {}; keyByName = {}; mapsVer++;
+  for (const k of Object.keys(P)) if (k !== 'ix') delete P[k];
+}
+// The index is the only file fetched with a time bust; everything else is fetched as ?b=<built> (immutable per build).
+async function loadIndex(force) {
+  if (IX && !force && Date.now() - ixAt < 10 * 60000) return IX;
+  return once('ix', async () => {
+    try {
+      const d = await fj('index.json', 't=' + Date.now());
+      if (!d || !d.built) throw new Error('browse/index.json has no build stamp');
+      if (IX && IX.built !== d.built) { lg('new weekly build ' + IX.built + ' -> ' + d.built + ': dropping cached files'); dropFiles(); }
+      IX = d; ixAt = Date.now(); T0 = Date.parse((d.d0 || '2015-01-01') + 'T00:00:00Z');
+      lg('index built ' + d.built + ' · ' + JSON.stringify(d.counts || {}));
+      return IX;
+    } finally { delete P.ix; }
+  });
+}
+// A file whose `built` differs from the index's means one of the two is a stale cached copy: refetch the index once
+// and, if the build really moved, the file too. Never dead-ends: if they still differ the file is used as served.
+async function loadFile(name, path) {
+  await loadIndex();
+  return once(name, async () => {
+    let d = await fj(path, 'b=' + encodeURIComponent(IX.built));
+    if (d.built !== IX.built) {
+      lg('\u26a0 ' + path + ' built ' + d.built + ' != index ' + IX.built + ' — refetching the index');
+      const was = IX.built; await loadIndex(true);
+      if (IX.built !== was) d = await fj(path, 'b=' + encodeURIComponent(IX.built));
+      if (d.built !== IX.built) lg('\u26a0 ' + path + ' still differs from the index; using it as served');
+    }
+    return d;
+  });
+}
+const firstArtist = s => String(s || '').split(/\s*[,;]\s*/)[0];
+const nameKey = (name, artist) => norm(name) + '|' + norm(firstArtist(artist));
+function rowsToObjs(d) {
+  const C = d.cols;
+  return d.rows.map((r, i) => { const o = { i }; C.forEach((c, j) => { o[c] = r[j] == null ? null : r[j]; }); o.st = o.st || []; o.W = o.W || ''; return o; });
+}
+function indexRows(rows) {
+  for (const o of rows) { if (o.aid && !keyByAid[o.aid]) keyByAid[o.aid] = o.key; const k = nameKey(o.name, o.artist); if (!keyByName[k]) keyByName[k] = o.key; }
+  mapsVer++;
+}
+async function loadDisc() {
+  if (DISC) return DISC;
+  const d = await loadFile('disc', 'disc.json');
+  if (!DISC) {
+    DISC = d; albBy = {};
+    for (const a of d.albums) {
+      albBy[a.id] = a; keyByAid[a.id] = a.id; (a.alt || []).forEach(x => { albBy[x] = a; keyByAid[x] = a.id; });
+      const nk = nameKey(a.name, a.artist); if (!keyByName[nk]) keyByName[nk] = a.id;      // a recent play that carries no album id still finds its card album
+    }
+    mapsVer++;
+    try { saveLayout(d); } catch (e) { console.warn('[browse] saveLayout failed:', e && e.message); }   // p3.64: list facts for the next cold load (lb_cards.js)
+    lg('disc.json: ' + d.albums.length + ' albums · ' + (d.shelves || []).length + ' lists · built ' + d.built);
+  }
+  return DISC;
+}
+async function loadHalb(all) {
+  if (all ? HA : HS) return all ? HA : HS;
+  const d = await loadFile(all ? 'ha' : 'hs', all ? 'halb_all.json' : 'halb.json');
+  const rows = rowsToObjs(d); indexRows(rows);
+  if (all) HA = rows; else HS = rows;
+  if ((d.months || []).length > HMONTHS.length) HMONTHS = d.months.slice();
+  lg((all ? 'halb_all.json' : 'halb.json') + ': ' + rows.length + ' rows · built ' + d.built);
+  return rows;
+}
+async function loadKeys() {
+  if (KEYS) return KEYS;
+  const d = await loadFile('keys', 'keys.json');
+  if (!KEYS) { KEYS = d; Object.assign(keyByAid, d.ids || {}); for (const k of Object.keys(d.names || {})) if (!keyByName[k]) keyByName[k] = d.names[k]; mapsVer++; lg('keys.json: ' + Object.keys(d.ids || {}).length + ' ids · ' + Object.keys(d.names || {}).length + ' names'); }
+  return KEYS;
+}
+// shard(key) = fnv1a32(UTF-8 bytes) % nshards — the SAME function the builder uses (DATA_CONTRACT.md).
+function fnv(key) { let h = 2166136261; const b = new TextEncoder().encode(String(key)); for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+async function loadSheet(key) {
+  await loadIndex();
+  const nm = String(fnv(key) % (IX.nshards || 64)).padStart(2, '0');
+  const d = await loadFile('s' + nm, 'sheets/' + nm + '.json');
+  return (d.s && d.s[key]) || null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PLAYS SINCE THE WEEKLY BUILD (overlay). Source: sessions/head.json — the same file History shows, republished
+// on every Sonos batch and at the nightly. Counted: non-radio session tracks and quick plays with ts > built
+// (and not a sub-30-second stub). This is deliberately approximate: the Sunday rebuild settles the exact numbers
+// (late-collected phone plays, edition folding). A failed head fetch just means "no overlay", never an error.
+// ─────────────────────────────────────────────────────────────────────────────
+let REC = null, recAt = 0, recCache = null;
+function buildRecent(doc, builtMs) {
+  const plays = [];
+  const push = (t, L, sm, sday, albums) => {
+    if (!(t.ts > builtMs)) return;
+    if (t.dur != null && t.dur < 30) return;
+    if (!norm(t.album)) return;
+    const ai = albums ? albums[norm(t.album)] : null;
+    const aid = ai && ai.uri && /^spotify:album:/.test(ai.uri) ? ai.uri.split(':').pop() : null;
+    plays.push({ ts: t.ts, day: dkey(t.ts), sday: sday || dkey(t.ts), L, sm: sm || 0, title: t.title || '', artist: t.artist || '', album: t.album,
+      aartist: (ai && ai.artist) || t.artist || '', aid, tid: t.track_id || null, art: (ai && ai.art) || t.art || null, year: (ai && ai.year) || null, dur: t.dur || 0 });
+  };
+  for (const s of doc.sessions || []) {
+    if (s.isRadio) continue;                              // the DJ chose those: History › Albums leaves radio out
+    const albums = {}; for (const a of s.albums || []) { const k = norm(a.album); if (!albums[k] || (!albums[k].uri && a.uri)) albums[k] = a; }
+    const L = LNAME[s.locus] || 'u', sm = Math.floor(s.start / 60000), sday = dkey(s.start);
+    for (const t of s.tracks || []) push(t, L, sm, sday, albums);
+  }
+  for (const q of doc.quickPlayLedgers || []) {
+    const L = (q.loci || []).length === 1 ? (LNAME[q.loci[0]] || 'u') : 'u';
+    for (const t of q.tracks || []) push(t, L, 0, null, null);
+  }
+  lg('recent overlay: ' + plays.length + ' plays since ' + new Date(builtMs).toISOString() + ' (head generated ' + ((doc.meta && doc.meta.generated_at) || '?') + ')');
+  return { built: builtMs, plays, gen: (doc.meta && doc.meta.generated_at) || null };
+}
+async function loadRecent(force) {
+  await loadIndex();
+  const b = throughMs();
+  if (REC && !force && REC.built === b && Date.now() - recAt < 5 * 60000) return REC;
+  return once('rec', async () => {
+    try {
+      const r = await fetch('sessions/head.json?t=' + Date.now());
+      if (!r.ok) throw new Error('sessions/head.json HTTP ' + r.status);
+      REC = buildRecent(await r.json(), b); recAt = Date.now(); recCache = null;
+      return REC;
+    } finally { delete P.rec; }
+  });
+}
+const recentSafe = () => loadRecent().catch(e => { lg('recent overlay unavailable: ' + (e && e.message)); return null; });
+// plays grouped per sheet key. Key resolution: the play's Spotify album id (through alt-edition folding when
+// known), else the album's name + first artist; an album the weekly files have never seen gets a page-local 'p:' key.
+function recBy() {
+  if (!REC) return new Map();
+  if (recCache && recCache.ver === mapsVer && recCache.rec === REC) return recCache.by;
+  const by = new Map();
+  for (const p of REC.plays) {
+    const nkey = nameKey(p.album, p.aartist);
+    const key = (p.aid && (keyByAid[p.aid] || p.aid)) || keyByName[nkey] || ('p:' + nkey);
+    let r = by.get(key);
+    if (!r) { r = { key, plays: [], n: 0, sec: 0, lastTs: 0, lp: null, lh: null, fp: null, days: new Set(), info: p }; by.set(key, r); }
+    r.plays.push(p); r.n++; r.sec += p.dur || 0; r.days.add(p.day);
+    if (p.ts > r.lastTs) { r.lastTs = p.ts; r.lp = p.day; r.lh = p.L; }
+    if (!r.fp || p.day < r.fp) r.fp = p.day;
+    if ((!r.info.art && p.art) || (!r.info.aid && p.aid)) r.info = p;
+  }
+  for (const r of by.values()) {                          // sittings = one session, one place, 3+ different tracks of the album
+    const g = new Map();
+    for (const p of r.plays) { if (!p.sm) continue; const k = p.sm + p.L; let s = g.get(k); if (!s) { s = { sm: p.sm, L: p.L, day: p.sday, t: new Set() }; g.set(k, s); } s.t.add(norm(p.title)); }
+    r.sits = [...g.values()].filter(s => s.t.size >= 3).sort((a, b) => b.sm - a.sm).map(s => [s.day, s.L, s.t.size, s.sm]);
+  }
+  recCache = { ver: mapsVer, rec: REC, by };
+  return by;
+}
+// a Discovery album with the overlay laid on (a copy; the weekly row is never mutated)
+function effA(a) {
+  if (!a) return a;
+  const r = recBy().get(a.id);
+  if (!r) return a;
+  if (a._e && a._e.r === r) return a._e.v;
+  const newer = !a.lp || r.lp >= a.lp;
+  const v = Object.assign({}, a, { n: (a.n || 0) + r.n, np: (a.np || 0) + r.n, nd: (a.nd || 0) + [...r.days].filter(d => !a.lp || d > a.lp).length,
+    lp: newer ? r.lp : a.lp, lh: newer ? r.lh : a.lh, fp: a.fp || r.fp, heard: true, _recent: r.n });
+  delete v._e; a._e = { r, v };
+  return v;
+}
+// History rows with the overlay: existing rows gain the new sittings/plays; an album the weekly file does not list
+// (in this mode) becomes a row built from the plays themselves (marked _new: its older history is only on its sheet).
+let hEffCache = null;
+function hRowsEff(mode) {
+  const base = mode === 'all' ? HA : HS;
+  if (!base) return [];
+  const by = recBy();
+  if (hEffCache && hEffCache.base === base && hEffCache.by === by) return hEffCache.rows;
+  const out = [], seen = new Set(), have = new Set(base.map(o => o.key));
+  for (const o of base) {
+    const r = by.get(o.key);
+    if (!r || seen.has(o.key)) { out.push(o); continue; }  // two rows can share a sheet (an album filed under two composers): the first takes the overlay
+    seen.add(o.key);
+    const newer = !o.lp || r.lp >= o.lp, lw = Object.assign({}, o.lw || {});
+    for (const p of r.plays) if (!lw[p.L] || p.day > lw[p.L]) lw[p.L] = p.day;
+    out.push(Object.assign({}, o, { st: r.sits.concat(o.st), sit: Math.max(o.sit || 0, ...r.sits.map(s => s[2])), ns: (o.ns || 0) + r.sits.length,
+      lp: newer ? r.lp : o.lp, lh: newer ? r.lh : o.lh, n: (o.n || 0) + r.n, np: (o.np || 0) + r.n, nd: (o.nd || 0) + [...r.days].filter(d => !o.lp || d > o.lp).length,
+      sec: (o.sec || 0) + r.sec, W: [...new Set((o.W || '').split('').concat(r.plays.map(p => p.L)))].filter(x => LOCI[x]).join(''), lw, _recent: r.n }));
+  }
+  for (const r of by.values()) {
+    if (have.has(r.key)) continue;
+    if (mode !== 'all' && !r.sits.length) continue;
+    const f = r.info, lw = {};
+    for (const p of r.plays) if (!lw[p.L] || p.day > lw[p.L]) lw[p.L] = p.day;
+    const ca = f.aid ? albBy[f.aid] : null;
+    out.push({ name: f.album, artist: f.aartist, year: f.year, art: f.art, lp: r.lp, lh: r.lh, n: r.n, sit: Math.max(0, ...r.sits.map(s => s[2])),
+      W: [...new Set(r.plays.map(p => p.L))].filter(x => LOCI[x]).join(''), g: ca && ca.g ? ca.g[0] : null, card: ca ? 1 : 0, fp: r.fp, ns: r.sits.length, sec: r.sec,
+      st: r.sits, lw, key: r.key, np: r.n, nd: r.days.size, pt: 0, aid: f.aid, _new: true, _recent: r.n });
+  }
+  out.forEach((o, i) => { if (o.i !== i) { if (base.indexOf(o) >= 0) out[i] = o = Object.assign({}, o); o.i = i; } });
+  hEffCache = { base, by, rows: out };
+  return out;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ONE SHEET'S DATA = weekly shard (rows, listens, meta) + stored full listing when the shard has none + overlay.
+//   row    = [title, seconds, plays, last-play day offset, track uri|null]
+//   listen = [day offset, place, [row idx], session start minutes (0 = not a session), context idx (-1), 1 if radio, 1 if since the weekly build]
+//   meta   = { s: listing source ('p' = none: rows are only the tracks played), x: trailing "also played" rows,
+//              ds: disc starts, nl, np, nd, pt, u: album uri, name, artist, year, art }
+// Always works on COPIES — the cached shard is never mutated, so reopening a sheet cannot double-count.
+// ─────────────────────────────────────────────────────────────────────────────
+const chunkMiss = new Set();
+async function chunkFor(aid) {
+  if (!aid || chunkMiss.has(aid)) return null;
+  const cache = (typeof _histAlbumChunkCache !== 'undefined') ? _histAlbumChunkCache : {};
+  if (cache[aid]) return cache[aid];
+  try {
+    const r = await fetch('albums/' + aid + '.json');
+    if (r.ok) { const c = await r.json(); if (c && Array.isArray(c.tracks) && c.tracks.length) { cache[aid] = c; return c; } }
+    chunkMiss.add(aid); lg('no stored track list for album ' + aid + ' (HTTP ' + r.status + ')');
+  } catch (e) { lg('track list fetch failed for ' + aid + ': ' + (e && e.message)); }
+  return null;
+}
+function ptCount(rows, listens, meta) {
+  const nList = rows.length - (meta.x || 0);
+  if (meta.s === 'p' || nList < 4) return 0;
+  return listens.filter(l => l[3] && !l[5] && l[2].filter(i => i < nList).length >= 0.75 * nList).length;
+}
+// lay the played rows of a listing-less sheet onto a stored full listing (by track uri, then by exact title)
+function mergeListing(rows, listens, meta, ch) {
+  const L = ch.tracks.map(t => [t.t || t.name || '', Math.round((t.dur || t.ms || 0) / 1000), 0, -1, t.u || t.uri || null]);
+  const byUri = new Map(), byTitle = new Map();
+  L.forEach((r, i) => { if (r[4]) byUri.set(r[4], i); const k = norm(r[0]); if (!byTitle.has(k)) byTitle.set(k, i); });
+  const remap = [], extra = [];
+  rows.forEach((r, i) => {
+    let j = r[4] && byUri.has(r[4]) ? byUri.get(r[4]) : byTitle.get(norm(r[0]));
+    if (j == null) { extra.push(r); remap[i] = L.length + extra.length - 1; return; }
+    L[j][2] = (L[j][2] || 0) + (r[2] || 0); L[j][3] = Math.max(L[j][3], r[3] == null ? -1 : r[3]); remap[i] = j;
+  });
+  listens.forEach(l => { l[2] = [...new Set(l[2].map(i => remap[i]))]; });
+  rows.length = 0; L.concat(extra).forEach(r => rows.push(r));
+  const ds = []; let cur = null; ch.tracks.forEach((t, i) => { const d = t.d || 1; if (d !== cur) { cur = d; ds.push(i); } });
+  meta.s = 'k'; meta.x = extra.length; meta.ds = ds;
+  if (!meta.name) meta.name = ch.name; if (!meta.artist) meta.artist = ch.artist; if (!meta.year) meta.year = ch.year; if (!meta.art) meta.art = ch.art;
+  if (!meta.u && ch.id) meta.u = 'spotify:album:' + ch.id;
+  meta.pt = ptCount(rows, listens, meta);
+}
+function applyRecent(key, rows, listens, meta) {
+  const r = recBy().get(key);
+  if (!r) return;
+  const listed = meta.s !== 'p';
+  const nList = () => rows.length - (listed ? (meta.x || 0) : 0);
+  const find = p => { if (p.tid) { const u = 'spotify:track:' + p.tid, i = rows.findIndex(x => x[4] === u); if (i >= 0) return i; } const k = norm(p.title); return rows.findIndex(x => norm(x[0]) === k); };
+  const groups = new Map(), had = new Set(listens.map(l => l[0]));
+  for (const p of r.plays) {
+    let i = find(p);
+    if (i < 0) { rows.push([p.title, p.dur || 0, 0, -1, p.tid ? 'spotify:track:' + p.tid : null]); i = rows.length - 1; if (listed) meta.x = (meta.x || 0) + 1; }
+    const row = rows[i], d = dayOff(p.day);
+    row[2] = (row[2] || 0) + 1; if (row[3] == null || d > row[3]) row[3] = d;
+    const gk = (p.sm ? p.sm : 'd' + p.day) + p.L;
+    let g = groups.get(gk); if (!g) { g = { day: p.sm ? p.sday : p.day, L: p.L, sm: p.sm || 0, idx: new Set(), ts: 0 }; groups.set(gk, g); }
+    g.idx.add(i); g.ts = Math.max(g.ts, p.ts);
+  }
+  const fresh = [...groups.values()].sort((a, b) => b.ts - a.ts).map(g => [dayOff(g.day), g.L, [...g.idx], g.sm, -1, 0, 1]);
+  meta.np = (meta.np || 0) + r.n; meta.nl = (meta.nl || listens.length) + fresh.length;
+  meta.nd = (meta.nd || 0) + [...r.days].filter(d => !had.has(dayOff(d))).length;
+  const nl = nList();
+  if (listed && nl >= 4) for (const l of fresh) if (l[3] && l[2].filter(i => i < nl).length >= 0.75 * nl) meta.pt = (meta.pt || 0) + 1;
+  listens.unshift(...fresh); meta._recent = r.n;
+}
+async function getSheet(key, hint) {
+  let sh = null;
+  if (!/^p:/.test(key)) sh = await loadSheet(key);
+  let rows, listens, meta;
+  if (sh) { rows = sh[0].map(r => r.slice()); listens = sh[1].map(l => [l[0], l[1], (l[2] || []).slice(), l[3] || 0, l[4] == null ? -1 : l[4], l[5] || 0]); meta = Object.assign({}, sh[2]); }
+  else { rows = []; listens = []; meta = { s: 'p', nl: 0, np: 0, nd: 0, pt: 0, _nosheet: true }; }
+  const h = hint || {};
+  if (!meta.name) meta.name = h.name; if (!meta.artist) meta.artist = h.artist; if (!meta.year) meta.year = h.year; if (!meta.art) meta.art = h.art;
+  const aid = (meta.u && /^spotify:album:/.test(meta.u)) ? meta.u.split(':').pop() : (h.aid || (/^[A-Za-z0-9]{22}$/.test(key) ? key : null));
+  if (!meta.u && aid) meta.u = 'spotify:album:' + aid;
+  if (meta.s === 'p' && aid) { const ch = await chunkFor(aid); if (ch) mergeListing(rows, listens, meta, ch); }
+  // keys.json folds other editions' ids and name-only plays onto this sheet; without it the overlay still works by id
+  await Promise.all([recentSafe(), loadKeys().catch(e => { lg('keys.json unavailable for the overlay: ' + (e && e.message)); return null; })]);
+  applyRecent(key, rows, listens, meta);
+  return { key, rows, listens, meta, aid };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SHEET CHROME. A sheet can open another (album → card → album …). SHEETS is the stack of render functions:
+// nav() opens one (a fresh stack when no sheet is showing), reSheet() redraws the top one in place (a chip moved the
+// tint), Back pops one, closing empties the stack. Body scroll is locked while a sheet shows.
+// ─────────────────────────────────────────────────────────────────────────────
+const SHEETS = [];
+const sheetShown = () => { const el = $('lb-sheet'); return !!(el && el.classList.contains('show')); };
+function nav(fn) { if (!sheetShown()) SHEETS.length = 0; SHEETS.push(fn); fn(); }
+function reSheet(fn) { const y = $('lb-box').scrollTop; SHEETS[SHEETS.length - 1] = fn; fn(); $('lb-box').scrollTop = y; }
+function sheetBack() { if (SHEETS.length < 2) { closeSheet(); return; } SHEETS.pop(); SHEETS[SHEETS.length - 1](); }
+function openSheet(html, keepScroll) {
+  const box = $('lb-box'), y = keepScroll ? box.scrollTop : 0;
+  const back = SHEETS.length > 1 ? '<div class="lb-nav"><button class="lb-back" onclick="LB.back()">\u2039 Back</button></div>' : '';
+  box.innerHTML = '<button class="lb-x" onclick="LB.closeSheet()" title="Close">\u2715</button>' + back + html;
+  $('lb-sheet').classList.add('show'); box.scrollTop = y; document.body.style.overflow = 'hidden';
+}
+function closeSheet() { const el = $('lb-sheet'); if (!el) return; el.classList.remove('show'); document.body.style.overflow = ''; SHEETS.length = 0; CUR = null; }
+function busySheet(label) { openSheet(`<div class="lb-sh-busy"><span class="spinner"></span> ${esc(label || 'Loading album')}\u2026</div>`); }
+function failSheet(e, retry) {
+  console.error('[browse] sheet failed:', e);
+  openSheet(`<div class="lb-sh-busy">Couldn\u2019t load this album: ${esc((e && e.message) || String(e))}</div>` + (retry ? `<div class="sh-loadrow" onclick="${retry}">\u21bb Retry</div>` : ''));
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetShown()) closeSheet(); });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DISCOVERY CARD LOOKUPS (cards themselves live in the page's data.play_commands)
+// ─────────────────────────────────────────────────────────────────────────────
+const cmds = () => (typeof data !== 'undefined' && data && Array.isArray(data.play_commands)) ? data.play_commands : [];
+const cmdBy = eid => cmds().find(c => c.exploration_id === eid) || null;
+const cmdName = c => (c && (c.artist || c.title)) || '';
+const cmdItems = c => { const s = (c && c.suggestions) || []; return Array.isArray(s) ? s : (s.items || []); };
+const cmdCount = c => cmdItems(c).filter(s => s.type !== 'source_track' && s.type !== 'section_header' && s.type !== 'narrative').length;
+const fdate = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+const STATUS_RE = /^(?:\u{1F501}|\u2728)[^\u2014]*\u2014\s*/u;
+// p3.64: the list facts come from layout() (disc.json when loaded, else the copy the last visit cached) so the Cards
+// view and the sheet agree on a cold load too.
+const listOf = eid => { const L = layout(); return (L && L.lists && L.lists[String(eid)]) || null; };
+// choice 3 (Andrew 2026-12-08: yes): a list pick whose album already sits on the artist's fuller card is not a card of its own
+const isFolded = eid => { const l = listOf(eid); return !!(l && l.full && l.full_has_album && cmdBy(l.full)); };
+const cardsOn = a => a ? (a.cards || []).filter(e => cmdBy(e) && !(isFolded(e) && a.cards.indexOf(listOf(e).full) >= 0)) : [];
+function cardRowFor(eid, a) {
+  const ids = new Set([a.id].concat(a.alt || []));
+  return cmdItems(cmdBy(eid)).find(s => s.uri && /^spotify:album:/.test(s.uri) && ids.has(s.uri.split(':').pop())) || null;
+}
+const shelfBy = key => { const L = layout(); return ((L && L.shelves) || []).find(s => s.key === key) || null; };
+const listName = key => { const s = shelfBy(key); return (s && s.short) || key; };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// THE ALBUM SHEET
+//   ctx = how you got here: {from:'hist', row, li}   a History › Albums tile (li = the listen the tile shows)
+//                           {from:'sess', tracks, when, L}  a History session (its own tracks are the tint)
+//                           {from:'disc'}            a Discovery album tile
+//                           {from:'card', eid}       an album row, or the starting song, on a Discovery card
+//   hl  = what is tinted now: 'ctx' (the entry point's own reason), 'all' (every play), or a listen index.
+// ─────────────────────────────────────────────────────────────────────────────
+let CUR = null;                                           // the album sheet on screen: { key, ctx, hl, S (sheet data), f, a }
+function dayReachable(d) {                                // "That day ›" only where History can land on it without loading months of files
+  try { if (window.SH && SH.hasDay && SH.hasDay(d)) return true; } catch (e) {}
+  const n = new Date(), prev = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1)).toISOString().slice(0, 10);
+  return d >= prev;
+}
+function drawAlbumSheet(S, ctx, hl) {
+  const key = S.key, rows = S.rows, listens = S.listens, meta = S.meta;
+  const a0 = albBy[key] || null, a = effA(a0);            // on a card: the card album heads the sheet
+  const o = ctx.row || null;                              // the History row you came from
+  // LB_HEAD_FOLLOWS_ENTRY: the header keeps the name you tapped. History names an album as it was played ("Bach: The Two
+  // and Three Part Inventions (Gould Remastered)"), a card may label the same album its own way ("Bach: Inventions &
+  // Sinfonias · Glenn Gould"). From History (a tile, a session) the History name leads; from Discovery the card's does.
+  const ent = o || ctx.ent || null;
+  const f = { name: (ent && ent.name) || (a && a.name) || meta.name || 'Unknown album', artist: meta.ar || (ent && ent.artist) || (a && a.artist) || meta.artist || '',
+    year: (ent && ent.year) || (a && a.year) || meta.year || null, art: (ent && ent.art) || (a && a.art) || meta.art || null };
+  CUR = { key, ctx, hl, S, f, a };
+  const on = cardsOn(a);
+  const sessTint = ctx.from === 'sess' && hl === 'ctx';
+  // The amber box is about the card only when nothing else is the reason for the tint (a sitting, every play, a session).
+  const boxIsCard = !(typeof hl === 'number' && listens[hl]) && hl !== 'all' && !sessTint;
+  const boxCards = boxIsCard ? (ctx.eid != null && cmdBy(ctx.eid) ? [ctx.eid] : on) : [];
+  const goCard = e => `LB.openCard(${e}${a ? ",'" + a.id + "'" : ''})`;
+  const listed = meta.s !== 'p', nList = rows.length - (listed ? (meta.x || 0) : 0);
+  const nPlayed = rows.filter((r, i) => r[2] && i < nList).length, nMatched = rows.reduce((s, r) => s + (r[2] || 0), 0);
+  const C = { np: meta.np || nMatched, nd: meta.nd || 0, pt: meta.pt || 0 };
+  C.n = Math.max((a && a.n) || (o && o.n) || 0, C.np);
+  const n = C.n, heard = a ? !!a.heard || n > 0 : n > 0;
+  let fp = (a && a.fp) || (o && o.fp) || null, lp = (a && a.lp) || (o && o.lp) || null, lh = (a && a.lh) || (o && o.lh) || null, lastRadio = false;
+  // THE DATE FOLLOWS THE ROWS: the header's "last" is never older than the latest row below it.
+  { const mx = rows.reduce((m, r) => r[2] && r[3] > m ? r[3] : m, -1);
+    if (mx >= 0 && (!lp || offDay(mx) > lp)) { const e = listens.find(x => x[0] === mx) || listens.find(x => x[0] === mx - 1); lp = offDay(mx); lh = e ? e[1] : 'u'; lastRadio = !!(e && e[5]); }
+    if (!fp && mx >= 0) { const mn = rows.reduce((m, r) => r[2] && r[3] >= 0 && r[3] < m ? r[3] : m, 1e9); if (mn < 1e9 && listens.length >= (meta.nl || 0)) fp = offDay(Math.min(mn, ...listens.map(l => l[0]))); } }
+
+  // ---- header ----
+  const img = f.art ? `<img src="${esc(art(f.art))}" alt="">` : phArt(f.name);
+  const state = !heard ? `\u25cb New to you${listed ? ' \u00b7 ' + plural(nList, 'track') : ''}`
+    : `<span class="heard" id="lb-shplays">\u25cf ${n ? countPhrase(C) : 'Played before'}</span>${n && fp && fp !== lp ? ` <span class="lb-nw" id="lb-shsince">since ${fMonY(fp)}</span>` : ''}` +
+      `<div class="lb-dots"><span><span id="lb-shcount">${listed ? nPlayed + ' of ' + nList + ' tracks played' : plural(rows.length, 'track') + ' played'}</span>${C.pt ? `<span id="lb-shpt">played through ${timesWord(C.pt)}</span>` : ''}</span></div>` +
+      (lp ? `<div class="lb-dots"><span id="lb-shlast"><span>last ${fLastLong(lp)}</span>${lastRadio ? '<span>on the radio</span>' : LOCI[lh] ? '<span>' + placeLong(lh) + '</span>' : ''}</span></div>` : '');
+  const gl = GL(), ml = ML();
+  const cardTag = on.length && !boxCards.length ? `<span class="disc-tag lb-tagcard" data-n="${on.length}" onclick="${on.length === 1 ? goCard(on[0]) : 'LB.toCards()'}">${on.length === 1 ? 'Discovery card' : on.length + ' Discovery cards'} \u203a</span>` : '';
+  const tags = a ? `<div class="disc-tags">${(a.m || []).map(m => `<span class="disc-tag mood">${esc(ml[m] ? ml[m].label : m)}</span>`).join('')}${(a.g || []).map(g => `<span class="disc-tag genre">${esc(gl[g] || g)}</span>`).join('')}${cardTag}</div>`
+    : (o && o.g ? `<div class="disc-tags"><span class="disc-tag genre">${esc(gl[o.g] || o.g)}</span></div>` : '');
+  let h = `<div class="lb-sh-head"><div class="lb-sh-art">${img}</div><div class="lb-sh-info"><div class="lb-sh-name">${esc(f.name)}</div><div class="lb-sh-sub">${esc(f.artist)}${f.year ? ' \u00b7 ' + f.year : ''}</div><div class="lb-sh-state">${state}</div>${tags}</div></div>`;
+  let likeHtml = '';
+  try { if (meta.u) likeHtml = likeButton('album', meta.u, f.name, f.artist, 'album_sheet', 'spotify'); } catch (e) { console.warn('[browse] like button failed:', e && e.message); }
+  // LB_ROAM_NO_ALBUM_QUEUE: away from home the page's queue funnel can only queue single tracks -- an album sent to it
+  // STARTS PLAYING and replaces what is on (known; "hide vs queue one by one" is parked with Andrew: "wait"). The \uff0b on
+  // a card's album row is left exactly as it was (his decision to make). This sheet is a NEW surface, and a new button
+  // labelled "Queue" must not interrupt music, so the album-level \uff0b is left off in Roaming; track rows keep theirs
+  // (single tracks do queue). Revisit only when he decides the parked question.
+  const roam = (typeof house !== 'undefined' && house === 'roaming');
+  h += `<div class="lb-sh-actions"><button class="lb-btn pri" onclick="LB.play('play')">\u25b6 Play</button>${roam ? '' : `<button class="lb-btn" onclick="LB.play('queue')">\uff0b Queue</button>`}${likeHtml}</div>`;
+
+  // ---- the reason you are here: which rows are tinted, and one line saying why ----
+  const tint = new Set(), marks = {};
+  let lbl = '', why = '', link = '', lblHtml = '';
+  const dayLink = d => dayReachable(d) ? `<span class="lb-why-link" data-day="${d}" onclick="LB.sitDay('${d}')">That day \u203a</span>` : '';
+  if (typeof hl === 'number' && listens[hl]) {
+    const e = listens[hl], d = offDay(e[0]), nt = e[2].length, cx = e[4] >= 0 && IX && IX.cx ? IX.cx[e[4]] : null;
+    e[2].forEach(i => tint.add(i));
+    lbl = hl === ctx.li ? 'Why it\u2019s here' : 'Highlighted';
+    why = `<b>${fLastLong(d)}</b>${LOCI[e[1]] ? ' at ' + LOCI[e[1]][1] : ''} \u00b7 ${plural(nt, 'track')}${nt >= 3 && e[3] ? ' in one sitting' : ''}${cx ? ' \u00b7 from <i>' + esc(cx) + '</i>' : ''}${e[5] ? ' \u00b7 on the radio' : ''}`;
+    link = dayLink(d);
+  } else if (hl === 'all') {
+    rows.forEach((r, i) => { if (r[2]) tint.add(i); });
+    lbl = 'Every play';
+    why = `<b>${listed ? nPlayed + ' of ' + nList + ' tracks' : plural(rows.length, 'track')}</b> \u00b7 ${songPlays(nMatched)}${fp ? ' since ' + fMonY(fp) : ''}`;
+  } else if (sessTint) {
+    // a History session: its own tracks, matched to rows by track id then by exact title
+    for (const t of ctx.tracks || []) { const u = t.tid ? 'spotify:track:' + t.tid : null; let i = u ? rows.findIndex(x => x[4] === u) : -1; if (i < 0) { const k = norm(t.title); i = rows.findIndex(x => norm(x[0]) === k); } if (i >= 0) tint.add(i); }
+    lbl = 'This session';
+    const d = ctx.when ? dkey(ctx.when) : null;
+    why = `${d ? '<b>' + fLastLong(d) + '</b>' : ''}${LOCI[ctx.L] ? ' at ' + LOCI[ctx.L][1] : ''} \u00b7 ${plural(tint.size, 'track')}${tint.size < (ctx.tracks || []).length ? ' of ' + (ctx.tracks || []).length + ' matched to this listing' : ''}`;
+  } else {
+    // from Discovery: the card's reason for the album, and the song the card started from when it is on this album
+    const eids = ctx.eid != null ? [ctx.eid] : (a ? a.cards || [] : []);
+    let srcTitle = '';
+    for (const e of eids) { const s = DISC && DISC.src && DISC.src[String(e)]; if (s && s[0] === key && s[1] >= 0 && rows[s[1]]) { tint.add(s[1]); marks[s[1]] = 'started here'; srcTitle = rows[s[1]][0]; } }
+    const ce = boxCards[0] != null ? boxCards[0] : eids[0], c = ce != null ? cmdBy(ce) : null;
+    const row = c && a ? cardRowFor(ce, a) : null;
+    const note = String((row && row.note) || '').replace(STATUS_RE, '');
+    lbl = boxCards.length > 1 ? 'On ' + boxCards.length + ' Discovery cards' : c ? 'On your ' + cmdName(c) + ' card' : 'In Discovery';
+    const nm = e => cmdName(cmdBy(e)), twin = e => boxCards.filter(x => nm(x) === nm(e)).length > 1;
+    if (boxCards.length === 1) lblHtml = `<span class="lb-why-lbl lb-why-go" data-eid="${boxCards[0]}" onclick="event.stopPropagation();${goCard(boxCards[0])}"><span class="lb-why-gotxt">${esc(lbl)}</span><span class="lb-why-open">Open card \u203a</span></span>`;
+    else if (boxCards.length > 1) lblHtml = `<span class="lb-why-lbl">${esc(lbl)}</span><span class="lb-why-cards">${boxCards.map(e => `<span class="lb-why-card" data-eid="${e}" onclick="event.stopPropagation();${goCard(e)}">${esc(nm(e) + (twin(e) ? ' \u00b7 ' + fdate(cmdBy(e).timestamp) : ''))} \u203a</span>`).join('')}</span>`;
+    why = (srcTitle ? `The card started from <b>${esc(srcTitle)}</b>. ` : '') + esc(note);
+    if (note.length > 170) link = '<span class="lb-why-link lb-why-tog"><span class="more">More \u25be</span><span class="less">Less \u25b4</span></span>';
+    if (!c && !why) { lbl = ''; }
+  }
+  const fold = link.indexOf('lb-why-tog') >= 0;
+  if (why || lblHtml) h += `<div class="lb-why${fold ? ' clamp lb-tap' : ''}" id="lb-why"${fold ? ' onclick="this.classList.toggle(\'clamp\')"' : ''}>${lblHtml || `<span class="lb-why-lbl">${esc(lbl)}</span>`}${why ? `<span class="lb-why-txt">${why}</span>` : ''}${link}</div>`;
+
+  // ---- chips: move the tint ----
+  if (listens.length || nMatched) {
+    const chip = (v, label, onn) => `<span class="lb-hchip${onn ? ' on' : ''}" data-hl="${v}" onclick="LB.shHl(${typeof v === 'number' ? v : "'" + v + "'"})">${label}</span>`;
+    const entry = ctx.from === 'sess' ? 'This session' : (ctx.from === 'disc' || ctx.from === 'card') ? 'Card' : '';
+    let chips = (entry ? chip('ctx', entry, hl === 'ctx') : '') + chip('all', 'Every play', hl === 'all');
+    let shown = listens.map((e, i) => i).slice(0, 10);
+    if (ctx.li >= 10) shown = [ctx.li].concat(shown.slice(0, 9));
+    for (const i of shown) { const e = listens[i]; chips += chip(i, `${fLast(offDay(e[0]))}${e[5] ? '<span class="lb-pl">\u{1F4FB}</span>' : placeIc(e[1])}<i>${e[2].length}</i>`, hl === i); }
+    const more = (meta.nl || listens.length) - shown.length;
+    if (more > 0) chips += `<span class="lb-hmore">+${num(more)} earlier</span>`;
+    h += `<div class="lb-hlrow" id="lb-hlrow">${chips}</div>`;
+  }
+
+  // ---- the track listing (tap a row for its ▶ ＋ ♡) ----
+  const ds = meta.ds || [], dsAt = new Set(ds);
+  let list = '', no = 0;
+  rows.forEach((r, i) => {
+    if (listed && i === nList) list += '<div class="lb-disc lb-also">Also played \u00b7 not on this listing</div>';
+    if (listed && i < nList) { if (dsAt.has(i)) { no = 0; if (ds.length > 1) list += `<div class="lb-disc">Disc ${ds.indexOf(i) + 1}</div>`; } no++; }
+    const facts = r[2] ? `${r[2]}\u00d7 \u00b7 ${fLast(offDay(r[3]))}` : '';
+    list += `<div class="lb-trk${tint.has(i) ? ' hl' : ''}${r[2] ? '' : ' un'}" data-r="${i}" onclick="LB.trk(${i})"><span class="lb-trk-n">${listed && i < nList ? no : '\u00b7'}</span><span class="lb-trk-t">${esc(r[0])}${marks[i] ? `<em class="lb-trk-mark">${marks[i]}</em>` : ''}</span><span class="lb-trk-f">${facts}</span><div class="lb-trk-act" onclick="event.stopPropagation()"></div></div>`;
+  });
+  if (rows.length) h += `<div class="lb-trks${nMatched ? ' lb-anyplays' : ''}" id="lb-trks">${list}</div>`;
+  else h += '<div class="lb-sh-note">No track list is stored for this album yet.</div>';
+  let foot = '';
+  if (!listed && rows.length) foot += 'No full track list is stored for this album yet, so these are only the tracks that were played. ';
+  if (a && heard && C.n !== nMatched) foot += nMatched ? `The card counts ${songPlays(C.n)}; ${num(nMatched)} are matched to tracks here${C.nd ? ', on ' + plural(C.nd, 'day') : ''}. ` : 'The card says this album was played, but no play could be matched to a track here. ';
+  if (a && a.lpo) foot += `\u201c${esc(a.lpo[1])}\u201d was also played on ${fLastLong(a.lpo[0])}, from another release${a.lpo[2] && a.lpo[2] !== a.lpo[1] ? ' (' + esc(a.lpo[2]) + ')' : ''}; that play is not counted here. `;
+  if (C.pt) foot += 'Played through = one sitting with at least three quarters of the tracks. ';
+  if (meta._recent && IX) foot += `Counts run through ${fLastLong(dkey(throughMs()))}, plus ${plural(meta._recent, 'play')} since then from this week\u2019s History. `;
+  if (foot) h += `<div class="lb-trk-foot">${foot}</div>`;
+
+  // ---- In Discovery ----
+  if (a) {
+    h += `<div class="lb-sh-lbl" id="lb-oncards">${on.length === 1 ? 'On this card' : on.length ? 'On these ' + on.length + ' cards' : 'In Discovery'}</div>`;
+    for (const e of on) {
+      const c = cmdBy(e), l = listOf(e);
+      const names = []; if (l) { [l].concat(l.also || []).forEach(x => { const nm2 = listName(x.key); if (names.indexOf(nm2) < 0) names.push(nm2); }); }
+      // list picks folded onto this card name their list here too
+      for (const pe of (a.cards || [])) { const pl = listOf(pe); if (pl && pl.full === e && isFolded(pe)) [pl].concat(pl.also || []).forEach(x => { const nm2 = listName(x.key); if (names.indexOf(nm2) < 0) names.push(nm2); }); }
+      const lists = names.length ? ' \u00b7 ' + esc(names.join(' and ')) + '\u2019s list' + (names.length > 1 ? 's' : '') : '';
+      const sc = cmdCount(c);
+      h += `<div class="lb-cardlink" data-eid="${e}" onclick="${goCard(e)}"><span class="g"><b>${esc(cmdName(c))}</b>${lists} \u00b7 explored ${fdate(c.timestamp)}</span><small>${sc} suggestion${sc === 1 ? '' : 's'} \u203a</small></div>`;
+    }
+  } else if (f.artist) {
+    let ex = '';
+    try { ex = exploreButton(f.artist, encodeURIComponent(JSON.stringify({ title: '', artist: f.artist, album: f.name, source: 'album_sheet', uri: meta.u || '' })).replace(/'/g, '%27')); } catch (e) { console.warn('[browse] explore button failed:', e && e.message); }
+    h += `<div class="lb-sh-lbl">In Discovery</div><div class="lb-sh-note lb-noexp">Not on a card.${ex ? ' ' + ex + ' <span class="lb-exhint">explore ' + esc(firstArtist(f.artist)) + '</span>' : ''}</div>`;
+  }
+  openSheet(h);                                           // reSheet() puts the scroll position back when only the tint moved
+  lg('album sheet ' + key + ' "' + f.name + '" from=' + ctx.from + ' hl=' + hl + ' tinted=' + tint.size + ' rows=' + rows.length + ' listed=' + (listed ? nList : 0) + ' listens=' + listens.length + ' source=' + meta.s + ' song-plays=' + C.n + ' on-rows=' + nMatched + ' days=' + C.nd + ' through=' + C.pt + (meta._recent ? ' recent=' + meta._recent : '') + (meta._nosheet ? ' (not in the weekly files)' : ''));
+}
+// open an album sheet: loading state → data → draw. `pick(S)` may choose the starting tint once the data is in.
+function albumSheet(key, ctx, hl, hint, pick) {
+  nav(function run() {
+    busySheet('Loading ' + ((hint && hint.name) || 'album'));
+    const me = SHEETS[SHEETS.length - 1];
+    Promise.all([getSheet(key, hint), loadDisc().catch(e => { lg('disc.json unavailable for the sheet: ' + e.message); return null; })]).then(([S]) => {
+      if (SHEETS[SHEETS.length - 1] !== me || !sheetShown()) return;      // the user moved on while it loaded
+      const start = pick ? pick(S) : hl;
+      const draw = v => () => drawAlbumSheet(S, ctx, v);
+      SHEETS[SHEETS.length - 1] = draw(start); S._draw = draw;
+      drawAlbumSheet(S, ctx, start);
+    }).catch(e => { if (SHEETS[SHEETS.length - 1] === me) failSheet(e, 'LB.retry()'); });
+  });
+}
+
+// ---- sheet actions (all through the page's own funnels) ----
+function sheetLabel() { return CUR ? CUR.f.name + (CUR.f.artist ? ' \u2014 ' + CUR.f.artist : '') : ''; }
+function playAlbum(action) {
+  if (!CUR) return;
+  const u = CUR.S.meta.u;
+  try {
+    if (u) { lg('album ' + action + ' ' + u); playDiscovery(action, u, sheetLabel()); return; }
+    // no Spotify id for this album (Qobuz / Apple / unmatched): the page's by-name album funnel
+    const pd = encodeURIComponent(JSON.stringify({ album: CUR.f.name, artist: CUR.f.artist || '', service: '' })).replace(/'/g, '%27');
+    lg('album ' + action + ' by name "' + CUR.f.name + '"'); playContext(action, pd);
+  } catch (e) { console.error('[browse] album ' + action + ' failed:', e); toastErr('Couldn\u2019t ' + (action === 'queue' ? 'queue' : 'play') + ' this album'); }
+}
+function playRow(i, action) {
+  if (!CUR) return;
+  const r = CUR.S.rows[i]; if (!r) return;
+  try {
+    if (r[4]) { lg('track ' + action + ' ' + r[4]); playDiscovery(action, r[4], r[0]); return; }
+    const pd = encodeURIComponent(JSON.stringify({ uri: '', sonos_uri: '', track_id: '', title: r[0], artist: firstArtist(CUR.f.artist), album: CUR.f.name, service: '' })).replace(/'/g, '%27');
+    lg('track ' + action + ' by name "' + r[0] + '"'); directPlay(action, pd);
+  } catch (e) { console.error('[browse] track ' + action + ' failed:', e); toastErr('Couldn\u2019t ' + (action === 'queue' ? 'queue' : 'play') + ' this track'); }
+}
+function trkToggle(i) {
+  const box = $('lb-trks'); if (!box || !CUR) return;
+  const el = box.querySelector('.lb-trk[data-r="' + i + '"]'); if (!el) return;
+  const open = !el.classList.contains('open');
+  box.querySelectorAll('.lb-trk.open').forEach(x => x.classList.remove('open'));
+  if (!open) return;
+  const act = el.querySelector('.lb-trk-act'), r = CUR.S.rows[i];
+  if (!act.innerHTML) {
+    let like = '';
+    try { if (r[4]) like = likeButton('track', r[4], r[0], CUR.f.artist, 'album_sheet', 'spotify'); } catch (e) {}
+    act.innerHTML = `<button class="lb-btn pri" onclick="LB.playRow(${i},'play')">\u25b6 Play</button><button class="lb-btn" onclick="LB.playRow(${i},'queue')">\uff0b Queue</button>${like}`;
+  }
+  el.classList.add('open');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DISCOVERY › CARDS: lists are shelves · one card per artist · chapter intros on trial     Marker: LB_CARDS_V1
+//
+// Andrew 2026-12-08 17:41 PT: "best of lists as a unique kind of exploration as a shelf"; chapter intros "I think yes,
+// but perhaps we try with a handful first?". 20:33 PT: "Yes 3 a and 4 a":
+//   (3)  a list pick whose album ALREADY sits on the artist's fuller card gets no card of its own: the list's note sits
+//        on the artist's card, the album row is tagged, and the shelf's tile opens that card. (3 picks today.)
+//   (4A) an artist explored more than once is ONE card: the newest exploration first, the earlier ones folded
+//        underneath, each as it was written. (11 artists today.)
+//
+// NOTHING IS STORED OR CHANGED IN THE DATA. The model is a pure function of (data.play_commands + the list facts in
+// browse/disc.json: `lists`, `shelves`, `intro_trial`). Those facts are small, so the last good copy is kept in
+// localStorage (LS_LAY) and the Cards view draws right on a cold load, before disc.json lands; when it lands the page
+// redraws once (ensureDisc). With NO list facts at all (the very first load, or disc.json unreachable and nothing
+// cached) cardStruct() is null and the page draws every exploration as its own card, exactly as p3.62 did.
+// FAIL OPEN: every hook the page calls is wrapped there in try/catch and falls back to the plain card.
+//
+// A list card made AFTER the last browse build is not in `lists` yet, so it shows as an ordinary card until the next
+// build (weekly, or `build_browse.py` on demand). That is the honest stale state, not a bug.
+// ─────────────────────────────────────────────────────────────────────────────
+const P364 = true;                                        // false = the Cards view exactly as p3.63 drew it (one switch)
+const LS_LAY = 'lbLayout';
+const INTRO0 = [337, 302, 301, 278, 303, 304];            // the six trial cards (disc.json intro_trial says the same)
+let LAY = null, LAYD = null;                              // LAY: cached list facts (null = not read yet, false = none) · LAYD: the live ones
+// the album a list pick is about (its first album row): [id, label]
+function pickRow(c) { const it = cmdItems(c).find(s => s.uri && /^spotify:album:/.test(s.uri)); return it ? [it.uri.split(':').pop(), it] : null; }
+// called by loadDisc() when disc.json is in: keep the small list facts (+ what each shelf tile shows) for the next cold load
+function saveLayout(d) {
+  LAYD = null; CS = null;
+  try {
+    const alb = {};
+    for (const S of (d.shelves || [])) for (const e of (S.entries || [])) {
+      const c = cmdBy(e.eid), pr = c ? pickRow(c) : null, a = pr ? albBy[pr[0]] : null;
+      if (a) alb[String(e.eid)] = [a.id, a.name, a.artist, a.year || null, a.art || null, a.heard ? 1 : 0, a.lp || null, a.lh || null, Math.max(a.n || 0, a.np || 0)];
+    }
+    const prev = readLayout();
+    const keep = Object.keys(alb).length ? alb : ((prev && prev.alb) || {});   // cards not loaded yet: keep the tiles we had
+    const out = { v: 1, built: d.built, lists: d.lists || {}, shelves: d.shelves || [], intro: d.intro_trial || INTRO0, alb: keep };
+    localStorage.setItem(LS_LAY, JSON.stringify(out)); LAY = out;
+    lg('list facts cached: ' + Object.keys(out.lists).length + ' picks on ' + out.shelves.length + ' lists, ' + Object.keys(keep).length + ' tiles, built ' + d.built);
+  } catch (e) { console.warn('[browse] could not cache the list facts (the Cards view still works, the next cold load draws plain cards first):', e && e.message); }
+}
+function readLayout() {
+  if (LAY === null) {
+    try { const x = JSON.parse(localStorage.getItem(LS_LAY) || 'null'); LAY = (x && x.v === 1 && x.lists && Array.isArray(x.shelves)) ? x : false; }
+    catch (e) { LAY = false; }
+    lg('list facts from the last visit: ' + (LAY ? Object.keys(LAY.lists).length + ' picks, built ' + LAY.built : 'none'));
+  }
+  return LAY || null;
+}
+function layout() {
+  if (DISC) { if (!LAYD || LAYD.built !== DISC.built) LAYD = { built: DISC.built, lists: DISC.lists || {}, shelves: DISC.shelves || [], intro: DISC.intro_trial || INTRO0, alb: null, live: true }; return LAYD; }
+  return readLayout();
+}
+// ---- the structure: which explorations are list picks, which are folded, which stack into one artist card ----
+let CS = null;
+function cardStruct() {
+  const L = P364 ? layout() : null;
+  if (!L) return null;
+  const all = cmds();
+  if (CS && CS.all === all && CS.L === L && CS.n === all.length && CS.mv === mapsVer) return CS;
+  const byEid = new Map();
+  for (const c of all) if (c.exploration_id != null) byEid.set(Number(c.exploration_id), c);
+  const li = c => (c && c.exploration_id != null && L.lists[String(c.exploration_id)]) || null;
+  const folded = c => { const l = li(c); return !!(l && l.full && l.full_has_album && byEid.has(Number(l.full))); };
+  const akey = c => String((c && c.artist) || '').trim().toLowerCase();
+  const stacks = {};
+  for (const c of all) { if (li(c)) continue; const k = akey(c); if (k) (stacks[k] = stacks[k] || []).push(c); }
+  // newest exploration first (the card is dated and headed by it)
+  for (const k of Object.keys(stacks)) stacks[k].sort((a, b) => ((Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0)) || ((b.exploration_id || 0) - (a.exploration_id || 0)));
+  const stackOf = c => (!li(c) && stacks[akey(c)]) || [c];
+  const onArtist = new Map();                             // exploration eid -> [list picks whose album already sits on it]
+  for (const c of all) if (folded(c)) { const f = Number(li(c).full); if (!onArtist.has(f)) onArtist.set(f, []); onArtist.get(f).push(c); }
+  const multi = Object.keys(stacks).filter(k => stacks[k].length > 1).length;
+  CS = { all, L, n: all.length, mv: mapsVer, byEid, li, folded, stackOf, onArtist, multi,
+    isUnit: c => stackOf(c)[0] === c,                     // a card that is drawn (a list pick is its own unit)
+    unitOf: c => stackOf(c)[0] };
+  lg('cards structure: ' + all.length + ' explorations \u00b7 ' + all.filter(c => li(c)).length + ' list picks (' + all.filter(folded).length + ' folded onto an artist card) \u00b7 ' + multi + ' artists explored more than once \u00b7 list facts ' + (L.live ? 'live' : 'from the last visit') + ' built ' + L.built);
+  return CS;
+}
+const listsOfCmd = (S, c) => { const l = S.li(c); return l ? [{ key: l.key, rank: l.rank }].concat(l.also || []) : []; };   // its own list first, then any other list that also picked the album
+const listTag = l => listName(l.key).replace(/^The /, '') + (l.rank ? ' #' + l.rank : ' pick');
+const canonAid = id => { const a = albBy[id]; return a ? a.id : id; };
+// what a shelf tile shows for a pick: the album facts when disc.json is in, else what the last visit cached, else the row itself
+function pickAlbum(c) {
+  const pr = pickRow(c); if (!pr) return null;
+  const a = DISC ? effA(albBy[pr[0]]) : null;
+  if (a) return a;
+  const L = layout(), k = L && L.alb && L.alb[String(c.exploration_id)];
+  if (k) return { id: k[0], name: k[1], artist: k[2], year: k[3], art: k[4], heard: !!k[5], lp: k[6], lh: k[7], n: k[8] || 0, np: 0 };
+  return { id: pr[0], name: String(pr[1].label || '').replace(/^[^\p{L}\p{N}]+/u, ''), artist: c.artist || '', year: null, art: null, heard: pr[1].heard === true, lp: null, lh: null, n: 0, np: 0 };
+}
+// ---- what one drawn card needs beyond its own exploration (the page's _discCardHtml reads this as o.x) ----
+//   unit     the exploration that heads the card         members   every exploration drawn inside it, newest first
+//   headPre  list tags + "N explorations" for the meta line (html)     sugg   suggestions across the members
+//   open     eids of earlier explorations to start unfolded
+function cardX(cmd, open) {
+  const S = cardStruct(); if (!S || !cmd) return null;
+  let c = cmd;
+  if (S.folded(c)) c = S.byEid.get(Number(S.li(c).full));  // choice 3: the pick lives on the artist's card
+  const members = S.stackOf(c), unit = members[0];
+  const tags = [];
+  const add = l => { if (!tags.some(t => t.key === l.key)) tags.push(l); };
+  if (S.li(unit)) listsOfCmd(S, unit).forEach(add);
+  else for (const m of members) for (const p of (S.onArtist.get(Number(m.exploration_id)) || [])) listsOfCmd(S, p).forEach(add);
+  const headPre = tags.map(l => `<span class="lb-vtag">${esc(listTag(l))}</span> \u00b7 `).join('') + (members.length > 1 ? `<span class="lb-nexp">${members.length} explorations</span> \u00b7 ` : '');
+  const want = (open || []).map(Number).concat(c !== unit ? [Number(c.exploration_id)] : []);
+  return { unit, members, headPre, sugg: members.reduce((n, m) => n + cmdCount(m), 0), open: want };
+}
+const unitEid = eid => { const S = cardStruct(), c = S ? S.byEid.get(Number(eid)) : null; if (!c) return eid; const x = cardX(c); return x ? x.unit.exploration_id : eid; };
+// "Explored 3 times:  Oct 3 · shown first   Sep 27 ↓   Jun 21 ↓" — the dates are the way down to the folded ones
+function stackLine(x) {
+  const ms = x.members; if (!ms || ms.length < 2) return '';
+  return `<div class="lb-stackline"><span>Explored ${ms.length} times:</span><b class="lb-stk-now">${fdate(ms[0].timestamp)} \u00b7 shown first</b>${ms.slice(1).map(m => `<span class="lb-sib lb-stk" data-eid="${m.exploration_id}" onclick="event.stopPropagation();LB.earlierGo(this,${m.exploration_id})">${fdate(m.timestamp)} \u2193</span>`).join('')}</div>`;
+}
+const EOPEN = {};                                         // earlier explorations the reader unfolded (in memory, like the cards' own open state)
+function earlierWrap(m, bodyHtml, x) {
+  const e = Number(m.exploration_id);
+  const open = (e in EOPEN) ? EOPEN[e] : !!(x && x.open && x.open.indexOf(e) >= 0);
+  const src = cmdItems(m).find(s => s.type === 'source_track');
+  const kind = src && src.label ? 'started from ' + src.label : String(m.title || '').split(':')[0];
+  const n = cmdCount(m);
+  return `<div class="lb-earlier${open ? ' open' : ''}" data-eid="${e}"><div class="lb-earlier-head" onclick="event.stopPropagation();LB.earlier(this)"><span class="lb-earlier-lbl">Earlier exploration</span><span class="lb-earlier-what">${fdate(m.timestamp)} \u00b7 ${esc(kind)} \u00b7 ${n} suggestion${n === 1 ? '' : 's'}</span><span class="lb-earlier-caret">\u203a</span></div><div class="lb-earlier-body">${bodyHtml}</div></div>`;
+}
+function earlierToggle(head) {
+  const el = head && head.closest ? head.closest('.lb-earlier') : null; if (!el) return;
+  el.classList.toggle('open'); EOPEN[Number(el.getAttribute('data-eid'))] = el.classList.contains('open');
+}
+function earlierGo(chip, eid) {
+  const card = chip && chip.closest ? (chip.closest('.discovery-card') || $('lb-box')) : null; if (!card) return;
+  const el = card.querySelector('.lb-earlier[data-eid="' + Number(eid) + '"]'); if (!el) { lg('earlier exploration ' + eid + ' is not in this card'); return; }
+  el.classList.add('open'); EOPEN[Number(eid)] = true;
+  el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+// choice 3: the list's own note, on the exploration that already holds the album
+function pickNotes(eid) {
+  const S = cardStruct(); if (!S) return '';
+  let h = '';
+  for (const p of (S.onArtist.get(Number(eid)) || [])) {
+    const a = pickAlbum(p);
+    h += `<div class="lb-vnote" data-pick="${p.exploration_id}"><b>${esc(listsOfCmd(S, p).map(listTag).join(' \u00b7 '))}${a ? ': ' + esc(a.name) : ''}.</b> ${typeof formatNarrative === 'function' ? formatNarrative(p.narrative || '') : esc(p.narrative || '')}</div>`;
+  }
+  return h;
+}
+// ...and the tag on that album's row ("Vulture #4")
+function rowTag(aid, eid) {
+  const S = cardStruct(); if (!S || eid == null) return '';
+  const ps = S.onArtist.get(Number(eid)); if (!ps) return '';
+  const want = canonAid(aid), out = [];
+  for (const p of ps) { const pr = pickRow(p); if (pr && canonAid(pr[0]) === want) listsOfCmd(S, p).forEach(l => out.push(listTag(l))); }
+  return out.length ? ` <span class="lb-ltag">${esc(out.join(' \u00b7 '))}</span>` : '';
+}
+const introOn = eid => { if (!P364) return false; const L = layout(); return ((L && L.intro) || INTRO0).indexOf(Number(eid)) >= 0; };
+// ---- A SHELF = one list. ents = its entries whose pick passes the filters. A tile opens the pick's card (or, when the
+// album is already on the artist's card, that card, with the album marked). ----
+const SHOPEN = {};
+function shelfHtml(Sh, ents) {
+  const S = cardStruct(); if (!S) return '';
+  const all = (Sh.entries || []).filter(e => S.byEid.has(Number(e.eid))), open = !!SHOPEN[Sh.key];
+  const cardOf = e => S.byEid.get(Number(e.eid)), alb = e => pickAlbum(cardOf(e));
+  const fresh = ents.filter(e => { const a = alb(e); return a && !a.heard; }).length;
+  const fan = ents.map(alb).filter(a => a && a.art).slice(0, 4).map(a => `<img src="${esc(art(a.art))}" loading="lazy" alt="">`).join('');
+  const meta = ents.length === all.length ? `${all.length} albums \u00b7 ${fresh} new to you \u00b7 added ${fdate(Sh.added)}` : `${ents.length} of ${all.length} albums match \u00b7 ${fresh} new to you`;
+  const tile = e => { const c = cardOf(e), a = alb(e); if (!a) return ''; const other = listsOfCmd(S, c).filter(l => l.key !== Sh.key); return albTileHtml(a, { rank: e.rank, full: S.folded(c), also: other.length ? 'also ' + listTag(other[0]) : '', onclick: `LB.openCard(${Number(e.eid)},'${esc(a.id)}')` }); };
+  const top = ents.filter(e => e.rank), rest = ents.filter(e => !e.rank);
+  let body = '';
+  if ((Sh.entries || []).some(e => e.sec)) {              // a list with a ranked part and an unranked part (Vulture)
+    if (top.length) body += `<div class="lb-shelf-sec">Top ten</div><div class="lb-grid">${top.map(tile).join('')}</div>`;
+    if (rest.length) body += `<div class="lb-shelf-sec">Other musical highlights</div><div class="lb-grid">${rest.map(tile).join('')}</div>`;
+  } else body += `<div class="lb-grid">${top.concat(rest).map(tile).join('')}</div>`;
+  const missing = (Sh.total || all.length) - all.length, both = all.filter(e => listsOfCmd(S, cardOf(e)).length > 1).length;
+  body += `<div class="lb-shelf-foot">From ${esc(Sh.short)}\u2019s list${Sh.by ? ', chosen by ' + esc(Sh.by) : ''}. ${missing > 0 ? `${missing} of its ${Sh.total} albums ${missing === 1 ? 'is' : 'are'} not here (not on Spotify, or no card yet).` : `All ${all.length} are here.`}${both ? ` ${both} ${both === 1 ? 'is' : 'are'} on both lists.` : ''} <a href="${esc(Sh.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read the list \u2197</a></div>`;
+  return `<div class="lb-shelf${open ? ' open' : ''}" id="lb-shelf-${esc(Sh.key)}" data-list="${esc(Sh.key)}" data-n="${ents.length}"><div class="lb-shelf-head" onclick="LB.shelf('${esc(Sh.key)}')"><div class="lb-shelf-fan">${fan}</div><div class="lb-shelf-info"><div class="lb-shelf-title"><span class="lb-kind">List</span>${esc(Sh.title)}</div><div class="lb-shelf-meta">${meta}</div></div><div class="disc-expand">\u203a</div></div><div class="lb-shelf-body">${body}</div></div>`;
+}
+function shelfToggle(key) { SHOPEN[key] = !SHOPEN[key]; const el = $('lb-shelf-' + key); if (el) el.classList.toggle('open', !!SHOPEN[key]); lg('shelf ' + key + ' ' + (SHOPEN[key] ? 'opened' : 'closed')); }
+// ---- the Cards view's model. infos = the page's [{cmd, t (tags), mk (month)}], st = its filter state, match = its
+// own _discMatch. Returns what _discBrowseModel needs, or null = draw every exploration as its own card. ----
+// LB_CARDS_SIG: what the Cards view was last drawn with. disc.json is also loaded by an album sheet opened from History,
+// i.e. possibly AFTER the (hidden) Discovery tab was drawn with no list facts; onDiscShow() compares and redraws once.
+let CM_SIG = null;
+const cmSigNow = () => { const L = P364 ? layout() : null; return (L ? (L.live ? 'd:' : 'c:') + L.built : 'none') + '|' + (DISC ? 'facts' : 'nofacts') + '|' + (REC ? REC.gen + ':' + REC.plays.length : '-') + '|' + cmds().length; };
+function cardsModel(infos, st, match) {
+  CM_SIG = cmSigNow();
+  const S = cardStruct(); if (!S) return null;
+  const infoOf = new Map(infos.map(x => [x.cmd, x]));
+  const ok = (c, skip) => { const x = infoOf.get(c); return !!x && match(x, st, skip); };
+  // a unit passes a filter when any exploration inside it does; folded picks are not units (they are on the artist's card)
+  const units = S.all.filter(c => S.isUnit(c) && !S.folded(c));
+  const uOk = u => S.stackOf(u).some(m => ok(m, null));
+  const cnt = { g: {}, m: {}, w: {} };
+  for (const u of units) {
+    const gs = new Set(), ms = new Set(), ws = new Set();
+    for (const m of S.stackOf(u)) { const x = infoOf.get(m); if (!x) continue;
+      if (x.t && match(x, st, 'g')) x.t.g.forEach(g => gs.add(g));
+      if (x.t && match(x, st, 'm')) ms.add(x.t.m);
+      if (match(x, st, 'w')) ws.add(x.mk); }
+    gs.forEach(k => { cnt.g[k] = (cnt.g[k] || 0) + 1; }); ms.forEach(k => { cnt.m[k] = (cnt.m[k] || 0) + 1; }); ws.forEach(k => { cnt.w[k] = (cnt.w[k] || 0) + 1; });
+  }
+  const matchedU = units.filter(uOk);
+  const un = unplayedOnly();
+  const shelves = (S.L.shelves || []).filter(Sh => (Sh.entries || []).some(e => S.byEid.has(Number(e.eid))));
+  const live = {};                                        // list key -> its entries whose pick passes the filters (and, under Unplayed only, is unplayed)
+  for (const Sh of shelves) live[Sh.key] = Sh.entries.filter(e => { const c = S.byEid.get(Number(e.eid)); if (!c || !ok(c, null)) return false; if (!un) return true; const a = pickAlbum(c); return !(a && a.heard); });
+  const shelfBy0 = {}; shelves.forEach(Sh => { shelfBy0[Sh.key] = Sh; });
+  const item = u => ({ cmd: u, x: cardX(u) });
+  function groups(by, o) {
+    const out = [], gmap = {};
+    const push = (key, label, it) => { let g = gmap[key]; if (!g) { g = gmap[key] = { key, label, items: [], cards: [] }; out.push(g); } g.items.push(it); if (it.cmd) g.cards.push(it.cmd); };
+    if ((by === 'genre' || by === 'mood') && !o.tagsOk) { for (const u of matchedU) push('untagged', 'Untagged \u2014 tags file unavailable', item(u)); }
+    else if (by === 'genre') {
+      // by genre or mood a pick shows as its own small card (a folded one is on its artist's card already)
+      const filed = new Set();
+      for (const k of Object.keys(o.vocabG)) for (const u of matchedU) { const x = infoOf.get(u); if (x && x.t && x.t.g[0] === k) { filed.add(u); push('g:' + k, o.vocabG[k], item(u)); } }
+      for (const u of matchedU) if (!filed.has(u)) push('untagged', 'Untagged', item(u));
+    } else if (by === 'mood') {
+      const filed = new Set();
+      for (const k of Object.keys(o.vocabM)) for (const u of matchedU) { const x = infoOf.get(u); if (x && x.t && x.t.m === k) { filed.add(u); push('m:' + k, (o.vocabM[k] && o.vocabM[k].label) || k, item(u)); } }
+      for (const u of matchedU) if (!filed.has(u)) push('untagged', 'Untagged', item(u));
+    } else {
+      // by date: a list is ONE row (its shelf), placed where its newest matching pick falls; its picks are not drawn as cards
+      const placed = {}, mset = new Set(matchedU);
+      for (const k of o.monthKeys) for (const c of S.all) {
+        const x = infoOf.get(c); if (!x || x.mk !== k) continue;
+        const l = S.li(c);
+        if (l) { if (!ok(c, null)) continue; for (const t of listsOfCmd(S, c)) if (!placed[t.key] && shelfBy0[t.key] && live[t.key].length) { placed[t.key] = true; push('w:' + k, o.monthLabel(k), { shelf: shelfBy0[t.key], ents: live[t.key] }); } continue; }
+        if (mset.has(c)) push('w:' + k, o.monthLabel(k), item(c));
+      }
+    }
+    return out;
+  }
+  const nCards = units.filter(c => !S.li(c)).length, nPicks = S.all.filter(c => S.li(c)).length;
+  return { matched: matchedU.map(u => infoOf.get(u)).filter(Boolean), cnt, total: units.length, groups,
+    stat: `${num(nCards)} card${nCards === 1 ? '' : 's'}${shelves.length ? ` \u00b7 ${shelves.length} list${shelves.length === 1 ? '' : 's'} with ${nPicks} albums` : ''}`,
+    log: 'units=' + units.length + ' cards=' + nCards + ' picks=' + nPicks + ' shelves=' + shelves.map(Sh => Sh.key + ':' + live[Sh.key].length).join(',') + ' multi-artists=' + S.multi + (S.L.live ? '' : ' (list facts from the last visit)') };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENTRY POINTS into the album sheet
+// ─────────────────────────────────────────────────────────────────────────────
+const hintOf = x => x ? { name: x.name, artist: x.artist, year: x.year, art: x.art, aid: x.aid || (/^[A-Za-z0-9]{22}$/.test(x.id || '') ? x.id : null) } : null;
+// a Discovery album tile
+function openAlbum(aid) {
+  const a = albBy[aid]; if (!a) { toastErr('That album is not in the album data yet'); return; }
+  albumSheet(a.id, { from: 'disc' }, 'ctx', hintOf(a));
+}
+// an album row on a Discovery card (also the card's ▾). Falls back to the old in-place track list if the album
+// data cannot be loaded at all, so a card row never becomes a dead end.
+function rowAlbum(aid, eid, btn) {
+  loadDisc().then(() => {
+    const a = albBy[aid];
+    albumSheet(a ? a.id : aid, { from: 'card', eid }, 'ctx', a ? hintOf(a) : { aid });
+  }).catch(e => {
+    console.error('[browse] album data unavailable, falling back to the in-place track list:', e);
+    try { if (btn && typeof toggleAlbumTracks === 'function') toggleAlbumTracks(eid, 'spotify:album:' + aid, btn); else toastErr('Couldn\u2019t load album data: ' + e.message); } catch (e2) { toastErr('Couldn\u2019t load album data'); }
+  });
+}
+// the song a card started from: its album's sheet with that song marked "started here"
+function srcAlbum(eid) {
+  loadDisc().then(d => {
+    const s = d.src && d.src[String(eid)];
+    if (!s) { toastErr('No album is stored for this card\u2019s starting song'); return; }
+    albumSheet(s[0], { from: 'card', eid }, 'ctx', hintOf(albBy[s[0]]));
+  }).catch(e => { console.error('[browse] srcAlbum failed:', e); toastErr('Couldn\u2019t load album data: ' + e.message); });
+}
+const hasSrc = eid => !!(DISC && DISC.src && DISC.src[String(eid)]);
+// the "Started from" row's own button: the starting song's album when one is stored, else the album the row names
+function srcRow(eid, albumUri, btn) {
+  const aid = String(albumUri || '').split(':').pop();
+  loadDisc().then(d => {
+    const s = d.src && d.src[String(eid)];
+    if (s) { albumSheet(s[0], { from: 'card', eid }, 'ctx', hintOf(albBy[s[0]])); return; }
+    const a = albBy[aid];
+    albumSheet(a ? a.id : aid, { from: 'card', eid }, 'ctx', a ? hintOf(a) : { aid });
+  }).catch(e => {
+    console.error('[browse] album data unavailable, falling back to the in-place track list:', e);
+    try { if (btn && typeof toggleAlbumTracks === 'function') toggleAlbumTracks(eid, albumUri, btn); else toastErr('Couldn\u2019t load album data: ' + e.message); } catch (e2) { toastErr('Couldn\u2019t load album data'); }
+  });
+}
+// an album label inside an opened session (the dim album name on a track row): find its session from the DOM
+function sessAlbumEl(el) {
+  let sid = NaN;
+  const ent = el.closest('.sh-entities'), pan = el.closest('.sh-gxp');
+  if (ent && /^sh-ent-\d+$/.test(ent.id)) sid = parseInt(ent.id.slice(7), 10);
+  else if (pan && /^sh-gxpanel-\d+$/.test(pan.id)) sid = parseInt(pan.id.slice(11), 10);
+  const name = el.getAttribute('data-alb') || el.textContent || '';
+  if (!Number.isFinite(sid) || !name) { lg('session album tap: no session found for "' + name + '"'); toastErr('Couldn\u2019t tell which session that album is in'); return; }
+  sessAlbum(sid, name);
+}
+// an album inside a History session (run header or the album label on a track row): the session's own tracks are the tint
+function sessAlbum(sid, name) {
+  let s = null;
+  try { s = window.SH && SH.sess ? SH.sess(sid) : null; } catch (e) {}
+  if (!s) { toastErr('That session is no longer on screen'); return; }
+  const nn = norm(name);
+  const tracks = (s.tracks || []).filter(t => norm(t.album) === nn);
+  const info = (s.albums || []).filter(x => norm(x.album) === nn).sort((x, y) => ((y.uri ? 1 : 0) - (x.uri ? 1 : 0)) || ((y.n || 0) - (x.n || 0)))[0] || null;
+  const artist = (info && info.artist) || (tracks[0] && tracks[0].artist) || '';
+  const aid = info && info.uri && /^spotify:album:/.test(info.uri) ? info.uri.split(':').pop() : null;
+  const hint = { name, artist, year: info && info.year, art: (info && info.art) || (tracks[0] && tracks[0].art) || null, aid };
+  const ctx = { from: 'sess', tracks: tracks.map(t => ({ title: t.title, tid: t.track_id || null })), when: s.start, L: LNAME[s.locus] || 'u', ent: hint };
+  lg('session album sid=' + sid + ' "' + name + '" tracks=' + tracks.length + ' aid=' + (aid || '-'));
+  Promise.all([loadDisc().catch(() => null), loadKeys().catch(() => null)]).then(async () => {
+    const nk = nameKey(name, artist);
+    let key = aid ? (keyByAid[aid] || aid) : null;
+    if (key && !keyByAid[aid]) { const sh = await loadSheet(key).catch(() => null); if (!sh && keyByName[nk]) key = keyByName[nk]; }   // filed under another edition
+    if (!key) key = keyByName[nk] || ('p:' + nk);
+    albumSheet(key, ctx, 'ctx', hint);
+  }).catch(e => { console.error('[browse] sessAlbum failed:', e); toastErr('Couldn\u2019t open that album'); });
+}
+// a Discovery card inside the sheet stack (the amber "Open card ›", the tag beside the genre, the list at the foot)
+function cardSheet(eid, hlAid) {
+  let e = eid;
+  if (isFolded(e)) e = listOf(e).full;                    // choice 3: the list pick lives on the artist's card
+  let html = '';
+  try { html = (typeof discCardSheetHtml === 'function') ? discCardSheetHtml(e, hlAid || null) : ''; } catch (err) { console.error('[browse] card sheet failed:', err); }
+  if (!html) {                                            // no card renderer: land on the card in the Discovery tab instead
+    closeSheet();
+    try { setContentTab('discovery'); const idx = cmds().findIndex(c => c.exploration_id === e); if (idx >= 0) navigateToExploration(idx); } catch (err) { console.error('[browse] card jump failed:', err); }
+    return;
+  }
+  openSheet(html);
+  if (hlAid) {
+    const a = albBy[hlAid], ids = a ? [a.id].concat(a.alt || []) : [hlAid];
+    $('lb-box').querySelectorAll('.suggestion-item[data-aid]').forEach(el => { if (ids.indexOf(el.getAttribute('data-aid')) >= 0) el.classList.add('lb-hl'); });
+  }
+  // p3.64: the marked row, or the exploration asked for, may sit in a folded earlier exploration: unfold it first
+  $('lb-box').querySelectorAll('.lb-hl').forEach(el => { const ea = el.closest('.lb-earlier'); if (ea) ea.classList.add('open'); });
+  const t = $('lb-box').querySelector('.lb-hl') || $('lb-box').querySelector('.lb-earlier.open'); if (t) t.scrollIntoView({ block: t.classList.contains('lb-hl') ? 'center' : 'start' });
+  lg('sheet card eid=' + e + (e !== eid ? ' (list pick ' + eid + ' lives on this card)' : '') + ' highlight=' + (hlAid || '-'));
+}
+function sitDay(day) {
+  closeSheet();
+  try { setContentTab('sessions'); SH.zoomToDay(day); lg('sitting day -> History ' + day); } catch (e) { console.error('[browse] sitDay failed:', e); }
+}
+
+// what the page's own card rows read (all null/unchanged until disc.json is in): heard state, the reworded note
+function heardAlbum(aid) { const a = DISC ? effA(albBy[aid]) : null; return a ? !!a.heard : null; }
+function albumFacts(aid) { const a = DISC ? effA(albBy[aid]) : null; return a ? { n: a.n || 0, np: a.np || 0, nd: a.nd || 0, pt: a.pt || 0, lp: a.lp, lh: a.lh } : null; }
+function factNote(text, aid) {
+  const t = String(text || '');
+  if (!STATUS_RE.test(t)) return t;
+  const a = DISC ? effA(albBy[aid]) : null;
+  // a status the card stored keeps its own words; only its "N plays" becomes "N song plays"
+  const reword = () => t.replace(STATUS_RE, m => m.replace(/\b(\d[\d,]*) play(s?)\b/g, '$1 song play$2').replace(/\bPlayed (\d[\d,]*)\u00d7/g, (x, n) => n + ' song play' + (n === '1' ? '' : 's')));
+  if (!a || !(a.nf || a._recent)) return reword();
+  // LB_NOTE_KEEPS_WORDS: while the card's own count still equals the facts, its hand-written status stands ("1 play,
+  // Nov 2026 (“Lock And Key” on KEXP)") — it often says WHICH song or WHERE, which the facts line cannot. Only when
+  // the facts have moved on (plays since the card was written, or a card that still says New) does the facts line
+  // replace it. The place is named only for a house (speaker records back it); a phone/unknown last play names none.
+  const st = t.match(STATUS_RE)[0], m = st.match(/\b(\d[\d,]*) plays?\b/);
+  const stored = /^\u2728/u.test(st) ? 0 : (m ? parseInt(m[1].replace(/,/g, ''), 10) : -1);
+  if (stored === (a.n || 0)) return reword();
+  return `\u{1F501} ${countPhrase(a)}${a.lp ? ', last ' + fLast(a.lp) + ((a.lh === 'c' || a.lh === 'v') ? ' at ' + LOCI[a.lh][1] : '') : ''} \u2014 ` + t.replace(STATUS_RE, '');
+}
+// first Discovery render: fetch disc.json in the background, then let the page redraw once so notes and dots follow the facts
+let discKick = false;
+function ensureDisc(cb) {
+  if (DISC || discKick) return;
+  discKick = true;
+  loadDisc().then(() => recentSafe()).then(() => { try { if (cb) cb(); } catch (e) { console.warn('[browse] redraw after disc.json failed:', e && e.message); } })
+    .catch(e => { lg('disc.json unavailable (cards keep their stored notes): ' + (e && e.message)); setTimeout(() => { discKick = false; }, 60000); });
+}
+const asOfHtml = () => {
+  if (!IX) return '';
+  const n = REC ? REC.plays.length : 0;
+  return `<div class="lb-asof">Play counts run through ${fLastLong(dkey(throughMs()))} (rebuilt weekly)${n ? ', plus ' + plural(n, 'play') + ' since then from this week\u2019s History' : ''}.</div>`;
+};
+const toggleIn = (arr, k) => arr.indexOf(k) >= 0 ? arr.filter(x => x !== k) : arr.concat([k]);
+const openAxis = (open, a) => open.indexOf(a) >= 0 ? open.filter(x => x !== a) : (isPhone() ? [a] : open.concat([a]));
+const topOf = el => { if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 8; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y)); };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HISTORY › ALBUMS (the fourth History view; SH.render() hands #sh-main to hRender when its zoom is 'albums')
+//   am = which albums: 'sat' = 3+ different tracks in one sitting (default), 'all' = any track played
+//   as = sort: 'recent' (month sections, newest first) or 'time' (most time listened)
+// Radio is left out (the DJ chose it). Months are those History has on the page.
+// ─────────────────────────────────────────────────────────────────────────────
+const LS_H = 'lbHist';
+const H = { am: 'sat', as: 'recent', f: { w: [], g: [] }, open: [], ym: null, yr: null, span: 1, alimit: 60, rows: [], _al: [], _by: {}, months: [] };
+try { const s = JSON.parse(localStorage.getItem(LS_H) || 'null'); if (s) { if (s.am === 'all' || s.am === 'sat') H.am = s.am; if (s.as === 'time' || s.as === 'recent') H.as = s.as; } } catch (e) {}
+const hSave = () => { try { localStorage.setItem(LS_H, JSON.stringify({ am: H.am, as: H.as })); } catch (e) {} };
+const hPlaces = o => H.am === 'sat' ? [...new Set(o.st.map(x => x[1]))] : (o.W || '').split('');
+// what date/place a row shows under the current mode + Where filter
+function hKey(o) {
+  const w = H.f.w;
+  if (H.am === 'sat') {                                   // the latest SITTING (at one of the chosen places, if any are chosen)
+    const st = w.length ? o.st.filter(x => w.indexOf(x[1]) >= 0) : o.st;
+    return st.length ? { d: st[0][0], L: st[0][1], tr: st[0][2], sm: st[0][3] } : null;
+  }
+  if (!w.length) return o.lp ? { d: o.lp, L: o.lh } : null;   // the latest play of any track
+  let best = null;
+  for (const x of w) { const d = o.lw ? o.lw[x] : (o.W === x ? o.lp : null); if (d && (!best || d > best.d)) best = { d, L: x }; }
+  return best;
+}
+function hPrep() {
+  H.rows = hRowsEff(H.am);
+  const list = [];
+  for (const o of H.rows) {
+    if (H.am === 'sat' && (o.sit || 0) < 3) continue;
+    if (H.f.g.length && H.f.g.indexOf(o.g) < 0) continue;
+    const k = hKey(o); if (!k) continue;
+    list.push({ o, k });
+  }
+  if (H.as === 'time') list.sort((a, b) => (b.o.sec || 0) - (a.o.sec || 0));
+  else list.sort((a, b) => a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : (b.o.sec || 0) - (a.o.sec || 0));
+  const by = {}; list.forEach(x => { const ym = x.k.d.slice(0, 7); (by[ym] = by[ym] || []).push(x); });
+  H._al = list; H._by = by;
+  H.months = [...new Set(HMONTHS.concat(Object.keys(by)))].sort().reverse();
+  if (!H.ym || H.months.indexOf(H.ym) < 0) { H.ym = H.months[0] || null; H.yr = H.ym ? H.ym.slice(0, 4) : null; }
+  if (H.as !== 'time' && list.length && !by[H.ym]) {      // the chosen month has no albums: nearest older month that has, else nearest newer
+    const i = Math.max(0, H.months.indexOf(H.ym));
+    const pick = H.months.slice(i).find(m => by[m]) || H.months.slice(0, i).reverse().find(m => by[m]);
+    if (pick) { H.ym = pick; H.yr = pick.slice(0, 4); }
+  }
+}
+function hBarHtml() {
+  const gl = GL(), cnt = { w: {}, g: {} }, mc = {}, yc = {};
+  let total = 0;
+  for (const o of H.rows) {
+    if (H.am === 'sat' && (o.sit || 0) < 3) continue;
+    const gOk = !H.f.g.length || H.f.g.indexOf(o.g) >= 0, k = hKey(o);
+    if (gOk) hPlaces(o).forEach(w => { cnt.w[w] = (cnt.w[w] || 0) + 1; });
+    if (k && o.g) cnt.g[o.g] = (cnt.g[o.g] || 0) + 1;
+    if (k && gOk) { const ym = k.d.slice(0, 7); mc[ym] = (mc[ym] || 0) + 1; yc[ym.slice(0, 4)] = (yc[ym.slice(0, 4)] || 0) + 1; total++; }
+  }
+  const showWhen = H.as !== 'time' && !!H.ym;
+  const anyF = H.f.w.length + H.f.g.length > 0;
+  const lblAx = { w: 'Where', g: 'Genre' };
+  let b = '<div class="disc-browse"><div class="disc-browse-row">';
+  if (showWhen) { const o = H.open.indexOf('when') >= 0; b += `<span class="disc-pill${o ? ' open' : ''}" id="lb-whenpill" onclick="LB.hAxis('when')">\u{1F4C5} ${monShort(H.ym)} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`; }
+  for (const a of ['w', 'g']) { const n = H.f[a].length, o = H.open.indexOf(a) >= 0; b += `<span class="disc-pill${o ? ' open' : ''}${n ? ' active' : ''}" data-axis="${a}" onclick="LB.hAxis('${a}')">${lblAx[a]}${n ? ` <span class="db-n">${n}</span>` : ''} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`; }
+  b += '<span class="spacer"></span>';
+  if (anyF) b += '<span class="db-clear" onclick="LB.hClear()">\u2715 clear</span>';
+  b += '</div>';
+  const c = (IX && IX.counts) || {};
+  b += '<div class="disc-browse-row lb-arow"><span class="disc-seg lb-amode">' +
+    [['sat', '3+ tracks', c.halb_sat], ['all', 'Any track', c.halb]].map(x => `<span class="${H.am === x[0] ? 'on' : ''}" data-am="${x[0]}" onclick="LB.aMode('${x[0]}')">${x[1]}${x[2] ? '<i>' + num(x[2]) + '</i>' : ''}</span>`).join('') +
+    '</span><span class="spacer"></span><span class="lb-sortlbl">Sort</span><span class="disc-seg lb-asort">' +
+    [['recent', 'Recent'], ['time', 'Most time']].map(x => `<span class="${H.as === x[0] ? 'on' : ''}" data-as="${x[0]}" onclick="LB.aSort('${x[0]}')">${x[1]}</span>`).join('') + '</span></div>';
+  if (showWhen && H.open.indexOf('when') >= 0) {
+    const years = [...new Set(H.months.map(m => m.slice(0, 4)))];
+    b += '<div class="lb-jrow"><span class="disc-seg lb-yseg">' + years.map(y => `<span class="${H.yr === y ? 'on' : ''}" data-yr="${y}" onclick="LB.year('${y}')">${y}<i>${num(yc[y] || 0)}</i></span>`).join('') + '</span></div>';
+    b += '<div class="lb-jmonths">';
+    for (let i = 0; i < 12; i++) {
+      const ym = H.yr + '-' + String(i + 1).padStart(2, '0'), has = H.months.indexOf(ym) >= 0, n = mc[ym] || 0;
+      if (!has || !n) b += `<button class="lb-jm off" disabled>${MON[i]}<i>${has ? '0' : '\u2013'}</i></button>`;
+      else b += `<button class="lb-jm${H.ym === ym ? ' on' : ''}" data-ym="${ym}" onclick="LB.jump('${ym}')">${MON[i]}<i>${n}</i></button>`;
+    }
+    b += '</div>';
+  }
+  for (const a of H.open) {
+    if (a !== 'w' && a !== 'g') continue;
+    let chips = '';
+    for (const k of (a === 'w' ? Object.keys(LOCI) : Object.keys(gl))) {
+      const n = cnt[a][k] || 0, on = H.f[a].indexOf(k) >= 0;
+      chips += `<span class="disc-chip${on ? ' on' : ''}${n ? '' : ' zero'}" data-k="${k}" onclick="LB.hChip('${a}','${k}')">${a === 'w' ? LOCI[k][0] + ' ' + LOCI[k][1] : esc(gl[k] || k)}<span class="db-c">${n}</span></span>`;
+    }
+    b += `<div class="disc-chips" data-axis="${a}">${chips}</div>`;
+  }
+  if (anyF) {
+    const parts = [];
+    if (H.f.w.length) parts.push(H.f.w.map(k => LOCI[k][1]).join(', '));
+    if (H.f.g.length) parts.push(H.f.g.map(k => gl[k] || k).join(', '));
+    b += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count" id="lb-hcount">${plural(total, 'album')}</span></div>`;
+  }
+  return b + '</div>';
+}
+function hAlbTileHtml(x) {
+  const o = x.o, k = x.k;
+  const img = o.art ? `<img src="${esc(art(o.art))}" loading="lazy" alt="">` : phArt(o.name);
+  return `<div class="lb-alb" data-hi="${o.i}" onclick="LB.hAlbum(${o.i})"><div class="lb-alb-art">${img}${o.card ? '<span class="lb-alb-oncard" title="On a Discovery card">card</span>' : ''}</div>` +
+    `<div class="lb-alb-name">${esc(o.name)}</div><div class="lb-alb-sub">${esc(o.artist)}${o.year ? ' \u00b7 ' + o.year : ''}</div>` +
+    (H.am === 'sat' ? `<div class="lb-alb-last">${fLast(k.d)}${placeIc(k.L)}${SEP}${k.tr}<span class="lb-trw"> tracks</span><span class="lb-trn"> trk</span></div></div>`
+      : `<div class="lb-alb-last">${fLast(k.d)}${placeIc(k.L)}</div><div class="lb-alb-cnt">${songPlays(Math.max(o.n || 0, o.np || 0))}</div></div>`);
+}
+function hListHtml() {
+  const list = H._al, by = H._by, months = H.months;
+  const what = H.am === 'sat' ? 'with three or more tracks in one sitting' : 'with any track played';
+  const from = months.length ? monShort(months[months.length - 1]) + ' to today \u00b7 ' : '';
+  let out = `<div class="lb-count lb-hacount"><b id="lb-hacount">${num(list.length)}</b> album${list.length === 1 ? '' : 's'} ${what} \u00b7 ${from}radio left out</div>`;
+  if (!list.length) return out + '<div class="sh-status">No albums match. <span class="db-clear" onclick="LB.hClear()">clear filters</span></div>';
+  if (H.as === 'time') {
+    out += `<div class="lb-grid lb-hagrid">${list.slice(0, H.alimit).map(hAlbTileHtml).join('')}</div>`;
+    if (list.length > H.alimit) out += `<div class="sh-loadrow" id="lb-hamore" onclick="LB.hMore()">Show ${Math.min(60, list.length - H.alimit)} more (${num(list.length - H.alimit)} left)</div>`;
+    return out;
+  }
+  const have = months.filter(m => by[m]);                 // newest first, only months that hold an album
+  const idx = Math.max(0, have.indexOf(H.ym));
+  if (idx > 0) out += `<div class="sh-loadrow" onclick="LB.jump('${have[idx - 1]}')">\u2191 Newer: ${monLong(have[idx - 1])}</div>`;
+  let i = idx, shown = 0, drawn = 0;
+  while (i < have.length && (drawn < H.span || shown < 36)) {
+    const g = by[have[i]];
+    out += `<div class="lb-monthhdr" id="lb-m-${have[i]}">${monLong(have[i])}<span>${plural(g.length, 'album')}</span></div><div class="lb-grid lb-hagrid">${g.map(hAlbTileHtml).join('')}</div>`;
+    shown += g.length; drawn++; i++;
+  }
+  H.span = Math.max(H.span, drawn);
+  out += i < have.length ? `<div class="sh-loadrow" id="lb-older" onclick="LB.older()">Load ${monLong(have[i])} \u2193</div>`
+    : `<div class="sh-status">That\u2019s every album here.${months.length ? ' History on this page starts in ' + monLong(months[months.length - 1]) + '.' : ''}</div>`;
+  return out;
+}
+const hActive = () => { try { return !!(window.SH && SH.zoom && SH.zoom() === 'albums'); } catch (e) { return false; } };
+function hDraw() {
+  const main = $('sh-main'); if (!main || !hActive()) return;
+  hPrep();
+  main.innerHTML = '<div class="lb-hbar" id="lb-hbar">' + hBarHtml() + '</div><div id="lb-hmain">' + hListHtml() + '</div>' + asOfHtml();
+  try { if (window.SH && SH.setStatus) SH.setStatus(isPhone() ? '' : num(H._al.length) + ' albums'); } catch (e) {}
+  lg('history albums mode=' + H.am + ' sort=' + H.as + ' listed=' + H._al.length + ' of ' + H.rows.length + ' month=' + H.ym + ' filters=' + JSON.stringify(H.f) + (REC ? ' overlay-plays=' + REC.plays.length : ' no-overlay'));
+}
+let hBusy = false;
+function hRender() {
+  const main = $('sh-main'); if (!main) return;
+  const have = H.am === 'all' ? HA : HS;
+  if (have) { hDraw(); if (!REC) recentSafe().then(r => { if (r && hActive()) hDraw(); }); return; }
+  if (hBusy) return;
+  hBusy = true;
+  main.innerHTML = '<div class="sh-status"><span class="spinner"></span> Loading albums\u2026</div>';
+  Promise.all([loadHalb(H.am === 'all'), recentSafe(), loadDisc().catch(() => null), loadKeys().catch(() => null)]).then(() => { hBusy = false; hDraw(); })
+    .catch(e => {
+      hBusy = false; console.error('[browse] history albums failed to load:', e);
+      if (hActive()) main.innerHTML = '<div class="sh-error">Could not load the albums view: ' + esc((e && e.message) || String(e)) + '</div><div class="sh-loadrow" onclick="LB.hRender()">\u21bb Retry</div>';
+    });
+}
+const hKeepY = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+function hAlbum(i) {
+  const o = H.rows[i]; if (!o) return;
+  const k = hKey(o) || { d: o.lp, L: o.lh }, am = H.am;
+  const ctx = { from: 'hist', row: o, li: -1 };
+  albumSheet(o.key, ctx, 'all', hintOf(o), S => {
+    const ls = S.listens, dd = k.d ? dayOff(k.d) : -1; let li = -1;
+    if (am === 'sat' && k.sm) li = ls.findIndex(e => e[3] === k.sm && e[1] === k.L);          // the very session the tile shows
+    if (li < 0 && am === 'sat') li = ls.findIndex(e => e[0] === dd && e[1] === k.L && e[3] && e[2].length >= 3 && !e[5]);
+    if (li < 0) li = ls.findIndex(e => e[0] === dd && e[1] === k.L);
+    if (li < 0) li = ls.findIndex(e => e[0] === dd);
+    ctx.li = li;
+    lg('history tile #' + i + ' ' + o.name + ' shows ' + k.d + '/' + k.L + ' -> listen ' + li);
+    return li >= 0 ? li : 'all';
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DISCOVERY › ALBUMS (the Cards | Albums switch; renderDiscovery() hands #discovery-list to dRender in albums view)
+// Its genre / mood / decade chips are its own (kept apart from the Cards filters, which also filter by month explored).
+// ─────────────────────────────────────────────────────────────────────────────
+const LS_D = 'lbDisc';
+const D = { view: 'cards', sort: 'played', g: [], m: [], d: [], open: [], limit: 120, _albums: [] };
+const SORTS = [['played', 'Recently played'], ['longest', 'Longest since played'], ['added', 'Newest card'], ['year', 'Year'], ['az', 'A\u2013Z']];
+const DECADES = [['2020s', '2020s'], ['2010s', '2010s'], ['2000s', '2000s'], ['1990s', '1990s'], ['1980s', '1980s'], ['1970s', '1970s'], ['1960s', '1960s'], ['early', '1950s & earlier'], ['none', 'No year']];
+try { const s = JSON.parse(localStorage.getItem(LS_D) || 'null'); if (s) { if (s.view === 'albums') D.view = 'albums'; if (SORTS.some(x => x[0] === s.sort)) D.sort = s.sort; for (const a of ['g', 'm', 'd']) if (Array.isArray(s[a])) D[a] = s[a]; } } catch (e) {}
+const dSave = () => { try { localStorage.setItem(LS_D, JSON.stringify({ view: D.view, sort: D.sort, g: D.g, m: D.m, d: D.d })); } catch (e) {} };
+const decadeOf = a => !a.year ? 'none' : a.year < 1960 ? 'early' : String(a.year).slice(0, 3) + '0s';
+const unplayedOnly = () => { try { return typeof _discUnplayedOnly === 'function' && _discUnplayedOnly(); } catch (e) { return false; } };
+const dAny = () => D.g.length + D.m.length + D.d.length > 0;
+function aMatch(a, skip) {
+  if (skip !== 'g' && D.g.length && !(a.g || []).some(g => D.g.indexOf(g) >= 0)) return false;
+  if (skip !== 'm' && D.m.length && !(a.m || []).some(m => D.m.indexOf(m) >= 0)) return false;
+  if (skip !== 'd' && D.d.length && D.d.indexOf(decadeOf(a)) < 0) return false;
+  if (unplayedOnly() && a.heard) return false;
+  return true;
+}
+const viewRowHtml = () => `<div class="disc-browse-row lb-viewrow"><span>View</span><span class="disc-seg lb-viewseg"><span class="${D.view === 'cards' ? 'on' : ''}" data-view="cards" onclick="LB.view('cards')">Cards</span><span class="${D.view === 'albums' ? 'on' : ''}" data-view="albums" onclick="LB.view('albums')">Albums</span></span></div>`;
+function dBarHtml(cnt, matched, total) {
+  const gl = GL(), ml = ML(), lbl = { g: 'Genre', m: 'Mood', d: 'Decade' }, un = unplayedOnly();
+  let b = '<div class="disc-browse">' + viewRowHtml();
+  b += '<div class="disc-browse-row"><span>Sort</span><select class="lb-select" id="lb-dsort" onchange="LB.dSort(this.value)">' + SORTS.map(x => `<option value="${x[0]}"${D.sort === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('') + '</select>';
+  b += `<span class="spacer"></span><span class="disc-filter-chip${un ? ' on' : ''}" id="lb-unplayed" style="margin-left:0" onclick="toggleDiscUnplayed()" title="Show only albums you haven\u2019t played yet">\u25cb Unplayed only</span></div>`;
+  b += '<div class="disc-browse-row">';
+  for (const a of ['g', 'm', 'd']) { const n = D[a].length, o = D.open.indexOf(a) >= 0; b += `<span class="disc-pill${o ? ' open' : ''}${n ? ' active' : ''}" data-axis="${a}" onclick="LB.dAxis('${a}')">${lbl[a]}${n ? ` <span class="db-n">${n}</span>` : ''} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`; }
+  b += '<span class="spacer"></span>';
+  if (dAny()) b += '<span class="db-clear" onclick="LB.dClear()">\u2715 clear</span>';
+  b += '</div>';
+  for (const a of D.open) {
+    const keys = a === 'g' ? Object.keys(gl).map(k => [k, gl[k]]) : a === 'm' ? Object.keys(ml).map(k => [k, (ml[k] && ml[k].label) || k]) : DECADES;
+    let chips = '';
+    for (const [k, l] of keys) { const n = cnt[a][k] || 0; chips += `<span class="disc-chip${D[a].indexOf(k) >= 0 ? ' on' : ''}${n ? '' : ' zero'}" data-k="${k}" onclick="LB.dChip('${a}','${k}')">${esc(l)}<span class="db-c">${n}</span></span>`; }
+    b += `<div class="disc-chips" data-axis="${a}">${chips}</div>`;
+  }
+  if (dAny() || un) {
+    const parts = [];
+    if (D.g.length) parts.push(D.g.map(k => gl[k] || k).join(', '));
+    if (D.m.length) parts.push(D.m.map(k => (ml[k] && ml[k].label) || k).join(', '));
+    if (D.d.length) parts.push(D.d.map(k => (DECADES.find(x => x[0] === k) || [k, k])[1]).join(', '));
+    if (un) parts.push('Unplayed');
+    b += `<div class="disc-summary"><span>${esc(parts.join(' \u00b7 '))}</span><span>\u2192</span><span class="db-count" id="lb-dcount">${num(matched)} album${matched === 1 ? '' : 's'}</span><span>of ${num(total)}</span></div>`;
+  }
+  return b + '</div>';
+}
+function sortedAlbums(list) {
+  if (D.sort === 'year') return list.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || String(a.name).localeCompare(b.name));
+  if (D.sort === 'az') return list.slice().sort((a, b) => String(a.artist).localeCompare(b.artist) || (a.year || 0) - (b.year || 0));
+  return list;                                            // the file's own order: newest card first
+}
+// The two last-played sorts come in sections (last 30 days, earlier this year, then a year at a time); albums never
+// played keep their own section at the end, in card order.
+function albumSections(list) {
+  if (D.sort !== 'played' && D.sort !== 'longest') return [{ key: 'all', label: '', items: sortedAlbums(list) }];
+  const CY = String(new Date().getFullYear());
+  const played = list.filter(a => a.lp), never = list.filter(a => !a.lp), dir = D.sort === 'longest' ? 1 : -1;
+  played.sort((a, b) => a.lp === b.lp ? 0 : (a.lp < b.lp ? -1 : 1) * dir);
+  const bucket = a => ageDays(a.lp) <= 30 ? ['d30', 'Played in the last 30 days'] : a.lp.slice(0, 4) === CY ? ['cy', 'Earlier in ' + CY] : [a.lp.slice(0, 4), 'Last played in ' + a.lp.slice(0, 4)];
+  const secs = []; let cur = null;
+  for (const a of played) { const b = bucket(a); if (!cur || cur.key !== b[0]) { cur = { key: b[0], label: b[1], items: [] }; secs.push(cur); } cur.items.push(a); }
+  if (never.length) secs.push({ key: 'never', label: 'Never played', items: never });
+  return secs;
+}
+function albTileHtml(a, o) {
+  o = o || {};
+  const n = Math.max(a.n || 0, a.np || 0);
+  const img = a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : phArt(a.name);
+  return `<div class="lb-alb" data-aid="${esc(a.id)}" onclick="${o.onclick || `LB.album('${esc(a.id)}')`}"><div class="lb-alb-art">${img}${o.rank ? `<span class="lb-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="lb-alb-full">on artist card</span>' : ''}<span class="lb-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="lb-alb-name">${esc(a.name)}</div><div class="lb-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div>${o.also ? `<div class="lb-alb-also">${esc(o.also)}</div>` : ''}${a.lp ? `<div class="lb-alb-last">${fLast(a.lp)}${placeIc(a.lh)}</div>` : ''}${n ? `<div class="lb-alb-cnt">${songPlays(n)}</div>` : ''}</div>`;
+}
+let dBusy = false;
+function dRender(el) {
+  el = el || $('discovery-list'); if (!el) return;
+  if (!DISC) {
+    el.innerHTML = '<div class="disc-browse">' + viewRowHtml() + '</div><div class="sh-status" id="lb-dload"><span class="spinner"></span> Loading albums\u2026</div>';
+    if (dBusy) return;
+    dBusy = true;
+    loadDisc().then(() => Promise.all([recentSafe(), loadKeys().catch(() => null)])).then(() => { dBusy = false; if (D.view === 'albums') dRender(); })
+      .catch(e => {
+        dBusy = false; console.error('[browse] discovery albums failed to load:', e);
+        const box = $('lb-dload'); if (box) box.outerHTML = '<div class="sh-error">Could not load the albums view: ' + esc((e && e.message) || String(e)) + '</div><div class="sh-loadrow" onclick="LB.dRender()">\u21bb Retry</div>';
+      });
+    return;
+  }
+  const all = DISC.albums.map(effA), cnt = { g: {}, m: {}, d: {} };
+  for (const a of all) {
+    if (aMatch(a, 'g')) (a.g || []).forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
+    if (aMatch(a, 'm')) (a.m || []).forEach(m => { cnt.m[m] = (cnt.m[m] || 0) + 1; });
+    if (aMatch(a, 'd')) { const k = decadeOf(a); cnt.d[k] = (cnt.d[k] || 0) + 1; }
+  }
+  const secs = albumSections(all.filter(a => aMatch(a, null)));
+  const matched = [].concat(...secs.map(x => x.items));
+  D._albums = matched;
+  const un = matched.filter(a => !a.heard).length, nUn = all.filter(a => !a.heard).length;
+  let html = `<div class="discovery-stat">${num(all.length)} albums on your cards \u00b7 ${num(nUn)} unplayed</div>`;
+  html += dBarHtml(cnt, matched.length, all.length);
+  html += `<div class="lb-count"><b>${num(matched.length)}</b> album${matched.length === 1 ? '' : 's'}${unplayedOnly() ? '' : ` \u00b7 ${num(un)} unplayed`}${D.sort === 'played' || D.sort === 'longest' ? ' \u00b7 last played on any speaker in either house, or on either Spotify account or Apple Music' : ''}</div>`;
+  if (!matched.length) html += '<div class="disc-none">No albums match \u2014 <span class="db-clear" onclick="LB.dClear()">clear filters</span></div>';
+  let left = D.limit, body = '';
+  for (const sec of secs) {
+    if (left <= 0) break;
+    const items = sec.items.slice(0, left); left -= items.length;
+    if (sec.label) body += `<div class="lb-secthdr" data-sec="${sec.key}">${esc(sec.label)}<span>${plural(sec.items.length, 'album')}</span></div>`;
+    body += `<div class="lb-grid">${items.map(a => albTileHtml(a)).join('')}</div>`;
+  }
+  html += `<div id="lb-albgrid">${body}</div>`;
+  if (matched.length > D.limit) html += `<div class="sh-loadrow" id="lb-more" onclick="LB.more()">Show ${Math.min(120, matched.length - D.limit)} more (${num(matched.length - D.limit)} left)</div>`;
+  html += asOfHtml();
+  el.innerHTML = html;
+  dSig = dSigNow();
+  lg('discovery view=albums sort=' + D.sort + ' matched=' + matched.length + '/' + all.length + ' shown=' + Math.min(D.limit, matched.length) + ' sections=' + secs.map(x => x.key + ':' + x.items.length).join(',') + ' filters=' + JSON.stringify({ g: D.g, m: D.m, d: D.d, unplayed: unplayedOnly() }) + (REC ? ' overlay-plays=' + REC.plays.length : ' no-overlay'));
+}
+const reDisc = () => { try { if (typeof renderDiscovery === 'function') renderDiscovery(); } catch (e) { console.error('[browse] renderDiscovery failed:', e); } };
+// LAZY + STILL (marker LB_LAZY_DISC). renderDiscovery() runs on EVERY data refresh (renderAll), whatever tab is showing.
+//   - Discovery hidden: nothing is fetched and nothing is drawn here; onDiscShow() does it when the tab opens.
+//   - Albums grid already on screen and nothing it shows has changed (same weekly build, same recent plays, same
+//     Unplayed switch): a data poll must not rebuild the grid under the reader. Taps on its own controls call dRender() directly.
+let dSig = null;
+const dSigNow = () => [IX && IX.built, REC && REC.gen, REC ? REC.plays.length : -1, unplayedOnly() ? 1 : 0].join('|');
+const discShown = () => { const t = $('tab-discovery'); return !!(t && !t.hidden); };
+function dPassive(el) {
+  if (!discShown()) return;
+  if (DISC && $('lb-albgrid') && dSig === dSigNow()) return;
+  dRender(el);
+}
+function onDiscShow() {
+  if (!cmds().length) return;                             // the page's data is not in yet: renderAll() will call renderDiscovery() with the tab showing
+  if (D.view === 'albums') { dPassive($('discovery-list')); return; }
+  if (DISC) {
+    // LB_CARDS_SIG: the cards may have been drawn before the album and list facts were in (an album sheet opened from
+    // History loads disc.json too). Redraw once when what they were drawn with is no longer what is loaded.
+    const redrawIfStale = why => { if (D.view === 'cards' && discShown() && CM_SIG !== cmSigNow()) { lg('cards redraw (' + why + '): drawn with ' + CM_SIG + ', now ' + cmSigNow()); reDisc(); } };
+    redrawIfStale('tab shown');
+    recentSafe().then(() => redrawIfStale('recent plays in'));
+    return;
+  }
+  ensureDisc(() => { if (D.view === 'cards' && cmds().length) reDisc(); });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PUBLIC API (inline handlers + the hooks the page calls)
+// ─────────────────────────────────────────────────────────────────────────────
+return {
+  // sheet
+  album: openAlbum, rowAlbum, srcAlbum, srcRow, hasSrc, sessAlbum, sessAlbumEl, hAlbum,
+  openCard(eid, hl) { nav(() => cardSheet(eid, hl)); },
+  shHl(v) { if (!CUR || !CUR.S._draw) return; reSheet(CUR.S._draw(v)); },
+  trk: trkToggle, play: playAlbum, playRow,
+  back: sheetBack, closeSheet, sitDay,
+  retry() { const fn = SHEETS[SHEETS.length - 1]; if (fn) fn(); },
+  toCards() { const el = $('lb-oncards'); if (el) el.scrollIntoView({ block: 'start' }); },
+  // History › Albums
+  hRender,
+  hAxis(a) { H.open = openAxis(H.open, a); hKeepY(hDraw); },
+  hChip(a, k) { H.f[a] = toggleIn(H.f[a], k); H.span = 1; H.alimit = 60; H.ym = null; hDraw(); topOf($('lb-hbar')); },
+  hClear() { H.f.w = []; H.f.g = []; H.span = 1; H.alimit = 60; hDraw(); },
+  aMode(m) { if (m !== 'sat' && m !== 'all') return; H.am = m; H.span = 1; H.alimit = 60; H.ym = null; hSave(); hRender(); },
+  aSort(x) { H.as = x === 'time' ? 'time' : 'recent'; H.span = 1; H.alimit = 60; hSave(); hDraw(); },
+  hMore() { H.alimit += 60; hKeepY(hDraw); },
+  year(y) { H.yr = y; const el = $('lb-hbar'); if (el) el.innerHTML = hBarHtml(); },
+  jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; hDraw(); topOf($('lb-hbar')); },
+  older() { H.span += 1; hKeepY(hDraw); },
+  // Discovery › Albums
+  dRender, dPassive, onDiscShow, discShown, viewRow: viewRowHtml,
+  discView: () => D.view,
+  view(v) { D.view = v === 'albums' ? 'albums' : 'cards'; D.limit = 120; dSave(); reDisc(); },
+  dSort(s) { if (!SORTS.some(x => x[0] === s)) return; D.sort = s; D.limit = 120; dSave(); dRender(); },
+  dAxis(a) { D.open = openAxis(D.open, a); hKeepY(dRender); },
+  dChip(a, k) { D[a] = toggleIn(D[a], k); D.limit = 120; dSave(); dRender(); topOf($('discovery-list')); },
+  dClear() { D.g = []; D.m = []; D.d = []; D.limit = 120; dSave(); dRender(); },
+  more() { D.limit += 120; hKeepY(dRender); },
+  // facts for the page's own card rows
+  ensureDisc, heardAlbum, albumFacts, factNote, isFolded, listOf,
+  // p3.64 Cards view: lists as shelves, one card per artist, intro trial (lb_cards.js)
+  cardsModel, cardX, unitEid, stackLine, earlierWrap, earlier: earlierToggle, earlierGo, pickNotes, rowTag, introOn, shelfHtml, shelf: shelfToggle,
+  // diagnostics (console): LB._state()
+  _state: () => ({ built: IX && IX.built, disc: DISC ? DISC.albums.length : null, hs: HS ? HS.length : null, ha: HA ? HA.length : null, keys: !!KEYS,
+    recent: REC ? REC.plays.length : null, H: { am: H.am, as: H.as, f: H.f, ym: H.ym, listed: H._al.length }, D: { view: D.view, sort: D.sort, g: D.g, m: D.m, d: D.d }, cur: CUR ? { key: CUR.key, from: CUR.ctx.from, hl: CUR.hl } : null, depth: SHEETS.length }),
+  _load: { index: loadIndex, disc: loadDisc, halb: loadHalb, keys: loadKeys, sheet: getSheet, recent: loadRecent }
+};
+})();
+window.LB = LB;   // top-level const is not a window property; inline handlers and `window.LB &&` guards need this
+/* ═══ LB_MODULE_END ═══ */
 
 // ── p2.97 P-3 (C5): nightly kiosk self-reload ────────────────────────────────
 // The iPad kiosk holds one tab for weeks — it never picks up page releases and its
