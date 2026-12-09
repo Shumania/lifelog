@@ -11990,11 +11990,11 @@ function drawAlbumSheet(S, ctx, hl) {
   let h = `<div class="lb-sh-head"><div class="lb-sh-art">${img}</div><div class="lb-sh-info"><div class="lb-sh-name">${esc(f.name)}</div><div class="lb-sh-sub">${esc(f.artist)}${f.year ? ' \u00b7 ' + f.year : ''}</div><div class="lb-sh-state">${state}</div>${tags}</div></div>`;
   let likeHtml = '';
   try { if (meta.u) likeHtml = likeButton('album', meta.u, f.name, f.artist, 'album_sheet', 'spotify'); } catch (e) { console.warn('[browse] like button failed:', e && e.message); }
-  // LB_ROAM_NO_ALBUM_QUEUE: away from home the page's queue funnel can only queue single tracks — an album sent to it
-  // STARTS PLAYING and replaces what is on (known, parked with Andrew: "hide vs queue one by one"). A new surface must
-  // not add another button that does that, so the album-level ＋ is left off in Roaming; track rows keep theirs.
-  const roam = (typeof house !== 'undefined' && house === 'roaming');
-  h += `<div class="lb-sh-actions"><button class="lb-btn pri" onclick="LB.play('play')">\u25b6 Play</button>${roam ? '' : `<button class="lb-btn" onclick="LB.play('queue')">\uff0b Queue</button>`}${likeHtml}</div>`;
+  // LB_ROAM_QUEUE_AS_CARD_ROWS: the album-level \uff0b is shown in every house and goes through the page's own funnel
+  // (playDiscovery), exactly like the \uff0b on a card's album row. What that funnel does with an ALBUM away from home
+  // ("hide vs queue one by one") is parked with Andrew ("wait", leave untouched), so this sheet neither hides the
+  // button nor changes the behaviour: it mirrors the card row. Do not special-case Roaming here until he decides.
+  h += `<div class="lb-sh-actions"><button class="lb-btn pri" onclick="LB.play('play')">\u25b6 Play</button><button class="lb-btn" onclick="LB.play('queue')">\uff0b Queue</button>${likeHtml}</div>`;
 
   // ---- the reason you are here: which rows are tinted, and one line saying why ----
   const tint = new Set(), marks = {};
