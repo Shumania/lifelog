@@ -1482,6 +1482,14 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .mk-why-link { flex: 0 0 auto; color: var(--accent); font-size: 12px; white-space: nowrap; cursor: pointer; }
 .mk-why.clamp .mk-why-txt { flex: 0 0 100%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .mk-why-tog { margin-left: auto; }
+/* 2026-12-08 night: the amber box's title is the way to the Discovery card (one card = the title, several = a line of names);
+   when the box is about something else, an amber tag beside the genre does the same job */
+.mk-why-go { cursor: pointer; padding: 5px 0; margin: -5px 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.mk-why-gotxt { min-width: 0; overflow-wrap: anywhere; }
+.mk-why-open { flex: 0 0 auto; color: var(--accent); font-size: 12px; font-weight: 400; line-height: 1.2; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.mk-why-cards { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 0 16px; min-width: 0; margin: 0 0 2px; }
+.mk-why-card { color: var(--accent); font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 3px 0; }
+.disc-tag.mk-tagcard { color: #f0b940; border-color: rgba(240,185,64,.45); }
 .mk-why.clamp .mk-why-tog .less, .mk-why:not(.clamp) .mk-why-tog .more { display: none; }
 .mk-hlrow { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .mk-hlrow::-webkit-scrollbar { display: none; }
@@ -1576,6 +1584,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
     <span class="mk-hot" data-tour="stack" onclick="MK.tour('stack')">4 · One card per artist</span>
     <span class="mk-hot" data-tour="linked" onclick="MK.tour('linked')">4 · Separate cards, linked</span>
     <span class="mk-hot" data-tour="intros" onclick="MK.tour('intros')">Chapter intros</span>
+    <span class="mk-hot" data-tour="tocard" onclick="MK.tour('tocard')">Album → its card</span>
   </span>
   <span class="mk-tour" id="mk-tour-old"><i class="mk-tourlbl">Earlier</i>
     <span data-tour="sheet" onclick="MK.tour('sheet')">Album sheet</span>
@@ -2487,10 +2496,17 @@ const offDay = n => new Date(T0 + n * 86400000).toISOString().slice(0, 10);
 const dayOff = d => Math.round((Date.parse(d + 'T00:00:00Z') - T0) / 86400000);
 const sessBy = {}; M.sessions.forEach(s => { sessBy[s.s + s.L] = s; });
 let CUR = null;                                           // the album sheet on screen: { key, ctx }
+// The cards an album is on, the way the mock draws them: a list pick whose album already sits on the artist's fuller
+// card is not a card of its own (choice 3), so it is left out when that fuller card is listed too.
+// 2026-12-08 night (Andrew: "Should I be able to go from the album to the discoveries?"): these cards used to be
+// linked only in the list at the very foot of the sheet. Now the way to the card is at the top as well -- the amber
+// box's title when the box is about the card, a small "Discovery card >" tag beside the genre when the box is about
+// something else (a sitting, every play, now playing). The list at the foot stays.
+const cardsOn = a => a ? a.cards.filter(e => cardBy[e] && !(isFolded(cardBy[e]) && a.cards.indexOf(cardBy[e].list.full) >= 0)) : [];
 const discoverySection = a => {
   if (!a) return `<div class="mk-sh-lbl">In Discovery</div><div class="mk-sh-note mk-noexp">Not on a card. <button class="mk-btn" onclick="MK.inert(event,'Explore this album')">\u2728 Explore this album</button></div>`;
-  const on = a.cards.filter(e => cardBy[e] && !(isFolded(cardBy[e]) && a.cards.indexOf(cardBy[e].list.full) >= 0));
-  let h = `<div class="mk-sh-lbl">On ${on.length === 1 ? 'this card' : 'these ' + on.length + ' cards'}</div>`;
+  const on = cardsOn(a);
+  let h = `<div class="mk-sh-lbl" id="mk-oncards">On ${on.length === 1 ? 'this card' : 'these ' + on.length + ' cards'}</div>`;
   for (const e of on) {
     const c = cardBy[e];
     const picks = c.list ? [c] : (onArtist[e] || []).filter(lc => { const x = shelfAlbum(lc); return x && x.id === a.id; });
@@ -2508,6 +2524,12 @@ function albumSheet(key, ctx, hl) {
   const a = /^h\d+$/.test(key) ? null : albBy[key];        // on a card: the card album heads the sheet
   const o = ctx.hi != null ? HALB[ctx.hi] : (a ? null : HALB[+key.slice(1)]);   // the History row you came from (two rows can share a sheet)
   const f = a || o;
+  const on = cardsOn(a);                                   // the Discovery cards this album is on (none for a History-only album)
+  // The amber box is about the card only when nothing else is the reason for the tint (a sitting, every play, the
+  // rotation window, now playing). Then its title links to the card(s); otherwise a tag beside the genre does.
+  const boxIsCard = !(typeof hl === 'number' && listens[hl]) && hl !== 'all' && ctx.from !== 'rot' && ctx.from !== 'np';
+  const boxCards = boxIsCard ? (ctx.eid != null && cardBy[ctx.eid] ? [ctx.eid] : on) : [];
+  const goCard = e => `MK.openCard(${e}${a ? ",'" + a.id + "'" : ''})`;
   const listed = meta.s !== 'p', nList = rows.length - (listed ? (meta.x || 0) : 0);
   const nPlayed = rows.filter((r, i) => r[2] && i < nList).length, nMatched = rows.reduce((s, r) => s + (r[2] || 0), 0);
   const C = albCount(key, a, o);                           // song plays / on rows / days / played through -- the same numbers the tiles show
@@ -2528,14 +2550,14 @@ function albumSheet(key, ctx, hl) {
     : `<span class="heard" id="mk-shplays">\u25cf ${n ? countPhrase(C) : 'Played before'}</span>${n && fp && fp !== lp ? ` <span class="mk-nw" id="mk-shsince">since ${fMonY(fp)}</span>` : ''}` +
       `<div class="mk-dots"><span><span id="mk-shcount">${listed ? nPlayed + ' of ' + nList + ' tracks played' : plural(rows.length, 'track') + ' played'}</span>${C.pt ? `<span id="mk-shpt">played through ${timesWord(C.pt)}</span>` : ''}</span></div>` +
       (lp ? `<div class="mk-dots"><span id="mk-shlast"><span>last ${fLastLong(lp)}</span>${lastRadio ? '<span>on the radio</span>' : LOCI[lh] ? '<span>' + placeLong(lh) + '</span>' : ''}</span></div>` : '');
-  const tags = a ? `<div class="disc-tags">${a.m.map(m => `<span class="disc-tag mood">${esc(ML[m] ? ML[m].label : m)}</span>`).join('')}${a.g.map(g => `<span class="disc-tag genre">${esc(GL[g] || g)}</span>`).join('')}</div>`
+  const tags = a ? `<div class="disc-tags">${a.m.map(m => `<span class="disc-tag mood">${esc(ML[m] ? ML[m].label : m)}</span>`).join('')}${a.g.map(g => `<span class="disc-tag genre">${esc(GL[g] || g)}</span>`).join('')}${on.length && !boxCards.length ? `<span class="disc-tag mk-tagcard" data-n="${on.length}" onclick="${on.length === 1 ? goCard(on[0]) : 'MK.toCards()'}">${on.length === 1 ? 'Discovery card' : on.length + ' Discovery cards'} \u203a</span>` : ''}</div>`
     : (o.g ? `<div class="disc-tags"><span class="disc-tag genre">${esc(GL[o.g] || o.g)}</span></div>` : '');
   let h = `<div class="mk-sh-head"><div class="mk-sh-art">${img}</div><div class="mk-sh-info"><div class="mk-sh-name">${esc(f.name)}</div><div class="mk-sh-sub">${esc(meta.ar || f.artist)}${f.year ? ' \u00b7 ' + f.year : ''}</div><div class="mk-sh-state">${state}</div>${tags}</div></div>`;
   h += `<div class="mk-sh-actions"><button class="mk-btn pri" onclick="MK.inert(event,'Play')">\u25b6 Play</button><button class="mk-btn" onclick="MK.inert(event,'Queue')">\uff0b Queue</button><button class="mk-btn" onclick="MK.inert(event,'Like')">\u2661</button></div>`;
 
   // ---- the reason you are here: which rows are tinted, and one line saying why ----
   const tint = new Set(), marks = {};
-  let lbl = '', why = '', link = '';
+  let lbl = '', why = '', link = '', lblHtml = '';
   if (typeof hl === 'number' && listens[hl]) {
     const e = listens[hl], d = offDay(e[0]), nt = e[2].length, cx = e.length > 4 && e[4] >= 0 ? T.cx[e[4]] : null;
     e[2].forEach(i => tint.add(i));
@@ -2560,16 +2582,20 @@ function albumSheet(key, ctx, hl) {
     const eids = ctx.eid != null ? [ctx.eid] : (a ? a.cards : []);
     let srcTitle = '';
     for (const e of eids) { const s = T.src[e]; if (s && s[0] === ki && s[1] >= 0) { tint.add(s[1]); marks[s[1]] = 'started here'; srcTitle = rows[s[1]][0]; } }
-    const c = cardBy[eids[0]];
+    const c = cardBy[boxCards[0]] || cardBy[eids[0]];      // the note is the card's the title names
     const row = c && a ? c.rows.find(r => r.a === a.id) : null;
     const note = String((row && row.n) || (a && a.note) || '').replace(STATUS_RE, '');
-    lbl = c ? (ctx.eid == null && eids.length > 1 ? 'On ' + eids.length + ' Discovery cards' : 'On your ' + (c.artist || c.title) + ' card') : 'In Discovery';
+    lbl = boxCards.length > 1 ? 'On ' + boxCards.length + ' Discovery cards' : c ? 'On your ' + (c.artist || c.title) + ' card' : 'In Discovery';
+    // the title is the way to the card: one card = the title itself; several = each card's name on the next line
+    const nm = e => cardBy[e].artist || cardBy[e].title, twin = e => boxCards.filter(x => nm(x) === nm(e)).length > 1;
+    if (boxCards.length === 1) lblHtml = `<span class="mk-why-lbl mk-why-go" data-eid="${boxCards[0]}" onclick="event.stopPropagation();${goCard(boxCards[0])}"><span class="mk-why-gotxt">${esc(lbl)}</span><span class="mk-why-open">Open card \u203a</span></span>`;
+    else if (boxCards.length > 1) lblHtml = `<span class="mk-why-lbl">${esc(lbl)}</span><span class="mk-why-cards">${boxCards.map(e => `<span class="mk-why-card" data-eid="${e}" onclick="event.stopPropagation();${goCard(e)}">${esc(nm(e) + (twin(e) ? ' \u00b7 ' + fdate(cardBy[e].ts) : ''))} \u203a</span>`).join('')}</span>`;
     why = (srcTitle ? `The card started from <b>${esc(srcTitle)}</b>. ` : '') + esc(note);
     // a card's note can run to a screen of text: show three lines, tap for the rest, so the track list stays in view
     if (note.length > 170) link = '<span class="mk-why-link mk-why-tog"><span class="more">More \u25be</span><span class="less">Less \u25b4</span></span>';
   }
   const fold = link.indexOf('mk-why-tog') >= 0;
-  if (why) h += `<div class="mk-why${fold ? ' clamp mk-tap' : ''}" id="mk-why"${fold ? ' onclick="this.classList.toggle(\'clamp\')"' : ''}><span class="mk-why-lbl">${esc(lbl)}</span><span class="mk-why-txt">${why}</span>${link}</div>`;
+  if (why || lblHtml) h += `<div class="mk-why${fold ? ' clamp mk-tap' : ''}" id="mk-why"${fold ? ' onclick="this.classList.toggle(\'clamp\')"' : ''}>${lblHtml || `<span class="mk-why-lbl">${esc(lbl)}</span>`}${why ? `<span class="mk-why-txt">${why}</span>` : ''}${link}</div>`;
 
   // ---- chips: move the tint ----
   if (listens.length) {
@@ -2718,6 +2744,8 @@ window.MK = {
     el.classList.toggle('open', open); D.openCards['x' + eid] = open;
   },
   openCard(eid, hl) { nav(() => openCard(eid, hl)); },
+  // the "N Discovery cards" tag on an album sheet: bring the list of cards at the foot of the sheet into view
+  toCards() { const el = $('mk-oncards'); if (el) el.scrollIntoView({ block: 'start' }); },
   album: openAlbum, closeSheet,
   inert(ev, what) { if (ev) ev.stopPropagation(); toast(what + ': this is a mock, nothing was sent.'); },
   tour(k) {
@@ -2731,6 +2759,11 @@ window.MK = {
       D.stack = k === 'stack'; const ms = byArtist[key]; demoCard(ms[0].eid, D.stack ? stackText(ms) : linkedText(ms));
     }
     else if (k === 'intros') { const e = [337, 302, 301].find(x => INTRO_TRIAL.has(x)) || [...INTRO_TRIAL][0]; if (!e) { toast('No chapter intros in this data.'); return; } const u = unitOf(cardBy[e]); demoCard(u.eid, introsText(), { open: u.eid !== e ? [e] : [] }); }
+    else if (k === 'tocard') {   // an album sheet opened from Discovery > Albums: the amber title is the way to its card (Inferno when it is in the data)
+      const lc = cardBy[331] && isFolded(cardBy[331]) ? cardBy[331] : M.cards.find(isFolded), a = (lc && shelfAlbum(lc)) || M.albums.find(x => x.heard && cardsOn(x).length === 1);
+      if (!a) { toast('No album on a card in this data.'); return; }
+      closeSheet(); D.view = 'albums'; D.sort = 'played'; D.unplayed = false; D.limit = 120; D.g = []; D.m = []; D.w = []; D.d = []; setTab('discovery'); openAlbum(a.id);
+    }
     else if (k === 'albums') { D.view = 'albums'; D.sort = 'played'; D.unplayed = false; D.limit = 120; setTab('discovery'); topOf($('discovery-list')); }
     else if (k === 'halbums') { H.zoom = 'albums'; H.am = 'sat'; H.as = 'recent'; H.span = 1; H.ym = MONTHS[0]; H.yr = H.ym.slice(0, 4); setTab('sessions'); topOf($('mk-hbar')); }
     else if (k === 'jump') { if (H.open.indexOf('when') < 0) H.open = isPhone() ? ['when'] : H.open.concat(['when']); setTab('sessions'); topOf($('mk-hbar')); }
@@ -2756,7 +2789,7 @@ function demoCard(eid, html, o) {
   const go = () => { if (D.demo && D.demo.eid === eid) topOfCard($('disc-x' + eid)); }; go(); setTimeout(go, 450);
   log('demo card eid=' + eid + ' one-card-per-artist=' + D.stack + ' found=' + !!$('disc-x' + eid));
 }
-const DEMO_HASH = { lists: 'lists', shelf: 'lists', listcard: 'listcard', 'one-card': 'stack', linked: 'linked', intros: 'intros' };
+const DEMO_HASH = { lists: 'lists', shelf: 'lists', listcard: 'listcard', 'one-card': 'stack', linked: 'linked', intros: 'intros', 'to-card': 'tocard' };
 // a #link tapped while the page is already open (setTab rewrites the hash with replaceState, which does not fire this)
 window.addEventListener('hashchange', () => { const h = (location.hash || '').replace('#', ''); if (DEMO_HASH[h]) MK.tour(DEMO_HASH[h]); });
 
