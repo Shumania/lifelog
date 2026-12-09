@@ -5378,7 +5378,8 @@ function renderNowPlayingSonos(h) {
       svc = svcLabel(sse.service);
     }
     // p3.66: a paused group keeps its track on the card, dimmed, with the house computer's own pause clock
-    label = npPick.mode === 'paused' ? 'Paused' + (npPick.pausedAt ? ' · since ' + new Date(npPick.pausedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') : 'Now Playing';
+    // ("Paused 10:36 AM": short on purpose. The text column is ~117px on a 375pt phone and the label is one line.)
+    label = npPick.mode === 'paused' ? 'Paused' + (npPick.pausedAt ? ' ' + new Date(npPick.pausedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') : 'Now Playing';
     isPlaying = npPick.mode !== 'paused';
     rooms = [...new Set(sse.rooms || [])].join(', ');
   } else if (dataNp && dataNpAge < 30 * 60000) {
