@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>LifeLog — browsing mock</title>
-<!-- MOCK ONLY (2026-12-04, extended 2026-12-05, album sheet 2026-12-08). Design mock for design_browse_v2.md steps 1-3: Discovery shelves + Albums view,
+<!-- MOCK ONLY (2026-12-04, extended 2026-12-05, album sheet 2026-12-08, lists as shelves + one card per artist + intro trial 2026-12-08 evening; In rotation parked, Months dropped). Design mock for design_browse_v2.md steps 1-3: Discovery shelves + Albums view,
      History jump bar, History filters + Months view. Added 12-05 after Andrew's feedback: last-played sorts in Discovery > Albums,
      History > Albums, and the In rotation card (one set of album facts behind all three). Static snapshot; no ntfy, no Spotify, no webhooks — nothing
      on this page can play, queue, like or save. Styles below are the live page's own stylesheet (so it looks like
@@ -1510,6 +1510,32 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .mk-salb-sub { display: block; font-size: 11.5px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; }
 /* MARKER: BROWSE_MOCK_CSS_V3 */
 
+/* ---- 2026-12-08 evening: lists are shelves · one card per artist, shown two ways · chapter intros on six cards ---- */
+.mk-banner .mk-tour { flex: 0 0 100%; align-items: center; }
+.mk-tour i.mk-tourlbl { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); white-space: nowrap; }
+.mk-tour span.mk-hot { border-color: #f0b940; }
+.mk-kind { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #06201d; background: #f0b940; border-radius: 6px; padding: 1px 6px; margin-right: 8px; vertical-align: 2px; white-space: nowrap; }
+.mk-shelf-title { overflow-wrap: anywhere; }
+.mk-alb-also { font-size: 10.5px; color: #f0b940; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-nexp { color: var(--accent2); font-weight: 600; }
+.mk-ltag { font-size: 10px; font-weight: 700; color: #f0b940; border: 1px solid rgba(240,185,64,.5); border-radius: 8px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
+.mk-modeline { font-size: 12px; color: var(--text-dim); border: 1px dashed #f0b940; border-radius: 10px; padding: 7px 10px; line-height: 1.45; }
+.mk-modeline b { color: var(--text); }
+.mk-modeswitch { color: var(--accent); cursor: pointer; text-decoration: underline; margin-left: 4px; }
+.mk-stackline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--text-dim); margin: 0 0 10px; }
+.mk-stk-now { color: var(--accent2); font-weight: 600; white-space: nowrap; }
+.mk-earlier { border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; background: var(--surface); }
+.mk-box .mk-earlier { background: var(--surface2); }
+.mk-earlier-head { display: flex; align-items: baseline; gap: 8px; padding: 9px 10px; cursor: pointer; font-size: 12.5px; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.mk-earlier-lbl { flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--accent2); white-space: nowrap; }
+.mk-earlier-what { flex: 1 1 0; min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-earlier-caret { flex: 0 0 auto; color: var(--text-dim); transition: transform .15s; }
+.mk-earlier.open .mk-earlier-caret { transform: rotate(90deg); }
+.mk-earlier-body { display: none; padding: 10px 10px 8px; border-top: 1px solid var(--border); }
+.mk-earlier.open .mk-earlier-body { display: block; }
+.disc-narrative.mk-intro { border-left: 2px solid var(--accent2); padding-left: 10px; margin: 2px 0 8px; font-size: 12.5px; }
+/* MARKER: BROWSE_MOCK_CSS_V4 */
+
 @media (min-width: 700px) {
   .mk-box { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 620px; max-height: 84vh; border: 1px solid var(--border); border-radius: 16px; }
 }
@@ -1544,16 +1570,20 @@ body.house-roaming .shortcut-card { opacity: .4; }
 <div id="mk-err"></div>
 <div class="mk-banner">
   <b>Mock</b><span>Nothing here plays, queues or saves. Your data as of <span id="mk-asof">Dec 5</span>.</span>
-  <span class="mk-tour">
-    <span onclick="MK.tour('sheet')">Album sheet<em class="mk-new">new</em></span>
-    <span onclick="MK.tour('np')">Now playing<em class="mk-new">new</em></span>
-    <span onclick="MK.tour('rot')">In rotation</span>
-    <span onclick="MK.tour('halbums')">History albums</span>
-    <span onclick="MK.tour('albums')">Last-played sort</span>
-    <span onclick="MK.tour('shelf')">Shelf</span>
-    <span onclick="MK.tour('jump')">Jump bar</span>
-    <span onclick="MK.tour('filters')">Filters</span>
-    <span onclick="MK.tour('months')">Months</span>
+  <span class="mk-tour" id="mk-tour-new"><i class="mk-tourlbl">New tonight</i>
+    <span class="mk-hot" data-tour="lists" onclick="MK.tour('lists')">Lists as shelves</span>
+    <span class="mk-hot" data-tour="listcard" onclick="MK.tour('listcard')">3 · List pick you’d already explored</span>
+    <span class="mk-hot" data-tour="stack" onclick="MK.tour('stack')">4 · One card per artist</span>
+    <span class="mk-hot" data-tour="linked" onclick="MK.tour('linked')">4 · Separate cards, linked</span>
+    <span class="mk-hot" data-tour="intros" onclick="MK.tour('intros')">Chapter intros</span>
+  </span>
+  <span class="mk-tour" id="mk-tour-old"><i class="mk-tourlbl">Earlier</i>
+    <span data-tour="sheet" onclick="MK.tour('sheet')">Album sheet</span>
+    <span data-tour="np" onclick="MK.tour('np')">Now playing</span>
+    <span data-tour="halbums" onclick="MK.tour('halbums')">History albums</span>
+    <span data-tour="albums" onclick="MK.tour('albums')">Last-played sort</span>
+    <span data-tour="jump" onclick="MK.tour('jump')">Jump bar</span>
+    <span data-tour="filters" onclick="MK.tour('filters')">Filters</span>
   </span>
 </div>
 <div class="bottom-section">
@@ -1565,14 +1595,13 @@ body.house-roaming .shortcut-card { opacity: .4; }
   </div>
 
   <div id="tab-sessions">
-    <div class="mk-rot" id="mk-rot"></div>
     <div class="sh-toolbar">
       <span class="sh-updated" id="sh-updated"></span>
       <div class="sh-zoomseg" id="sh-zoomseg">
         <button disabled title="Not part of this mock">Tracks</button>
         <button id="sh-zoomS" onclick="MK.zoom('sessions')">Sessions</button>
         <button id="sh-zoomD" onclick="MK.zoom('days')">Days</button>
-        <button id="sh-zoomA" onclick="MK.zoom('albums')">Albums<em class="mk-new">new</em></button>
+        <button id="sh-zoomA" onclick="MK.zoom('albums')">Albums</button>
       </div>
     </div>
     <div class="mk-hbar" id="mk-hbar"></div>
@@ -1597,8 +1626,8 @@ window.addEventListener('error', function (e) {
   if (el) { el.style.display = 'block'; el.textContent = (el.textContent ? el.textContent + '\n' : '') + 'Mock error: ' + (e.message || e) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''); }
 });
 </script>
-<script src="test_browse_data.js?v=ba2f8a1db6"></script>
-<script src="test_browse_tracks.js?v=da6f2c005f"></script>
+<script src="test_browse_data.js?v=bff0efe4d7"></script>
+<script src="test_browse_tracks.js?v=235e7b65c2"></script>
 <script>
 // ===== LifeLog browsing mock (design_browse_v2.md steps 1-3) =====
 // MOCK ONLY. This file has NO send path: no fetch, no XMLHttpRequest, no EventSource, no WebSocket, no beacon.
@@ -1819,7 +1848,7 @@ function renderHBar() {
     }
   }
   H._mc = mc;
-  const showWhen = H.zoom !== 'months' && !(alb && H.as === 'time');
+  const showWhen = !(alb && H.as === 'time');
   let b = '<div class="disc-browse"><div class="disc-browse-row">';
   if (showWhen) {
     const o = H.open.indexOf('when') >= 0;
@@ -2029,8 +2058,12 @@ function openHAlbum(i) {
 const R = { w: '30', open: !(window.matchMedia && window.matchMedia('(max-width: 480px)').matches) };
 const GCOL = { jazz: '#e0a84f', rock_indie: '#e8615a', soul_rnb_hiphop: '#b98cf5', folk_country_americana: '#8fbf6a', electronic: '#4cc9f0', global: '#f28c38', classical: '#d8d2b8', pop: '#ff7eb6' };
 const shortSince = t => String(t || '').replace(/ \d\d(\d\d)$/, ' \u2019$1');
+// IN ROTATION IS PARKED (Andrew 2026-12-08 17:41: "put the in rotation feature in our backlog and not do it yet").
+// Its code and data stay so it can come back; nothing draws it and no chip leads to it. Marker: BROWSE_MOCK_ROT_PARKED
+const SHOW_ROT = false;
 function renderRot() {
   const r = M.rot[R.w], el = $('mk-rot'); if (!r || !el) return;
+  if (!SHOW_ROT) { el.style.display = 'none'; el.innerHTML = ''; return; }
   let h = `<div class="mk-rot-head" onclick="MK.rotToggle()"><b>In rotation</b><em class="mk-new">new</em><span class="mk-rot-sum"><span class="mk-rot-h">${fhrs(r.sec * 1000)}</span><span class="mk-rot-x">\u00b7 ${num(r.plays)} plays on ${r.ldays} days</span></span><span class="spacer"></span>` +
     `<span class="disc-seg mk-rotseg" onclick="event.stopPropagation()">${[['30', '30 days'], ['7', '7 days']].map(x => `<span class="${R.w === x[0] ? 'on' : ''}" data-w="${x[0]}" onclick="MK.rotWin('${x[0]}')">${x[1]}</span>`).join('')}</span><span class="mk-rot-caret">${R.open ? '\u25b4' : '\u25be'}</span></div>`;
   if (R.open) {
@@ -2056,39 +2089,12 @@ function renderRot() {
   el.innerHTML = h; el.classList.toggle('closed', !R.open);
 }
 
-function renderMonths() {
-  let out = '<div class="mk-months"><div class="mk-tilemore"><b>Months view, from yesterday\u2019s mock.</b> With Albums in the switch there are four views, so I would drop this one and let the jump bar do its job. It is still here to compare.</div><div class="mk-legend"><span>Bar shows where:</span>' +
-    Object.keys(LOCI).map(l => `<span><i style="background:var(--${l === 'c' ? 'caphill' : l === 'v' ? 'vashon' : 'roaming'})"></i>${LOCI[l][1]}</span>`).join('') + '</div>';
-  let any = false;
-  for (const y of YEARS) {
-    let slices = MONTHS.filter(m => m.slice(0, 4) === y).map(monthSlice);
-    if (anyF()) { slices = slices.filter(sl => sl.s.length + sl.q.length); if (!slices.length) continue; }
-    any = true;
-    const yd = slices.reduce((a, s) => a + s.dur, 0), ydays = slices.reduce((a, s) => a + s.days.size, 0);
-    out += `<div class="sh-weekhdr"><b>${y}</b> \u00b7 ${fhrs(yd)} \u00b7 ${plural(ydays, 'day')} listened</div>`;
-    for (const sl of slices) {
-      const n = sl.s.length + sl.q.length;
-      if (!n) { out += `<div class="mk-monrow off" data-ym="${sl.ym}"><span class="mk-mr-name"><span class="mk-l">${MONL[+sl.ym.slice(5, 7) - 1]}</span><span class="mk-s">${MON[+sl.ym.slice(5, 7) - 1]}</span></span><span class="mk-mr-arts"></span><span class="mk-mr-mid"><div class="mk-mr-top sh-muted">nothing matches</div></span><span class="mk-mr-stats"></span><span></span></div>`; continue; }
-      const sec = new Map(), loc = { c: 0, v: 0, r: 0 };
-      for (const s of sl.s) { loc[s.L] += s.d; for (const [ix, v] of s.ta) sec.set(ix, (sec.get(ix) || 0) + v); }
-      for (const q of sl.q) { loc[q.L[0] || 'r'] += q.d; for (const [ix, v] of q.ta) sec.set(ix, (sec.get(ix) || 0) + v); }
-      const top = [...sec.entries()].filter(e => M.artists[e[0]] !== 'Unknown artist').sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => M.artists[e[0]]);
-      const covers = []; for (const s of sl.s.slice().sort((a, b) => b.d - a.d)) { const a = (s.arts || [])[0]; if (a && covers.indexOf(a) < 0) covers.push(a); if (covers.length >= 3) break; }
-      const bar = Object.keys(loc).filter(l => loc[l] > 0).map(l => `<i class="${l}" style="width:${(100 * loc[l] / sl.dur).toFixed(1)}%" title="${LOCI[l][1]} ${fhrs(loc[l])}"></i>`).join('');
-      out += `<div class="mk-monrow" data-ym="${sl.ym}" onclick="MK.openMonth('${sl.ym}')"><span class="mk-mr-name"><span class="mk-l">${MONL[+sl.ym.slice(5, 7) - 1]}</span><span class="mk-s">${MON[+sl.ym.slice(5, 7) - 1]}</span></span><span class="mk-mr-arts">${covers.map(a => `<img src="${esc(art(a))}" loading="lazy" alt="">`).join('')}</span><span class="mk-mr-mid"><div class="mk-mr-top">${esc(top.join(' \u00b7 '))}</div><div class="mk-mr-bar">${bar}</div></span><span class="mk-mr-stats"><b>${fhrs(sl.dur)}</b> \u00b7 ${plural(sl.days.size, 'day')}<span class="mk-mr-sess"> \u00b7 ${plural(sl.s.length, 'session')}</span></span><span class="sh-dr-chev">\u203a</span></div>`;
-    }
-  }
-  if (!any) out += '<div class="sh-status">Nothing matches these filters. <span class="db-clear" onclick="MK.hClear()">clear filters</span></div>';
-  out += `</div><div class="sh-status">History on this page starts in ${monLong(MONTHS[MONTHS.length - 1])}. Earlier years are step 5, not in this mock.</div>`;
-  $('sh-main').innerHTML = out;
-}
-
 function renderHistory() {
   if (H.zoom === 'albums') hPrep();                      // settles H.ym before the bar draws it
   renderHBar();
   const main = $('sh-main');
   main.className = H.zoom === 'sessions' ? 'sh-vG' : H.zoom === 'albums' ? 'sh-vG mk-halb' : 'sh-vG sh-zdays';
-  ({ sessions: renderSessions, days: renderDays, months: renderMonths, albums: renderHAlbums })[H.zoom]();
+  ({ sessions: renderSessions, days: renderDays, albums: renderHAlbums })[H.zoom]();   // four views with Tracks; the Months view was dropped 2026-12-08. Marker: BROWSE_MOCK_NO_MONTHS
   ['S', 'D', 'A'].forEach(k => $('sh-zoom' + k).classList.toggle('sh-on', H.zoom === { S: 'sessions', D: 'days', A: 'albums' }[k]));
   renderRot();
   log('history zoom=' + H.zoom + ' ym=' + H.ym + ' span=' + H.span + ' filters=' + JSON.stringify(H.f) + ' artist=' + (H.fa ? H.fa.k : '-') + ' albums=' + H.am + '/' + H.as + ' matched=' + H._total);
@@ -2097,20 +2103,42 @@ function renderHistory() {
 // =====================================================================================
 // DISCOVERY
 // =====================================================================================
-const D = { view: 'cards', by: 'recent', g: [], m: [], w: [], d: [], open: [], unplayed: false, sort: 'played', shelfOpen: false, limit: 120, openCards: {} };
+const D = { view: 'cards', by: 'recent', g: [], m: [], w: [], d: [], open: [], unplayed: false, sort: 'played', shelfOpen: {}, limit: 120, openCards: {}, stack: true, demo: null };
 const cardBy = {}; M.cards.forEach(c => { cardBy[c.eid] = c; });
-// PROPOSED (Andrew 2026-12-04: "artist links should keep previous explorations"): two mock-only behaviours.
-//  1. mergedInto: a one-album list card whose album already sits on a fuller artist card is shown INSIDE that
-//     fuller card (list note on top, album highlighted). Keyed by the fuller card's eid.
-//  2. siblings: an artist with several full explorations keeps every card; each one links to the others.
-// Nothing here changes the live cards. Marker: BROWSE_MOCK_MERGE_V1
-const mergedInto = {}; M.cards.forEach(c => { if (c.list && c.list.full && c.list.full_has_album && cardBy[c.list.full]) mergedInto[c.list.full] = c; });
-const isFolded = c => !!(c.list && c.list.full && mergedInto[c.list.full] === c);
+// ---- LISTS ARE THEIR OWN KIND OF EXPLORATION (Andrew 2026-12-08 17:41: "best of lists as a unique kind of exploration
+// as a shelf"). One shelf per list (M.shelves, newest first). A list pick is a tile on its shelf, not an artist card.
+// Marker: BROWSE_MOCK_LISTS_V2
+const SHELVES = M.shelves || [];
+const shelfBy = {}; SHELVES.forEach(s => { shelfBy[s.key] = s; });
+const listName = k => (shelfBy[k] && shelfBy[k].short) || k;
+const listsOf = c => c.list ? [{ key: c.list.key, rank: c.list.rank }].concat(c.also || []) : [];   // its own list first, then any other list that also picked the album
+const listTag = l => listName(l.key).replace(/^The /, '') + (l.rank ? ' #' + l.rank : ' pick');
+// ---- ONE ARTIST, ONE CARD (proposed; Andrew 2026-12-04: "artist links should keep previous explorations ... perhaps
+// merge old card into new ones"). Two things give an artist a second card today; the mock shows ONE rule for both.
+// Nothing here changes the live cards. Marker: BROWSE_MOCK_ONECARD_V2
+//  1. A LIST PICKS AN ALBUM THAT IS ALREADY ON THE ARTIST'S CARD (onArtist): the pick gets no card of its own -- the
+//     list's note sits on the artist's card, the album row is marked, and the shelf's tile opens that card.
+//  2. THE ARTIST WAS EXPLORED MORE THAN ONCE: D.stack = true draws ONE card per artist, the newest exploration on top
+//     and the earlier ones folded underneath, each as written. D.stack = false is the alternative: every exploration
+//     stays its own card and each links to the others ("Also explored"). Banner chips and the mode line switch.
+const onArtist = {};                                       // artist card eid -> [list picks whose album already sits on it]
+M.cards.forEach(c => { if (c.list && c.list.full && c.list.full_has_album && cardBy[c.list.full]) (onArtist[c.list.full] = onArtist[c.list.full] || []).push(c); });
+const isFolded = c => !!(c.list && c.list.full && c.list.full_has_album && cardBy[c.list.full]);
 const artistKey = c => String(c.artist || '').trim().toLowerCase();
-const byArtist = {}; M.cards.forEach(c => { const k = artistKey(c); if (k && !isFolded(c)) (byArtist[k] = byArtist[k] || []).push(c); });
-const siblings = c => (byArtist[artistKey(c)] || []).filter(x => x !== c);
+const byArtist = {}; M.cards.forEach(c => { const k = artistKey(c); if (k && !c.list) (byArtist[k] = byArtist[k] || []).push(c); });
+Object.keys(byArtist).forEach(k => byArtist[k].sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts) || b.eid - a.eid));   // newest exploration first
+const stackOf = c => (!c.list && byArtist[artistKey(c)]) || [c];
+const siblings = c => stackOf(c).filter(x => x !== c);
+const isOlder = c => stackOf(c)[0] !== c;                  // an earlier exploration of an artist explored again since
+const unitOf = c => D.stack ? stackOf(c)[0] : c;           // the card that is drawn for c
+const members = c => D.stack ? stackOf(c) : [c];           // the explorations drawn inside that card
+const isUnit = c => !(D.stack && isOlder(c));
+const MULTI = Object.keys(byArtist).filter(k => byArtist[k].length > 1);
+// ---- CHAPTER INTROS, ON TRIAL (Andrew 2026-12-08 17:41: "I think yes, but perhaps we try with a handful first?").
+// 41 cards carry them; the live page p3.62 draws a blank row for each. Here they show on these six cards only:
+// Can, Toro y Moi, Kendl Winter, Bill Evans (Oct 3), Angela Hewitt, The Soul of Black Peru. Marker: BROWSE_MOCK_INTROS_V1
+const INTRO_TRIAL = new Set([337, 302, 301, 278, 303, 304].filter(e => cardBy[e]));
 const albBy = {}; M.albums.forEach(a => { albBy[a.id] = a; (a.alt || []).forEach(x => { albBy[x] = a; }); });
-const SHELF = M.shelves[0];
 const discMonthKey = ts => { const d = new Date(ts); return isNaN(d.getTime()) ? 'unknown' : d.toLocaleDateString('en-CA', { timeZone: TZ }).slice(0, 7); };
 // THE DOT FIX: a row's dot reads the album facts (the same check as the tile and the sort), not the card's stored flag.
 const rowHeard = r => r.a && albBy[r.a] ? (albBy[r.a].heard ? 1 : 0) : r.h;
@@ -2154,62 +2182,109 @@ function tagsHtml(t, tap) {
   for (const s of (t.s || [])) h += `<span class="disc-tag sub">${esc(s)}</span>`;
   return `<div class="disc-tags">${h}</div>`;
 }
-function cardHeadHtml(c, onclick) {
-  const d = new Date(c.ts).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
-  const lv = c.list || (mergedInto[c.eid] && mergedInto[c.eid].list);
-  const v = lv ? `<span class="mk-vtag">${lv.rank ? 'Vulture #' + lv.rank : 'Vulture pick'}</span> \u00b7 ` : '';
-  return `<div class="disc-header"${onclick ? ` onclick="${onclick}"` : ''}><div class="disc-artist-badge">${esc(c.artist || c.title)}</div><div class="disc-hinfo"><div class="disc-meta">${v}from ${esc(c.from)} \u00b7 ${d}${c.sc ? ' \u00b7 ' + c.sc + ' suggestion' + (c.sc === 1 ? '' : 's') : ''}</div>${tagsHtml(c.t, !!onclick)}</div><div class="disc-expand">\u203a</div></div>`;
+const fdate = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+// every list that names this card: its own (a list pick), or the picks that landed on it (an artist card)
+function headLists(c) {
+  const out = [];
+  for (const x of (c.list ? [c] : members(c).reduce((a, m) => a.concat(onArtist[m.eid] || []), [])))
+    for (const l of listsOf(x)) if (!out.some(o => o.key === l.key)) out.push(l);
+  return out;
 }
-const vnoteHtml = v => `<div class="mk-vnote"><b>${v.list.rank ? 'Vulture #' + v.list.rank : 'Vulture pick'} of 2026.</b> ${fmtNar(v.nar)}</div>`;
+function cardHeadHtml(c, onclick) {
+  const ms = c.list ? [c] : members(c), n = ms.length;
+  const v = headLists(c).map(l => `<span class="mk-vtag">${esc(listTag(l))}</span> \u00b7 `).join('');
+  const sc = ms.reduce((x, m) => x + (m.sc || 0), 0);
+  const many = n > 1 ? `<span class="mk-nexp">${n} explorations</span> \u00b7 ` : '';
+  const intro = ms.some(m => INTRO_TRIAL.has(m.eid)) ? '<em class="mk-new">intros</em>' : '';
+  return `<div class="disc-header"${onclick ? ` onclick="${onclick}"` : ''}><div class="disc-artist-badge">${esc(c.artist || c.title)}</div><div class="disc-hinfo"><div class="disc-meta">${v}${many}from ${esc(c.from)} \u00b7 ${fdate(c.ts)}${sc ? ' \u00b7 ' + sc + ' suggestion' + (sc === 1 ? '' : 's') : ''}${intro}</div>${tagsHtml(c.t, !!onclick)}</div><div class="disc-expand">\u203a</div></div>`;
+}
+// MOCK-ONLY explainers (dashed box). They say what the mock is showing and what the real page does today.
+const mockNote = html => `<div class="mk-merge"><b>Mock note.</b> ${html}</div>`;
+const listPickText = (lc, c) => { const a = shelfAlbum(lc); return `${esc(listsOf(lc).map(l => listName(l.key)).join(' and '))} picked <i>${esc(a ? a.name : 'this album')}</i>. You explored ${esc(c.artist)} on ${fdate(c.ts)} and the album was already on that card. So the pick gets no card of its own: the list\u2019s note sits here, the album is marked below, and the shelf\u2019s tile opens this card. On the real page today these are two ${esc(c.artist)} cards.`; };
+const stackText = ms => `${esc(ms[0].artist)} has been explored ${ms.length} times (${ms.map(m => fdate(m.ts)).join(', ')}). Here that is one card: the newest exploration first, the earlier ${ms.length === 2 ? 'one' : 'ones'} folded underneath it, each as it was written. Tap a date below to jump to one. ${MULTI.length} artists are like this. On the real page today these are ${ms.length} separate ${esc(ms[0].artist)} cards with nothing joining them. The other way is the \u201cSeparate cards, linked\u201d chip at the top.`;
+const linkedText = ms => `The other way: ${esc(ms[0].artist)} keeps ${ms.length} separate cards (${ms.map(m => fdate(m.ts)).join(', ')}), each listed under its own date as today, and each gains an \u201cAlso explored\u201d row that jumps to the others. Compare with the \u201cOne card per artist\u201d chip at the top.`;
+const introsText = () => `Chapter intros are switched on for ${INTRO_TRIAL.size} cards in this mock (${[...INTRO_TRIAL].map(e => esc(cardBy[e].artist || cardBy[e].title)).join(', ')}): the short paragraph under each heading, set off by a line. They are written for ${M.cards.filter(c => c.rows.some(r => r.k === 'n')).length} cards. On the real page today each one shows as a blank row.`;
+// a list's note, on the artist card that already holds the album
+const listNoteHtml = lc => { const a = shelfAlbum(lc); return `<div class="mk-vnote" data-pick="${lc.eid}"><b>${esc(listsOf(lc).map(listTag).join(' \u00b7 '))}${a ? ': ' + esc(a.name) : ''}.</b> ${fmtNar(lc.nar)}</div>`; };
+const expKind = m => m.src && m.src.l ? 'started from ' + m.src.l : String(m.title || '').split(':')[0];
 function sibsHtml(c) {
   const sib = siblings(c); if (!sib.length) return '';
-  const fd = t => new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
-  return `<div class="mk-sibs"><span>Also explored</span>${sib.map(x => `<span class="mk-sib" data-eid="${x.eid}" onclick="event.stopPropagation();MK.openCard(${x.eid})">${fd(x.ts)} \u00b7 ${x.sc} suggestion${x.sc === 1 ? '' : 's'} \u203a</span>`).join('')}</div>`;
+  return `<div class="mk-sibs"><span>Also explored</span>${sib.map(x => `<span class="mk-sib" data-eid="${x.eid}" onclick="event.stopPropagation();MK.openCard(${x.eid})">${fdate(x.ts)} \u00b7 ${x.sc} suggestion${x.sc === 1 ? '' : 's'} \u203a</span>`).join('')}</div>`;
 }
-function cardBodyHtml(c, hl) {
+// ONE EXPLORATION'S OWN CONTENT: list notes that landed on it, its starting song, its write-up, its rows.
+function memberBodyHtml(c, hl) {
   let h = '';
-  if (mergedInto[c.eid]) h += vnoteHtml(mergedInto[c.eid]);
-  h += sibsHtml(c);
+  const hlId = hl && albBy[hl] ? albBy[hl].id : hl;
+  const pickTag = {};
+  (onArtist[c.eid] || []).forEach(lc => { const a = shelfAlbum(lc); if (a) pickTag[a.id] = listsOf(lc).map(listTag).join(' \u00b7 '); h += listNoteHtml(lc); });
   // the starting song opens its album's sheet with that song tinted (when the album has a sheet)
   if (c.src) h += `<div class="disc-source-track${T.src[c.eid] ? ' mk-tap' : ''}"${T.src[c.eid] ? ` data-src="${c.eid}" onclick="MK.srcAlbum(${c.eid})"` : ''}><div class="disc-source-icon">\u{1F3B5}</div><div class="disc-source-info"><span class="disc-source-label">Started from</span><span class="disc-source-title">${esc(c.src.l)}</span></div><div class="sugg-actions">${c.src.u ? inertBtns(false) : ''}</div></div>`;
   if (c.nar) h += `<div class="disc-narrative">${fmtNar(c.nar)}</div>`;
   let section = '', explicit = false;
   for (const r of c.rows) {
     if (r.k === 'h') { h += `<div class="suggestion-section-label">${esc(r.l)}</div>`; explicit = true; section = r.l; continue; }
+    // a chapter intro: drawn on the trial cards, skipped everywhere else (NEVER drawn as an empty row -- that is the live page's fault)
+    if (r.k === 'n') { if (INTRO_TRIAL.has(c.eid)) h += `<div class="disc-narrative mk-intro">${fmtNar(r.l)}</div>`; continue; }
     if (!explicit && !c.cls) {
       const sec = /^(\u{1F39B}|\u{1F91D}|\u{1F4FB})/u.test(r.l) ? 'Related Artists' : 'By ' + (c.artist || c.title);
       if (sec !== section) { section = sec; h += `<div class="suggestion-section-label">${esc(sec)}</div>`; }
     }
-    const isHl = hl && r.a === hl;
-    const rh = rowHeard(r), rn = r.a ? factNote(r.n, albBy[r.a]) : r.n;
+    const ra = r.a ? albBy[r.a] : null;
+    const isHl = !!(hlId && ra && ra.id === hlId);
+    const rh = rowHeard(r), rn = r.a ? factNote(r.n, ra) : r.n;
     // an album row opens the album sheet: full track listing, the card's reason on top (the live page unfolds the tracks in place)
-    const tap = r.a && albBy[r.a] ? ` onclick="MK.rowAlbum('${r.a}',${c.eid})"` : '';
-    h += `<div class="suggestion-item${isHl ? ' mk-hl' : ''}" data-heard="${rh === 1 ? 1 : 0}"${r.a ? ` data-aid="${r.a}"` : ''}><div class="suggestion-info${tap ? ' mk-tap' : ''}"${tap}><div class="suggestion-title">${esc(r.l)}${dot(rh)}${tap ? ' <span class="mk-rowmore">tracks \u203a</span>' : ''}</div>${rn ? `<div class="suggestion-detail">${esc(rn)}</div>` : ''}</div><div class="sugg-actions">${r.u ? inertBtns(/^spotify:(album|track):/.test(r.u)) : ''}</div></div>`;
+    const tap = ra ? ` onclick="MK.rowAlbum('${r.a}',${c.eid})"` : '';
+    const lt = ra && pickTag[ra.id] ? ` <span class="mk-ltag">${esc(pickTag[ra.id])}</span>` : '';
+    h += `<div class="suggestion-item${isHl ? ' mk-hl' : ''}" data-heard="${rh === 1 ? 1 : 0}"${r.a ? ` data-aid="${r.a}"` : ''}><div class="suggestion-info${tap ? ' mk-tap' : ''}"${tap}><div class="suggestion-title">${esc(r.l)}${dot(rh)}${lt}${tap ? ' <span class="mk-rowmore">tracks \u203a</span>' : ''}</div>${rn ? `<div class="suggestion-detail">${esc(rn)}</div>` : ''}</div><div class="sugg-actions">${r.u ? inertBtns(/^spotify:(album|track):/.test(r.u)) : ''}</div></div>`;
   }
   return h;
 }
+// THE CARD AS DRAWN: one exploration, or (D.stack) every exploration of the artist -- newest open, earlier ones folded.
+//   o.hl = album to mark · o.open = eids of earlier explorations to start unfolded
+function unitBodyHtml(u, o) {
+  o = o || {};
+  const ms = u.list ? [u] : members(u);
+  let h = '';
+  if (D.demo && D.demo.eid === u.eid) h += mockNote(D.demo.html);
+  // the dates are the way down: the newest write-up can run a screen or more, and the earlier ones sit folded underneath it
+  if (ms.length > 1) h += `<div class="mk-stackline"><span>Explored ${ms.length} times:</span><b class="mk-stk-now">${fdate(ms[0].ts)} \u00b7 shown first</b>${ms.slice(1).map(m => `<span class="mk-sib mk-stk" data-eid="${m.eid}" onclick="event.stopPropagation();MK.earlierGo(this,${m.eid})">${fdate(m.ts)} \u2193</span>`).join('')}</div>`;
+  if (!D.stack && !u.list) h += sibsHtml(u);
+  h += memberBodyHtml(u, o.hl);
+  for (const m of ms.slice(1)) {
+    const open = (o.open || []).indexOf(m.eid) >= 0;
+    h += `<div class="mk-earlier${open ? ' open' : ''}" data-eid="${m.eid}"><div class="mk-earlier-head" onclick="event.stopPropagation();MK.earlier(this,${m.eid})"><span class="mk-earlier-lbl">Earlier exploration</span><span class="mk-earlier-what">${fdate(m.ts)} \u00b7 ${esc(expKind(m))} \u00b7 ${m.sc} suggestion${m.sc === 1 ? '' : 's'}</span><span class="mk-earlier-caret">\u203a</span></div><div class="mk-earlier-body">${open ? memberBodyHtml(m, o.hl) : ''}</div></div>`;
+  }
+  return h;
+}
+const demoOpts = eid => D.demo && D.demo.eid === eid ? { hl: D.demo.hl, open: D.demo.open } : {};
 function cardHtml(c, open) {
-  return `<div class="discovery-card${open ? ' open' : ''}" id="disc-x${c.eid}" data-eid="${c.eid}">${cardHeadHtml(c, `MK.card(${c.eid})`)}<div class="disc-body">${open ? cardBodyHtml(c) : ''}</div></div>`;
+  return `<div class="discovery-card${open ? ' open' : ''}" id="disc-x${c.eid}" data-eid="${c.eid}">${cardHeadHtml(c, `MK.card(${c.eid})`)}<div class="disc-body">${open ? unitBodyHtml(c, demoOpts(c.eid)) : ''}</div></div>`;
 }
 function albTileHtml(a, o) {
   o = o || {};
   const cnt = albCount(a.id, a, null);                    // spelled out on its own line: "65 song plays" (was "65x" after the date)
   const img = a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : `<div class="mk-alb-ph" style="background:linear-gradient(135deg, hsl(${hashHue(a.name)},55%,32%), hsl(${(hashHue(a.name) + 45) % 360},55%,20%))">${esc(initials(a.name))}</div>`;
-  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">in artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div>${a.lp ? `<div class="mk-alb-last">${fLast(a.lp)}${placeIc(a.lh)}</div>` : ''}${cnt.n ? `<div class="mk-alb-cnt">${songPlays(cnt.n)}</div>` : ''}</div>`;
+  return `<div class="mk-alb" data-aid="${a.id}" onclick="${o.onclick || `MK.album('${a.id}')`}"><div class="mk-alb-art">${img}${o.rank ? `<span class="mk-alb-rank">#${o.rank}</span>` : ''}${o.full ? '<span class="mk-alb-full">on artist card</span>' : ''}<span class="mk-alb-dot ${a.heard ? 'heard' : 'new'}" title="${a.heard ? 'Played' : 'New to you'}">${a.heard ? '\u25cf' : '\u25cb'}</span></div><div class="mk-alb-name">${esc(a.name)}</div><div class="mk-alb-sub">${esc(a.artist)}${a.year ? ' \u00b7 ' + a.year : ''}</div>${o.also ? `<div class="mk-alb-also">${esc(o.also)}</div>` : ''}${a.lp ? `<div class="mk-alb-last">${fLast(a.lp)}${placeIc(a.lh)}</div>` : ''}${cnt.n ? `<div class="mk-alb-cnt">${songPlays(cnt.n)}</div>` : ''}</div>`;
 }
+// A SHELF = one list. ents = its entries whose card passes the filters. A tile opens the pick (or, when the album is
+// already on the artist's card, that card). A pick another list also made says so under the artist.
 const shelfAlbum = c => { const r = c.rows.find(x => x.a); return r ? albBy[r.a] : null; };
-function shelfHtml(cards) {
-  const all = SHELF.eids.length;
-  const fresh = cards.filter(c => { const a = shelfAlbum(c); return a && !a.heard; }).length;
-  const fan = cards.slice(0, 4).map(c => { const a = shelfAlbum(c); return a && a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : ''; }).join('');
-  const meta = cards.length === all ? `${all} albums \u00b7 ${fresh} new to you \u00b7 added ${new Date(cardBy[SHELF.eids[0]].ts).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' })}` : `${cards.length} of ${all} albums match \u00b7 ${fresh} new to you`;
+function shelfHtml(S, ents) {
+  const all = S.entries.length, open = !!D.shelfOpen[S.key];
+  const alb = e => shelfAlbum(cardBy[e.eid]);
+  const fresh = ents.filter(e => { const a = alb(e); return a && !a.heard; }).length;
+  const fan = ents.slice(0, 4).map(e => { const a = alb(e); return a && a.art ? `<img src="${esc(art(a.art))}" loading="lazy" alt="">` : ''; }).join('');
+  const meta = ents.length === all ? `${all} albums \u00b7 ${fresh} new to you \u00b7 added ${fdate(S.added)}` : `${ents.length} of ${all} albums match \u00b7 ${fresh} new to you`;
+  const tile = e => { const c = cardBy[e.eid], a = alb(e); if (!a) return ''; const other = listsOf(c).filter(l => l.key !== S.key); return albTileHtml(a, { rank: e.rank, full: isFolded(c), also: other.length ? 'also ' + listTag(other[0]) : '', onclick: `MK.openCard(${c.eid},'${a.id}')` }); };
+  const top = ents.filter(e => e.rank), rest = ents.filter(e => !e.rank);
   let body = '';
-  const tile = c => { const a = shelfAlbum(c); if (!a) return ''; const full = c.list.full && c.list.full_has_album; return albTileHtml(a, { rank: c.list.rank, full, onclick: `MK.openCard(${c.eid},'${a.id}')` }); };
-  const top = cards.filter(c => c.list.rank), rest = cards.filter(c => !c.list.rank);
-  if (top.length) body += `<div class="mk-shelf-sec">Top ten</div><div class="mk-grid">${top.map(tile).join('')}</div>`;
-  if (rest.length) body += `<div class="mk-shelf-sec">Other musical highlights</div><div class="mk-grid">${rest.map(tile).join('')}</div>`;
-  body += `<div class="mk-shelf-foot">From Vulture\u2019s list. Two of its 32 albums are not on Spotify, so they have no card.</div>`;
-  return `<div class="mk-shelf${D.shelfOpen ? ' open' : ''}" id="mk-shelf"><div class="mk-shelf-head" onclick="MK.shelf()"><div class="mk-shelf-fan">${fan}</div><div class="mk-shelf-info"><div class="mk-shelf-title">${esc(SHELF.title)}</div><div class="mk-shelf-meta">${meta}</div></div><div class="disc-expand">\u203a</div></div><div class="mk-shelf-body">${body}</div></div>`;
+  if (S.entries.some(e => e.sec)) {                      // a list with a ranked part and an unranked part (Vulture)
+    if (top.length) body += `<div class="mk-shelf-sec">Top ten</div><div class="mk-grid">${top.map(tile).join('')}</div>`;
+    if (rest.length) body += `<div class="mk-shelf-sec">Other musical highlights</div><div class="mk-grid">${rest.map(tile).join('')}</div>`;
+  } else body += `<div class="mk-grid">${top.concat(rest).map(tile).join('')}</div>`;
+  const missing = S.total - all, both = S.entries.filter(e => listsOf(cardBy[e.eid]).length > 1).length;
+  body += `<div class="mk-shelf-foot">From ${esc(S.short)}\u2019s list${S.by ? ', chosen by ' + esc(S.by) : ''}. ${missing > 0 ? `${missing} of its ${S.total} albums ${missing === 1 ? 'is' : 'are'} not on Spotify, so ${missing === 1 ? 'it is' : 'they are'} not here.` : `All ${S.total} are here.`}${both ? ` ${both} ${both === 1 ? 'is' : 'are'} on both lists.` : ''} <a href="${esc(S.url)}" target="_blank" rel="noopener">Read the list \u2197</a></div>`;
+  return `<div class="mk-shelf${open ? ' open' : ''}" id="mk-shelf-${S.key}" data-list="${S.key}"><div class="mk-shelf-head" onclick="MK.shelf('${S.key}')"><div class="mk-shelf-fan">${fan}</div><div class="mk-shelf-info"><div class="mk-shelf-title"><span class="mk-kind">List</span>${esc(S.title)}</div><div class="mk-shelf-meta">${meta}</div></div><div class="disc-expand">\u203a</div></div><div class="mk-shelf-body">${body}</div></div>`;
 }
 
 function discBarHtml(cnt, matched, total) {
@@ -2250,43 +2325,54 @@ function discBarHtml(cnt, matched, total) {
   return b + '</div>';
 }
 
+// what the bar counts and the list draws: one unit per card, or per artist when D.stack is on (a unit passes a filter when any of its explorations does)
+const unitMembers = c => c.list ? [c] : members(c);
+const statHtml = () => `<div class="discovery-stat">${num(M.cards.filter(c => !c.list && isUnit(c)).length)} cards \u00b7 ${SHELVES.length} list${SHELVES.length === 1 ? '' : 's'} with ${M.cards.filter(c => c.list).length} albums \u00b7 ${num(M.albums.length)} albums in all \u00b7 ${num(M.albums.filter(a => !a.heard).length)} unplayed</div>`;
 function renderCards() {
   const cnt = { g: {}, m: {}, w: {} };
-  for (const c of M.cards) {
-    if (c.t && cMatch(c, 'g')) c.t.g.forEach(g => { cnt.g[g] = (cnt.g[g] || 0) + 1; });
-    if (c.t && cMatch(c, 'm')) cnt.m[c.t.m] = (cnt.m[c.t.m] || 0) + 1;
-    if (cMatch(c, 'w')) cnt.w[c.mk] = (cnt.w[c.mk] || 0) + 1;
+  const units = M.cards.filter(isUnit);
+  const uMatch = c => unitMembers(c).some(x => cMatch(x, null));
+  for (const c of units) {
+    const gs = new Set(), mo = new Set(), ws = new Set();
+    for (const x of unitMembers(c)) {
+      if (x.t && cMatch(x, 'g')) x.t.g.forEach(g => gs.add(g));
+      if (x.t && cMatch(x, 'm')) mo.add(x.t.m);
+      if (cMatch(x, 'w')) ws.add(x.mk);
+    }
+    gs.forEach(k => { cnt.g[k] = (cnt.g[k] || 0) + 1; }); mo.forEach(k => { cnt.m[k] = (cnt.m[k] || 0) + 1; }); ws.forEach(k => { cnt.w[k] = (cnt.w[k] || 0) + 1; });
   }
-  const matched = M.cards.filter(c => cMatch(c, null));
-  const shelfMode = D.by === 'recent';
-  const shelfCards = shelfMode ? SHELF.eids.map(e => cardBy[e]).filter(c => c && matched.indexOf(c) >= 0) : [];
+  const matched = units.filter(uMatch), mset = new Set(matched);
+  const live = {};                                        // list key -> its entries whose card passes the filters
+  SHELVES.forEach(S => { live[S.key] = S.entries.filter(e => mset.has(cardBy[e.eid])); });
   // groups: [{label, items:[{card}|{shelf}]}]
   const groups = []; const gmap = {};
   const push = (key, label, item) => { if (!gmap[key]) { gmap[key] = { key, label, items: [] }; groups.push(gmap[key]); } gmap[key].items.push(item); };
   if (D.by === 'recent') {
-    let placed = false;
+    // by date: a list is ONE row (its shelf), placed where its newest pick falls; the picks are not drawn as cards
+    const placed = {};
     for (const c of matched) {
-      if (c.list) { if (!placed) { placed = true; push(c.mk, monLong(c.mk), { shelf: true }); } continue; }
+      if (c.list) { for (const l of listsOf(c)) if (!placed[l.key] && shelfBy[l.key] && live[l.key].length) { placed[l.key] = true; push(c.mk, monLong(c.mk), { shelf: shelfBy[l.key] }); } continue; }
       push(c.mk, monLong(c.mk), { card: c });
     }
   } else if (D.by === 'genre') {
-    // folded list cards live inside their fuller artist card (proposed merge), so they are not drawn twice
+    // by genre or mood a pick shows as its own small card -- unless its album already sits on the artist's card
     for (const k of Object.keys(GL)) for (const c of matched) if (!isFolded(c) && c.t && c.t.g[0] === k) push('g:' + k, GL[k], { card: c });
     for (const c of matched) if (!isFolded(c) && !c.t) push('untagged', 'Untagged', { card: c });
   } else {
     for (const k of Object.keys(ML)) for (const c of matched) if (!isFolded(c) && c.t && c.t.m === k) push('m:' + k, ML[k].label, { card: c });
     for (const c of matched) if (!isFolded(c) && !c.t) push('untagged', 'Untagged', { card: c });
   }
-  let html = `<div class="discovery-stat">${num(M.cards.length)} cards \u00b7 ${num(M.albums.length)} albums on them \u00b7 ${num(M.albums.filter(a => !a.heard).length)} unplayed</div>`;
-  html += discBarHtml(cnt, matched.length, M.cards.length);
+  let html = statHtml();
+  if (MULTI.length) html += `<div class="mk-modeline" id="mk-modeline">Mock: the ${MULTI.length} artists explored more than once are shown as <b>${D.stack ? 'one card each' : 'separate cards, linked'}</b>. <span class="mk-modeswitch" onclick="MK.stackMode(${D.stack ? 'false' : 'true'})">Show ${D.stack ? 'separate cards, linked' : 'one card each'}</span></div>`;
+  html += discBarHtml(cnt, matched.length, units.length);
   if (!matched.length) html += '<div class="disc-none">No cards match \u2014 <span class="db-clear" onclick="MK.dClear()">clear filters</span></div>';
   let i = 0;
   for (const g of groups) {
-    const nc = g.items.filter(x => x.card).length, hasShelf = g.items.some(x => x.shelf);
-    const gc = [nc ? plural(nc, 'card') : '', hasShelf ? '1 list' : ''].filter(Boolean).join(' \u00b7 ');
+    const nc = g.items.filter(x => x.card).length, nl = g.items.filter(x => x.shelf).length;
+    const gc = [nc ? plural(nc, 'card') : '', nl ? plural(nl, 'list') : ''].filter(Boolean).join(' \u00b7 ');
     html += `<div class="disc-group" data-group="${esc(g.key)}"><div class="disc-group-head">${esc(g.label)}<span class="db-gc">${gc}</span></div>`;
     for (const it of g.items) {
-      if (it.shelf) { html += shelfHtml(shelfCards); continue; }
+      if (it.shelf) { html += shelfHtml(it.shelf, live[it.shelf.key]); continue; }
       const c = it.card, key = 'x' + c.eid;
       const open = (key in D.openCards) ? D.openCards[key] : (D.by === 'recent' && i < 3);
       html += cardHtml(c, open); i++;
@@ -2296,7 +2382,7 @@ function renderCards() {
   const el = $('discovery-list');
   el.classList.toggle('mk-unplayed', D.unplayed);
   el.innerHTML = html;
-  log('discovery view=cards by=' + D.by + ' matched=' + matched.length + '/' + M.cards.length + ' shelf=' + shelfCards.length + ' filters=' + JSON.stringify({ g: D.g, m: D.m, w: D.w, unplayed: D.unplayed }));
+  log('discovery view=cards by=' + D.by + ' one-card-per-artist=' + D.stack + ' matched=' + matched.length + '/' + units.length + ' (cards in data ' + M.cards.length + ') shelves=' + SHELVES.map(S => S.key + ':' + live[S.key].length).join(',') + ' demo=' + (D.demo ? D.demo.eid : '-') + ' filters=' + JSON.stringify({ g: D.g, m: D.m, w: D.w, unplayed: D.unplayed }));
 }
 
 const SORTS = [['played', 'Recently played'], ['longest', 'Longest since played'], ['added', 'Newest card'], ['year', 'Year'], ['az', 'A\u2013Z']];
@@ -2328,7 +2414,7 @@ function renderAlbums() {
   const matched = [].concat(...secs.map(x => x.items));
   D._albums = matched;
   const un = matched.filter(a => !a.heard).length;
-  let html = `<div class="discovery-stat">${num(M.cards.length)} cards \u00b7 ${num(M.albums.length)} albums on them \u00b7 ${num(M.albums.filter(a => !a.heard).length)} unplayed</div>`;
+  let html = statHtml();
   html += discBarHtml(cnt, matched.length, M.albums.length);
   html += `<div class="mk-count"><b>${num(matched.length)}</b> album${matched.length === 1 ? '' : 's'}${D.unplayed ? '' : ` \u00b7 ${num(un)} unplayed`}${D.sort === 'played' || D.sort === 'longest' ? ' \u00b7 last played on any speaker in either house, or on either Spotify account or Apple Music' : ''}</div>`;
   if (!matched.length) html += '<div class="disc-none">No albums match \u2014 <span class="db-clear" onclick="MK.dClear()">clear filters</span></div>';
@@ -2363,13 +2449,17 @@ function openSheet(html) {
 function closeSheet() { $('mk-sheet').classList.remove('show'); document.body.style.overflow = ''; SHEETS.length = 0; }
 function openCard(eid, hlAid) {
   let c = cardBy[eid]; if (!c) return;
-  if (isFolded(c)) c = cardBy[c.list.full];          // a folded list card always opens its fuller artist card
-  const merged = !!mergedInto[c.eid];
-  if (merged && !hlAid) { const r = mergedInto[c.eid].rows.find(x => x.a); hlAid = r ? r.a : hlAid; }
-  const pre = merged ? `<div class="mk-merge"><b>Proposed merge.</b> Vulture\u2019s album was already on your ${esc(c.artist)} card (${c.sc} suggestions), so there is one card: the earlier exploration with Vulture\u2019s note on top. Today they are two cards.</div>` : '';
-  openSheet(pre + `<div class="discovery-card open" data-eid="${c.eid}">${cardHeadHtml(c, '')}<div class="disc-body">${cardBodyHtml(c, hlAid)}</div></div>`);
-  const hl = $('mk-box').querySelector('.mk-hl'); if (hl && !merged) hl.scrollIntoView({ block: 'center' });
-  log('sheet card eid=' + c.eid + (pre ? ' (merged view from ' + eid + ')' : '') + ' highlight=' + (hlAid || '-'));
+  let pre = '';
+  if (isFolded(c)) {                                      // a list pick whose album is already on the artist's card: open THAT card
+    const lc = c, a = shelfAlbum(lc); c = cardBy[lc.list.full];
+    if (!hlAid && a) hlAid = a.id;
+    pre = mockNote(listPickText(lc, c));
+  }
+  const u = c.list ? c : unitOf(c);                       // one card per artist: an earlier exploration opens inside the artist's card, unfolded
+  openSheet(pre + `<div class="discovery-card open" data-eid="${u.eid}">${cardHeadHtml(u, '')}<div class="disc-body">${unitBodyHtml(u, { hl: hlAid, open: u !== c ? [c.eid] : [] })}</div></div>`);
+  const target = $('mk-box').querySelector('.mk-hl') || (u !== c ? $('mk-box').querySelector('.mk-earlier[data-eid="' + c.eid + '"]') : null);
+  if (target && !pre) target.scrollIntoView({ block: 'center' });
+  log('sheet card eid=' + u.eid + (u !== c ? ' (earlier exploration ' + c.eid + ' unfolded)' : '') + (pre ? ' (list pick ' + eid + ' lives on this card)' : '') + ' highlight=' + (hlAid || '-'));
 }
 // A Discovery album tile: the same sheet, with the card's reason for the album on top.
 function openAlbum(aid) {
@@ -2401,7 +2491,13 @@ const discoverySection = a => {
   if (!a) return `<div class="mk-sh-lbl">In Discovery</div><div class="mk-sh-note mk-noexp">Not on a card. <button class="mk-btn" onclick="MK.inert(event,'Explore this album')">\u2728 Explore this album</button></div>`;
   const on = a.cards.filter(e => cardBy[e] && !(isFolded(cardBy[e]) && a.cards.indexOf(cardBy[e].list.full) >= 0));
   let h = `<div class="mk-sh-lbl">On ${on.length === 1 ? 'this card' : 'these ' + on.length + ' cards'}</div>`;
-  for (const e of on) { const c = cardBy[e]; h += `<div class="mk-cardlink" data-eid="${e}" onclick="MK.openCard(${e},'${a.id}')"><span class="g"><b>${esc(c.artist || c.title)}</b>${c.list || mergedInto[e] ? ' \u00b7 Vulture\u2019s list' : ''}</span><small>${c.sc} suggestion${c.sc === 1 ? '' : 's'} \u203a</small></div>`; }
+  for (const e of on) {
+    const c = cardBy[e];
+    const picks = c.list ? [c] : (onArtist[e] || []).filter(lc => { const x = shelfAlbum(lc); return x && x.id === a.id; });
+    const names = []; picks.forEach(lc => listsOf(lc).forEach(l => { const n = listName(l.key); if (names.indexOf(n) < 0) names.push(n); }));
+    const lists = names.length ? ' \u00b7 ' + esc(names.join(' and ')) + '\u2019s list' + (names.length > 1 ? 's' : '') : '';
+    h += `<div class="mk-cardlink" data-eid="${e}" onclick="MK.openCard(${e},'${a.id}')"><span class="g"><b>${esc(c.artist || c.title)}</b>${lists}${!c.list && D.stack && isOlder(c) ? ' \u00b7 explored ' + fdate(c.ts) : ''}</span><small>${c.sc} suggestion${c.sc === 1 ? '' : 's'} \u203a</small></div>`;
+  }
   return h;
 };
 function albumSheet(key, ctx, hl) {
@@ -2584,19 +2680,16 @@ window.MK = {
   rotArtist(w, i) {
     const a = M.rot[w] && M.rot[w].artists[i]; if (!a) return;
     H.fa = H.fa && H.fa.k === a.k ? null : { k: a.k, name: a.name, ss: new Set(a.ss), ld: new Set(a.ld), hi: new Set(a.hi) };
-    if (H.zoom === 'months') H.zoom = 'sessions';
     H.span = 1; H.alimit = 60; newestMatch(); renderHistory(); topOf($('mk-hbar'));
   },
   rotGenre(g) {
     H.f.g = H.f.g.length === 1 && H.f.g[0] === g ? [] : [g];
     if (H.f.g.length && H.open.indexOf('g') < 0) H.open = isPhone() ? ['g'] : H.open.concat(['g']);
-    if (H.zoom === 'months') H.zoom = 'sessions';
     H.span = 1; H.alimit = 60; newestMatch(); renderHistory(); topOf($('mk-hbar'));
   },
   year(y) { H.yr = y; renderHBar(); },
-  jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; if (H.zoom === 'months') H.zoom = 'days'; renderHistory(); topOf($('mk-hbar')); },
+  jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; renderHistory(); topOf($('mk-hbar')); },
   older() { H.span += 1; const y = window.scrollY; renderHistory(); window.scrollTo(0, y); },
-  openMonth(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; H.zoom = 'days'; renderHistory(); topOf($('mk-hbar')); },
   toDay(day) { H.ym = day.slice(0, 7); H.yr = day.slice(0, 4); H.span = 1; H.zoom = 'sessions'; renderHistory(); const el = $('sh-day-' + day); if (el) topOf(el); },
   tile: openSession,
   up() { topOf($('mk-hbar')); },
@@ -2611,24 +2704,37 @@ window.MK = {
   dClear() { D.g = []; D.m = []; D.w = []; D.d = []; D.limit = 120; renderDisc(); },
   dUnplayed() { D.unplayed = !D.unplayed; D.limit = 120; renderDisc(); },
   more() { D.limit += 120; const y = window.scrollY; renderAlbums(); window.scrollTo(0, y); },
-  shelf() { D.shelfOpen = !D.shelfOpen; const el = $('mk-shelf'); if (el) el.classList.toggle('open', D.shelfOpen); },
+  shelf(key) { D.shelfOpen[key] = !D.shelfOpen[key]; const el = $('mk-shelf-' + key); if (el) el.classList.toggle('open', !!D.shelfOpen[key]); },
+  // an earlier exploration inside an artist's card: unfold / fold in place (works in the list and in a sheet)
+  earlier(el, eid) { const box = el.closest('.mk-earlier'); if (!box || !cardBy[eid]) return; const open = !box.classList.contains('open'); if (open) { const b = box.querySelector('.mk-earlier-body'); if (!b.innerHTML) b.innerHTML = memberBodyHtml(cardBy[eid]); } box.classList.toggle('open', open); },
+  // a date in the Explored-N-times line: unfold that earlier exploration and bring it into view
+  earlierGo(el, eid) { const card = el.closest('.discovery-card'), box = card && card.querySelector('.mk-earlier[data-eid="' + eid + '"]'); if (!box) return; if (!box.classList.contains('open')) MK.earlier(box.querySelector('.mk-earlier-head'), eid); box.scrollIntoView({ block: 'start' }); if (!el.closest('#mk-box')) window.scrollBy(0, -46); },
+  // MOCK-ONLY switch between the two ways to show an artist explored more than once
+  stackMode(v) { D.stack = !!v; D.demo = null; renderDisc(); topOf($('discovery-list')); },
   card(eid) {
     const el = $('disc-x' + eid); if (!el) return;
     const open = !el.classList.contains('open');
-    if (open) { const b = el.querySelector('.disc-body'); if (!b.innerHTML) b.innerHTML = cardBodyHtml(cardBy[eid]); }
+    if (open) { const b = el.querySelector('.disc-body'); if (!b.innerHTML) b.innerHTML = unitBodyHtml(cardBy[eid], demoOpts(eid)); }
     el.classList.toggle('open', open); D.openCards['x' + eid] = open;
   },
   openCard(eid, hl) { nav(() => openCard(eid, hl)); },
   album: openAlbum, closeSheet,
   inert(ev, what) { if (ev) ev.stopPropagation(); toast(what + ': this is a mock, nothing was sent.'); },
   tour(k) {
-    if (k === 'shelf') { D.view = 'cards'; D.by = 'recent'; D.g = []; D.m = []; D.w = []; D.unplayed = false; D.shelfOpen = true; setTab('discovery'); topOf($('mk-shelf')); }
+    if (k === 'lists' || k === 'shelf') { resetDisc(); D.demo = null; SHELVES.forEach((S, i) => { D.shelfOpen[S.key] = i === 0; }); setTab('discovery'); if (SHELVES[0]) topOfCard($('mk-shelf-' + SHELVES[0].key)); }
+    else if (k === 'listcard') {   // a list pick whose album is already on the artist's card (Boards of Canada when it is in the data)
+      const lc = cardBy[331] && isFolded(cardBy[331]) ? cardBy[331] : M.cards.find(isFolded); if (!lc) { toast('No list pick sits on an artist card in this data.'); return; }
+      const c = cardBy[lc.list.full], u = unitOf(c), a = shelfAlbum(lc); demoCard(u.eid, listPickText(lc, c), { hl: a ? a.id : null, open: u !== c ? [c.eid] : [] });
+    }
+    else if (k === 'stack' || k === 'linked') {   // an artist explored more than once, shown the two ways (Bill Evans when in the data)
+      const key = byArtist['bill evans'] && byArtist['bill evans'].length > 1 ? 'bill evans' : MULTI[0]; if (!key) { toast('No artist has been explored twice in this data.'); return; }
+      D.stack = k === 'stack'; const ms = byArtist[key]; demoCard(ms[0].eid, D.stack ? stackText(ms) : linkedText(ms));
+    }
+    else if (k === 'intros') { const e = [337, 302, 301].find(x => INTRO_TRIAL.has(x)) || [...INTRO_TRIAL][0]; if (!e) { toast('No chapter intros in this data.'); return; } const u = unitOf(cardBy[e]); demoCard(u.eid, introsText(), { open: u.eid !== e ? [e] : [] }); }
     else if (k === 'albums') { D.view = 'albums'; D.sort = 'played'; D.unplayed = false; D.limit = 120; setTab('discovery'); topOf($('discovery-list')); }
     else if (k === 'halbums') { H.zoom = 'albums'; H.am = 'sat'; H.as = 'recent'; H.span = 1; H.ym = MONTHS[0]; H.yr = H.ym.slice(0, 4); setTab('sessions'); topOf($('mk-hbar')); }
-    else if (k === 'rot') { R.open = true; if (H.zoom === 'months') H.zoom = 'sessions'; setTab('sessions'); window.scrollTo(0, 0); }
-    else if (k === 'jump') { if (H.zoom === 'months') H.zoom = 'sessions'; if (H.open.indexOf('when') < 0) H.open = isPhone() ? ['when'] : H.open.concat(['when']); setTab('sessions'); topOf($('mk-hbar')); }
-    else if (k === 'filters') { if (H.zoom === 'months') H.zoom = 'sessions'; H.open = isPhone() ? ['g'] : ['w', 'g', 'k', 'p']; setTab('sessions'); topOf($('mk-hbar')); }
-    else if (k === 'months') { H.zoom = 'months'; setTab('sessions'); topOf($('mk-hbar')); }
+    else if (k === 'jump') { if (H.open.indexOf('when') < 0) H.open = isPhone() ? ['when'] : H.open.concat(['when']); setTab('sessions'); topOf($('mk-hbar')); }
+    else if (k === 'filters') { H.open = isPhone() ? ['g'] : ['w', 'g', 'k', 'p']; setTab('sessions'); topOf($('mk-hbar')); }
     else if (k === 'sheet') {   // the newest History album, opened: the sheet with the sitting that put it there tinted
       H.zoom = 'albums'; H.am = 'sat'; H.as = 'recent'; H.span = 1; H.ym = MONTHS[0]; H.yr = H.ym.slice(0, 4); AXES.forEach(a => { H.f[a] = []; }); H.fa = null;
       setTab('sessions'); topOf($('mk-hbar'));
@@ -2638,11 +2744,26 @@ window.MK = {
   },
   _state: () => ({ TAB, H, D, CUR, depth: SHEETS.length })
 };
+// ---- the examples behind the banner chips and the #links (lists, listcard, one-card, linked, intros) ----
+// like topOf, but leaves room for the sticky month heading so it does not cover the card's own heading
+const topOfCard = el => { if (!el) return; window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 46)); };
+function resetDisc() { D.view = 'cards'; D.by = 'recent'; D.g = []; D.m = []; D.w = []; D.unplayed = false; }
+// open ONE card in place with a mock note on top and bring it into view (again shortly after: covers load late and push it down)
+function demoCard(eid, html, o) {
+  o = o || {};
+  resetDisc(); D.demo = { eid, html, hl: o.hl || null, open: o.open || [] }; D.openCards['x' + eid] = true;
+  setTab('discovery');
+  const go = () => { if (D.demo && D.demo.eid === eid) topOfCard($('disc-x' + eid)); }; go(); setTimeout(go, 450);
+  log('demo card eid=' + eid + ' one-card-per-artist=' + D.stack + ' found=' + !!$('disc-x' + eid));
+}
+const DEMO_HASH = { lists: 'lists', shelf: 'lists', listcard: 'listcard', 'one-card': 'stack', linked: 'linked', intros: 'intros' };
+// a #link tapped while the page is already open (setTab rewrites the hash with replaceState, which does not fire this)
+window.addEventListener('hashchange', () => { const h = (location.hash || '').replace('#', ''); if (DEMO_HASH[h]) MK.tour(DEMO_HASH[h]); });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 window.addEventListener('scroll', () => {
   const bar = $('mk-hbar'); if (!bar) return;
-  $('mk-up').classList.toggle('show', TAB === 'sessions' && H.zoom !== 'months' && !(H.zoom === 'albums' && H.as === 'time') && bar.getBoundingClientRect().bottom < -200);
+  $('mk-up').classList.toggle('show', TAB === 'sessions' && !(H.zoom === 'albums' && H.as === 'time') && bar.getBoundingClientRect().bottom < -200);
 }, { passive: true });
 
 // ---- boot ----
@@ -2655,8 +2776,9 @@ window.addEventListener('scroll', () => {
   if (isPhone()) H.open = ['when'];
   const h = (location.hash || '').replace('#', '');
   if (h === 'albums') { D.view = 'albums'; setTab('discovery'); }
-  else if (h === 'discovery' || h === 'shelf') { if (h === 'shelf') D.shelfOpen = true; setTab('discovery'); }
-  else if (h === 'months' || h === 'days') { H.zoom = h; setTab('sessions'); }
+  else if (h === 'discovery') setTab('discovery');
+  else if (DEMO_HASH[h]) MK.tour(DEMO_HASH[h]);
+  else if (h === 'days') { H.zoom = h; setTab('sessions'); }
   else if (h === 'halbums') { H.zoom = 'albums'; setTab('sessions'); }
   else setTab('sessions');
   log('boot ok \u00b7 cards=' + M.cards.length + ' albums=' + M.albums.length + ' sessions=' + M.sessions.length + ' months=' + MONTHS.length + ' history-albums=' + HALB.length + ' (3+ tracks ' + HALB_SAT + ') rotation=' + Object.keys(M.rot).join('/') + ' album-sheets=' + T.k.length + ' \u00b7 data generated ' + M.generated + ' \u00b7 facts built ' + M.facts.built + ' \u00b7 tracks built ' + T.built);
