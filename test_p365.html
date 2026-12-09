@@ -12631,7 +12631,23 @@ function npFollow(h) {
   CUR.ctx.np = next;
   const top = sheetShown() && SHEETS[SHEETS.length - 1] === CUR.fn;
   lg('now playing changed under the open sheet (' + h + '): "' + was.title + '" [' + was.state + '] -> "' + next.title + '" [' + next.state + ']' + ((top && CUR.hl === 'ctx') ? ' \u00b7 the tint follows' : ' \u00b7 not redrawn (another sheet on top, or the tint was moved by hand)'));
-  if (top && CUR.hl === 'ctx' && CUR.S && CUR.S._draw) reSheet(CUR.S._draw('ctx'));
+  if (top && CUR.hl === 'ctx' && CUR.S && CUR.S._draw) npRedraw(CUR.S._draw('ctx'));
+}
+// LB_NP_ANCHOR: the redraw can change heights ABOVE what the reader is looking at (the reason line names a longer or
+// shorter title; the row that gains or loses its "playing now" mark wraps differently), and restoring scrollTop alone
+// would then shift the text under their eyes by a line. So the first track row in view is pinned to where it was.
+// At the very foot of a sheet that got shorter the browser clamps the scroll; nothing to do about that.
+function npRedraw(fn) {
+  const box = $('lb-box'); let ai = -1, off = 0;
+  try {
+    const bt = box.getBoundingClientRect().top, rs = box.querySelectorAll('.lb-trk');
+    for (let i = 0; i < rs.length; i++) { const r = rs[i].getBoundingClientRect(); if (r.bottom > bt + 4) { ai = i; off = r.top - bt; break; } }
+  } catch (e) { console.warn('[browse] npRedraw: no anchor:', e && e.message); }
+  reSheet(fn);
+  try {
+    const r2 = ai >= 0 ? box.querySelectorAll('.lb-trk')[ai] : null;
+    if (r2) { const d = (r2.getBoundingClientRect().top - box.getBoundingClientRect().top) - off; if (Math.abs(d) >= 1) { box.scrollTop += d; lg('now playing redraw: kept the reader in place (row ' + ai + ', ' + Math.round(d) + 'px)'); } }
+  } catch (e) { console.warn('[browse] npRedraw: anchor not restored:', e && e.message); }
 }
 // album name (+ any credited artist) or album id -> the sheet key, the way sessAlbum does it
 async function npKey(p) {
