@@ -1469,6 +1469,9 @@ body.house-roaming .shortcut-card { opacity: .4; }
 @media (max-width: 480px) {
   .sh-zoomseg button { padding: 5px 10px; }       /* four History views fit a 375pt phone */
 }
+/* ---- p3.65: the now-playing hero opens the album sheet (LB_NP_SHEET) ---- */
+.np-info.lb-np { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.np-info.lb-np .lb-np-alb { text-decoration: underline dotted; text-underline-offset: 2px; }   /* the same cue as an album name inside a History session */
 
 /* ═══ LB_CSS_END ═══ */
 </style>
@@ -1767,7 +1770,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.64';
+const PAGE_VERSION = 'p3.65';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -4775,7 +4778,9 @@ async function fetchSpotifyNowPlaying() {
         device: d.device?.name || _activeDev?.name || '',
         progress_ms: d.progress_ms || 0, duration_ms: d.item.duration_ms || 0,
         is_playing: d.is_playing, uri: d.item.uri,
-        context_type: d.context?.type || '', context_uri: d.context?.uri || ''
+        context_type: d.context?.type || '', context_uri: d.context?.uri || '',
+        // p3.65: the album's own id and cover, so the now-playing tap opens the exact album sheet
+        album_id: d.item.type === 'track' ? (d.item.album?.id || '') : '', art: d.item.type === 'track' ? (d.item.album?.images?.[0]?.url || '') : ''
       };
       const _npDevId = d.device?.id || _activeDev?.id || null;
       if (_npDevId && !_manualPinActive()) { spotifySelectedDeviceId = _npDevId; localStorage.setItem('ll_spotify_device', _npDevId); }
@@ -4927,13 +4932,14 @@ function updateMuteRepeatButtons() {
 // p2.68: synthesize a ctx-panel info blob from Now Playing state.
 // Source precedence mirrors renderNowPlayingSonos: SSE live → dataNp (<30m) → latest history item.
 // Returns null when there is nothing expandable (radio, garbage title, no data).
-function npCtxInfo(h) {
+function npCtxInfo(h, src) {   // p3.65 NP_ONE_SOURCE: src = the object the hero's title came from (renderNowPlayingSonos passes it); without it, the chain below
   const sse = _sseNowPlaying[h];
   const isLive = sse && (Date.now() - sse.ts) < NP_LIVE_MS; // p3.49
   const dataNp = data && data.now_playing && data.now_playing.house === h ? data.now_playing : null;
   const dataNpAge = dataNp ? Date.now() - new Date(dataNp.timestamp || dataNp.ts || 0).getTime() : Infinity;
-  let s = null;
-  if (isLive) s = sse;
+  let s = src || null;
+  if (s) { /* p3.65: the hero's own source (also right when the hero fell back to another house's last play) */ }
+  else if (isLive) s = sse;
   else if (dataNp && dataNpAge < 30 * 60000) s = dataNp;
   else if (allItems.length > 0) s = allItems.find(i => i.house === h && i.type === 'music') || null;
   if (!s || !s.title || s.title === '—' || isGarbageTitle(s.title)) return null;
@@ -5136,6 +5142,7 @@ function renderNowPlayingSonos(h) {
 
   // Radio placeholder rendering with station logo
   if (isRadioPlaceholder) {
+    try { if (window.LB && LB.npSet) LB.npSet(h, null); } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); }   // p3.65: a station has no album to open
     const logoUrl = svc === 'KCRW'
       ? 'https://www.kcrw.com/favicon.ico'
       : 'https://www.kexp.org/favicon.ico';
@@ -5156,16 +5163,21 @@ function renderNowPlayingSonos(h) {
   // Build explore button data from whatever source gave us the track
   // p3.07: include listening context (album/playlist) so the Discovery card's
   // "Started from" row can unfold what was on when explore was clicked.
-  const npCtxForExplore = npCtxInfo(h);
+  // p3.65 NP_ONE_SOURCE: explore, the like button, the panel under the hero and the album sheet all read the SAME
+  // object the title above came from. Before, artist / album / uri were re-derived as "live ? sse : dataNp || latestItem"
+  // WITHOUT the 30-minute test the title uses, so an older published now_playing could lend its artist and uri to a
+  // newer title (the heart would then save the older track), and the panel ignored the other-house fallback.
+  const npSrc = isLive ? sse : ((dataNp && dataNpAge < 30 * 60000) ? dataNp : (latestItem || null));
+  const npCtxForExplore = npCtxInfo(h, npSrc);
   const exploreData = (title && title !== '—') ? encodeURIComponent(JSON.stringify({
-    title, artist: (sse && isLive ? sse.artist : (dataNp ? dataNp.artist : (latestItem ? latestItem.artist : ''))),
-    album: (sse && isLive ? sse.album : (dataNp ? dataNp.album : (latestItem ? latestItem.album : ''))),
+    title, artist: (npSrc && npSrc.artist) || '',
+    album: (npSrc && npSrc.album) || '',
     source: svc || '', uri: '',
     ctx: npCtxForExplore || undefined
   })).replace(/'/g,'%27') : '';
-  const npArtist = (sse && isLive ? sse.artist : (dataNp ? dataNp.artist : (latestItem ? latestItem.artist : '')));
+  const npArtist = (npSrc && npSrc.artist) || '';
   // p2.79: ♥ on Now Playing — reuse likeButton (pre-filled liked state, SSE confirmation, local-like fallback for non-Spotify)
-  const npUri = (sse && isLive ? (sse.uri || '') : (dataNp ? (dataNp.uri || '') : (latestItem ? (latestItem.uri || latestItem.track_id || '') : '')));
+  const npUri = npSrc ? (npSrc.uri || npSrc.track_id || '') : '';
   const npLikeBtn = (title && title !== '—') ? likeButton('track', npUri, title, npArtist, 'now_playing', svc || '') : '';
   const npCardIdx = findExploredCard(npArtist);
   const exploreBtn = (title && title !== '—') ? (npCardIdx >= 0 && exploredCardIsFresh(npCardIdx)
@@ -5175,12 +5187,20 @@ function renderNowPlayingSonos(h) {
   const npInfo = npCtxForExplore;
   const npCtxId = 'npctx-' + h;
   const ctxBtn = npInfo ? `<button class="np-explore ctx-toggle" onclick="toggleCtxPanel('${npCtxId}',this,'${encodeURIComponent(JSON.stringify(npInfo)).replace(/'/g,'%27')}')" title="Album &amp; Playlists">▾</button>` : '';
+  // p3.65 NP_TO_SHEET (Andrew 2026-12-09): the hero's text opens the album sheet with this track tinted. The LB module
+  // is told what the hero shows on EVERY render (state, not an event: Rule 27) and answers whether there is an album
+  // to open; an np sheet that is on screen follows the hero. Sends nothing to a speaker.
+  let lbNp = false;
+  try {
+    if (window.LB && LB.npSet) lbNp = LB.npSet(h, (npSrc && title && title !== '—') ? { title, artist: npSrc.artist || '', album: npSrc.album || '', uri: npUri, album_id: npSrc.album_id || '', state: isPlaying ? 'playing' : 'last', house: (!isLive && npSrc === latestItem && latestItem.house) || h } : null);
+  } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); lbNp = false; }
+  const npLine2 = (lbNp && npSrc.album) ? esc(npSrc.artist || '') + (npSrc.artist ? ' · ' : '') + '<span class="lb-np-alb">' + esc(npSrc.album) + '</span>' : esc(artist);
   el.innerHTML = `
     <div class="np-indicator"></div>
-    <div class="np-info">
+    <div class="np-info${lbNp ? ' lb-np' : ''}"${lbNp ? ` onclick="LB.npAlbum('${h}')" title="The album: every track, this one highlighted"` : ''}>
       <div class="np-label">${esc(label)}${svc ? ' · ' + esc(svc) : ''}${repeatBadge ? ' · ' + repeatBadge : ''}</div><!-- p3.04: rooms removed — queue line is the only speaker surface -->
       <div class="np-track">${esc(title)}</div>
-      <div class="np-artist">${esc(artist)}</div>
+      <div class="np-artist">${npLine2}</div>
     </div>${npLikeBtn}${exploreBtn}${ctxBtn}${_sonosHatch()}${npInfo ? `<div class="ctx-panel" id="${npCtxId}"></div>` : ''}`;
 }
 
@@ -5207,13 +5227,16 @@ function renderNowPlayingRoaming() {
     // p3.07: rExplore built after rInfo so the explore payload can carry listening context
     const rExplore = encodeURIComponent(JSON.stringify({title:np.title,artist:np.artist,album:np.album||'',source:'Spotify',uri:'',ctx:rInfo||undefined})).replace(/'/g,'%27');
     const rCtxBtn = rInfo ? `<button class="np-explore ctx-toggle" onclick="toggleCtxPanel('npctx-roaming',this,'${encodeURIComponent(JSON.stringify(rInfo)).replace(/'/g,'%27')}')" title="Album &amp; Playlists">▾</button>` : '';
+    // p3.65 NP_TO_SHEET: the text opens the album sheet (see renderNowPlayingSonos). A podcast episode has no album: no tap.
+    let lbNpR = false;
+    try { if (window.LB && LB.npSet) lbNpR = LB.npSet('roaming', { title: np.title, artist: np.artist, album: np.album || '', uri: np.uri || '', album_id: np.album_id || '', art: np.art || '', state: 'playing', house: 'roaming', device: np.device || '' }); } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); lbNpR = false; }
     el.className = 'now-playing';
     el.innerHTML = `
       <div class="np-indicator" style="background:var(--spotify);"></div>
-      <div class="np-info">
+      <div class="np-info${lbNpR ? ' lb-np' : ''}"${lbNpR ? ` onclick="LB.npAlbum('roaming')" title="The album: every track, this one highlighted"` : ''}>
         <div class="np-label" style="color:var(--spotify);">▶ Now Playing · ${esc(np.device)}</div>
         <div class="np-track">${esc(np.title)}</div>
-        <div class="np-artist">${esc(np.artist)}${np.album ? ' · ' + esc(np.album) : ''}</div>
+        <div class="np-artist">${esc(np.artist)}${np.album ? ' · ' + (lbNpR ? '<span class="lb-np-alb">' + esc(np.album) + '</span>' : esc(np.album)) : ''}</div>
         <div style="height:3px;background:var(--border);border-radius:2px;margin-top:6px;overflow:hidden;"><div style="height:100%;background:var(--spotify);border-radius:2px;width:${pct}%"></div></div>
         <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">${fmtMs(np.progress_ms)} / ${fmtMs(np.duration_ms)}</div>
       </div>
@@ -5222,18 +5245,22 @@ function renderNowPlayingRoaming() {
         : `<button class="np-explore" onclick="exploreArtist(this,'${rExplore}')" title="Explore artist">🔍</button>`}${rCtxBtn}${rInfo ? `<div class="ctx-panel" id="npctx-roaming"></div>` : ''}`;
   } else if (spotifyNowPlaying && !spotifyNowPlaying.is_playing) {
     const pExplore = encodeURIComponent(JSON.stringify({title:spotifyNowPlaying.title,artist:spotifyNowPlaying.artist,album:'',source:'Spotify',uri:''})).replace(/'/g,'%27');
+    // p3.65 NP_TO_SHEET: paused keeps the tap; the album name joins the line as the thing to tap (it was not shown here before)
+    let lbNpP = false;
+    try { if (window.LB && LB.npSet) lbNpP = LB.npSet('roaming', { title: spotifyNowPlaying.title, artist: spotifyNowPlaying.artist, album: spotifyNowPlaying.album || '', uri: spotifyNowPlaying.uri || '', album_id: spotifyNowPlaying.album_id || '', art: spotifyNowPlaying.art || '', state: 'paused', house: 'roaming', device: spotifyNowPlaying.device || '' }); } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); lbNpP = false; }
     el.className = 'now-playing np-stale';
     el.innerHTML = `
       <div class="np-indicator" style="background:var(--spotify);animation:none;"></div>
-      <div class="np-info">
+      <div class="np-info${lbNpP ? ' lb-np' : ''}"${lbNpP ? ` onclick="LB.npAlbum('roaming')" title="The album: every track, this one highlighted"` : ''}>
         <div class="np-label" style="color:#eab308;">⏸ Paused · ${esc(spotifyNowPlaying.device)}</div>
         <div class="np-track">${esc(spotifyNowPlaying.title)}</div>
-        <div class="np-artist">${esc(spotifyNowPlaying.artist)}</div>
+        <div class="np-artist">${esc(spotifyNowPlaying.artist)}${(lbNpP && spotifyNowPlaying.album) ? ' · <span class="lb-np-alb">' + esc(spotifyNowPlaying.album) + '</span>' : ''}</div>
       </div>
       ${likeButton('track', spotifyNowPlaying.uri || '', spotifyNowPlaying.title, spotifyNowPlaying.artist, 'now_playing_roaming', 'spotify')}${findExploredCard(spotifyNowPlaying.artist) >= 0
         ? `<button class="np-explore" onclick="navigateToExploration(${findExploredCard(spotifyNowPlaying.artist)})" title="View exploration">📖</button>`
         : `<button class="np-explore" onclick="exploreArtist(this,'${pExplore}')" title="Explore artist">🔍</button>`}`;
   } else {
+    try { if (window.LB && LB.npSet) LB.npSet('roaming', null); } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); }   // p3.65: nothing on this phone's Spotify
     el.className = 'now-playing np-stale';
     let hint = '';
     if (_sseNowPlayingGlobal && (Date.now() - _sseNowPlayingGlobal.ts) < NP_LIVE_MS) { // p3.49 (was 5 min)
@@ -11598,6 +11625,7 @@ window.SH = SH; /* LB_MODULE_ANCHOR */ // p2.90: top-level const is NOT a window
 // ══════════════════════════════════════════════════════════════════════════════
 // p3.63 BROWSE (LB) — one album sheet · History › Albums · Discovery › Albums
 // p3.64 adds (lb_cards.js): best-of lists as shelves · one card per artist · a six-card chapter-intro trial.
+// p3.65 adds: the now-playing hero opens the album sheet with the playing track tinted (marker LB_NP_SHEET).
 // p3.63 was a test build only (test_p363.html); the first release that carries this module is p3.64.
 // Marker: LB_MODULE_V1 (2026-12-08). Design: design_browse_v2.md; data contract: browse_build/DATA_CONTRACT.md.
 //
@@ -12015,9 +12043,18 @@ const listName = key => { const s = shelfBy(key); return (s && s.short) || key; 
 //                           {from:'sess', tracks, when, L}  a History session (its own tracks are the tint)
 //                           {from:'disc'}            a Discovery album tile
 //                           {from:'card', eid}       an album row, or the starting song, on a Discovery card
+//                           {from:'np', h, np}       the now-playing hero of house h (np = what the hero shows; the tint follows it)
 //   hl  = what is tinted now: 'ctx' (the entry point's own reason), 'all' (every play), or a listen index.
 // ─────────────────────────────────────────────────────────────────────────────
 let CUR = null;                                           // the album sheet on screen: { key, ctx, hl, S (sheet data), f, a }
+// NOW PLAYING (p3.65, marker LB_NP_SHEET). NP[house] = what that house's hero shows right now, or null when it shows
+// nothing that has an album (radio, nothing playing, a podcast). The page's hero renderers call LB.npSet() on EVERY
+// render, so this is state, not an event (Rule 27): the tap (npAlbum) reads it, and an np sheet that is on screen
+// follows it (npFollow, lb_views.js). state: 'playing' | 'paused' | 'last' (the hero says "Played 5m ago" / "Last
+// played") | 'moved' (the sheet was opened on this track and the music has since gone to another album).
+const NP = {};
+const NP_LBL = { playing: 'Playing now', paused: 'Paused', last: 'Last played', moved: 'Was playing' };
+const NP_CHIP = { playing: 'Now', paused: 'Paused', last: 'Last played', moved: 'Was playing' };
 function dayReachable(d) {                                // "That day ›" only where History can land on it without loading months of files
   try { if (window.SH && SH.hasDay && SH.hasDay(d)) return true; } catch (e) {}
   const n = new Date(), prev = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1)).toISOString().slice(0, 10);
@@ -12033,11 +12070,12 @@ function drawAlbumSheet(S, ctx, hl) {
   const ent = o || ctx.ent || null;
   const f = { name: (ent && ent.name) || (a && a.name) || meta.name || 'Unknown album', artist: meta.ar || (ent && ent.artist) || (a && a.artist) || meta.artist || '',
     year: (ent && ent.year) || (a && a.year) || meta.year || null, art: (ent && ent.art) || (a && a.art) || meta.art || null };
-  CUR = { key, ctx, hl, S, f, a };
+  CUR = { key, ctx, hl, S, f, a, fn: SHEETS[SHEETS.length - 1] };   // fn = the stack entry drawing this sheet (npFollow redraws only when it is on top)
   const on = cardsOn(a);
   const sessTint = ctx.from === 'sess' && hl === 'ctx';
-  // The amber box is about the card only when nothing else is the reason for the tint (a sitting, every play, a session).
-  const boxIsCard = !(typeof hl === 'number' && listens[hl]) && hl !== 'all' && !sessTint;
+  const npTint = ctx.from === 'np' && hl === 'ctx' && !!ctx.np;
+  // The amber box is about the card only when nothing else is the reason for the tint (a sitting, every play, a session, now playing).
+  const boxIsCard = !(typeof hl === 'number' && listens[hl]) && hl !== 'all' && !sessTint && !npTint;
   const boxCards = boxIsCard ? (ctx.eid != null && cmdBy(ctx.eid) ? [ctx.eid] : on) : [];
   const goCard = e => `LB.openCard(${e}${a ? ",'" + a.id + "'" : ''})`;
   const listed = meta.s !== 'p', nList = rows.length - (listed ? (meta.x || 0) : 0);
@@ -12092,6 +12130,18 @@ function drawAlbumSheet(S, ctx, hl) {
     lbl = 'This session';
     const d = ctx.when ? dkey(ctx.when) : null;
     why = `${d ? '<b>' + fLastLong(d) + '</b>' : ''}${LOCI[ctx.L] ? ' at ' + LOCI[ctx.L][1] : ''} \u00b7 ${plural(tint.size, 'track')}${tint.size < (ctx.tracks || []).length ? ' of ' + (ctx.tracks || []).length + ' matched to this listing' : ''}`;
+  } else if (npTint) {
+    // NOW PLAYING: the one track the hero shows, matched to a row by track id, then by exact title. A track that is
+    // not on this listing (another edition is playing) tints nothing and the line says so. The play itself is not
+    // in the counts yet: History records a track when it ENDS (AD-013).
+    const p = ctx.np, u = p.tid ? 'spotify:track:' + p.tid : null;
+    let i = u ? rows.findIndex(x => x[4] === u) : -1;
+    if (i < 0) { const k = norm(p.title); i = rows.findIndex(x => norm(x[0]) === k); }
+    if (i >= 0) { tint.add(i); if (p.state === 'playing') marks[i] = 'playing now'; else if (p.state === 'paused') marks[i] = 'paused'; }
+    lbl = NP_LBL[p.state] || NP_LBL.last;
+    const where = (p.L === 'c' || p.L === 'v') ? ' at ' + LOCI[p.L][1] : (p.device ? ' on ' + esc(p.device) : '');
+    why = `<b>${esc(p.title)}</b>${where}${i < 0 && rows.length ? ' \u00b7 not on this listing' : ''}${p.state === 'moved' ? ' \u00b7 the music has moved on' : ''}`;
+    if (p.state === 'moved' && NP[ctx.h]) link = `<span class="lb-why-link" id="lb-npnow" onclick="LB.npAlbum('${ctx.h}')">Now playing \u203a</span>`;
   } else {
     // from Discovery: the card's reason for the album, and the song the card started from when it is on this album
     const eids = ctx.eid != null ? [ctx.eid] : (a ? a.cards || [] : []);
@@ -12114,7 +12164,7 @@ function drawAlbumSheet(S, ctx, hl) {
   // ---- chips: move the tint ----
   if (listens.length || nMatched) {
     const chip = (v, label, onn) => `<span class="lb-hchip${onn ? ' on' : ''}" data-hl="${v}" onclick="LB.shHl(${typeof v === 'number' ? v : "'" + v + "'"})">${label}</span>`;
-    const entry = ctx.from === 'sess' ? 'This session' : (ctx.from === 'disc' || ctx.from === 'card') ? 'Card' : '';
+    const entry = ctx.from === 'sess' ? 'This session' : ctx.from === 'np' ? (ctx.np ? NP_CHIP[ctx.np.state] || NP_CHIP.last : '') : (ctx.from === 'disc' || ctx.from === 'card') ? 'Card' : '';
     let chips = (entry ? chip('ctx', entry, hl === 'ctx') : '') + chip('all', 'Every play', hl === 'all');
     let shown = listens.map((e, i) => i).slice(0, 10);
     if (ctx.li >= 10) shown = [ctx.li].concat(shown.slice(0, 9));
@@ -12161,14 +12211,22 @@ function drawAlbumSheet(S, ctx, hl) {
     h += `<div class="lb-sh-lbl">In Discovery</div><div class="lb-sh-note lb-noexp">Not on a card.${ex ? ' ' + ex + ' <span class="lb-exhint">explore ' + esc(firstArtist(f.artist)) + '</span>' : ''}</div>`;
   }
   openSheet(h);                                           // reSheet() puts the scroll position back when only the tint moved
+  // p3.65: opened from now playing, the playing row may sit far down a long listing: bring it into view ONCE (never
+  // when the tint follows a track change later: the reader may be somewhere else in the sheet by then).
+  if (npTint && ctx.reveal) {
+    ctx.reveal = false;
+    try { const box = $('lb-box'), el = box.querySelector('.lb-trk.hl'); if (el && el.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom - 8) el.scrollIntoView({ block: 'center' }); } catch (e) { console.warn('[browse] reveal failed:', e && e.message); }
+  }
   lg('album sheet ' + key + ' "' + f.name + '" from=' + ctx.from + ' hl=' + hl + ' tinted=' + tint.size + ' rows=' + rows.length + ' listed=' + (listed ? nList : 0) + ' listens=' + listens.length + ' source=' + meta.s + ' song-plays=' + C.n + ' on-rows=' + nMatched + ' days=' + C.nd + ' through=' + C.pt + (meta._recent ? ' recent=' + meta._recent : '') + (meta._nosheet ? ' (not in the weekly files)' : ''));
 }
 // open an album sheet: loading state → data → draw. `pick(S)` may choose the starting tint once the data is in.
+// p3.65: `key` may also be a FUNCTION returning a promise of the key (now playing knows its album by name or id and
+// has to look the sheet key up first): the loading state shows meanwhile and Retry runs the lookup again.
 function albumSheet(key, ctx, hl, hint, pick) {
   nav(function run() {
     busySheet('Loading ' + ((hint && hint.name) || 'album'));
     const me = SHEETS[SHEETS.length - 1];
-    Promise.all([getSheet(key, hint), loadDisc().catch(e => { lg('disc.json unavailable for the sheet: ' + e.message); return null; })]).then(([S]) => {
+    Promise.resolve(typeof key === 'function' ? key() : key).then(k => Promise.all([getSheet(k, hint), loadDisc().catch(e => { lg('disc.json unavailable for the sheet: ' + e.message); return null; })])).then(([S]) => {
       if (SHEETS[SHEETS.length - 1] !== me || !sheetShown()) return;      // the user moved on while it loaded
       const start = pick ? pick(S) : hl;
       const draw = v => () => drawAlbumSheet(S, ctx, v);
@@ -12522,6 +12580,94 @@ function sessAlbum(sid, name) {
     if (!key) key = keyByName[nk] || ('p:' + nk);
     albumSheet(key, ctx, 'ctx', hint);
   }).catch(e => { console.error('[browse] sessAlbum failed:', e); toastErr('Couldn\u2019t open that album'); });
+}
+// ─────────────────────────────────────────────────────────────────────────────
+// NOW PLAYING → the album sheet (p3.65, marker LB_NP_SHEET; Andrew 2026-12-09: "fix now playing").
+// The hero renderers (renderNowPlayingSonos / renderNowPlayingRoaming) call npSet(house, what-they-show) on every
+// render and make their text a tap target when it returns true; the tap is npAlbum(house). Nothing is sent to a
+// speaker from here. Known limit: an album that has never been played and is on no card has no entry in the weekly
+// files; it opens by its Spotify album id when a History row carries one, else as a sheet with no track list.
+// ─────────────────────────────────────────────────────────────────────────────
+const TRACK_RE = /spotify:track:([A-Za-z0-9]{22})/, AID_RE = /^[A-Za-z0-9]{22}$/;
+function bareTid(u) {                                     // 'spotify:track:ID' or a Sonos-encoded uri (x-sonos-spotify:spotify%3atrack%3aID?sid=...)
+  const s = String(u || ''); let m = s.match(TRACK_RE);
+  if (!m) { try { m = decodeURIComponent(s).match(TRACK_RE); } catch (e) {} }
+  return m ? m[1] : null;
+}
+// the same album? by Spotify album id when both sides carry one, else by the album name exactly as played
+const sameAlbum = (a, b) => !!(a && b) && ((a.aid && b.aid) ? a.aid === b.aid : (!!norm(a.album) && norm(a.album) === norm(b.album)));
+function npSet(h, x) {
+  let p = null;
+  if (x && x.title && x.title !== '\u2014') {
+    const tid = bareTid(x.uri), prev = NP[h];
+    let aid = AID_RE.test(x.album_id || '') ? x.album_id : null;
+    if (!aid && prev && prev.tid && prev.tid === tid && norm(prev.album) === norm(x.album)) aid = prev.aid;       // the same track as the last render: already looked up
+    else if (!aid && tid) {
+      // the enrichment the hero's ▾ panel uses: the matching History row often carries the Spotify album id
+      try { const m = (typeof allItems !== 'undefined' ? allItems : []).find(i => i.type === 'music' && i.album_id && (i.uri || '').indexOf(tid) >= 0); if (m && AID_RE.test(m.album_id)) aid = m.album_id; } catch (e) {}
+    }
+    const st = (x.state === 'playing' || x.state === 'paused') ? x.state : 'last';
+    // an album to open = its name as played, or (name missing: some Qobuz / Apple rows) a Spotify album id
+    if (norm(x.album) || aid) {
+      p = { title: String(x.title), artist: x.artist || '', album: x.album || '', tid, aid, art: x.art || null, state: st, L: LNAME[x.house] || 'u', device: x.device || '' };
+      p.sig = [p.tid || norm(p.title), norm(p.album), p.aid || '', st].join('|');
+    }
+  }
+  const was = NP[h];
+  NP[h] = p;
+  if ((was ? was.sig : '') !== (p ? p.sig : '')) lg('now playing (' + h + '): ' + (p ? '"' + p.title + '" on "' + p.album + '" aid=' + (p.aid || '-') + ' tid=' + (p.tid || '-') + ' ' + p.state : 'nothing with an album'));
+  try { npFollow(h); } catch (e) { console.warn('[browse] npFollow failed:', e && e.message); }
+  return !!p;
+}
+// An np sheet on screen follows the hero: the album plays on -> the tint moves to the new track; the music goes to
+// another album (or radio, or stops showing a track) -> the sheet stays on its album and says the music has moved on.
+// Redraws only when something it shows changed, only when the album sheet is the top of the stack, and only while
+// the tint is still the now-playing one (a chip the reader tapped is left alone; the 'Now' chip brings it back).
+function npFollow(h) {
+  if (!CUR || !CUR.ctx || CUR.ctx.from !== 'np' || CUR.ctx.h !== h || !CUR.ctx.np) return;
+  const was = CUR.ctx.np, now = NP[h];
+  const next = (now && sameAlbum(was, now)) ? now : (was.state === 'moved' ? was : Object.assign({}, was, { state: 'moved', sig: was.sig + '|moved' }));
+  if (next.sig === was.sig) return;
+  CUR.ctx.np = next;
+  const top = sheetShown() && SHEETS[SHEETS.length - 1] === CUR.fn;
+  lg('now playing changed under the open sheet (' + h + '): "' + was.title + '" [' + was.state + '] -> "' + next.title + '" [' + next.state + ']' + ((top && CUR.hl === 'ctx') ? ' \u00b7 the tint follows' : ' \u00b7 not redrawn (another sheet on top, or the tint was moved by hand)'));
+  if (top && CUR.hl === 'ctx' && CUR.S && CUR.S._draw) npRedraw(CUR.S._draw('ctx'));
+}
+// LB_NP_ANCHOR: the redraw can change heights ABOVE what the reader is looking at (the reason line names a longer or
+// shorter title; the row that gains or loses its "playing now" mark wraps differently), and restoring scrollTop alone
+// would then shift the text under their eyes by a line. So the first track row in view is pinned to where it was.
+// At the very foot of a sheet that got shorter the browser clamps the scroll; nothing to do about that.
+function npRedraw(fn) {
+  const box = $('lb-box'); let ai = -1, off = 0;
+  try {
+    const bt = box.getBoundingClientRect().top, rs = box.querySelectorAll('.lb-trk');
+    for (let i = 0; i < rs.length; i++) { const r = rs[i].getBoundingClientRect(); if (r.bottom > bt + 4) { ai = i; off = r.top - bt; break; } }
+  } catch (e) { console.warn('[browse] npRedraw: no anchor:', e && e.message); }
+  reSheet(fn);
+  try {
+    const r2 = ai >= 0 ? box.querySelectorAll('.lb-trk')[ai] : null;
+    if (r2) { const d = (r2.getBoundingClientRect().top - box.getBoundingClientRect().top) - off; if (Math.abs(d) >= 1) { box.scrollTop += d; lg('now playing redraw: kept the reader in place (row ' + ai + ', ' + Math.round(d) + 'px)'); } }
+  } catch (e) { console.warn('[browse] npRedraw: anchor not restored:', e && e.message); }
+}
+// album name (+ any credited artist) or album id -> the sheet key, the way sessAlbum does it
+async function npKey(p) {
+  await Promise.all([loadDisc().catch(() => null), loadKeys().catch(() => null)]);
+  let byName = null;
+  if (norm(p.album)) for (const ar of String(p.artist || '').split(/\s*[,;]\s*/)) { const k = keyByName[norm(p.album) + '|' + norm(ar)]; if (k) { byName = k; break; } }
+  let key = p.aid ? (keyByAid[p.aid] || p.aid) : null;
+  if (key && !keyByAid[p.aid]) { const sh = await loadSheet(key).catch(() => null); if (!sh && byName) key = byName; }   // filed under another edition
+  if (!key) key = byName || ('p:' + nameKey(p.album, p.artist));
+  lg('now playing key: aid=' + (p.aid || '-') + ' name-match=' + (byName || '-') + ' -> ' + key);
+  return key;
+}
+function npAlbum(h) {
+  const p = NP[h];
+  if (!p) { lg('now playing tap (' + h + '): nothing with an album'); toastErr('No album is known for what\u2019s playing'); return; }
+  const hint = { name: p.album || null, artist: p.artist, year: null, art: p.art, aid: p.aid };
+  // header: the album name as it is playing; artist / year / cover come from the album data when it has them
+  const ctx = { from: 'np', h, np: p, ent: { name: p.album || null, art: p.art || null }, reveal: true };
+  lg('now playing tap (' + h + ') -> album "' + p.album + '" aid=' + (p.aid || '-') + ' \u00b7 track "' + p.title + '" tid=' + (p.tid || '-') + ' \u00b7 ' + p.state);
+  albumSheet(() => npKey(p), ctx, 'ctx', hint);
 }
 // a Discovery card inside the sheet stack (the amber "Open card ›", the tag beside the genre, the list at the foot)
 function cardSheet(eid, hlAid) {
@@ -12898,7 +13044,7 @@ function onDiscShow() {
 // ─────────────────────────────────────────────────────────────────────────────
 return {
   // sheet
-  album: openAlbum, rowAlbum, srcAlbum, srcRow, hasSrc, sessAlbum, sessAlbumEl, hAlbum,
+  album: openAlbum, rowAlbum, srcAlbum, srcRow, hasSrc, sessAlbum, sessAlbumEl, hAlbum, npSet, npAlbum,
   openCard(eid, hl) { nav(() => cardSheet(eid, hl)); },
   shHl(v) { if (!CUR || !CUR.S._draw) return; reSheet(CUR.S._draw(v)); },
   trk: trkToggle, play: playAlbum, playRow,
@@ -12931,7 +13077,7 @@ return {
   cardsModel, cardX, unitEid, stackLine, earlierWrap, earlier: earlierToggle, earlierGo, pickNotes, rowTag, introOn, shelfHtml, shelf: shelfToggle,
   // diagnostics (console): LB._state()
   _state: () => ({ built: IX && IX.built, disc: DISC ? DISC.albums.length : null, hs: HS ? HS.length : null, ha: HA ? HA.length : null, keys: !!KEYS,
-    recent: REC ? REC.plays.length : null, H: { am: H.am, as: H.as, f: H.f, ym: H.ym, listed: H._al.length }, D: { view: D.view, sort: D.sort, g: D.g, m: D.m, d: D.d }, cur: CUR ? { key: CUR.key, from: CUR.ctx.from, hl: CUR.hl } : null, depth: SHEETS.length }),
+    recent: REC ? REC.plays.length : null, H: { am: H.am, as: H.as, f: H.f, ym: H.ym, listed: H._al.length }, D: { view: D.view, sort: D.sort, g: D.g, m: D.m, d: D.d }, cur: CUR ? { key: CUR.key, from: CUR.ctx.from, hl: CUR.hl, np: CUR.ctx.np || null } : null, depth: SHEETS.length, np: Object.assign({}, NP) }),
   _load: { index: loadIndex, disc: loadDisc, halb: loadHalb, keys: loadKeys, sheet: getSheet, recent: loadRecent }
 };
 })();
