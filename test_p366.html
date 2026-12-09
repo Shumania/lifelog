@@ -5355,7 +5355,8 @@ function renderNowPlayingSonos(h) {
     const last = npPick.tv ? null : npPick.last, lastRadio = last ? detectRadioStation(last) : null;
     let lbE = false;
     try { if (window.LB && LB.npSet) lbE = LB.npSet(h, (last && !lastRadio) ? { title: last.title, artist: last.artist || '', album: last.album || '', uri: last.uri || '', album_id: last.album_id || '', state: 'last', house: h } : null); } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); lbE = false; }
-    const lastHtml = !last ? '' : 'Last here: ' + (lastRadio ? '📻 ' + esc(lastRadio.title) : ((lbE ? '<span class="lb-np-alb">' + esc(last.title) + '</span>' : esc(last.title)) + (last.artist ? ' — ' + esc(last.artist) : ''))) + ' · ' + esc(fmtAge(Date.now() - last.t0));
+    // the age comes FIRST: the line is cut with an ellipsis on a phone, and "4m ago" matters more than the end of the artist's name
+    const lastHtml = !last ? '' : 'Last here ' + esc(fmtAge(Date.now() - last.t0)) + ': ' + (lastRadio ? '📻 ' + esc(lastRadio.title) : ((lbE ? '<span class="lb-np-alb">' + esc(last.title) + '</span>' : esc(last.title)) + (last.artist ? ' — ' + esc(last.artist) : '')));
     el.className = 'now-playing np-stale';
     el.innerHTML = `
     <div class="np-indicator"></div>
