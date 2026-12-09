@@ -1468,6 +1468,13 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .lb-sh-art .lb-alb-ph { font-size: 26px; }
 @media (max-width: 480px) {
   .sh-zoomseg button { padding: 5px 10px; }       /* four History views fit a 375pt phone */
+  /* p3.66 SH_TOOLBAR_FIT: with "· N pending" on the sync chip (music playing) this row was 428px wide, so the four
+     views ran off any phone narrower than that (found 2026-12-09, 393 and 430 wide). On a phone the chip gives way:
+     the word "pending" is dropped and the count stays; if it is still too wide the chip is cut with an ellipsis
+     instead of pushing the views off the screen. */
+  .sh-toolbar { gap: 6px; }
+  .sh-syncchip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; }
+  .sh-syncchip .sh-sc-w { display: none; }
 }
 /* ---- p3.65: the now-playing hero opens the album sheet (LB_NP_SHEET) ---- */
 .np-info.lb-np { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -11076,7 +11083,8 @@ const SH = (() => {
     const amber = stale || (pending > 0 && oldestHead && (now - oldestHead) > 40 * 60 * 1000);
     el.style.display = '';
     el.className = 'sh-syncchip' + (amber ? ' sh-amber' : '');
-    el.textContent = '⟳ ' + ftime(latest) + (pending ? ' · ' + pending + ' pending' : '');
+    el.textContent = '⟳ ' + ftime(latest) + (pending ? ' · ' + pending : '');
+    if (pending) { const w = document.createElement('span'); w.className = 'sh-sc-w'; w.textContent = ' pending'; el.appendChild(w); }   // p3.66 SH_TOOLBAR_FIT: phones drop the word, keep the count
     el.title = 'Machine snapshot ' + ftime(latest)
       + (pending ? ' · ' + pending + ' play(s) buffered, not yet published' : ' · fully synced')
       + (amber ? ' · ⚠ may be stale' : '');
