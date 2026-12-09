@@ -1468,6 +1468,13 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .lb-sh-art .lb-alb-ph { font-size: 26px; }
 @media (max-width: 480px) {
   .sh-zoomseg button { padding: 5px 10px; }       /* four History views fit a 375pt phone */
+  /* p3.66 SH_TOOLBAR_FIT: with "· N pending" on the sync chip (music playing) this row was 428px wide, so the four
+     views ran off any phone narrower than that (found 2026-12-09, 393 and 430 wide). On a phone the chip gives way:
+     the word "pending" is dropped and the count stays; if it is still too wide the chip is cut with an ellipsis
+     instead of pushing the views off the screen. */
+  .sh-toolbar { gap: 6px; }
+  .sh-syncchip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; }
+  .sh-syncchip .sh-sc-w { display: none; }
 }
 /* ---- p3.65: the now-playing hero opens the album sheet (LB_NP_SHEET) ---- */
 .np-info.lb-np { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1770,7 +1777,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.65';
+const PAGE_VERSION = 'p3.66';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -1863,6 +1870,9 @@ let _sseSource = null;
 let _sseLastMsg = Date.now();
 let _sseNowPlaying = {};  // per-house: {title, artist, album, rooms, ts, _fromStatus}
 let _sseNowPlayingGlobal = null;  // latest across all houses
+// p3.66 NP_FOLLOWS_CONTROL (functions: see the block above renderNowPlayingSonos)
+const _npRoomRec = {};   // house -> room -> { title, artist, album, rooms, service, uri, t0 (song start as first seen), ts (last fresh signal), src: 'event'|'snapshot'|'state'|'ring' }
+const _npHeroSig = {};   // house -> signature of what the now-playing card last drew
 let _trackEndedTimer = null;  // debounce timer for track_ended clear
 // U-M2 (p2.43): rooms state keyed by house — single globals cross-contaminated house panels
 let _roomsPlayingByHouse = {};  // house -> rooms currently playing (SSE status_update / state files)
@@ -2319,6 +2329,11 @@ function livePlayingRooms(h) {
   h = h || house;
   const rp = _rpGet(h);
   if (rp.length > 0) return [...rp];
+  // p3.66 STALE_HEARTBEAT_FIX: once a state file or a live message has been applied for this house, "nothing playing"
+  // is the truth. Before, the fallback below ran on EVERY data load whenever nothing was playing, and client_status is
+  // only as new as the last heartbeat the agent handled: a group paused an hour ago came back as playing (chips, the
+  // Elsewhere line) until the next live message. Seen 2026-12-09: Living Room +2 paused 10:10 AM, shown playing at 11:03.
+  if (_npHaveTruth(h)) return [];
   // First-paint fallback: client_status metadata (state files may not have loaded yet)
   if (data && data.client_status) {
     for (const c of data.client_status) {
@@ -2415,6 +2430,8 @@ function renderRooms(h) {
   renderQueueLine(h); // p3.04: the no-queue line shows the current selection — keep it live with chip taps (renderQueueLine never calls back here)
   if (typeof _scRefreshSelHeader === 'function') _scRefreshSelHeader(h); // p3.46: "On selected speakers" header follows the chips (patch-in-place, never calls back here)
   try { _spSheetRefresh(h); } catch (e) { console.warn('[sp] menu strip refresh failed: ' + e); } // p3.60: an open ＋ menu follows live speakers (never calls back here)
+  try { _npHeroRefresh(h); } catch (e) { console.warn('[np p3.66] card refresh after a speaker change failed: ' + e); } // p3.66: the card follows the selection (redraws only when its pick changed; never calls back here)
+  try { updateMuteRepeatButtons(); } catch (e) { console.warn('[np p3.66] button refresh after a speaker change failed: ' + e); } // p3.66: mute / repeat / shuffle icons show the group now under control (they used to wait for the next live message)
 }
 
 // p2.62: cluster tap = treat as ONE speaker. none/partial -> select all members; all -> none.
@@ -2655,10 +2672,16 @@ function _ewTrackFor(h, g) {
   // E2 honesty: only the group matching the house's (single) now-playing snapshot gets
   // a title claim; other playing groups render "♪ playing" — we genuinely don't know
   // (known MG3/MG6 limitation; the service tracks one now-playing per house).
-  const sse = _sseNowPlaying[h];
-  if (!sse) return null;
-  const npRooms = new Set(sse.rooms || []);
-  if (!g.members.some(r => npRooms.has(r))) return null;
+  // p3.66: each group has its own record now (_npRoomRec), so every playing group gets its real title. A group this
+  // page has no fresh track for still falls to the rule above (the house record, claimed only by the group it names).
+  let sse = null;
+  try { const own = _npgFor(h, g); if (own && own.src !== 'ring' && (Date.now() - own.ts) < NP_LIVE_MS) sse = own; } catch (e) { console.warn('[np p3.66] elsewhere track lookup failed: ' + e); }
+  if (!sse) {
+    sse = _sseNowPlaying[h];
+    if (!sse) return null;
+    const npRooms = new Set(sse.rooms || []);
+    if (!g.members.some(r => npRooms.has(r))) return null;
+  }
   const radio = _ewRadio(sse);
   if (radio) return { html: '📻 <b>' + esc(radio) + '</b>', stream: true };
   if (isGarbageTitle(sse.title)) return { html: '♪ playing', stream: _ewIsStream(sse) };  // E5
@@ -2709,15 +2732,14 @@ function renderElsewhere() {
       }
       for (const g of groups) {
         // "Yours" = intersects your selection in your selected house (hero + queue own it).
-        // NOTE: the house-level NP hero may show a group you have NOT selected — that
-        // group still lists here on purpose: selection is truth, and the row is the
-        // one-tap way to adopt it (Rev 4.1).
+        // p3.66: the NP card now shows the selected group too (NP_FOLLOWS_CONTROL), so a group
+        // listed here is never the one on the card; the row is the one-tap way to adopt it (Rev 4.1).
         if (h === house && g.members.some(r => mySel.has(r))) continue;
         // Empty selection: the hero's group (house-level NP) counts as yours — the big
         // card right above already shows it; listing it here too is pure duplication
         // (field-hit during p3.35 testing: viewing Vashon with no chips selected
         // duplicated the Shed Arc line). With ANY selection, selection stays truth.
-        if (h === house && !mySel.size && sse && g.members.some(r => (sse.rooms || []).includes(r))) continue;
+        if (h === house && !mySel.size && _npHeroOwns(h, g, sse)) continue;   // p3.66: the group the card itself picked (playing beats paused, then newest)
         const tk = _ewTrackFor(h, g);
         const roomsLabel = esc(g.coordinator) + (g.playing.length > 1 ? ' +' + (g.playing.length - 1) : '');
         const aging = (tk && tk.stream && ageMin !== null && ageMin > 30) ? ' · as of ' + _ewFmtMins(ageMin) + ' ago' : '';
@@ -2969,11 +2991,11 @@ async function sendCmd(action) {
   // Optimistic UI for mute/repeat/shuffle (these are silent — no SSE confirmation comes back)
   let _shufTo;  // p2.80: desired shuffle state, rides in the set_shuffle payload
   if (action === 'toggle_mute') {
-    const room = rooms[0];
+    const room = _npOptKey(house, rooms);   // p3.66: the room the button reads (was rooms[0])
     _muteStates[room] = !_muteStates[room];
     updateMuteRepeatButtons();
   } else if (action === 'cycle_repeat') {
-    const room = rooms[0];
+    const room = _npOptKey(house, rooms);   // p3.66: the room the button reads (was rooms[0])
     const cur = _playModes[room] || 'NORMAL';
     const cycle = { NORMAL:'REPEAT_ALL', REPEAT_ALL:'REPEAT_ONE', REPEAT_ONE:'NORMAL',
                     SHUFFLE:'SHUFFLE', SHUFFLE_NOREPEAT:'SHUFFLE', SHUFFLE_REPEAT_ONE:'SHUFFLE_NOREPEAT' };
@@ -2983,7 +3005,7 @@ async function sendCmd(action) {
     // p2.80: deterministic shuffle toggle — read current mode, send explicit
     // set_shuffle(true|false). Optimistic mode map mirrors the service's
     // repeat-preserving transitions exactly.
-    const room = rooms[0];
+    const room = _npOptKey(house, rooms);   // p3.66: the room the button reads (was rooms[0])
     const cur = _playModes[room] || 'NORMAL';
     const isShuf = cur === 'SHUFFLE' || cur === 'SHUFFLE_NOREPEAT' || cur === 'SHUFFLE_REPEAT_ONE';
     _shufTo = !isShuf;
@@ -4868,8 +4890,13 @@ function renderRoamingPanel() {
 // ══════════════════════════════════════════════════════════════════════════════
 // NOW PLAYING
 // ══════════════════════════════════════════════════════════════════════════════
-function getRepeatBadge() {
-  // Check _playModes for any active repeat mode
+function getRepeatBadge(coord) {
+  // p3.66: the now-playing card names ONE group; its badge is that group's mode (play_modes is keyed by coordinator).
+  // No coordinator given (topology unknown) -> any active repeat mode, as before.
+  if (coord) {
+    const m = _playModes[coord];
+    return (m === 'REPEAT_ONE' || m === 'SHUFFLE_REPEAT_ONE') ? '🔂' : ((m === 'REPEAT_ALL' || m === 'SHUFFLE') ? '🔁' : '');
+  }
   for (const [room, mode] of Object.entries(_playModes)) {
     if (mode === 'REPEAT_ONE' || mode === 'SHUFFLE_REPEAT_ONE') return '🔂';
     if (mode === 'REPEAT_ALL' || mode === 'SHUFFLE') return '🔁';
@@ -4886,6 +4913,10 @@ function setMuteIcon(btn, isMuted) {
 }
 
 function _getActiveRoom(h) {
+  // 0. p3.66 NP_FOLLOWS_CONTROL: the group the buttons act on (the card's group). Before, step 1 named the first
+  //    playing room in the house even when another group was selected, so the mute / repeat / shuffle icons could
+  //    show one group's state while the tap went to another.
+  try { const ctl = _npCtlRoom(h); if (ctl) return ctl; } catch (e) { console.warn('[np p3.66] _npCtlRoom failed (old rule used): ' + e); }
   // 1. Currently playing room (this house)
   if (_rpGet(h).length > 0) return _rpGet(h)[0];
   // 2. Selected rooms (room tiles user tapped — persisted in localStorage)
@@ -5021,11 +5052,258 @@ function _sonosHatch() {
   return '<a class="sonos-hatch" href="sonos://" onclick="return _sonosHatchClick(event)" title="' + t + '" aria-label="' + t + '"><span class="sh-word">Sonos </span>↗</a>';
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// p3.66 NP_FOLLOWS_CONTROL (Andrew 2026-12-09: "the pinned should win for now playing ... if I select
+// another speaker group I should be able to control it"). THE CARD SHOWS THE GROUP THE BUTTONS CONTROL.
+//
+// Before: ONE now-playing record per house (_sseNowPlaying[h]), overwritten by whichever group changed
+// song last. With two groups playing the card could show Living Room while pause / volume / the queue
+// line acted on the selected Basement Study; the selection and playing-vs-paused were never consulted.
+//
+// Now: one record per GROUP, filed under each of its rooms (_npRoomRec[h][room]); the card asks live
+// topology which group it is about (_npHeroPick):
+//   speakers selected -> the group(s) holding them: playing, else paused (under 1h: the chips' own pause rule);
+//                        silent while other music is on in this house -> "Nothing playing here"
+//                        (Andrew's choice; the other music stays on the Elsewhere line, one tap from control);
+//   nothing selected  -> playing beats paused, then the most recent song start;
+//   otherwise         -> the house-level card exactly as before ("Played 5m ago" / "Last played").
+// Topology unknown (no state file yet, old service) -> the old house-level logic, untouched.
+// Level-triggered (Rule 27): records are fed by every now_playing event, by the now_playing_tracks list
+// that rides every live message (one entry per PLAYING coordinator) and by the state file on load
+// (now_playing + recent_tracks, where a paused group's track is retired). Whether a group is playing or
+// paused is ALWAYS read from rooms_playing / rooms_paused, never from a record. Nothing here sends.
+// _sseNowPlaying[h] is kept as it was for its other readers (Elsewhere staleness, the Roaming hint).
+// State (_npRoomRec, _npHeroSig) is declared with the other SSE state near the top of the script, so a
+// renderRooms call during boot can never meet it before it exists.
+// ══════════════════════════════════════════════════════════════════════════════
+
+function _npgSame(a, b) {
+  // the same rule as the p3.49 snapshot check: uri when both carry one, else title + artist when neither does
+  if (!a || !b) return false;
+  if (a.uri && b.uri) return a.uri === b.uri;
+  return !a.uri && !b.uri && (a.title || '') === (b.title || '') && (a.artist || '') === (b.artist || '');
+}
+
+// File one group's track under each of its rooms. ts = when this was true (event time, state-file time, or a
+// retired play's start). Returns the record, or null when nothing was filed (older than what the rooms hold).
+function _npgPut(h, t, rooms, ts, src) {
+  try {
+    if (!h || !t || !ts || !isFinite(ts)) return null;
+    rooms = [...new Set((Array.isArray(rooms) ? rooms : String(rooms || '').split(/,\s*/)).map(r => String(r || '').trim()).filter(Boolean))];
+    if (!rooms.length) return null;
+    const map = _npRoomRec[h] || (_npRoomRec[h] = {});
+    const inc = { title: t.title || '', artist: t.artist || '', album: t.album || '', service: t.service || '', uri: t.uri || '' };
+    // The SAME track already held by one of these rooms: a liveness signal, not a new play. Refresh the clock (this is
+    // what keeps a long track or a radio stream "live" across keepalives, p3.49) and let the room list follow.
+    let rec = null;
+    for (const r of rooms) { if (map[r] && _npgSame(map[r], inc)) { rec = map[r]; break; } }
+    if (rec) {
+      if (src !== 'ring' && ts > rec.ts) {
+        // an EVENT for a track we already hold = it started again (resume after a pause): that is the newest song start.
+        // A retired play seen live again is live again. Snapshots and state files only refresh the clock.
+        if (src === 'event' || rec.src === 'ring') rec.t0 = ts;
+        if (rec.src === 'ring' || src === 'event') rec.src = src;
+        rec.ts = ts;
+        if (src === 'event' || rooms.length >= rec.rooms.length) rec.rooms = rooms;
+        // a stream keeps ONE uri while its title changes (a station announcing each song): keep the newest words
+        if (inc.title && (inc.title !== rec.title || inc.artist !== rec.artist)) { rec.title = inc.title; rec.artist = inc.artist; rec.album = inc.album; }
+        if (inc.service && !rec.service) rec.service = inc.service;
+      }
+      // src 'ring' for a track we hold: the play ended or paused. Nothing new to learn; its clocks never move back.
+    } else {
+      rec = { title: inc.title, artist: inc.artist, album: inc.album, service: inc.service, uri: inc.uri, rooms: rooms, t0: ts, ts: ts, src: src };
+    }
+    let filed = 0;
+    for (const r of rooms) {
+      const cur = map[r];
+      if (cur === rec) { filed++; continue; }
+      // A different track replaces what a room holds only when it is newer. A list entry must be STRICTLY newer: an
+      // event and the list in one message share a timestamp, and the list can still name the track that just ended.
+      if (!cur || ts > cur.ts || (ts === cur.ts && src === 'event')) { map[r] = rec; filed++; }
+    }
+    return filed ? rec : null;
+  } catch (e) { console.warn('[np p3.66] _npgPut failed (the card keeps what it had): ' + e); return null; }
+}
+
+// A group's track = its coordinator's record (the coordinator's track IS the group's). A coordinator this page has
+// not heard from yet -> the newest record among the members.
+function _npgFor(h, g) {
+  const map = _npRoomRec[h] || {};
+  const members = (g && g.members && g.members.length) ? g.members : ((g && g.coordinator) ? [g.coordinator] : []);
+  let rec = (g && g.coordinator && map[g.coordinator]) || null;
+  if (!rec) for (const r of members) { const c = map[r]; if (c && (!rec || c.t0 > rec.t0)) rec = c; }
+  return rec;
+}
+
+function _npItemRooms(i) {
+  if (!i) return [];
+  if (Array.isArray(i.rooms)) return i.rooms;
+  return String(i.room || i.domain || i.rooms || '').split(/,\s*/).map(s => s.trim()).filter(Boolean);
+}
+
+// State file -> records. recent_tracks holds plays that ENDED (a group that pauses retires its track there), each
+// with its rooms and start time; now_playing is the first playing room's track (ONE group only, not the newest).
+// Idempotent: every load re-seeds, and a room only ever moves forward in time.
+function _npgSeedState(h, state, stateTs) {
+  try {
+    if (!state) return;
+    let n = 0;
+    const ring = Array.isArray(state.recent_tracks) ? state.recent_tracks : [];
+    for (let i = ring.length - 1; i >= 0; i--) {              // oldest first, so each room ends on its newest play
+      const t = ring[i];
+      if (!t || isGarbageTitle(t.title)) continue;
+      const ts = Date.parse(t.timestamp);
+      if (!isFinite(ts)) continue;
+      if (_npgPut(h, t, t.rooms, ts, 'ring')) n++;
+    }
+    let np = false;
+    // No 10-minute test here (the house-level seed keeps its own): the record carries the file's time, and the card
+    // only calls a record "now playing" while it is under NP_LIVE_MS old AND rooms_playing says the group plays.
+    if (state.now_playing && stateTs) np = !!_npgPut(h, state.now_playing, state.now_playing.rooms, stateTs, 'state');
+    console.log('[np p3.66] ' + h + ': state file (' + (state.last_updated || 'no time') + ') seeded ' + n + ' ended play(s)' +
+      (np ? ' + playing "' + (state.now_playing.title || '') + '" in ' + (state.now_playing.rooms || []).join(', ') : '') +
+      ' -> rooms with a known track: ' + Object.keys(_npRoomRec[h] || {}).length);
+  } catch (e) { console.warn('[np p3.66] state seed failed for ' + h + ' (the card waits for live events): ' + e); }
+}
+
+// Which group is the card about? Pure read of current state; returns
+//   { mode: 'playing' | 'paused' | 'empty' | 'legacy', topo, rec, coord, members, sel, selLabel, pausedAt, last, others, tv, sig }
+//   playing: rec = the group's track (null = it is playing but this page has no fresh track for it yet)
+//   paused : rec = the paused track, pausedAt = ms epoch from the house computer's own pause clock (0 = none)
+//   empty  : the selected speakers are silent while other music is on in this house; last = newest known play there
+//   legacy : draw the house-level card as before p3.66 (topo false = topology unknown: the old record is used too)
+function _npHeroPick(h) {
+  const now = Date.now();
+  const sel = (selectedRooms[h] || []).slice();
+  const out = { mode: 'legacy', topo: false, rec: null, coord: '', members: [], sel: sel, selLabel: '', pausedAt: 0, last: null, others: [], tv: false, sig: 'legacy' };
+  const groups = _groupsByHouse[h] || [];
+  if (!groups.length) return out;                              // never invent structure we don't have
+  out.topo = true;
+  const rp = _rpGet(h), pz = _rpPausedGet(h), pat = _pausedAtByHouse[h] || {};
+  // has this page heard from the house computer inside the live window? (a state file, or any live message)
+  const fresh = (now - Math.max(_sseStateAppliedTs[h] || 0, _ewStateTs[h] || 0, _sseFreshByHouse[h] || 0)) < NP_LIVE_MS;
+  const all = [];
+  for (const g of groups) {
+    const members = [...new Set((g.members && g.members.length) ? g.members : [g.coordinator])].filter(Boolean);
+    if (!members.length) continue;
+    // Playing or paused is the group's OWN transport state from the house computer (groups ride every live message and
+    // every state file). rooms_playing is only the fallback for a group with no state: that list can also hold an
+    // optimistic guess after Group Speakers. TRANSITIONING (a song changing) counts as playing so the card does not blink.
+    const st = String(g.state || ''), known = !!st && st !== 'UNKNOWN';
+    const playing = known ? (st === 'PLAYING' || st === 'TRANSITIONING') : members.some(r => rp.includes(r));
+    const paused = !playing && (!known || st === 'PAUSED_PLAYBACK') && members.some(r => pz.includes(r));   // pz = paused under 1h
+    const rec = _npgFor(h, g);
+    all.push({ coord: g.coordinator || members[0], members: members, playing: playing, paused: paused, rec: rec,
+      // "live" = playing AND a track heard about inside the live window. A retired play ('ring') under a playing group
+      // is its PREVIOUS track: never shown as the current one.
+      live: !!(playing && rec && rec.src !== 'ring' && (now - rec.ts) < NP_LIVE_MS),
+      pausedAt: paused ? Math.max(0, ...members.map(m => _pausedEpochSec(pat[m]))) * 1000 : 0,
+      tv: String(g.state || '') === 'PLAYING_TV' });
+  }
+  const mine = sel.length ? all.filter(x => x.members.some(r => sel.includes(r))) : all;
+  const t0 = x => (x.rec && x.rec.t0) || 0;
+  const liveC = mine.filter(x => x.live).sort((a, b) => t0(b) - t0(a));
+  const blindC = mine.filter(x => x.playing && !x.live);
+  const pausedC = mine.filter(x => x.paused && x.rec).sort((a, b) => (b.pausedAt - a.pausedAt) || (t0(b) - t0(a)));
+  out.others = all.filter(x => x.playing && mine.indexOf(x) < 0).map(x => x.coord + (x.members.length > 1 ? ' +' + (x.members.length - 1) : ''));
+  out.selLabel = sel.length ? sel[0].replace(/^Main /, '') + (sel.length > 1 ? ' +' + (sel.length - 1) : '') : '';
+  let pick = null;
+  if (liveC.length) { out.mode = 'playing'; pick = liveC[0]; out.rec = pick.rec; }
+  else if (blindC.length && fresh) { out.mode = 'playing'; pick = blindC[0]; out.rec = null; }
+  else if (pausedC.length) { out.mode = 'paused'; pick = pausedC[0]; out.rec = pick.rec; out.pausedAt = pick.pausedAt; }
+  else if (sel.length && out.others.length) {
+    out.mode = 'empty';
+    out.tv = mine.some(x => x.tv);
+    // the newest play known for these speakers: a record (live or retired), else the History head
+    let last = null;
+    for (const x of mine) if (x.rec && (!last || x.rec.t0 > last.t0)) last = x.rec;
+    try {
+      const here = new Set(mine.length ? [].concat(...mine.map(x => x.members)) : sel);
+      const it = (typeof allItems !== 'undefined' ? allItems : []).find(i => i.house === h && i.type === 'music' && !isGarbageTitle(i.title) && _npItemRooms(i).some(r => here.has(r)));
+      const itTs = it ? new Date(it.timestamp).getTime() : 0;
+      if (it && isFinite(itTs) && (!last || itTs > last.t0)) last = { title: it.title || '', artist: it.artist || '', album: it.album || '', uri: it.uri || it.sonos_uri || '', service: it.service || it.source || '', album_id: it.album_id || '', rooms: _npItemRooms(it), t0: itTs, ts: itTs, src: 'history' };
+    } catch (e) { console.warn('[np p3.66] last-here lookup failed (card shows no last play): ' + e); }
+    out.last = last;
+  }
+  if (pick) { out.coord = pick.coord; out.members = pick.members; }
+  const rk = r => r ? [r.title || '', r.artist || '', r.uri || ''].join('~') : '';
+  let badge = ''; try { if (out.mode === 'playing') badge = getRepeatBadge(out.coord); } catch (e) {}   // the card draws this group's repeat badge: a mode change redraws it
+  out.sig = [out.mode, out.coord, rk(out.rec), out.pausedAt || '', badge,
+    out.mode === 'empty' ? [out.selLabel, rk(out.last), out.last ? fmtAge(now - out.last.t0) : '', out.tv ? 'tv' : ''].join('~') : ''].join('|');
+  return out;
+}
+
+function _npPickLog(p) {
+  const sel = p.sel.length ? p.sel.join(', ') : '(none)';
+  const oth = p.others.length ? ' · other music in this house: ' + p.others.join(', ') : '';
+  if (p.mode === 'playing') return 'playing · ' + p.coord + (p.members.length > 1 ? ' +' + (p.members.length - 1) : '') + ' · ' + (p.rec ? '"' + p.rec.title + '" (' + p.rec.src + ')' : 'track not known yet') + ' · selected: ' + sel + oth;
+  if (p.mode === 'paused') return 'paused · ' + p.coord + ' · "' + (p.rec ? p.rec.title : '') + '" · paused_at=' + (p.pausedAt ? new Date(p.pausedAt).toISOString() : 'no clock') + ' · selected: ' + sel + oth;
+  if (p.mode === 'empty') return 'nothing playing on the selected speakers (' + sel + ')' + (p.tv ? ' · TV audio' : '') + ' · last here: ' + (p.last ? '"' + p.last.title + '" (' + p.last.src + ')' : 'unknown') + oth;
+  return 'house-level card (' + (p.topo ? 'no group playing or recently paused' + (p.sel.length ? ' on the selected speakers or elsewhere' : '') : 'speaker groups not known yet') + ') · selected: ' + sel;
+}
+
+// Redraw the card when what it should show has changed. Called from renderRooms (the one funnel every selection
+// change and every live-state change goes through), after each live message, and once a minute (pause clocks and
+// the live window run out without any event). Cheap: a pure comparison unless something changed.
+function _npHeroRefresh(h) {
+  if (!h || h === 'roaming' || h !== house) return;
+  let sig;
+  try { sig = _npHeroPick(h).sig; } catch (e) { console.warn('[np p3.66] pick failed in refresh: ' + e); return; }
+  if (sig === _npHeroSig[h]) return;
+  renderNowPlayingSonos(h);
+}
+setInterval(function () { try { if (house !== 'roaming') _npHeroRefresh(house); } catch (e) { console.warn('[np p3.66] minute tick failed: ' + e); } }, 60000);
+
+// Mute / repeat / shuffle buttons show the state of ONE room. It must be the group the buttons act on (play_modes and
+// mute_states are keyed by coordinator): with speakers selected, the card's group, else the group holding the first
+// selected speaker; nothing selected, the card's group. null = topology unknown or nothing to name -> the old rule.
+function _npCtlRoom(h) {
+  const p = _npHeroPick(h);
+  if (!p.topo) return null;
+  if (p.coord) return p.coord;
+  if (!p.sel.length) return null;
+  const g = (_groupsByHouse[h] || []).find(g => (g.members || []).includes(p.sel[0]));
+  return (g && g.coordinator) || p.sel[0];
+}
+// A silent toggle (mute / repeat / shuffle) is drawn at once, before the house computer answers. Write that guess
+// where the button reads it: the room above when it leads a group this tap is aimed at, else the first target.
+function _npOptKey(h, rooms) {
+  try {
+    const r = _getActiveRoom(h);
+    const g = r ? (_groupsByHouse[h] || []).find(g => g.coordinator === r) : null;
+    if (g && (g.members || [g.coordinator]).some(m => rooms.includes(m))) return r;
+  } catch (e) { console.warn('[np p3.66] _npOptKey failed (first target used): ' + e); }
+  return rooms[0];
+}
+
+// Has the house computer itself told this page what is playing (a state file, or a live message)? Then an empty
+// "playing" list IS the truth. Guarded: called from livePlayingRooms, which can run before the clocks below exist.
+function _npHaveTruth(h) { try { return !!((_ewStateTs[h] || 0) || (_sseStateAppliedTs[h] || 0)); } catch (e) { return false; } }
+
+// Elsewhere line, nothing selected: is g the group the card is already showing? (topology unknown -> the house
+// record's rooms, as before p3.66)
+function _npHeroOwns(h, g, sse) {
+  try {
+    const p = _npHeroPick(h);
+    if (p.mode === 'playing' || p.mode === 'paused') return g.members.some(r => p.members.includes(r));
+    if (p.topo) return false;
+  } catch (e) { console.warn('[np p3.66] _npHeroOwns failed (old rule used): ' + e); }
+  return !!(sse && g.members.some(r => (sse.rooms || []).includes(r)));
+}
+
 function renderNowPlayingSonos(h) {
   const el = document.getElementById('np-' + h);
   if (!el) return;
-  const sse = _sseNowPlaying[h];
-  const isLive = sse && (Date.now() - sse.ts) < NP_LIVE_MS; // p3.49
+  // p3.66 NP_FOLLOWS_CONTROL: which group is this card about? (_npHeroPick, above.) From here down `sse` is THAT
+  // group's record and `isLive` means "this group is playing or paused"; the rest of the function is unchanged and
+  // keeps reading the one source (p3.65 NP_ONE_SOURCE). Topology unknown -> the house record and the old test.
+  const npPick = _npHeroPick(h);
+  if (npPick.sig !== _npHeroSig[h]) console.log('[np p3.66] card (' + h + ') -> ' + _npPickLog(npPick));
+  _npHeroSig[h] = npPick.sig;
+  const sse = npPick.mode === 'legacy' ? (npPick.topo ? null : _sseNowPlaying[h])
+    : (npPick.rec || { title: '', artist: '', album: '', rooms: npPick.members, service: '', uri: '', ts: Date.now() });   // playing, track not known yet: the "—" card
+  const isLive = npPick.mode === 'legacy' ? !!(sse && (Date.now() - sse.ts) < NP_LIVE_MS) // p3.49
+    : (npPick.mode === 'playing' || npPick.mode === 'paused');
 
   // Find latest history item for this house; fall back to any house if house-specific is stale
   let latestItem = null;
@@ -5090,6 +5368,26 @@ function renderNowPlayingSonos(h) {
     return null;
   }
 
+  if (npPick.mode === 'empty') {
+    // p3.66 (Andrew's choice, 2026-12-09): the speakers you control are silent while other music is on in this house.
+    // Say so, and never show the other group's track here: it is on the Elsewhere line just below, one tap from being
+    // the group you control. The last thing played on THESE speakers stays as a dim line (and opens its album).
+    const last = npPick.tv ? null : npPick.last, lastRadio = last ? detectRadioStation(last) : null;
+    let lbE = false;
+    try { if (window.LB && LB.npSet) lbE = LB.npSet(h, (last && !lastRadio) ? { title: last.title, artist: last.artist || '', album: last.album || '', uri: last.uri || '', album_id: last.album_id || '', state: 'last', house: h } : null); } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); lbE = false; }
+    // the age comes FIRST: the line is cut with an ellipsis on a phone, and "4m ago" matters more than the end of the artist's name
+    const lastHtml = !last ? '' : 'Last here ' + esc(fmtAge(Date.now() - last.t0)) + ': ' + (lastRadio ? '📻 ' + esc(lastRadio.title) : ((lbE ? '<span class="lb-np-alb">' + esc(last.title) + '</span>' : esc(last.title)) + (last.artist ? ' — ' + esc(last.artist) : '')));
+    el.className = 'now-playing np-stale';
+    el.innerHTML = `
+    <div class="np-indicator"></div>
+    <div class="np-info${lbE ? ' lb-np' : ''}"${lbE ? ` onclick="LB.npAlbum('${h}')" title="The album last played on these speakers"` : ''}>
+      <div class="np-label">${esc(npPick.selLabel)}</div>
+      <div class="np-track np-none" style="color:var(--text-dim);">${npPick.tv ? 'TV audio' : 'Nothing playing here'}</div>
+      <div class="np-artist">${lastHtml}</div>
+    </div>${_sonosHatch()}`;
+    return;
+  }
+
   if (isLive) {
     const radio = detectRadioStation(sse);
     if (radio || isGarbageTitle(sse.title)) {
@@ -5100,8 +5398,10 @@ function renderNowPlayingSonos(h) {
       artist = [sse.artist, sse.album].filter(Boolean).join(' · ');
       svc = svcLabel(sse.service);
     }
-    label = 'Now Playing';
-    isPlaying = true;
+    // p3.66: a paused group keeps its track on the card, dimmed, with the house computer's own pause clock
+    // ("Paused 10:36 AM": short on purpose. The text column is ~117px on a 375pt phone and the label is one line.)
+    label = npPick.mode === 'paused' ? 'Paused' + (npPick.pausedAt ? ' ' + new Date(npPick.pausedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') : 'Now Playing';
+    isPlaying = npPick.mode !== 'paused';
     rooms = [...new Set(sse.rooms || [])].join(', ');
   } else if (dataNp && dataNpAge < 30 * 60000) {
     const radio = detectRadioStation(dataNp);
@@ -5112,7 +5412,7 @@ function renderNowPlayingSonos(h) {
       title = dataNp.title || '—';
       artist = [dataNp.artist, dataNp.album].filter(Boolean).join(' · ');
     }
-    if (dataNpAge < 5 * 60000) { label = 'Now Playing'; isPlaying = true; }
+    if (dataNpAge < 5 * 60000 && !npPick.topo) { label = 'Now Playing'; isPlaying = true; }   // p3.66: with live groups known, only a playing group says "Now Playing"
     else { label = 'Played ' + fmtAge(dataNpAge); }
     rooms = [...new Set(Array.isArray(dataNp.rooms) ? dataNp.rooms : (dataNp.room ? [dataNp.room] : []))].join(', ');
     if (!isRadioPlaceholder) svc = svcLabel(dataNp.service || dataNp.source);
@@ -5137,7 +5437,7 @@ function renderNowPlayingSonos(h) {
     rooms = [...new Set(Array.isArray(latestItem.rooms) ? latestItem.rooms : (latestItem.room ? [latestItem.room] : []))].join(', ');
   }
 
-  const repeatBadge = isPlaying ? getRepeatBadge() : '';
+  const repeatBadge = isPlaying ? getRepeatBadge(npPick.coord) : '';   // p3.66: the card's own group
   el.className = 'now-playing' + (isPlaying ? '' : ' np-stale');
 
   // Radio placeholder rendering with station logo
@@ -5192,7 +5492,7 @@ function renderNowPlayingSonos(h) {
   // to open; an np sheet that is on screen follows the hero. Sends nothing to a speaker.
   let lbNp = false;
   try {
-    if (window.LB && LB.npSet) lbNp = LB.npSet(h, (npSrc && title && title !== '—') ? { title, artist: npSrc.artist || '', album: npSrc.album || '', uri: npUri, album_id: npSrc.album_id || '', state: isPlaying ? 'playing' : 'last', house: (!isLive && npSrc === latestItem && latestItem.house) || h } : null);
+    if (window.LB && LB.npSet) lbNp = LB.npSet(h, (npSrc && title && title !== '—') ? { title, artist: npSrc.artist || '', album: npSrc.album || '', uri: npUri, album_id: npSrc.album_id || '', state: npPick.mode === 'paused' ? 'paused' : (isPlaying ? 'playing' : 'last'), house: (!isLive && npSrc === latestItem && latestItem.house) || h } : null);
   } catch (e) { console.warn('[np] LB.npSet failed:', e && e.message); lbNp = false; }
   const npLine2 = (lbNp && npSrc.album) ? esc(npSrc.artist || '') + (npSrc.artist ? ' · ' : '') + '<span class="lb-np-alb">' + esc(npSrc.album) + '</span>' : esc(artist);
   el.innerHTML = `
@@ -5550,6 +5850,7 @@ function applyStateNowPlaying(stateFiles) {
     if (!state) continue;
     const stateTs = new Date(state.last_updated || 0).getTime();
     if (stateTs > (_ewStateTs[h] || 0)) _ewStateTs[h] = stateTs;  // p3.35: elsewhere freshness input
+    _npgSeedState(h, state, stateTs);  // p3.66: one record per group (the paused group's track lives in recent_tracks)
     const sseTs = _sseNowPlaying[h]?.ts || 0;
     // State is fresher than current SSE data
     if (stateTs > sseTs) {
@@ -7795,6 +8096,13 @@ function connectSSE() {
       // U-M3: ignore replayed events that are stale (>10 min) or older than current state
       const npIsStale = evtAge > EVT_FRESH_MS ||
         (sseHouse && _sseNowPlaying[sseHouse] && (_sseNowPlaying[sseHouse].ts || 0) > evtTs);
+      // p3.66: the per-group record takes this event on its own clock (a room only ever moves forward), so an event for
+      // group B is not lost behind a newer one for group A, and a replay inside ntfy's 16-minute window can still tell a
+      // freshly opened page what a paused group was playing. Whether B is playing NOW comes from rooms_playing, below.
+      if (events.includes('now_playing') && sseHouse && evtAge <= NP_LIVE_MS) {
+        const _npFiled = _npgPut(sseHouse, msg, msg.rooms, evtTs, 'event');
+        console.log('[np p3.66] event ' + sseHouse + ': "' + (msg.title || '') + '" in ' + [...new Set(msg.rooms || [])].join(', ') + ' (' + Math.round(evtAge / 1000) + 's old) -> ' + (_npFiled ? 'filed' : 'older than what those rooms hold, ignored'));
+      }
       if (events.includes('now_playing') && npIsStale) {
         console.log('[sse] U-M3: skipping replayed now_playing (age ' + Math.round(evtAge/1000) + 's):', msg.title);
       }
@@ -7924,6 +8232,11 @@ function connectSSE() {
         }
       }
 
+      // p3.66: every live message lists what each PLAYING coordinator is on. Each entry feeds its own group's record
+      // (same track = a liveness refresh), whatever events the message carries.
+      if (sseHouse && Array.isArray(msg.now_playing_tracks) && evtAge <= NP_LIVE_MS && !stateIsStale) {
+        for (const _x of msg.now_playing_tracks) _npgPut(sseHouse, _x, _x.rooms, evtTs, 'snapshot');
+      }
       // --- Opportunistic now-playing from now_playing_tracks (status/snapshot) ---
       // U-M3: skip stale replayed snapshots; stamp with real event time
       if (msg.now_playing_tracks && msg.now_playing_tracks.length > 0 && !events.includes('now_playing') &&
@@ -7975,6 +8288,10 @@ function connectSSE() {
           if (house === 'roaming') renderNowPlayingRoaming();
         }
       }
+
+      // p3.66: one cheap check per message — redraws the card only when the group it is about, or that group's track
+      // or state, changed (covers events the house-level U-M3 guard above skipped, and list-only updates).
+      if (sseHouse && sseHouse === house) _npHeroRefresh(house);
 
       // --- Update status dot ---
       if (msg.client_id && data && data.client_status) {
@@ -10766,7 +11083,8 @@ const SH = (() => {
     const amber = stale || (pending > 0 && oldestHead && (now - oldestHead) > 40 * 60 * 1000);
     el.style.display = '';
     el.className = 'sh-syncchip' + (amber ? ' sh-amber' : '');
-    el.textContent = '⟳ ' + ftime(latest) + (pending ? ' · ' + pending + ' pending' : '');
+    el.textContent = '⟳ ' + ftime(latest) + (pending ? ' · ' + pending : '');
+    if (pending) { const w = document.createElement('span'); w.className = 'sh-sc-w'; w.textContent = ' pending'; el.appendChild(w); }   // p3.66 SH_TOOLBAR_FIT: phones drop the word, keep the count
     el.title = 'Machine snapshot ' + ftime(latest)
       + (pending ? ' · ' + pending + ' play(s) buffered, not yet published' : ' · fully synced')
       + (amber ? ' · ⚠ may be stale' : '');
