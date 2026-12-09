@@ -2322,6 +2322,11 @@ function livePlayingRooms(h) {
   h = h || house;
   const rp = _rpGet(h);
   if (rp.length > 0) return [...rp];
+  // p3.66 STALE_HEARTBEAT_FIX: once a state file or a live message has been applied for this house, "nothing playing"
+  // is the truth. Before, the fallback below ran on EVERY data load whenever nothing was playing, and client_status is
+  // only as new as the last heartbeat the agent handled: a group paused an hour ago came back as playing (chips, the
+  // Elsewhere line) until the next live message. Seen 2026-12-09: Living Room +2 paused 10:10 AM, shown playing at 11:03.
+  if (_npHaveTruth(h)) return [];
   // First-paint fallback: client_status metadata (state files may not have loaded yet)
   if (data && data.client_status) {
     for (const c of data.client_status) {
@@ -5174,8 +5179,12 @@ function _npHeroPick(h) {
   for (const g of groups) {
     const members = [...new Set((g.members && g.members.length) ? g.members : [g.coordinator])].filter(Boolean);
     if (!members.length) continue;
-    const playing = members.some(r => rp.includes(r));
-    const paused = !playing && members.some(r => pz.includes(r));
+    // Playing or paused is the group's OWN transport state from the house computer (groups ride every live message and
+    // every state file). rooms_playing is only the fallback for a group with no state: that list can also hold an
+    // optimistic guess after Group Speakers. TRANSITIONING (a song changing) counts as playing so the card does not blink.
+    const st = String(g.state || ''), known = !!st && st !== 'UNKNOWN';
+    const playing = known ? (st === 'PLAYING' || st === 'TRANSITIONING') : members.some(r => rp.includes(r));
+    const paused = !playing && (!known || st === 'PAUSED_PLAYBACK') && members.some(r => pz.includes(r));   // pz = paused under 1h
     const rec = _npgFor(h, g);
     all.push({ coord: g.coordinator || members[0], members: members, playing: playing, paused: paused, rec: rec,
       // "live" = playing AND a track heard about inside the live window. A retired play ('ring') under a playing group
@@ -5259,6 +5268,10 @@ function _npOptKey(h, rooms) {
   } catch (e) { console.warn('[np p3.66] _npOptKey failed (first target used): ' + e); }
   return rooms[0];
 }
+
+// Has the house computer itself told this page what is playing (a state file, or a live message)? Then an empty
+// "playing" list IS the truth. Guarded: called from livePlayingRooms, which can run before the clocks below exist.
+function _npHaveTruth(h) { try { return !!((_ewStateTs[h] || 0) || (_sseStateAppliedTs[h] || 0)); } catch (e) { return false; } }
 
 // Elsewhere line, nothing selected: is g the group the card is already showing? (topology unknown -> the house
 // record's rooms, as before p3.66)
