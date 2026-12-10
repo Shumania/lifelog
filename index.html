@@ -1784,7 +1784,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.67';
+const PAGE_VERSION = 'p3.68';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -13279,6 +13279,17 @@ function hPrep() {
     if (pick) { H.ym = pick; H.yr = pick.slice(0, 4); }
   }
 }
+// p3.68 LB_CHIPS_ALL_YEARS (see hBarHtml): true while "Any track" is showing and some older year file is not loaded.
+const hChipsPartial = () => H.am === 'all' && !!oldIx() && !oldAllIn();
+let hChipLoad = false;
+function hChipsFill() {                                  // Where / Genre chips are open and their counts are partial -> fetch every year, redraw in place
+  if (hChipLoad || !hChipsPartial() || !(H.open.indexOf('w') >= 0 || H.open.indexOf('g') >= 0)) return;
+  hChipLoad = true;
+  lg('filter chips open in Any track: loading every older year for their counts');
+  loadOldAll().then(() => { hChipLoad = false; if (hActive()) hKeepY(hDraw); })
+    // no redraw on failure (so no retry loop): the chips keep "…"; choosing one goes through hRender, which reports the error with Retry
+    .catch(e => { hChipLoad = false; console.error('[browse] older years failed to load for the Where / Genre counts:', e); });
+}
 function hBarHtml() {
   const gl = GL(), cnt = { w: {}, g: {} }, mc = {}, yc = {};
   let total = 0;
@@ -13318,12 +13329,16 @@ function hBarHtml() {
     }
     b += '</div>';
   }
+  // p3.68 LB_CHIPS_ALL_YEARS: a chip counts albums. In "Any track" the older years load a year at a time, so until every
+  // year file is in, a count would cover only the years on screen: the chips read "…" and hChipsFill() (end of hDraw)
+  // fetches the rest and redraws. "3+ tracks" always has every row.
+  const part = hChipsPartial();
   for (const a of H.open) {
     if (a !== 'w' && a !== 'g') continue;
     let chips = '';
     for (const k of (a === 'w' ? Object.keys(LOCI) : Object.keys(gl))) {
       const n = cnt[a][k] || 0, on = H.f[a].indexOf(k) >= 0;
-      chips += `<span class="disc-chip${on ? ' on' : ''}${n ? '' : ' zero'}" data-k="${k}" onclick="LB.hChip('${a}','${k}')">${a === 'w' ? LOCI[k][0] + ' ' + LOCI[k][1] : esc(gl[k] || k)}<span class="db-c">${n}</span></span>`;
+      chips += `<span class="disc-chip${on ? ' on' : ''}${n || part ? '' : ' zero'}" data-k="${k}" onclick="LB.hChip('${a}','${k}')">${a === 'w' ? LOCI[k][0] + ' ' + LOCI[k][1] : esc(gl[k] || k)}<span class="db-c">${part ? '\u2026' : n}</span></span>`;
     }
     b += `<div class="disc-chips" data-axis="${a}">${chips}</div>`;
   }
@@ -13366,7 +13381,10 @@ function hListHtml() {
   let i = idx, shown = 0, drawn = 0, noted = false;
   while (i < have.length && (drawn < H.span || shown < 36)) {
     const g = by[have[i]];
-    if (!g) break;                                         // a month of a year that is not loaded yet: the Load row below fetches the year
+    // a month of a year that is not loaded yet: the Load row below fetches the year. p3.68 LB_PEND_MONTH_GUARD: that also
+    // holds when the main file has rows in the month (a Discovery album last played then sits in the main file): the
+    // month is drawn only once its year file is in, never half.
+    if (!g || pend[have[i]]) break;
     if (pf && have[i] < pf && !noted) { out += oldNote; noted = true; }
     out += `<div class="lb-monthhdr" id="lb-m-${have[i]}">${monLong(have[i])}<span>${plural(g.length, 'album')}</span></div><div class="lb-grid lb-hagrid">${g.map(x => hAlbTileHtml(x, true)).join('')}</div>`;
     shown += g.length; drawn++; i++;
@@ -13383,6 +13401,7 @@ function hDraw() {
   hPrep();
   main.innerHTML = '<div class="lb-hbar" id="lb-hbar">' + hBarHtml() + '</div><div id="lb-hmain">' + hListHtml() + '</div>' + asOfHtml();
   try { if (window.SH && SH.setStatus) SH.setStatus(isPhone() ? '' : num(H._al.length + (H._pendN || 0)) + ' albums'); } catch (e) {}
+  hChipsFill();                                           // p3.68 LB_CHIPS_ALL_YEARS
   lg('history albums mode=' + H.am + ' sort=' + H.as + ' listed=' + H._al.length + ' of ' + H.rows.length + (H._pendN ? ' (+' + H._pendN + ' in years not loaded)' : '') + ' month=' + H.ym + ' filters=' + JSON.stringify(H.f) + (REC ? ' overlay-plays=' + REC.plays.length : ' no-overlay'));
 }
 let hBusy = false;
