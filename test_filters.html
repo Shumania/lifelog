@@ -13781,6 +13781,7 @@ function maybeKioskReload() {
 .fx-row.fx-on .fx-chev { transform: rotate(90deg); }
 .fx-lead { flex: none; white-space: nowrap; color: var(--text); font-weight: 600; }
 .fx-bits, .fx-flt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-bits { flex-shrink: 20; }                                     /* short of room: the settings give way before the names of the active filters */
 .fx-bits:empty, .fx-flt:empty { display: none; }
 .fx-flt { color: var(--accent); }
 .fx-n { flex: none; font-size: 10px; background: var(--accent); color: #0b1020; border-radius: 8px; padding: 0 5px; font-weight: 700; line-height: 14px; }
@@ -13819,12 +13820,18 @@ body.fx-keep #discovery-list .lb-viewrow { display: none !important; }
   padding: 1px 6px; opacity: .6; pointer-events: none; background: var(--bg); }
 
 @media (max-width: 480px) {
-  .fx-row { gap: 6px; }
+  .fx-row { gap: 6px; padding-left: 12px; padding-right: 12px; }
   .fx-amber .fx-w { display: none; }                                /* as the page's own chip: a phone drops the word "pending" */
   /* variant B on a phone: the view buttons take most of the row, so the row keeps "Filters" + the count bubble + the clear button */
   body.fx-keep #tab-sessions .fx-bits, body.fx-keep #tab-sessions .fx-flt,
   body.fx-keep #tab-discovery .fx-bits, body.fx-keep #tab-discovery .fx-flt,
   body.fx-keep #tab-sessions .fx-amber .fx-amber-t { display: none; }
+  body.fx-keep #tab-sessions .fx-amber { border: 0; padding: 0 2px; font-size: 13px; }   /* FX_WIDEST_V2: B on a phone: the amber mark is the bare glyph */
+  body.fx-keep #tab-sessions .fx-warn { flex: 0 100 auto; min-width: 0; overflow: hidden; }   /* ...and the first thing to give way */
+}
+@media (max-width: 400px) {
+  /* FX_WIDEST_V2: B at 375: "Filters" + count + clear + the four view buttons needed 17px more than the row has (the label was cut to its arrow) */
+  body.fx-keep .fx-row .sh-zoomseg button { padding: 5px 7px; }
 }
 </style>
 <script id="fx-js">
