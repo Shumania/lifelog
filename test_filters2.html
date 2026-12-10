@@ -13897,9 +13897,14 @@ function maybeKioskReload() {
   #fx-drawer-h .disc-chips { margin-right: -12px; padding-right: 12px; }
 }
 @media (max-width: 400px) {
-  /* both view switches, the same way: "Filters" + clear + four view buttons do not fit a 375 / 393 phone at full padding */
+  /* FX2_NARROW: "Filters" + clear + four view buttons do not fit a 375 / 393 phone at full size. EVERY switch shrinks the same
+     way (row and drawer), so they still match; the Filter row's three pills (two with a count) get tighter so they stay on one line. */
   .fx-row { gap: 4px; }
-  .fx-row .sh-zoomseg button, .fx-row .fx-seg > button { padding: 5px 6px; }
+  .fx-row .sh-zoomseg button, .fx-seg > button { padding: 5px 6px; font-size: 12px; }
+  .fx-tog { gap: 4px; padding-right: 2px; }
+  .fx-x { padding: 1px 6px; }
+  .fx-c { gap: 4px; }
+  .fx-drawer .disc-pill { padding: 0 9px; gap: 4px; }
 }
 </style>
 <script id="fx-js">
