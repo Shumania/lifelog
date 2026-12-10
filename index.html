@@ -1480,6 +1480,13 @@ body.house-roaming .shortcut-card { opacity: .4; }
 .np-info.lb-np { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .np-info.lb-np .lb-np-alb { text-decoration: underline dotted; text-underline-offset: 2px; }   /* the same cue as an album name inside a History session */
 
+/* ---- p3.67 LB_OLD_SET: History > Albums back to 2015 ---- */
+.lb-jyears { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 780px; margin-bottom: 6px; }
+.lb-jy { cursor: pointer; }
+.lb-jy.off { cursor: pointer; }
+.lb-oldnote { margin: 14px 2px -10px; font-size: 11.5px; color: var(--text-dim); line-height: 1.35; }
+@media (max-width: 480px) { .lb-jyears { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
 /* ═══ LB_CSS_END ═══ */
 </style>
 </head>
@@ -1777,7 +1784,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.66';
+const PAGE_VERSION = 'p3.67';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -5066,6 +5073,8 @@ function _sonosHatch() {
 //                        silent while other music is on in this house -> "Nothing playing here"
 //                        (Andrew's choice; the other music stays on the Elsewhere line, one tap from control);
 //   nothing selected  -> playing beats paused, then the most recent song start;
+//   speakers selected, whole house quiet -> the last song played on THOSE speakers ("Played 5m ago" /
+//                        "Last played"), never another room's (p3.67 NP_QUIET_OWN_LAST, Andrew 2026-12-10: yes);
 //   otherwise         -> the house-level card exactly as before ("Played 5m ago" / "Last played").
 // Topology unknown (no state file yet, old service) -> the old house-level logic, untouched.
 // Level-triggered (Rule 27): records are fed by every now_playing event, by the now_playing_tracks list
@@ -5171,7 +5180,23 @@ function _npgSeedState(h, state, stateTs) {
 //   playing: rec = the group's track (null = it is playing but this page has no fresh track for it yet)
 //   paused : rec = the paused track, pausedAt = ms epoch from the house computer's own pause clock (0 = none)
 //   empty  : the selected speakers are silent while other music is on in this house; last = newest known play there
+//   last   : the selected speakers are silent and so is the rest of the house; last = newest known play on them
+//            (null = none known: the card says "Nothing playing here", as in 'empty')
 //   legacy : draw the house-level card as before p3.66 (topo false = topology unknown: the old record is used too)
+// p3.67 NP_QUIET_OWN_LAST: the newest play known for a set of groups' speakers: a record (live or retired), else the
+// History head. Used by 'empty' (other music is on) and 'last' (the house is quiet). Never looks at other speakers.
+function _npLastHere(h, mine, sel) {
+  let last = null;
+  for (const x of mine) if (x.rec && (!last || x.rec.t0 > last.t0)) last = x.rec;
+  try {
+    const here = new Set(mine.length ? [].concat(...mine.map(x => x.members)) : sel);
+    const it = (typeof allItems !== 'undefined' ? allItems : []).find(i => i.house === h && i.type === 'music' && !isGarbageTitle(i.title) && _npItemRooms(i).some(r => here.has(r)));
+    const itTs = it ? new Date(it.timestamp).getTime() : 0;
+    if (it && isFinite(itTs) && (!last || itTs > last.t0)) last = { title: it.title || '', artist: it.artist || '', album: it.album || '', uri: it.uri || it.sonos_uri || '', service: it.service || it.source || '', album_id: it.album_id || '', rooms: _npItemRooms(it), t0: itTs, ts: itTs, src: 'history' };
+  } catch (e) { console.warn('[np p3.67] last-here lookup failed (card shows no last play): ' + e); }
+  return last;
+}
+
 function _npHeroPick(h) {
   const now = Date.now();
   const sel = (selectedRooms[h] || []).slice();
@@ -5214,22 +5239,22 @@ function _npHeroPick(h) {
   else if (sel.length && out.others.length) {
     out.mode = 'empty';
     out.tv = mine.some(x => x.tv);
-    // the newest play known for these speakers: a record (live or retired), else the History head
-    let last = null;
-    for (const x of mine) if (x.rec && (!last || x.rec.t0 > last.t0)) last = x.rec;
-    try {
-      const here = new Set(mine.length ? [].concat(...mine.map(x => x.members)) : sel);
-      const it = (typeof allItems !== 'undefined' ? allItems : []).find(i => i.house === h && i.type === 'music' && !isGarbageTitle(i.title) && _npItemRooms(i).some(r => here.has(r)));
-      const itTs = it ? new Date(it.timestamp).getTime() : 0;
-      if (it && isFinite(itTs) && (!last || itTs > last.t0)) last = { title: it.title || '', artist: it.artist || '', album: it.album || '', uri: it.uri || it.sonos_uri || '', service: it.service || it.source || '', album_id: it.album_id || '', rooms: _npItemRooms(it), t0: itTs, ts: itTs, src: 'history' };
-    } catch (e) { console.warn('[np p3.66] last-here lookup failed (card shows no last play): ' + e); }
-    out.last = last;
+    out.last = _npLastHere(h, mine, sel);
+  }
+  else if (sel.length) {
+    // p3.67 NP_QUIET_OWN_LAST: nothing playing or recently paused anywhere in this house. The card stays on the
+    // speakers the buttons control and shows THEIR last song; before, it fell back to the house's last song, which
+    // could be another room's (seen 2026-12-09 11:36 AM: Basement Study selected, card "Played 26m ago: Crazy", a
+    // Living Room song).
+    out.mode = 'last';
+    out.tv = mine.some(x => x.tv);
+    out.last = _npLastHere(h, mine, sel);
   }
   if (pick) { out.coord = pick.coord; out.members = pick.members; }
   const rk = r => r ? [r.title || '', r.artist || '', r.uri || ''].join('~') : '';
   let badge = ''; try { if (out.mode === 'playing') badge = getRepeatBadge(out.coord); } catch (e) {}   // the card draws this group's repeat badge: a mode change redraws it
   out.sig = [out.mode, out.coord, rk(out.rec), out.pausedAt || '', badge,
-    out.mode === 'empty' ? [out.selLabel, rk(out.last), out.last ? fmtAge(now - out.last.t0) : '', out.tv ? 'tv' : ''].join('~') : ''].join('|');
+    (out.mode === 'empty' || out.mode === 'last') ? [out.selLabel, rk(out.last), out.last ? fmtAge(now - out.last.t0) : '', out.tv ? 'tv' : ''].join('~') : ''].join('|');
   return out;
 }
 
@@ -5239,6 +5264,7 @@ function _npPickLog(p) {
   if (p.mode === 'playing') return 'playing · ' + p.coord + (p.members.length > 1 ? ' +' + (p.members.length - 1) : '') + ' · ' + (p.rec ? '"' + p.rec.title + '" (' + p.rec.src + ')' : 'track not known yet') + ' · selected: ' + sel + oth;
   if (p.mode === 'paused') return 'paused · ' + p.coord + ' · "' + (p.rec ? p.rec.title : '') + '" · paused_at=' + (p.pausedAt ? new Date(p.pausedAt).toISOString() : 'no clock') + ' · selected: ' + sel + oth;
   if (p.mode === 'empty') return 'nothing playing on the selected speakers (' + sel + ')' + (p.tv ? ' · TV audio' : '') + ' · last here: ' + (p.last ? '"' + p.last.title + '" (' + p.last.src + ')' : 'unknown') + oth;
+  if (p.mode === 'last') return 'quiet house, the selected speakers\' own last song (' + sel + ')' + (p.tv ? ' · TV audio' : '') + ': ' + (p.last ? '"' + p.last.title + '" (' + p.last.src + ')' : 'none known');
   return 'house-level card (' + (p.topo ? 'no group playing or recently paused' + (p.sel.length ? ' on the selected speakers or elsewhere' : '') : 'speaker groups not known yet') + ') · selected: ' + sel;
 }
 
@@ -5368,7 +5394,8 @@ function renderNowPlayingSonos(h) {
     return null;
   }
 
-  if (npPick.mode === 'empty') {
+  if (npPick.mode === 'empty' || (npPick.mode === 'last' && (npPick.tv || !npPick.last))) {
+    // p3.67: 'last' with no play known for these speakers (or TV audio) draws this same card: it names the speakers and says nothing is playing.
     // p3.66 (Andrew's choice, 2026-12-09): the speakers you control are silent while other music is on in this house.
     // Say so, and never show the other group's track here: it is on the Elsewhere line just below, one tap from being
     // the group you control. The last thing played on THESE speakers stays as a dim line (and opens its album).
@@ -5403,6 +5430,23 @@ function renderNowPlayingSonos(h) {
     label = npPick.mode === 'paused' ? 'Paused' + (npPick.pausedAt ? ' ' + new Date(npPick.pausedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') : 'Now Playing';
     isPlaying = npPick.mode !== 'paused';
     rooms = [...new Set(sse.rooms || [])].join(', ');
+  } else if (npPick.mode === 'last') {
+    // p3.67 NP_QUIET_OWN_LAST (Andrew 2026-12-10: yes): the house is quiet and speakers are selected. The card shows the
+    // last song played on THOSE speakers, so the card and the buttons agree in a quiet house too. (No play known for
+    // them -> the "Nothing playing here" card above.) Nothing here sends.
+    const L = npPick.last, radio = detectRadioStation(L);
+    if (radio || isGarbageTitle(L.title)) {
+      if (radio) { title = radio.title; artist = radio.artist; svc = radio.svc; isRadioPlaceholder = true; }
+      else { title = '—'; artist = ''; svc = ''; }
+    } else {
+      title = L.title || '—';
+      artist = [L.artist, L.album].filter(Boolean).join(' · ');
+      svc = svcLabel(L.service);
+    }
+    const age = Date.now() - L.t0;
+    label = age < 30 * 60000 ? 'Played ' + fmtAge(age) : 'Last played · ' + fmtAge(age);
+    isPlaying = false;
+    rooms = [...new Set(L.rooms || [])].join(', ');
   } else if (dataNp && dataNpAge < 30 * 60000) {
     const radio = detectRadioStation(dataNp);
     if (radio || isGarbageTitle(dataNp.title)) {
@@ -5467,7 +5511,7 @@ function renderNowPlayingSonos(h) {
   // object the title above came from. Before, artist / album / uri were re-derived as "live ? sse : dataNp || latestItem"
   // WITHOUT the 30-minute test the title uses, so an older published now_playing could lend its artist and uri to a
   // newer title (the heart would then save the older track), and the panel ignored the other-house fallback.
-  const npSrc = isLive ? sse : ((dataNp && dataNpAge < 30 * 60000) ? dataNp : (latestItem || null));
+  const npSrc = isLive ? sse : (npPick.mode === 'last' ? npPick.last : ((dataNp && dataNpAge < 30 * 60000) ? dataNp : (latestItem || null)));   // p3.67: the heart, explore and the album sheet read the same song the card shows
   const npCtxForExplore = npCtxInfo(h, npSrc);
   const exploreData = (title && title !== '—') ? encodeURIComponent(JSON.stringify({
     title, artist: (npSrc && npSrc.artist) || '',
@@ -6874,8 +6918,8 @@ function _discMemberHtml(cmd, i, inSheet, X) {
             currentSection = s.label;
             continue;
           }
-          // p3.64: a chapter intro (type 'narrative') is a paragraph, never a row. It is drawn on the trial cards only
-          // (Andrew 2026-12-08: "perhaps we try with a handful first"); on every other card it is skipped.
+          // p3.64: a chapter intro (type 'narrative') is a paragraph, never a row. Since p3.67 every card that has them draws them
+          // (Andrew 2026-12-10: "Yes to adding text to all the cards"; LB.introOn is the one switch).
           if (s.type === 'narrative') { if (s.text && window.LB && LB.introOn(cmd.exploration_id)) html += `<div class="disc-narrative lb-intro">${formatNarrative(s.text)}</div>`; continue; }
           // Auto-detect section from label prefix if no explicit headers
           if (!currentSection || s.type === 'source_album') {
@@ -12013,6 +12057,10 @@ function phArt(label) {
 // ─────────────────────────────────────────────────────────────────────────────
 let IX = null, ixAt = 0, T0 = Date.UTC(2015, 0, 1);
 let DISC = null, albBy = {}, HS = null, HA = null, HMONTHS = [], KEYS = null;
+// LB_OLD_SET (p3.67): HSO = old-set rows with 3+ tracks in a sitting · HAO[file] = old-set rows of one year file ("Any
+// track") · OKEYS = old/keys.json · baseVer moves whenever one of them loads (the row lists below are rebuilt then).
+let HSO = null, OKEYS = null, baseVer = 0;
+const HAO = {}, baseCache = {};
 let keyByAid = {}, keyByName = {}, mapsVer = 0;
 const P = {};                                            // in-flight / settled promises by name (dedupe)
 const offDay = n => new Date(T0 + n * 86400000).toISOString().slice(0, 10);
@@ -12022,13 +12070,17 @@ const offDay = n => new Date(T0 + n * 86400000).toISOString().slice(0, 10);
 const throughMs = () => IX ? (IX.through_ms || Date.parse(IX.through || IX.built)) : 0;
 const dayOff = d => Math.round((Date.parse(d + 'T00:00:00Z') - T0) / 86400000);
 function once(name, fn) { if (!P[name]) P[name] = fn().catch(e => { delete P[name]; throw e; }); return P[name]; }
+// LB_DATA_BASE (p3.67): `?lbdata=next` reads browse_next/, a build staged on Pages so the page can be tested against
+// it before it replaces browse/. A test hook only: nothing on the page links to it.
+const BASE = (() => { try { return new URLSearchParams(location.search).get('lbdata') === 'next' ? 'browse_next/' : 'browse/'; } catch (e) { return 'browse/'; } })();
 async function fj(path, q) {
-  const r = await fetch('browse/' + path + (q ? '?' + q : ''));
-  if (!r.ok) throw new Error('browse/' + path + ' HTTP ' + r.status);
+  const r = await fetch(BASE + path + (q ? '?' + q : ''));
+  if (!r.ok) throw new Error(BASE + path + ' HTTP ' + r.status);
   return r.json();
 }
 function dropFiles() {
   DISC = null; albBy = {}; HS = null; HA = null; KEYS = null; keyByAid = {}; keyByName = {}; mapsVer++;
+  HSO = null; OKEYS = null; for (const k of Object.keys(HAO)) delete HAO[k]; baseVer++;      // LB_OLD_SET: re-read (the browser still has unchanged old files cached by their hash)
   for (const k of Object.keys(P)) if (k !== 'ix') delete P[k];
 }
 // The index is the only file fetched with a time bust; everything else is fetched as ?b=<built> (immutable per build).
@@ -12100,6 +12152,88 @@ async function loadKeys() {
   if (!KEYS) { KEYS = d; Object.assign(keyByAid, d.ids || {}); for (const k of Object.keys(d.names || {})) if (!keyByName[k]) keyByName[k] = d.names[k]; mapsVer++; lg('keys.json: ' + Object.keys(d.ids || {}).length + ' ids · ' + Object.keys(d.names || {}).length + ' names'); }
   return KEYS;
 }
+// ─────────────────────────────────────────────────────────────────────────────
+// THE OLD SET (p3.67, DATA_CONTRACT v1.6, marker LB_OLD_SET). Albums whose newest play is before History starts on
+// the page (page_from) live under browse/old/: the 3+ rows in one file, every row in one file per year of its newest
+// play, sheets in their own shards. Those files carry NO build stamp (they change only when their content does);
+// index.json `old.files` names each with a content hash, which is the cache key. A build without `old` in its index:
+// every function here answers "nothing" and the page is exactly as before.
+// ─────────────────────────────────────────────────────────────────────────────
+const oldIx = () => (IX && IX.old && IX.old.v === 1 && IX.old.files) ? IX.old : null;
+const oldYears = () => { const O = oldIx(); return (O && O.years) || []; };
+async function loadOld(path) {
+  await loadIndex();
+  const O = oldIx(); if (!O) return null;
+  const h = O.files[path];
+  if (!h) { lg('old-set file not in the index: ' + path); return null; }
+  return once('o:' + path + ':' + h, () => fj('old/' + path, 'h=' + h));
+}
+function oldRows(d) { const rows = rowsToObjs(d); for (const o of rows) o.old = 1; indexRows(rows); baseVer++; return rows; }
+async function loadOldSat() {
+  if (HSO) return HSO;
+  const d = await loadOld('halb_sat.json');
+  if (!HSO) { HSO = d ? oldRows(d) : []; lg('old/halb_sat.json: ' + HSO.length + ' rows' + (d ? '' : ' (this build has no old set)')); }
+  return HSO;
+}
+async function loadOldFile(f) {                           // f = a name from old.years ("2019", or "2019a" when a year is split)
+  if (HAO[f]) return HAO[f];
+  const d = await loadOld('halb/' + f + '.json');
+  if (!HAO[f]) { HAO[f] = d ? oldRows(d) : []; lg('old/halb/' + f + '.json: ' + HAO[f].length + ' rows'); }
+  return HAO[f];
+}
+const loadOldYear = y => Promise.all(oldYears().filter(f => f.slice(0, 4) === String(y)).map(loadOldFile));
+async function loadOldAll() { await loadIndex(); const fs = oldYears().filter(f => !HAO[f]); for (let i = 0; i < fs.length; i += 4) await Promise.all(fs.slice(i, i + 4).map(loadOldFile)); }
+async function loadOldKeys() {
+  if (OKEYS) return OKEYS;
+  const d = await loadOld('keys.json');
+  if (!OKEYS) { OKEYS = d || { ids: {}, names: {} }; lg('old/keys.json: ' + Object.keys(OKEYS.ids || {}).length + ' ids · ' + Object.keys(OKEYS.names || {}).length + ' names'); }
+  return OKEYS;
+}
+// The rows a History › Albums mode draws from: the main file plus whatever old-set rows are loaded. Cached, and every
+// row's `i` is its place in THIS list (tiles are addressed by it).
+function baseRows(mode) {
+  const main = mode === 'all' ? HA : HS;
+  if (!main) return null;
+  const c = baseCache[mode];
+  if (c && c.main === main && c.ver === baseVer) return c.rows;
+  let rows = main;
+  if (mode === 'all') { const fs = Object.keys(HAO).filter(f => HAO[f].length).sort().reverse(); if (fs.length) rows = main.concat(...fs.map(f => HAO[f])); }
+  else if (HSO && HSO.length) rows = main.concat(HSO);
+  if (rows !== main) for (let i = main.length; i < rows.length; i++) rows[i].i = i;
+  baseCache[mode] = { main, ver: baseVer, rows };
+  return rows;
+}
+async function sha1hex(s) {
+  try { const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { lg('sha1 unavailable (old-set name lookup skipped): ' + (e && e.message)); return null; }
+}
+// An album's sheet in the old set, or null. Tried in this order, stopping at the first hit: the key itself; then (with
+// old/keys.json) the ids and name it folds onto; then the name-hash key the builder would have given it
+// ('n:' + first 12 hex of sha1(name key), DATA_CONTRACT.md). hint = { name, artist, aid, old }.
+async function oldSheet(key, hint) {
+  await loadIndex();
+  const O = oldIx(); if (!O) return null;
+  const h = hint || {}, isP = /^p:/.test(key), tried = new Set();
+  const look = async k => {
+    if (!k || tried.has(k)) return null;
+    tried.add(k);
+    const nm = String(fnv(k) % (O.nshards || 64)).padStart(2, '0');
+    const d = await loadOld('sheets/' + nm + '.json');
+    return (d && d.s && d.s[k]) || null;
+  };
+  let sh = isP ? null : await look(key);
+  if (sh || h.old) return sh;                               // a row of the old set knows its own key: nothing else to try
+  const nk = isP ? key.slice(2) : (h.name ? nameKey(h.name, h.artist) : null);
+  let K = null;
+  try { K = await loadOldKeys(); } catch (e) { lg('old/keys.json unavailable: ' + (e && e.message)); }
+  const cand = [];
+  if (K && !isP && K.ids && K.ids[key]) cand.push(K.ids[key]);
+  if (h.aid) { cand.push(h.aid); if (K && K.ids && K.ids[h.aid]) cand.push(K.ids[h.aid]); }
+  if (nk && K && K.names && K.names[nk]) cand.push(K.names[nk]);
+  if (nk) { const hx = await sha1hex(nk); if (hx) cand.push('n:' + hx.slice(0, 12)); }
+  for (const k of cand) { sh = await look(k); if (sh) { lg('old-set sheet ' + k + ' answers for ' + key); return sh; } }
+  return null;
+}
 // shard(key) = fnv1a32(UTF-8 bytes) % nshards — the SAME function the builder uses (DATA_CONTRACT.md).
 function fnv(key) { let h = 2166136261; const b = new TextEncoder().encode(String(key)); for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
 async function loadSheet(key) {
@@ -12114,18 +12248,41 @@ async function loadSheet(key) {
 // on every Sonos batch and at the nightly. Counted: non-radio session tracks and quick plays with ts > built
 // (and not a sub-30-second stub). This is deliberately approximate: the Sunday rebuild settles the exact numbers
 // (late-collected phone plays, edition folding). A failed head fetch just means "no overlay", never an error.
+//
+// LB_OVERLAY_PIECES (p3.67; Andrew 2026-12-09: "a song logged in pieces counts once"). The house computer can log one
+// listen as two or three records (pause -> resume, a regroup, a room joining late). The weekly build folds those
+// with played seconds and rooms (scripts/browse/browse_pieces.py); the head carries neither, so the page uses the
+// part of that rule it can see: a SPEAKER record is a later piece when it is the same song (track id; title + artist
+// when there is none) in the same house as the listen before it there, and starts inside that listen's track length
+// from the listen's start. A different song in that house in between ends the listen. Measured against the builder
+// on 9 Dec (evidence/overlay_rule_measure_20261209.json, rule C): 220 of 292 pieces folded, 3 folds the builder
+// would count, every pause-then-resume-later piece missed. So it under-folds on purpose; Sunday settles it.
+// Records from before the build are read too (never counted): a piece logged after the build of a song that began
+// before it is not a new play. Phone plays are never folded here.
 // ─────────────────────────────────────────────────────────────────────────────
 let REC = null, recAt = 0, recCache = null;
+function overlayPieces(cand) {
+  let n = 0;
+  const sp = cand.filter(p => (p.L === 'c' || p.L === 'v') && /^sonos/.test(p.src || '')).sort((a, b) => a.ts - b.ts);
+  const open = {};                                        // house -> the listen now open there { key, t0, dur }
+  for (const p of sp) {
+    const key = p.tid ? 'i:' + p.tid : 'n:' + norm(p.title) + '|' + norm(p.artist);
+    const a = open[p.L];
+    const gap = a ? p.ts - a.t0 : -1;                    // same start (per-room copies) folds even when the track length is unknown
+    if (a && a.key === key && (gap < 1000 || (a.dur > 0 && gap < a.dur * 1000))) { p.piece = 1; n++; }
+    else open[p.L] = { key, t0: p.ts, dur: p.dur || 0 };
+  }
+  return n;
+}
 function buildRecent(doc, builtMs) {
-  const plays = [];
+  const plays = [], cand = [];
   const push = (t, L, sm, sday, albums) => {
-    if (!(t.ts > builtMs)) return;
     if (t.dur != null && t.dur < 30) return;
     if (!norm(t.album)) return;
     const ai = albums ? albums[norm(t.album)] : null;
     const aid = ai && ai.uri && /^spotify:album:/.test(ai.uri) ? ai.uri.split(':').pop() : null;
-    plays.push({ ts: t.ts, day: dkey(t.ts), sday: sday || dkey(t.ts), L, sm: sm || 0, title: t.title || '', artist: t.artist || '', album: t.album,
-      aartist: (ai && ai.artist) || t.artist || '', aid, tid: t.track_id || null, art: (ai && ai.art) || t.art || null, year: (ai && ai.year) || null, dur: t.dur || 0 });
+    cand.push({ ts: t.ts, day: dkey(t.ts), sday: sday || dkey(t.ts), L, sm: sm || 0, title: t.title || '', artist: t.artist || '', album: t.album,
+      aartist: (ai && ai.artist) || t.artist || '', aid, tid: t.track_id || null, art: (ai && ai.art) || t.art || null, year: (ai && ai.year) || null, dur: t.dur || 0, src: t.source || '' });
   };
   for (const s of doc.sessions || []) {
     if (s.isRadio) continue;                              // the DJ chose those: History › Albums leaves radio out
@@ -12137,8 +12294,12 @@ function buildRecent(doc, builtMs) {
     const L = (q.loci || []).length === 1 ? (LNAME[q.loci[0]] || 'u') : 'u';
     for (const t of q.tracks || []) push(t, L, 0, null, null);
   }
-  lg('recent overlay: ' + plays.length + ' plays since ' + new Date(builtMs).toISOString() + ' (head generated ' + ((doc.meta && doc.meta.generated_at) || '?') + ')');
-  return { built: builtMs, plays, gen: (doc.meta && doc.meta.generated_at) || null };
+  let pieces = 0, piecesNew = 0;
+  try { pieces = overlayPieces(cand); }
+  catch (e) { pieces = 0; for (const p of cand) delete p.piece; console.warn('[browse] overlay pieces fold failed; every record since the build counts as a play (as before p3.67): ' + (e && e.message)); }
+  for (const p of cand) { if (!(p.ts > builtMs)) continue; if (p.piece) { piecesNew++; continue; } plays.push(p); }
+  lg('recent overlay: ' + plays.length + ' plays since ' + new Date(builtMs).toISOString() + ' (head generated ' + ((doc.meta && doc.meta.generated_at) || '?') + '; ' + cand.length + ' head records read, ' + pieces + ' later pieces of a listen, ' + piecesNew + ' of them since the build and not counted)');
+  return { built: builtMs, plays, gen: (doc.meta && doc.meta.generated_at) || null, pieces: piecesNew };
 }
 async function loadRecent(force) {
   await loadIndex();
@@ -12194,7 +12355,7 @@ function effA(a) {
 // (in this mode) becomes a row built from the plays themselves (marked _new: its older history is only on its sheet).
 let hEffCache = null;
 function hRowsEff(mode) {
-  const base = mode === 'all' ? HA : HS;
+  const base = baseRows(mode);                           // LB_OLD_SET: the main file + the old-set rows that are loaded
   if (!base) return [];
   const by = recBy();
   if (hEffCache && hEffCache.base === base && hEffCache.by === by) return hEffCache.rows;
@@ -12293,7 +12454,11 @@ function applyRecent(key, rows, listens, meta) {
 }
 async function getSheet(key, hint) {
   let sh = null;
-  if (!/^p:/.test(key)) sh = await loadSheet(key);
+  const h0 = hint || {};
+  if (!/^p:/.test(key) && !h0.old) sh = await loadSheet(key);
+  // LB_OLD_SET: not in the main set -> the old set (an album last played before History starts on the page). An old
+  // row's own sheet failing to load is an error (Retry); for any other album the old set is only a bonus.
+  if (!sh) { try { sh = await oldSheet(key, h0); } catch (e) { lg('old-set lookup failed for ' + key + ': ' + (e && e.message)); if (h0.old) throw e; } }
   let rows, listens, meta;
   if (sh) { rows = sh[0].map(r => r.slice()); listens = sh[1].map(l => [l[0], l[1], (l[2] || []).slice(), l[3] || 0, l[4] == null ? -1 : l[4], l[5] || 0]); meta = Object.assign({}, sh[2]); }
   else { rows = []; listens = []; meta = { s: 'p', nl: 0, np: 0, nd: 0, pt: 0, _nosheet: true }; }
@@ -12742,7 +12907,9 @@ function rowTag(aid, eid) {
   for (const p of ps) { const pr = pickRow(p); if (pr && canonAid(pr[0]) === want) listsOfCmd(S, p).forEach(l => out.push(listTag(l))); }
   return out.length ? ` <span class="lb-ltag">${esc(out.join(' \u00b7 '))}</span>` : '';
 }
-const introOn = eid => { if (!P364) return false; const L = layout(); return ((L && L.intro) || INTRO0).indexOf(Number(eid)) >= 0; };
+// p3.67 LB_INTRO_ALL (Andrew 2026-12-10: "Yes to adding text to all the cards"): every card that has chapter intros
+// draws them, as paragraphs. The six-card trial is over; disc.json `intro_trial` and INTRO0 are no longer consulted.
+const introOn = eid => P364;
 // ---- A SHELF = one list. ents = its entries whose pick passes the filters. A tile opens the pick's card (or, when the
 // album is already on the artist's card, that card, with the album marked). ----
 const SHOPEN = {};
@@ -12829,7 +12996,7 @@ function cardsModel(infos, st, match) {
 // ─────────────────────────────────────────────────────────────────────────────
 // ENTRY POINTS into the album sheet
 // ─────────────────────────────────────────────────────────────────────────────
-const hintOf = x => x ? { name: x.name, artist: x.artist, year: x.year, art: x.art, aid: x.aid || (/^[A-Za-z0-9]{22}$/.test(x.id || '') ? x.id : null) } : null;
+const hintOf = x => x ? { name: x.name, artist: x.artist, year: x.year, art: x.art, aid: x.aid || (/^[A-Za-z0-9]{22}$/.test(x.id || '') ? x.id : null), old: x.old ? 1 : 0 } : null;
 // a Discovery album tile
 function openAlbum(aid) {
   const a = albBy[aid]; if (!a) { toastErr('That album is not in the album data yet'); return; }
@@ -13053,7 +13220,13 @@ const topOf = el => { if (!el) return; const y = el.getBoundingClientRect().top 
 // HISTORY › ALBUMS (the fourth History view; SH.render() hands #sh-main to hRender when its zoom is 'albums')
 //   am = which albums: 'sat' = 3+ different tracks in one sitting (default), 'all' = any track played
 //   as = sort: 'recent' (month sections, newest first) or 'time' (most time listened)
-// Radio is left out (the DJ chose it). Months are those History has on the page.
+// Radio is left out (the DJ chose it).
+// p3.67 LB_OLD_SET (Andrew 2026-12-10: "let's do the history of albums"): the view reaches back to 2015. Before
+// page_from (June 2025) the plays are the Spotify export's: no sessions, so a sitting there is one day in one place.
+//   "3+ tracks": every row is loaded up front (the main file + old/halb_sat.json, loaded together).
+//   "Any track": the old set loads a year at a time (when a year is opened or scrolled into); all years when a filter
+//   or the Most time sort needs every row. Months of a year not loaded yet are counted from index.json (old.hm).
+// A build without an old set draws exactly what p3.66 drew.
 // ─────────────────────────────────────────────────────────────────────────────
 const LS_H = 'lbHist';
 const H = { am: 'sat', as: 'recent', f: { w: [], g: [] }, open: [], ym: null, yr: null, span: 1, alimit: 60, rows: [], _al: [], _by: {}, months: [] };
@@ -13072,6 +13245,18 @@ function hKey(o) {
   for (const x of w) { const d = o.lw ? o.lw[x] : (o.W === x ? o.lp : null); if (d && (!best || d > best.d)) best = { d, L: x }; }
   return best;
 }
+const hFiltered = () => H.f.w.length + H.f.g.length > 0;
+const oldYearIn = y => oldYears().filter(f => f.slice(0, 4) === String(y)).every(f => HAO[f]);
+const oldAllIn = () => oldYears().every(f => HAO[f]);
+const oldCnt = k => { const O = oldIx(); return (O && O.counts && O.counts[k]) || 0; };
+function hPending() {                                    // "Any track": months of old years not loaded yet -> albums (from the index)
+  const out = {}, O = oldIx();
+  if (H.am !== 'all' || !O || !O.hm) return out;
+  for (const ym of Object.keys(O.hm)) if (O.hm[ym] > 0 && !oldYearIn(ym.slice(0, 4))) out[ym] = O.hm[ym];
+  return out;
+}
+const hNeedAll = () => H.am === 'all' && !!oldIx() && !oldAllIn() && (H.as === 'time' || hFiltered());
+const hReady = () => H.am === 'all' ? (!!HA && !hNeedAll()) : (!!HS && (!!HSO || !!H.oldErr));
 function hPrep() {
   H.rows = hRowsEff(H.am);
   const list = [];
@@ -13084,12 +13269,13 @@ function hPrep() {
   if (H.as === 'time') list.sort((a, b) => (b.o.sec || 0) - (a.o.sec || 0));
   else list.sort((a, b) => a.k.d < b.k.d ? 1 : a.k.d > b.k.d ? -1 : (b.o.sec || 0) - (a.o.sec || 0));
   const by = {}; list.forEach(x => { const ym = x.k.d.slice(0, 7); (by[ym] = by[ym] || []).push(x); });
-  H._al = list; H._by = by;
-  H.months = [...new Set(HMONTHS.concat(Object.keys(by)))].sort().reverse();
+  const pend = hPending();
+  H._al = list; H._by = by; H._pend = pend; H._pendN = Object.keys(pend).reduce((s, k) => s + pend[k], 0);
+  H.months = [...new Set(HMONTHS.concat(Object.keys(by), Object.keys(pend)))].sort().reverse();
   if (!H.ym || H.months.indexOf(H.ym) < 0) { H.ym = H.months[0] || null; H.yr = H.ym ? H.ym.slice(0, 4) : null; }
-  if (H.as !== 'time' && list.length && !by[H.ym]) {      // the chosen month has no albums: nearest older month that has, else nearest newer
-    const i = Math.max(0, H.months.indexOf(H.ym));
-    const pick = H.months.slice(i).find(m => by[m]) || H.months.slice(0, i).reverse().find(m => by[m]);
+  if (H.as !== 'time' && (list.length || H._pendN) && !by[H.ym] && !pend[H.ym]) {      // the chosen month has no albums: nearest older month that has, else nearest newer
+    const i = Math.max(0, H.months.indexOf(H.ym)), has = m => by[m] || pend[m];
+    const pick = H.months.slice(i).find(has) || H.months.slice(0, i).reverse().find(has);
     if (pick) { H.ym = pick; H.yr = pick.slice(0, 4); }
   }
 }
@@ -13103,8 +13289,10 @@ function hBarHtml() {
     if (k && o.g) cnt.g[o.g] = (cnt.g[o.g] || 0) + 1;
     if (k && gOk) { const ym = k.d.slice(0, 7); mc[ym] = (mc[ym] || 0) + 1; yc[ym.slice(0, 4)] = (yc[ym.slice(0, 4)] || 0) + 1; total++; }
   }
+  const pend = H._pend || {};                             // years not loaded yet ("Any track", no filter): the index knows how many
+  for (const ym of Object.keys(pend)) { mc[ym] = (mc[ym] || 0) + pend[ym]; yc[ym.slice(0, 4)] = (yc[ym.slice(0, 4)] || 0) + pend[ym]; total += pend[ym]; }
   const showWhen = H.as !== 'time' && !!H.ym;
-  const anyF = H.f.w.length + H.f.g.length > 0;
+  const anyF = hFiltered();
   const lblAx = { w: 'Where', g: 'Genre' };
   let b = '<div class="disc-browse"><div class="disc-browse-row">';
   if (showWhen) { const o = H.open.indexOf('when') >= 0; b += `<span class="disc-pill${o ? ' open' : ''}" id="lb-whenpill" onclick="LB.hAxis('when')">\u{1F4C5} ${monShort(H.ym)} <span class="db-caret">${o ? '\u25b4' : '\u25be'}</span></span>`; }
@@ -13114,12 +13302,14 @@ function hBarHtml() {
   b += '</div>';
   const c = (IX && IX.counts) || {};
   b += '<div class="disc-browse-row lb-arow"><span class="disc-seg lb-amode">' +
-    [['sat', '3+ tracks', c.halb_sat], ['all', 'Any track', c.halb]].map(x => `<span class="${H.am === x[0] ? 'on' : ''}" data-am="${x[0]}" onclick="LB.aMode('${x[0]}')">${x[1]}${x[2] ? '<i>' + num(x[2]) + '</i>' : ''}</span>`).join('') +
+    [['sat', '3+ tracks', (c.halb_sat || 0) + oldCnt('halb_sat')], ['all', 'Any track', (c.halb || 0) + oldCnt('halb')]].map(x => `<span class="${H.am === x[0] ? 'on' : ''}" data-am="${x[0]}" onclick="LB.aMode('${x[0]}')">${x[1]}${x[2] ? '<i>' + num(x[2]) + '</i>' : ''}</span>`).join('') +
     '</span><span class="spacer"></span><span class="lb-sortlbl">Sort</span><span class="disc-seg lb-asort">' +
     [['recent', 'Recent'], ['time', 'Most time']].map(x => `<span class="${H.as === x[0] ? 'on' : ''}" data-as="${x[0]}" onclick="LB.aSort('${x[0]}')">${x[1]}</span>`).join('') + '</span></div>';
   if (showWhen && H.open.indexOf('when') >= 0) {
     const years = [...new Set(H.months.map(m => m.slice(0, 4)))];
-    b += '<div class="lb-jrow"><span class="disc-seg lb-yseg">' + years.map(y => `<span class="${H.yr === y ? 'on' : ''}" data-yr="${y}" onclick="LB.year('${y}')">${y}<i>${num(yc[y] || 0)}</i></span>`).join('') + '</span></div>';
+    // up to six years: the pill row as before. More (the view now reaches 2015): a grid of buttons like the months below.
+    if (years.length > 6) b += '<div class="lb-jyears">' + years.map(y => `<button class="lb-jm lb-jy${H.yr === y ? ' on' : ''}${yc[y] ? '' : ' off'}" data-yr="${y}" onclick="LB.year('${y}')">${y}<i>${num(yc[y] || 0)}</i></button>`).join('') + '</div>';
+    else b += '<div class="lb-jrow"><span class="disc-seg lb-yseg">' + years.map(y => `<span class="${H.yr === y ? 'on' : ''}" data-yr="${y}" onclick="LB.year('${y}')">${y}<i>${num(yc[y] || 0)}</i></span>`).join('') + '</span></div>';
     b += '<div class="lb-jmonths">';
     for (let i = 0; i < 12; i++) {
       const ym = H.yr + '-' + String(i + 1).padStart(2, '0'), has = H.months.indexOf(ym) >= 0, n = mc[ym] || 0;
@@ -13145,37 +13335,46 @@ function hBarHtml() {
   }
   return b + '</div>';
 }
-function hAlbTileHtml(x) {
-  const o = x.o, k = x.k;
+// under a month header the tile gives the day ("Mar 3": the header carries the year); in the Most time list, fLast ("Mar 2019")
+const fDayOnly = d => { const p = ymd(d); return MON[p[1] - 1] + ' ' + p[2]; };
+function hAlbTileHtml(x, inMonth) {
+  const o = x.o, k = x.k, when = inMonth === true ? fDayOnly(k.d) : fLast(k.d);
   const img = o.art ? `<img src="${esc(art(o.art))}" loading="lazy" alt="">` : phArt(o.name);
   return `<div class="lb-alb" data-hi="${o.i}" onclick="LB.hAlbum(${o.i})"><div class="lb-alb-art">${img}${o.card ? '<span class="lb-alb-oncard" title="On a Discovery card">card</span>' : ''}</div>` +
     `<div class="lb-alb-name">${esc(o.name)}</div><div class="lb-alb-sub">${esc(o.artist)}${o.year ? ' \u00b7 ' + o.year : ''}</div>` +
-    (H.am === 'sat' ? `<div class="lb-alb-last">${fLast(k.d)}${placeIc(k.L)}${SEP}${k.tr}<span class="lb-trw"> tracks</span><span class="lb-trn"> trk</span></div></div>`
-      : `<div class="lb-alb-last">${fLast(k.d)}${placeIc(k.L)}</div><div class="lb-alb-cnt">${songPlays(Math.max(o.n || 0, o.np || 0))}</div></div>`);
+    (H.am === 'sat' ? `<div class="lb-alb-last">${when}${placeIc(k.L)}${SEP}${k.tr}<span class="lb-trw"> tracks</span><span class="lb-trn"> trk</span></div></div>`
+      : `<div class="lb-alb-last">${when}${placeIc(k.L)}</div><div class="lb-alb-cnt">${songPlays(Math.max(o.n || 0, o.np || 0))}</div></div>`);
 }
 function hListHtml() {
-  const list = H._al, by = H._by, months = H.months;
+  const list = H._al, by = H._by, months = H.months, pend = H._pend || {};
   const what = H.am === 'sat' ? 'with three or more tracks in one sitting' : 'with any track played';
   const from = months.length ? monShort(months[months.length - 1]) + ' to today \u00b7 ' : '';
-  let out = `<div class="lb-count lb-hacount"><b id="lb-hacount">${num(list.length)}</b> album${list.length === 1 ? '' : 's'} ${what} \u00b7 ${from}radio left out</div>`;
-  if (!list.length) return out + '<div class="sh-status">No albums match. <span class="db-clear" onclick="LB.hClear()">clear filters</span></div>';
+  const nAll = list.length + (H._pendN || 0);
+  const pf = (oldIx() && IX.page_from) ? IX.page_from.slice(0, 7) : null;        // months before this are the old set's
+  const oldNote = pf ? `<div class="lb-oldnote">Before ${monLong(pf)} this is Spotify listening only, and a sitting is one day in one place.</div>` : '';
+  let out = `<div class="lb-count lb-hacount"><b id="lb-hacount">${num(nAll)}</b> album${nAll === 1 ? '' : 's'} ${what} \u00b7 ${from}radio left out</div>`;
+  if (!nAll) return out + '<div class="sh-status">No albums match. <span class="db-clear" onclick="LB.hClear()">clear filters</span></div>';
+  const oldFail = H.am === 'sat' && H.oldErr ? `<div class="sh-error">Albums from before ${pf ? monLong(pf) : 'this build'} could not be loaded: ${esc(H.oldErr)}</div><div class="sh-loadrow" id="lb-oldretry" onclick="LB.hOldRetry()">\u21bb Retry</div>` : '';
   if (H.as === 'time') {
-    out += `<div class="lb-grid lb-hagrid">${list.slice(0, H.alimit).map(hAlbTileHtml).join('')}</div>`;
+    out += `<div class="lb-grid lb-hagrid">${list.slice(0, H.alimit).map(x => hAlbTileHtml(x)).join('')}</div>`;
     if (list.length > H.alimit) out += `<div class="sh-loadrow" id="lb-hamore" onclick="LB.hMore()">Show ${Math.min(60, list.length - H.alimit)} more (${num(list.length - H.alimit)} left)</div>`;
-    return out;
+    return out + oldFail;
   }
-  const have = months.filter(m => by[m]);                 // newest first, only months that hold an album
+  const have = months.filter(m => by[m] || pend[m]);       // newest first, only months that hold an album (loaded or not)
   const idx = Math.max(0, have.indexOf(H.ym));
   if (idx > 0) out += `<div class="sh-loadrow" onclick="LB.jump('${have[idx - 1]}')">\u2191 Newer: ${monLong(have[idx - 1])}</div>`;
-  let i = idx, shown = 0, drawn = 0;
+  let i = idx, shown = 0, drawn = 0, noted = false;
   while (i < have.length && (drawn < H.span || shown < 36)) {
     const g = by[have[i]];
-    out += `<div class="lb-monthhdr" id="lb-m-${have[i]}">${monLong(have[i])}<span>${plural(g.length, 'album')}</span></div><div class="lb-grid lb-hagrid">${g.map(hAlbTileHtml).join('')}</div>`;
+    if (!g) break;                                         // a month of a year that is not loaded yet: the Load row below fetches the year
+    if (pf && have[i] < pf && !noted) { out += oldNote; noted = true; }
+    out += `<div class="lb-monthhdr" id="lb-m-${have[i]}">${monLong(have[i])}<span>${plural(g.length, 'album')}</span></div><div class="lb-grid lb-hagrid">${g.map(x => hAlbTileHtml(x, true)).join('')}</div>`;
     shown += g.length; drawn++; i++;
   }
   H.span = Math.max(H.span, drawn);
+  H._next = i < have.length ? have[i] : null;
   out += i < have.length ? `<div class="sh-loadrow" id="lb-older" onclick="LB.older()">Load ${monLong(have[i])} \u2193</div>`
-    : `<div class="sh-status">That\u2019s every album here.${months.length ? ' History on this page starts in ' + monLong(months[months.length - 1]) + '.' : ''}</div>`;
+    : (oldFail || `<div class="sh-status">That\u2019s every album here.${months.length ? (oldIx() ? ' Albums go back to ' : ' History on this page starts in ') + monLong(months[months.length - 1]) + '.' : ''}</div>`);
   return out;
 }
 const hActive = () => { try { return !!(window.SH && SH.zoom && SH.zoom() === 'albums'); } catch (e) { return false; } };
@@ -13183,22 +13382,50 @@ function hDraw() {
   const main = $('sh-main'); if (!main || !hActive()) return;
   hPrep();
   main.innerHTML = '<div class="lb-hbar" id="lb-hbar">' + hBarHtml() + '</div><div id="lb-hmain">' + hListHtml() + '</div>' + asOfHtml();
-  try { if (window.SH && SH.setStatus) SH.setStatus(isPhone() ? '' : num(H._al.length) + ' albums'); } catch (e) {}
-  lg('history albums mode=' + H.am + ' sort=' + H.as + ' listed=' + H._al.length + ' of ' + H.rows.length + ' month=' + H.ym + ' filters=' + JSON.stringify(H.f) + (REC ? ' overlay-plays=' + REC.plays.length : ' no-overlay'));
+  try { if (window.SH && SH.setStatus) SH.setStatus(isPhone() ? '' : num(H._al.length + (H._pendN || 0)) + ' albums'); } catch (e) {}
+  lg('history albums mode=' + H.am + ' sort=' + H.as + ' listed=' + H._al.length + ' of ' + H.rows.length + (H._pendN ? ' (+' + H._pendN + ' in years not loaded)' : '') + ' month=' + H.ym + ' filters=' + JSON.stringify(H.f) + (REC ? ' overlay-plays=' + REC.plays.length : ' no-overlay'));
 }
 let hBusy = false;
-function hRender() {
+// everything the current mode / sort / filters need before a draw
+function hLoads() {
+  const all = H.am === 'all';
+  const ps = [loadHalb(all), recentSafe(), loadDisc().catch(() => null), loadKeys().catch(() => null)];
+  // "3+ tracks": the old rows come with the first paint. If they fail, the view still draws June 2025 on and says so (Retry).
+  if (!all) ps.push(loadOldSat().then(() => { H.oldErr = null; }, e => { H.oldErr = (e && e.message) || String(e); console.error('[browse] older albums failed to load (the view shows the months History has on the page):', e); }));
+  else if (H.as === 'time' || hFiltered()) ps.push(loadOldAll());
+  return Promise.all(ps);
+}
+function hRender(after) {
   const main = $('sh-main'); if (!main) return;
-  const have = H.am === 'all' ? HA : HS;
-  if (have) { hDraw(); if (!REC) recentSafe().then(r => { if (r && hActive()) hDraw(); }); return; }
+  const done = () => { hDraw(); if (typeof after === 'function') after(); };
+  if (hReady()) { done(); if (!REC) recentSafe().then(r => { if (r && hActive()) hDraw(); }); return; }
   if (hBusy) return;
   hBusy = true;
-  main.innerHTML = '<div class="sh-status"><span class="spinner"></span> Loading albums\u2026</div>';
-  Promise.all([loadHalb(H.am === 'all'), recentSafe(), loadDisc().catch(() => null), loadKeys().catch(() => null)]).then(() => { hBusy = false; hDraw(); })
+  const part = !!$('lb-hmain') && hActive() && !!(H.am === 'all' ? HA : HS);    // the bar is on screen and only older years are missing: keep it
+  (part ? $('lb-hmain') : main).innerHTML = '<div class="sh-status"><span class="spinner"></span> ' + (part ? 'Loading older years\u2026' : 'Loading albums\u2026') + '</div>';
+  hLoads().then(() => { hBusy = false; if (!hActive()) return; if (hReady()) done(); else hRender(after); })
     .catch(e => {
       hBusy = false; console.error('[browse] history albums failed to load:', e);
       if (hActive()) main.innerHTML = '<div class="sh-error">Could not load the albums view: ' + esc((e && e.message) || String(e)) + '</div><div class="sh-loadrow" onclick="LB.hRender()">\u21bb Retry</div>';
     });
+}
+// "Any track": run fn once year y's old rows are in (at once in every other case)
+function hWithYear(y, fn) {
+  if (H.am !== 'all' || !oldIx() || oldYearIn(y)) { fn(); return; }
+  const box = $('lb-hmain');
+  if (box) box.innerHTML = '<div class="sh-status"><span class="spinner"></span> Loading ' + esc(y) + '\u2026</div>';
+  loadOldYear(y).then(() => { if (hActive()) fn(); })
+    .catch(e => { console.error('[browse] older year ' + y + ' failed to load:', e); if (hActive() && box) box.innerHTML = '<div class="sh-error">Could not load ' + esc(y) + ': ' + esc((e && e.message) || String(e)) + '</div><div class="sh-loadrow" onclick="LB.jump(\'' + H.ym + '\')">\u21bb Retry</div>'; });
+}
+function hOlder() {
+  const m = H._next, y = m ? m.slice(0, 4) : null;
+  if (H.am === 'all' && y && oldIx() && !oldYearIn(y)) {    // the next month belongs to a year that is not loaded: fetch it, keep the place
+    const r = $('lb-older'); if (r) { if (r.dataset.busy) return; r.dataset.busy = '1'; r.innerHTML = '<span class="spinner"></span> Loading ' + esc(y) + '\u2026'; }
+    loadOldYear(y).then(() => { if (hActive()) { H.span += 1; hKeepY(hDraw); } })
+      .catch(e => { console.error('[browse] older year ' + y + ' failed to load:', e); if (r) { delete r.dataset.busy; r.textContent = 'Could not load ' + y + ' \u2014 tap to try again'; } });
+    return;
+  }
+  H.span += 1; hKeepY(hDraw);
 }
 const hKeepY = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
 function hAlbum(i) {
@@ -13372,14 +13599,16 @@ return {
   // History › Albums
   hRender,
   hAxis(a) { H.open = openAxis(H.open, a); hKeepY(hDraw); },
-  hChip(a, k) { H.f[a] = toggleIn(H.f[a], k); H.span = 1; H.alimit = 60; H.ym = null; hDraw(); topOf($('lb-hbar')); },
-  hClear() { H.f.w = []; H.f.g = []; H.span = 1; H.alimit = 60; hDraw(); },
+  // p3.67 LB_OLD_SET: a filter or the Most time sort may need old years that are not loaded -> hRender (draws at once when nothing is missing)
+  hChip(a, k) { H.f[a] = toggleIn(H.f[a], k); H.span = 1; H.alimit = 60; H.ym = null; hRender(() => topOf($('lb-hbar'))); },
+  hClear() { H.f.w = []; H.f.g = []; H.span = 1; H.alimit = 60; hRender(); },
   aMode(m) { if (m !== 'sat' && m !== 'all') return; H.am = m; H.span = 1; H.alimit = 60; H.ym = null; hSave(); hRender(); },
-  aSort(x) { H.as = x === 'time' ? 'time' : 'recent'; H.span = 1; H.alimit = 60; hSave(); hDraw(); },
+  aSort(x) { H.as = x === 'time' ? 'time' : 'recent'; H.span = 1; H.alimit = 60; hSave(); hRender(); },
   hMore() { H.alimit += 60; hKeepY(hDraw); },
   year(y) { H.yr = y; const el = $('lb-hbar'); if (el) el.innerHTML = hBarHtml(); },
-  jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; hDraw(); topOf($('lb-hbar')); },
-  older() { H.span += 1; hKeepY(hDraw); },
+  jump(ym) { H.ym = ym; H.yr = ym.slice(0, 4); H.span = 1; hWithYear(H.yr, () => { hDraw(); topOf($('lb-hbar')); }); },
+  older: hOlder,
+  hOldRetry() { H.oldErr = null; hRender(); },
   // Discovery › Albums
   dRender, dPassive, onDiscShow, discShown, viewRow: viewRowHtml,
   discView: () => D.view,
@@ -13394,9 +13623,9 @@ return {
   // p3.64 Cards view: lists as shelves, one card per artist, intro trial (lb_cards.js)
   cardsModel, cardX, unitEid, stackLine, earlierWrap, earlier: earlierToggle, earlierGo, pickNotes, rowTag, introOn, shelfHtml, shelf: shelfToggle,
   // diagnostics (console): LB._state()
-  _state: () => ({ built: IX && IX.built, disc: DISC ? DISC.albums.length : null, hs: HS ? HS.length : null, ha: HA ? HA.length : null, keys: !!KEYS,
+  _state: () => ({ built: IX && IX.built, base: BASE, old: oldIx() ? { counts: oldIx().counts, years: oldYears().length, sat: HSO ? HSO.length : null, loaded: Object.keys(HAO).sort(), err: H.oldErr || null } : null, disc: DISC ? DISC.albums.length : null, hs: HS ? HS.length : null, ha: HA ? HA.length : null, keys: !!KEYS,
     recent: REC ? REC.plays.length : null, H: { am: H.am, as: H.as, f: H.f, ym: H.ym, listed: H._al.length }, D: { view: D.view, sort: D.sort, g: D.g, m: D.m, d: D.d }, cur: CUR ? { key: CUR.key, from: CUR.ctx.from, hl: CUR.hl, np: CUR.ctx.np || null } : null, depth: SHEETS.length, np: Object.assign({}, NP) }),
-  _load: { index: loadIndex, disc: loadDisc, halb: loadHalb, keys: loadKeys, sheet: getSheet, recent: loadRecent }
+  _load: { index: loadIndex, disc: loadDisc, halb: loadHalb, keys: loadKeys, sheet: getSheet, recent: loadRecent, oldSat: loadOldSat, oldYear: loadOldYear, oldAll: loadOldAll, oldSheet }
 };
 })();
 window.LB = LB;   // top-level const is not a window property; inline handlers and `window.LB &&` guards need this
