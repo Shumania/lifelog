@@ -13784,8 +13784,7 @@ function maybeKioskReload() {
 .fx-bits { flex-shrink: 20; }                                     /* short of room: the settings give way before the names of the active filters */
 .fx-bits:empty, .fx-flt:empty { display: none; }
 .fx-flt { color: var(--accent); }
-.fx-n { flex: none; font-size: 10px; background: var(--accent); color: #0b1020; border-radius: 8px; padding: 0 5px; font-weight: 700; line-height: 14px; }
-body:not(.fx-keep) .fx-n { display: none !important; }            /* variant A names the filters; the count bubble is for B's short row */
+.fx-xn { display: none; margin-right: 4px; font-weight: 700; color: var(--accent); }   /* FX_WIDEST_V3: the count rides inside the clear button, shown only where the names have no room (B on a phone) */
 .fx-x, .fx-find { flex: none; background: none; border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font: inherit; font-size: 11px;
   line-height: 16px; padding: 1px 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fx-x:hover, .fx-find:hover { color: var(--text); }
@@ -13825,13 +13824,15 @@ body.fx-keep #discovery-list .lb-viewrow { display: none !important; }
   /* variant B on a phone: the view buttons take most of the row, so the row keeps "Filters" + the count bubble + the clear button */
   body.fx-keep #tab-sessions .fx-bits, body.fx-keep #tab-sessions .fx-flt,
   body.fx-keep #tab-discovery .fx-bits, body.fx-keep #tab-discovery .fx-flt,
-  body.fx-keep #tab-sessions .fx-amber .fx-amber-t { display: none; }
-  body.fx-keep #tab-sessions .fx-amber { border: 0; padding: 0 2px; font-size: 13px; }   /* FX_WIDEST_V2: B on a phone: the amber mark is the bare glyph */
-  body.fx-keep #tab-sessions .fx-warn { flex: 0 100 auto; min-width: 0; overflow: hidden; }   /* ...and the first thing to give way */
+  body.fx-keep #tab-sessions .fx-warn { display: none; }
+  body.fx-keep #tab-sessions .fx-xn, body.fx-keep #tab-discovery .fx-xn { display: inline; }
+  /* FX_WIDEST_V3: B on a phone: staleness is an amber dot after the label (the pill has no room beside the four view buttons) */
+  body.fx-keep #tab-sessions .fx-row.fx-stale .fx-lead::after { content: '\25cf'; color: #e8b34a; font-size: 9px; margin-left: 4px; position: relative; top: -1px; }
 }
 @media (max-width: 400px) {
-  /* FX_WIDEST_V2: B at 375: "Filters" + count + clear + the four view buttons needed 17px more than the row has (the label was cut to its arrow) */
-  body.fx-keep .fx-row .sh-zoomseg button { padding: 5px 7px; }
+  /* FX_WIDEST_V3: B at 375 / 393: "Filters" + clear + the four view buttons did not fit (the label was cut to its arrow) */
+  body.fx-keep .fx-row { gap: 4px; }
+  body.fx-keep .fx-row .sh-zoomseg button { padding: 5px 6px; }
 }
 </style>
 <script id="fx-js">
@@ -13917,10 +13918,11 @@ body.fx-keep #discovery-list .lb-viewrow { display: none !important; }
     last[t] = sig;
     r.querySelector('.fx-lead').textContent = m.lead;
     r.querySelector('.fx-bits').textContent = m.bits.join(' \u00b7 ');
-    var n = r.querySelector('.fx-n'); n.hidden = !m.flt.length; n.textContent = String(m.flt.length);
+    r.querySelector('.fx-xn').textContent = String(m.flt.length);
     r.querySelector('.fx-flt').textContent = m.flt.join(', ');
     r.querySelector('.fx-x').hidden = !m.flt.length;
     r.classList.toggle('fx-active', m.flt.length > 0);
+    r.classList.toggle('fx-stale', !!m.warn && !open[t]);
     var w = r.querySelector('.fx-warn');
     w.textContent = '';
     if (m.warn && !open[t]) {                                     // the staleness chip is in the drawer; when it is amber it shows on the row too
@@ -13962,8 +13964,8 @@ body.fx-keep #discovery-list .lb-viewrow { display: none !important; }
   function mkRow(t, host, before) {
     var r = document.createElement('div');
     r.className = 'fx-row fx-row-' + t; r.id = 'fx-row-' + t;
-    r.innerHTML = '<button type="button" class="fx-tog" aria-expanded="false"><span class="fx-chev">\u203a</span><span class="fx-lead"></span><span class="fx-n" hidden></span><span class="fx-bits"></span><span class="fx-flt"></span></button>' +
-      '<button type="button" class="fx-x" hidden title="Clear filters" aria-label="Clear filters">\u2715</button><span class="fx-sp"></span><span class="fx-warn"></span>';
+    r.innerHTML = '<button type="button" class="fx-tog" aria-expanded="false"><span class="fx-chev">\u203a</span><span class="fx-lead"></span><span class="fx-bits"></span><span class="fx-flt"></span></button>' +
+      '<button type="button" class="fx-x" hidden title="Clear filters" aria-label="Clear filters"><span class="fx-xn"></span>\u2715</button><span class="fx-sp"></span><span class="fx-warn"></span>';
     host.insertBefore(r, before);
     r.querySelector('.fx-tog').addEventListener('click', function () { toggle(t); });
     r.querySelector('.fx-x').addEventListener('click', function (e) { e.stopPropagation(); clearF(t); });
