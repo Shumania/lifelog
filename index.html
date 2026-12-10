@@ -1784,7 +1784,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.68';
+const PAGE_VERSION = 'p3.69';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -12298,8 +12298,17 @@ function buildRecent(doc, builtMs) {
   try { pieces = overlayPieces(cand); }
   catch (e) { pieces = 0; for (const p of cand) delete p.piece; console.warn('[browse] overlay pieces fold failed; every record since the build counts as a play (as before p3.67): ' + (e && e.message)); }
   for (const p of cand) { if (!(p.ts > builtMs)) continue; if (p.piece) { piecesNew++; continue; } plays.push(p); }
+  // LB_SAME_SITTING (p3.69). A session that was under way when the files were built has tracks on both sides of the
+  // build: the file holds the earlier ones as a listen (and a sitting on the tile), the head the later ones. They are ONE
+  // sitting. `prior` = the head's records of such a session from before the build: never counted as plays, used only to
+  // (a) count the sitting's different tracks for the tile (recBy) and (b) nothing else; the sheet joins the two halves by
+  // session start + place (applyRecent). Found 10 Dec: a mid-morning rebuild left a tile reading "9 tracks" whose sheet
+  // tinted 1.
+  const liveS = new Set(plays.filter(p => p.sm).map(p => p.sm + p.L));
+  const prior = cand.filter(p => p.sm && !(p.ts > builtMs) && liveS.has(p.sm + p.L));
   lg('recent overlay: ' + plays.length + ' plays since ' + new Date(builtMs).toISOString() + ' (head generated ' + ((doc.meta && doc.meta.generated_at) || '?') + '; ' + cand.length + ' head records read, ' + pieces + ' later pieces of a listen, ' + piecesNew + ' of them since the build and not counted)');
-  return { built: builtMs, plays, gen: (doc.meta && doc.meta.generated_at) || null, pieces: piecesNew };
+  if (prior.length) lg('recent overlay: ' + liveS.size + ' session(s) with plays since the build; ' + prior.length + ' earlier record(s) of those sessions kept for the sitting count (LB_SAME_SITTING)');
+  return { built: builtMs, plays, prior, gen: (doc.meta && doc.meta.generated_at) || null, pieces: piecesNew };
 }
 async function loadRecent(force) {
   await loadIndex();
@@ -12331,9 +12340,16 @@ function recBy() {
     if (!r.fp || p.day < r.fp) r.fp = p.day;
     if ((!r.info.art && p.art) || (!r.info.aid && p.aid)) r.info = p;
   }
+  const priorBy = new Map();                               // LB_SAME_SITTING: earlier records of sessions still under way, by the same sheet key
+  for (const p of REC.prior || []) {
+    const nkey = nameKey(p.album, p.aartist);
+    const key = (p.aid && (keyByAid[p.aid] || p.aid)) || keyByName[nkey] || ('p:' + nkey);
+    let a = priorBy.get(key); if (!a) { a = []; priorBy.set(key, a); } a.push(p);
+  }
   for (const r of by.values()) {                          // sittings = one session, one place, 3+ different tracks of the album
     const g = new Map();
     for (const p of r.plays) { if (!p.sm) continue; const k = p.sm + p.L; let s = g.get(k); if (!s) { s = { sm: p.sm, L: p.L, day: p.sday, t: new Set() }; g.set(k, s); } s.t.add(norm(p.title)); }
+    for (const p of priorBy.get(r.key) || []) { const s = g.get(p.sm + p.L); if (s) s.t.add(norm(p.title)); }   // only a session that also has plays since the build
     r.sits = [...g.values()].filter(s => s.t.size >= 3).sort((a, b) => b.sm - a.sm).map(s => [s.day, s.L, s.t.size, s.sm]);
   }
   recCache = { ver: mapsVer, rec: REC, by };
@@ -12366,7 +12382,15 @@ function hRowsEff(mode) {
     seen.add(o.key);
     const newer = !o.lp || r.lp >= o.lp, lw = Object.assign({}, o.lw || {});
     for (const p of r.plays) if (!lw[p.L] || p.day > lw[p.L]) lw[p.L] = p.day;
-    out.push(Object.assign({}, o, { st: r.sits.concat(o.st), sit: Math.max(o.sit || 0, ...r.sits.map(s => s[2])), ns: (o.ns || 0) + r.sits.length,
+    // LB_SAME_SITTING: an overlay sitting of a session the file already lists (same session start + place) is that
+    // sitting grown, not a second one: it replaces the file's entry (larger track count), moves to the front, ns unchanged.
+    const st = o.st.slice(); let nsNew = 0;
+    for (const s of r.sits.slice().reverse()) {
+      const j = s[3] ? st.findIndex(x => x[3] === s[3] && x[1] === s[1]) : -1;
+      if (j >= 0) { const was = st.splice(j, 1)[0]; st.unshift([s[0], s[1], Math.max(s[2], was[2] || 0), s[3]]); }
+      else { st.unshift(s); nsNew++; }
+    }
+    out.push(Object.assign({}, o, { st, sit: Math.max(o.sit || 0, ...st.slice(0, r.sits.length).map(s => s[2])), ns: (o.ns || 0) + nsNew,
       lp: newer ? r.lp : o.lp, lh: newer ? r.lh : o.lh, n: (o.n || 0) + r.n, np: (o.np || 0) + r.n, nd: (o.nd || 0) + [...r.days].filter(d => !o.lp || d > o.lp).length,
       sec: (o.sec || 0) + r.sec, W: [...new Set((o.W || '').split('').concat(r.plays.map(p => p.L)))].filter(x => LOCI[x]).join(''), lw, _recent: r.n }));
   }
@@ -12445,11 +12469,25 @@ function applyRecent(key, rows, listens, meta) {
     let g = groups.get(gk); if (!g) { g = { day: p.sm ? p.sday : p.day, L: p.L, sm: p.sm || 0, idx: new Set(), ts: 0 }; groups.set(gk, g); }
     g.idx.add(i); g.ts = Math.max(g.ts, p.ts);
   }
-  const fresh = [...groups.values()].sort((a, b) => b.ts - a.ts).map(g => [dayOff(g.day), g.L, [...g.idx], g.sm, -1, 0, 1]);
+  // LB_SAME_SITTING (p3.69): plays since the build that belong to a session the file already holds for this place are
+  // the rest of THAT listen (one chip, one tint), not a listen of their own. The joined listen is a new array (the
+  // cached shard is never mutated) and counts as "played through" once, when it first reaches three quarters.
+  const nl = nList(), full = idx => listed && nl >= 4 && idx.filter(i => i < nl).length >= 0.75 * nl;
+  const fresh = []; let joined = 0;
+  for (const g of [...groups.values()].sort((a, b) => b.ts - a.ts)) {
+    const j = g.sm ? listens.findIndex(l => l[3] === g.sm && l[1] === g.L && !l[5]) : -1;
+    if (j >= 0) {
+      const l = listens[j], idx = [...new Set(l[2].concat([...g.idx]))];
+      if (!full(l[2]) && full(idx)) meta.pt = (meta.pt || 0) + 1;
+      listens[j] = [l[0], l[1], idx, l[3], l[4], l[5], 1]; joined++;
+      continue;
+    }
+    fresh.push([dayOff(g.day), g.L, [...g.idx], g.sm, -1, 0, 1]);
+  }
+  if (joined) lg('sheet ' + key + ': ' + joined + ' group(s) of plays since the build joined to the listen of the same session (LB_SAME_SITTING)');
   meta.np = (meta.np || 0) + r.n; meta.nl = (meta.nl || listens.length) + fresh.length;
   meta.nd = (meta.nd || 0) + [...r.days].filter(d => !had.has(dayOff(d))).length;
-  const nl = nList();
-  if (listed && nl >= 4) for (const l of fresh) if (l[3] && l[2].filter(i => i < nl).length >= 0.75 * nl) meta.pt = (meta.pt || 0) + 1;
+  for (const l of fresh) if (l[3] && full(l[2])) meta.pt = (meta.pt || 0) + 1;
   listens.unshift(...fresh); meta._recent = r.n;
 }
 async function getSheet(key, hint) {
