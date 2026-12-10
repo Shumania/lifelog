@@ -13813,6 +13813,9 @@ function maybeKioskReload() {
 .fx-seg > button { background: #1c2338; color: var(--text); border: none; margin: 0; padding: 5px 13px; font-size: 12.5px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .fx-seg > button.on { background: var(--accent); color: #06201d; font-weight: 700; }
 .fx-seg > button i { font-style: normal; font-size: 10.5px; opacity: .75; margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* FX2_ONE_FONT: History's view buttons never named a font, so they took the browser's own button font (Arial on Windows) while
+   everything around them used the page's. Every switch here, History's included, now uses the page font and one line height. */
+.fx-row .sh-zoomseg button, .fx-seg > button { font-family: inherit; line-height: 14px; }   /* 14 + 5 + 5 + the 1px frame = 26px, the height of every pill */
 
 /* ---------- the page's own control rows: still in the page, off screen (their position still answers the page's scroll-to code) ---------- */
 #tab-sessions > .sh-toolbar,
@@ -14050,6 +14053,19 @@ function maybeKioskReload() {
   function fillFromBar(dr, bar, isHist) {
     var amode = q('.lb-amode', bar);
     if (amode) dr.appendChild(rowEl('Show', [segFrom(amode, 'show')]));
+    // FX2_SHOW_UNPLAYED: Discovery's "Unplayed only" toggle is the same kind of choice as History's "3+ tracks | Any track",
+    // so it is drawn as the same switch on a Show row (All | Unplayed). The page has one function that flips it, so only the
+    // side that is NOT selected does anything.
+    var tog = q('.disc-filter-chip', bar);
+    if (tog && !amode) {
+      var unOn = tog.classList.contains('on'), sw = el('span', 'fx-seg'); sw.setAttribute('data-seg', 'show');
+      [['all', 'All', !unOn], ['unplayed', 'Unplayed', unOn]].forEach(function (x) {
+        var b = el('button', x[2] ? 'on' : null, x[1]); b.type = 'button'; b.setAttribute('data-show', x[0]);
+        if (!x[2]) b.addEventListener('click', function () { try { toggleDiscUnplayed(); log('show -> ' + x[0]); } catch (e) { console.error('[fx2-mock] unplayed switch failed:', e); } later(); });
+        sw.appendChild(b);
+      });
+      dr.appendChild(rowEl('Show', [sw]));
+    }
     var group = qa('.disc-seg', bar).filter(function (x) { return !/lb-(viewseg|yseg|asort|amode)/.test(x.className); })[0];
     if (group) dr.appendChild(rowEl('Group', [segFrom(group, 'group')]));
     var asort = q('.lb-asort', bar), dsel = q('select.lb-select', bar);
@@ -14057,12 +14073,8 @@ function maybeKioskReload() {
     if (dsel) { var s = C(dsel); s.className = ''; s.value = dsel.value; dr.appendChild(rowEl('Sort', [selWrap(s, 'dsort')])); }
     var pills = qa('.disc-pill', bar).map(function (p) { var c = C(p); c.setAttribute('data-axis', axisOf(p)); return c; });
     if (isHist) { var rank = { g: 0, w: 1, when: 2 }; pills.sort(function (a, b) { return (rank[a.getAttribute('data-axis')] || 0) - (rank[b.getAttribute('data-axis')] || 0); }); }   // genre first, time last, as in Discovery
-    var nodes = pills;
-    var tog = q('.disc-filter-chip', bar);
-    if (tog) { var t = C(tog); t.removeAttribute('style'); t.textContent = 'Unplayed only'; t.setAttribute('data-toggle', 'unplayed'); nodes.push(t); }
-    var clr = qa('.db-clear', bar).filter(function (x) { return x.parentNode && x.parentNode.classList.contains('disc-browse-row'); })[0];
-    if (clr) nodes.push(C(clr));
-    if (nodes.length) dr.appendChild(rowEl('Filter', nodes));
+    // No "clear" here: the arrow row carries the one clear button (count + x) whether the drawer is open or closed.
+    if (pills.length) dr.appendChild(rowEl('Filter', pills));
     var jm = q('.lb-jmonths', bar), jy = q('.lb-jyears', bar) || q('.lb-jrow', bar);
     if (jm) { var sub = el('div', 'fx-sub fx-jump'); if (jy) sub.appendChild(C(jy)); sub.appendChild(C(jm)); dr.appendChild(sub); }
     qa('.disc-chips', bar).forEach(function (ch) { var c = C(ch); c.classList.add('fx-sub'); dr.appendChild(c); });
