@@ -13789,9 +13789,9 @@ function maybeKioskReload() {
   line-height: 16px; padding: 1px 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fx-x:hover, .fx-find:hover { color: var(--text); }
 .fx-sp { flex: 1 1 0; min-width: 0; }
-.fx-warn { flex: none; display: inline-flex; }
+.fx-warn { flex: 0 5 auto; min-width: 0; overflow: hidden; display: inline-flex; }   /* FX_WIDEST_V4: may be cut, never pushes the row wider than the screen */
 .fx-warn:empty { display: none; }
-.fx-amber { font-size: 11px; color: #e8b34a; border: 1px solid rgba(232,179,74,.45); border-radius: 10px; padding: 1px 8px; white-space: nowrap; cursor: pointer; }
+.fx-amber { font-size: 11px; color: #e8b34a; border: 1px solid rgba(232,179,74,.45); border-radius: 10px; padding: 1px 8px; white-space: nowrap; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fx-vseg { flex: none; margin-left: auto; }
 .fx-row .sh-zoomseg { margin-left: auto; }
 
@@ -13821,12 +13821,15 @@ body.fx-keep #discovery-list .lb-viewrow { display: none !important; }
 @media (max-width: 480px) {
   .fx-row { gap: 6px; padding-left: 12px; padding-right: 12px; }
   .fx-amber .fx-w { display: none; }                                /* as the page's own chip: a phone drops the word "pending" */
-  /* variant B on a phone: the view buttons take most of the row, so the row keeps "Filters" + the count bubble + the clear button */
+}
+@media (max-width: 720px) {
+  /* FX_WIDEST_V4: variant B wherever the view buttons take most of the row (phones, and narrow windows: at 481 the full
+     row was 32px wider than the screen). The row keeps "Filters", the clear button with the count inside it, and an amber
+     dot after the label for staleness; the names of the settings and filters are in the drawer. */
   body.fx-keep #tab-sessions .fx-bits, body.fx-keep #tab-sessions .fx-flt,
   body.fx-keep #tab-discovery .fx-bits, body.fx-keep #tab-discovery .fx-flt,
   body.fx-keep #tab-sessions .fx-warn { display: none; }
   body.fx-keep #tab-sessions .fx-xn, body.fx-keep #tab-discovery .fx-xn { display: inline; }
-  /* FX_WIDEST_V3: B on a phone: staleness is an amber dot after the label (the pill has no room beside the four view buttons) */
   body.fx-keep #tab-sessions .fx-row.fx-stale .fx-lead::after { content: '\25cf'; color: #e8b34a; font-size: 9px; margin-left: 4px; position: relative; top: -1px; }
 }
 @media (max-width: 400px) {
