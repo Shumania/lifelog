@@ -13801,9 +13801,6 @@ function maybeKioskReload() {
   line-height: 16px; padding: 1px 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fx-x:hover, .fx-find:hover { color: var(--text); }
 .fx-sp { flex: 1 1 0; min-width: 0; }
-.fx-warn { flex: 0 5 auto; min-width: 0; overflow: hidden; display: inline-flex; }
-.fx-warn:empty { display: none; }
-.fx-amber { font-size: 11px; color: #e8b34a; border: 1px solid rgba(232,179,74,.45); border-radius: 10px; padding: 1px 8px; white-space: nowrap; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fx-row .sh-zoomseg, .fx-row .fx-seg { margin-left: auto; }
 #tab-playlists > .fx-row { width: 100%; max-width: 720px; margin: 0 auto; }
 #tab-discovery .discovery-list { padding-top: 10px; }
@@ -13881,15 +13878,13 @@ function maybeKioskReload() {
   padding: 1px 6px; opacity: .6; pointer-events: none; background: var(--bg); }
 
 @media (max-width: 720px) {
-  /* the view buttons take most of the row: it keeps "Filters", the clear button with the count inside it, and an amber dot for staleness */
-  #fx-row-h .fx-bits, #fx-row-h .fx-flt, #fx-row-d .fx-bits, #fx-row-d .fx-flt, #fx-row-h .fx-warn { display: none; }
+  /* the view buttons take most of the row: it keeps "Filters", the clear button with the count inside it; no sync mark (FX2_SYNC_HIDDEN, Andrew 10 Dec) */
+  #fx-row-h .fx-bits, #fx-row-h .fx-flt, #fx-row-d .fx-bits, #fx-row-d .fx-flt { display: none; }
   #fx-row-h .fx-xn, #fx-row-d .fx-xn { display: inline; }
-  #fx-row-h.fx-stale .fx-lead::after { content: '\25cf'; color: #e8b34a; font-size: 9px; margin-left: 4px; position: relative; top: -1px; }
 }
 @media (max-width: 480px) {
   .fx-row { gap: 6px; }
   #fx-row-h, #fx-drawer-h { padding-left: 12px; padding-right: 12px; }   /* History's album grid starts 12px in; the other two lists start 16px in */
-  .fx-amber .fx-w { display: none; }
   .fx-seg > button { padding: 5px 10px; }                           /* as .sh-zoomseg on a phone */
   .fx-l { flex-basis: 40px; }
   .fx-sub { margin-left: 0; }
@@ -13916,6 +13911,8 @@ function maybeKioskReload() {
 <script id="fx-js">
 /* FX2_MOCK_V1 (10 Dec 2026) -- MOCK ONLY, test_filters2.html. Second pass on variant B (view buttons stay on the arrow row).
    Andrew 12:59 PM PT: the two view switches must look the same (green selected), and the options below the arrow need one design.
+   Andrew 3:27 PM PT (FX2_SYNC_HIDDEN): the History sync time and its warning always stay hidden. The closed row never changes
+   when the chip goes amber; the chip (time, pending, amber) is in the drawer's caption only.
    What this layer does:
      - one arrow row per tab (History, Discovery, Playlists), closed on every load, as in the first mock;
      - Discovery's Cards | Albums is the same switch as History's Tracks | Sessions | Days | Albums;
@@ -13952,7 +13949,7 @@ function maybeKioskReload() {
 
   // ================= the arrow row: what it says when closed =================
   function model(t) {
-    var lead = '', bits = [], flt = [], warn = null, view = '';
+    var lead = '', bits = [], flt = [], view = '';
     var st = lbState();
     if (t === 'h') {
       var z = zoom();
@@ -13963,11 +13960,7 @@ function maybeKioskReload() {
         ((st.H.f && st.H.f.g) || []).forEach(function (k) { flt.push(gLabel(k)); });
         ((st.H.f && st.H.f.w) || []).forEach(function (k) { flt.push(WHERE[k] || k); });
       }
-      var sc = $('sh-syncchip');
-      if (sc && sc.classList.contains('sh-amber') && sc.style.display !== 'none') {
-        var m = String(sc.textContent || '').replace(/^\s*\u27f3\s*/, '').match(/^(.*?)(\s*pending)?\s*$/);
-        warn = { t: m ? m[1] : '', w: !!(m && m[2]) };
-      }
+      // FX2_SYNC_HIDDEN: the sync chip is never read for the row; it is in the drawer's caption (buildH)
     } else if (t === 'd') {
       view = (st && st.D && st.D.view) || 'cards';
       var un = false; try { un = typeof _discUnplayedOnly === 'function' && _discUnplayedOnly(); } catch (e) {}
@@ -13993,7 +13986,7 @@ function maybeKioskReload() {
       if (sel && sel.selectedIndex >= 0) bits.push(sel.options[sel.selectedIndex].text);
       if (inp && inp.value.trim()) flt.push('\u201c' + inp.value.trim() + '\u201d');
     }
-    return { lead: lead, bits: bits, flt: flt, warn: warn, view: view };
+    return { lead: lead, bits: bits, flt: flt, view: view };
   }
   function paint(t) {
     var r = rows[t]; if (!r) return;
@@ -14008,15 +14001,6 @@ function maybeKioskReload() {
     q('.fx-flt', r).textContent = m.flt.join(', ');
     q('.fx-x', r).hidden = !m.flt.length;
     r.classList.toggle('fx-active', m.flt.length > 0);
-    r.classList.toggle('fx-stale', !!m.warn && !open[t]);
-    var w = q('.fx-warn', r);
-    w.textContent = '';
-    if (m.warn && !open[t]) {                                     // the staleness chip is in the drawer; when it is amber it shows on the row too
-      var a = el('span', 'fx-amber'); a.title = 'Plays are waiting or the house computer has gone quiet. Tap for details.';
-      var tx = el('span', 'fx-amber-t', '\u27f3 ' + m.warn.t);
-      if (m.warn.w) tx.appendChild(el('span', 'fx-w', ' pending'));
-      a.appendChild(tx); w.appendChild(a);
-    }
     if (t === 'd') qa('.fx-seg > button', r).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === m.view); });
   }
 
@@ -14176,11 +14160,10 @@ function maybeKioskReload() {
   function mkRow(t, host, before) {
     var r = el('div', 'fx-row'); r.id = 'fx-row-' + t;
     r.innerHTML = '<button type="button" class="fx-tog" aria-expanded="false"><span class="fx-chev">\u203a</span><span class="fx-lead"></span><span class="fx-bits"></span><span class="fx-flt"></span></button>' +
-      '<button type="button" class="fx-x" hidden title="Clear filters" aria-label="Clear filters"><span class="fx-xn"></span>\u2715</button><span class="fx-sp"></span><span class="fx-warn"></span>';
+      '<button type="button" class="fx-x" hidden title="Clear filters" aria-label="Clear filters"><span class="fx-xn"></span>\u2715</button><span class="fx-sp"></span>';
     host.insertBefore(r, before);
     q('.fx-tog', r).addEventListener('click', function () { toggle(t); });
     q('.fx-x', r).addEventListener('click', function (e) { e.stopPropagation(); clearF(t); });
-    q('.fx-warn', r).addEventListener('click', function () { toggle(t, true); });
     rows[t] = r;
     return r;
   }
