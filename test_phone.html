@@ -10,6 +10,7 @@
   const q = new URLSearchParams(location.search);
   const p = (q.get('p') || 'index').replace(/[^a-z0-9_]/gi, '');
   const h = (q.get('hash') || 'playlists').replace(/[^a-z]/gi, '');
-  document.getElementById('f').src = p + '.html?cb=' + Date.now() + '#' + h;
+  const x = (q.get('q') || '').replace(/[^a-z0-9=&_-]/gi, '');   // 2026-12-10: extra query for the framed page, e.g. q=lbdata%3Dnext (staged browse data)
+  document.getElementById('f').src = p + '.html?cb=' + Date.now() + (x ? '&' + x : '') + '#' + h;
 </script>
 </body></html>
