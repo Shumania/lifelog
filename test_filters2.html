@@ -13896,6 +13896,13 @@ function maybeKioskReload() {
   .fx-drawer .disc-chips { margin-right: -16px; padding-right: 16px; padding-bottom: 0; }   /* a phone scrolls a long list sideways, to the screen edge */
   #fx-drawer-h .disc-chips { margin-right: -12px; padding-right: 12px; }
 }
+@media (max-width: 420px) {
+  /* FX2_FILTER_ROW_FITS: History's Filter row is the widest (three pills, two of them with a count once filters are on). Measured at 375
+     with both filters on it missed one line by half a pixel at 9px padding; tighter pills and gaps from 420 down keep it on one line. */
+  .fx-r { gap: 6px; }
+  .fx-c { gap: 4px; }
+  .fx-drawer .disc-pill { padding: 0 9px; gap: 4px; }
+}
 @media (max-width: 400px) {
   /* FX2_NARROW: "Filters" + clear + four view buttons do not fit a 375 / 393 phone at full size. EVERY switch shrinks the same
      way (row and drawer), so they still match; the Filter row's three pills (two with a count) get tighter so they stay on one line. */
@@ -13903,8 +13910,7 @@ function maybeKioskReload() {
   .fx-row .sh-zoomseg button, .fx-seg > button { padding: 5px 6px; font-size: 12px; }
   .fx-tog { gap: 4px; padding-right: 2px; }
   .fx-x { padding: 1px 6px; }
-  .fx-c { gap: 4px; }
-  .fx-drawer .disc-pill { padding: 0 9px; gap: 4px; }
+  .fx-drawer .disc-pill { padding: 0 8px; gap: 3px; }
 }
 </style>
 <script id="fx-js">
