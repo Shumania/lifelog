@@ -1661,6 +1661,81 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
   .fx-drawer .fx-r4 .disc-pill { padding: 0 6px; }
 }
 </style>
+<style id="tx-css">
+/* p3.73 TX_DRAWER_V1 -- one expand at the gear button (Andrew 11 Dec 2026: "move the three top of page drawers: gear settings,
+   speaker groups, playing elsewhere and all the top of page warnings/alerts into a single expand where the gear button is").
+   Order inside (TX_ORDER_V5, 11:56 AM PT "swap the position of queue and elsewhere and build it"):
+     Speakers / Queue / Elsewhere / Settings / Alerts.  Away view (no speakers, no queue): Elsewhere / Settings / Alerts.
+   .tx-on is in the page markup (class on .top-section), so these rules are in force from the first paint: no flash of the old rows.
+   .tx-open is set by tx_drawer.js. FAIL OPEN: if the module does not start, .tx-on is taken off and .tx-fail put on (see the
+   module's catch and the tx-watchdog script): everything is shown the old way and every panel that was built stays open. */
+
+/* header: versions and the error count leave; only the refresh button stays */
+.tx-on #status-bar > :not(#hard-refresh-btn) { display: none !important; }
+/* the house note is adopted into the panel in the same tick it is created */
+.tx-on > #house-note { display: none; }
+/* first paint, before the module has moved them into the panel: the old rows under the buttons are not drawn */
+.tx-on .house-panel > .queue-line, .tx-on .house-panel > .q-inline-expand, .tx-on .house-panel > .ctrl-settings-pop, .tx-on > .elw-wrap { display: none !important; }
+
+/* closed: nothing under the buttons */
+.tx-on #panel-caphill > .controls-row, .tx-on #panel-vashon > .controls-row { margin-bottom: 0; }
+.tx-panel { display: none; margin-top: 10px; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.tx-open .tx-panel, .tx-fail .tx-panel { display: block; }
+#panel-roaming .tx-panel { margin-top: 0; margin-bottom: 12px; }
+.tx-sec.tx-empty { display: none; }
+.tx-sec:not(.tx-empty) ~ .tx-sec:not(.tx-empty) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.tx-label { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 4px; }
+
+/* the gear: the one door to speakers, queue, elsewhere, settings and alerts, so it is as solid as the other buttons
+   (the page dims it to 60%, which would dim the dot too). Green when open, a dot when something inside wants a look. */
+.tx-on .settings-btn { position: relative; opacity: 1; }
+.tx-open .settings-btn { border-color: var(--accent); color: var(--accent); background: rgba(74, 222, 128, .12); }
+.tx-dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
+.tx-dot[hidden] { display: none; }
+.tx-dot.tx-warn { background: #fbbf24; }
+.tx-dot.tx-play { background: var(--accent); }
+
+/* TX_GEO_HINT_V1: the "you are near the Shed" speaker prompt is a 90-second question, not a standing alert. While the panel is
+   closed it is shown right under the buttons (otherwise it would time out unseen); while open it sits in Speakers, as before. */
+.tx-hint-slot:empty { display: none; }
+.tx-hint-slot .geo-hint { margin: 10px 0 0; }
+
+/* Alerts */
+#tx-alerts .house-note { margin: 0; }
+#tx-alerts #tx-note-slot:not(:empty) + #tx-alert-rows:not(:empty) { margin-top: 5px; }
+.tx-alert { display: flex; gap: 9px; align-items: flex-start; padding: 7px 10px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--card, rgba(255, 255, 255, .04)); font-size: 12px; line-height: 1.45; color: var(--text-dim); }
+#tx-alert-rows > :first-child { margin-top: 0; }
+.tx-alert .tx-ai { flex-shrink: 0; width: 16px; text-align: center; color: #fbbf24; }
+.tx-alert .tx-am { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tx-alert .tx-am b { color: #fbbf24; font-weight: 600; }
+.tx-alert.tx-red .tx-ai, .tx-alert.tx-red .tx-am b { color: #f87171; }
+.tx-alert[onclick] { cursor: pointer; }
+.tx-alert .tx-at { opacity: .65; }
+.tx-errs .tx-el { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-errs.tx-full .tx-el { white-space: normal; overflow: visible; margin-top: 2px; }
+.tx-alert .tx-go { flex-shrink: 0; color: var(--text-dim); transition: transform .2s; }
+.tx-errs.tx-full .tx-go { transform: rotate(90deg); }
+
+/* Speakers: the chip garden, out of the queue expando */
+.tx-panel .q-rooms-wrap .room-selector-row { margin: 4px 0 0; }
+
+/* Queue: the page's own line and its rows */
+.tx-panel .queue-line { margin-top: 0; }
+.tx-panel .q-rows-wrap:not(:empty) { margin-top: 0; padding-top: 0; border-top: none; }
+.tx-panel .q-inline-expand.open:has(> .q-rows-wrap:empty) { display: none; }
+
+/* Elsewhere: always spelled out, no bar to tap first; silent-house lines are shown under Alerts instead */
+.tx-panel .elw-wrap { padding: 0; background: none; }
+.tx-panel #elw-bar { display: none; }
+.tx-panel #elw-exp { display: block; }
+.tx-panel #elw-exp .er-warn, .tx-panel #elw-exp .er-moon { display: none; }
+.tx-panel #elw-exp .elw-row:first-child { margin-top: 0; }
+
+/* Settings: always shown inside the panel */
+.tx-panel .ctrl-settings-pop, .tx-panel .ctrl-settings-pop[hidden] { display: flex !important; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0; padding: 0; border: none; background: none; width: auto; max-width: 100%; }
+.tx-panel .ctrl-settings-item { padding: 6px 10px 6px 0; }
+.tx-panel .ctrl-settings-pop .fleet-detail { flex-basis: 100%; padding: 4px 0 0; }
+</style>
 </head>
 <body>
 
@@ -1672,7 +1747,7 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 <div class="qsheet" id="qsheet"></div>
 
 <!-- ==================== TOP SECTION ==================== -->
-<div class="top-section">
+<div class="top-section tx-on"><!-- p3.73 TX_DRAWER_V1: tx-on = the gear drawer look from the first paint; taken off again if the module fails -->
   <div class="top-header">
     <!-- p2.95: house tabs row folded into a dropdown beside the title (reclaims a vertical line) -->
     <div class="th-left">
@@ -1956,7 +2031,7 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.71';
+const PAGE_VERSION = 'p3.73';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -14812,6 +14887,185 @@ function maybeKioskReload() {
 <script id="fx-watchdog">
 // p3.70 FX_DRAWER_V1 watchdog: the drawer module above did not start (it would have set window.FX) -> show the old controls.
 if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-fail-d', 'fx-fail-p'); } catch (e) {} console.error('[fx p3.70] drawer module did not start: every tab keeps its old controls (fail open)'); }
+</script>
+<script id="tx-js">
+// p3.73 TX_DRAWER_V1 -- one expand at the gear button holds what used to be three drawers plus the header's warnings.
+// Andrew, 11 Dec 2026 9:06 AM PT: "move the three top of page drawers: gear settings, speaker groups, playing elsewhere and all the
+// top of page warnings/alerts into a single expand where the gear button is". Mocked as test_top.html (six rounds), then
+// 11:56 AM PT: "Swap the position of queue and elsewhere and build it!"
+//   Order inside (TX_ORDER_V5): Speakers / Queue / Elsewhere / Settings / Alerts.
+//   The away view has no speakers and no queue of its own: Elsewhere / Settings / Alerts.
+// HOW: the page's own elements are MOVED into the panel (ids kept), so its renderers keep writing into them and none of the page's
+// code is edited. The closed page shows nothing under the buttons. Starts closed on every load; nothing is remembered.
+// WHY the Elsewhere bar is gone: inside the panel the rows are spelled out; a tap on a row still adopts that group (the page's own
+// elsewhereAdopt). Silent-house and asleep lines the Elsewhere block writes are shown under Alerts instead.
+// The gear's dot (TX_DOT_V1): amber = a warning is inside, green = music is playing somewhere else. The house note alone lights nothing.
+// TX_GEO_HINT_V1: the Vashon speaker prompt (#geo-hint, 90 s) is shown under the buttons while the panel is closed and in Speakers
+// while it is open -- hidden in a closed panel it would time out unseen and snooze itself for 30 minutes.
+// FAIL OPEN (TX_FAIL_OPEN_V1): any error while building -> .tx-on off, .tx-fail on, the gear gets its old job back, window.TX is
+// not set; the tx-watchdog script after this one does the same if this script never ran. Everything is then shown, nothing hidden.
+(function () {
+  'use strict';
+  var VER = 'TX_DRAWER_V1', DOT = true;   // DOT = false -> no dot on the gear, the closed page never changes
+  var HOUSES = ['caphill', 'vashon', 'roaming'];
+  var top = document.querySelector('.top-section');
+  if (!top) { console.error('[tx] no .top-section -- drawer not built (fail open)'); return; }
+  var $ = function (id) { return document.getElementById(id); };
+  var mk = function (tag, cls, id) { var e = document.createElement(tag); if (cls) e.className = cls; if (id) e.id = id; return e; };
+  var escH = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var curHouse = function () { var h = 'caphill'; try { h = house; } catch (e) {} return HOUSES.indexOf(h) >= 0 ? h : 'caphill'; };
+  var fmtTs = function (ts) { try { var d = new Date(ts); if (isNaN(d)) return String(ts || ''); return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(ts || ''); } };
+  var open = false, errFull = false, last = {}, st = { house: null, warn: 0, play: 0, note: false, errs: 0, hint: null };
+  var oldGear = {}, madeGear = [];
+
+  // ---- build: one panel per house view, right under its buttons ----
+  function build(h) {
+    var panel = $('panel-' + h); if (!panel) throw new Error('no panel for ' + h);
+    var row = panel.querySelector('.controls-row'); if (!row) throw new Error('no buttons row for ' + h);
+    var p = mk('div', 'tx-panel', 'tx-panel-' + h);
+    p.innerHTML =
+      '<div class="tx-sec tx-spk" id="tx-spk-' + h + '"></div>' +
+      '<div class="tx-sec tx-queue" id="tx-queue-' + h + '"></div>' +
+      '<div class="tx-sec tx-elw tx-empty" id="tx-elw-' + h + '"><div class="tx-label">Elsewhere</div></div>' +   // TX_ORDER_V5: under Queue
+      '<div class="tx-sec tx-set" id="tx-set-' + h + '"><div class="tx-label">Settings</div></div>' +
+      '<div class="tx-sec tx-alerts tx-empty" id="tx-alerts-' + h + '"></div>';                                  // alerts last
+    row.insertAdjacentElement('afterend', p);
+    if (h === 'vashon') row.insertAdjacentElement('afterend', mk('div', 'tx-hint-slot', 'tx-hint-slot'));   // TX_GEO_HINT_V1 (the prompt exists for Vashon only)
+    var rooms = $('qrooms-wrap-' + h), ql = $('qline-' + h), qe = $('qexp-' + h), pop = $('ctrl-settings-' + h);
+    if (rooms) $('tx-spk-' + h).appendChild(rooms); else $('tx-spk-' + h).classList.add('tx-empty');
+    if (ql) { $('tx-queue-' + h).appendChild(ql); if (qe) $('tx-queue-' + h).appendChild(qe); } else $('tx-queue-' + h).classList.add('tx-empty');
+    if (!pop) {   // the away view has no settings block of its own: give it the fleet lines (renderStatusBar fills every .fleet-detail)
+      pop = mk('div', 'ctrl-settings-pop', 'ctrl-settings-' + h);
+      pop.innerHTML = '<div class="ctrl-settings-item fleet-detail" id="fleet-detail-' + h + '"></div>';
+    }
+    $('tx-set-' + h).appendChild(pop);
+    var btn = $('settings-btn-' + h);
+    if (!btn) { btn = mk('button', 'ctrl-btn settings-btn', 'settings-btn-' + h); btn.textContent = '\u2699'; row.appendChild(btn); madeGear.push(btn); }
+    else oldGear[h] = { onclick: btn.getAttribute('onclick'), title: btn.title };
+    var dot = mk('span', 'tx-dot'); dot.hidden = true; btn.appendChild(dot);
+  }
+
+  // the parts that are not per house: built once, re-homed into the house on screen
+  var alerts = mk('div', '', 'tx-alerts');
+  alerts.innerHTML = '<div class="tx-label">Alerts</div><div id="tx-note-slot"></div><div id="tx-alert-rows"></div>';
+
+  function setHtml(el, html) { if (el && last[el.id] !== html) { last[el.id] = html; el.innerHTML = html; } }
+
+  function refresh() {
+    var h = curHouse();
+    var aSlot = $('tx-alerts-' + h), eSlot = $('tx-elw-' + h);
+    if (!aSlot || !eSlot) return;
+    if (alerts.parentNode !== aSlot) aSlot.appendChild(alerts);
+    var wrap = $('elw-wrap');
+    if (wrap && wrap.parentNode !== eSlot) eSlot.appendChild(wrap);
+    // the page creates the house note right under the header: adopt it
+    var note = $('house-note'), slot = $('tx-note-slot');
+    if (note && slot && note.parentNode !== slot) slot.appendChild(note);
+    // TX_GEO_HINT_V1: closed -> under the buttons; open -> where the page put it (after the Vashon chips)
+    var gh = $('geo-hint'), hs = $('tx-hint-slot'), chips = $('rooms-vashon');
+    if (gh && hs) {
+      if (!open && gh.parentNode !== hs) hs.appendChild(gh);
+      else if (open && gh.parentNode === hs && chips) chips.insertAdjacentElement('afterend', gh);
+    }
+
+    var rows = [], warn = 0, play = 0;
+    // 1. errors in the last 24h (the header's yellow count)
+    var d = null; try { d = data; } catch (e) {}
+    var errs = (d && d.recent_errors) || [], n = (d && d.errors_24h) || errs.length || 0;
+    if (n) {
+      warn++;
+      // one line per error; a tap on the row spells them out (TX_ERRS_COMPACT_V1)
+      rows.push('<div class="tx-alert tx-errs' + (errFull ? ' tx-full' : '') + '" onclick="TX.errs()"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + n + ' error' + (n === 1 ? '' : 's') + ' in the last 24h</b>' +
+        errs.slice(0, 5).map(function (e) {
+          return '<div class="tx-el"><span class="tx-at">' + escH(fmtTs(e.ts)) + '</span> ' + escH(e.source || '') + ': ' + escH(String(e.message || '').replace(/\s+/g, ' ').slice(0, 300)) + '</div>';
+        }).join('') + '</span><span class="tx-go">\u203A</span></div>');
+    }
+    // 2. version mismatches: a machine on the wrong build, or a newer page is live (the lines the Fleet block turns red)
+    var fd = $('fleet-detail-' + h);
+    if (fd) [].forEach.call(fd.querySelectorAll('.fd-row.hm-mismatch'), function (r) {
+      warn++;
+      rows.push('<div class="tx-alert tx-red"' + (r.hasAttribute('onclick') ? ' onclick="hardRefresh()"' : '') + '><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + escH(r.textContent) + '</b></span></div>');
+    });
+    // 3. silent-house and asleep lines the Elsewhere block writes; rows that are music playing stay under Elsewhere
+    var exp = $('elw-exp');
+    if (exp && wrap && !wrap.hidden) [].forEach.call(exp.children, function (r) {
+      if (r.classList.contains('er-warn')) { warn++; rows.push(r.outerHTML); }
+      else if (r.classList.contains('er-moon')) rows.push(r.outerHTML);
+      else play++;
+    });
+    setHtml($('tx-alert-rows'), rows.join(''));
+    HOUSES.forEach(function (x) {
+      var a = $('tx-alerts-' + x), e = $('tx-elw-' + x);
+      if (a) a.classList.toggle('tx-empty', x !== h || (!rows.length && !note));
+      if (e) e.classList.toggle('tx-empty', x !== h || !play);
+    });
+    // the gear's dot (TX_DOT_V1)
+    var cls = !DOT ? '' : warn ? 'tx-warn' : play ? 'tx-play' : '';
+    [].forEach.call(document.querySelectorAll('.tx-dot'), function (el) {
+      var want = 'tx-dot' + (cls ? ' ' + cls : '');
+      if (el.className !== want) el.className = want;
+      if (el.hidden !== !cls) el.hidden = !cls;
+    });
+    st = { house: h, warn: warn, play: play, note: !!note, errs: n, hint: gh ? (gh.parentNode === hs ? 'under-buttons' : 'in-speakers') : null };
+  }
+
+  function toggle(force) {
+    open = (typeof force === 'boolean') ? force : !open;
+    top.classList.toggle('tx-open', open);
+    var h = curHouse();
+    HOUSES.forEach(function (x) { var b = $('settings-btn-' + x); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    if (open) {
+      // the page syncs the pin picker to the stored pin when its settings block opens: do the same here
+      try { var pop = $('ctrl-settings-' + h); if (pop && h !== 'roaming' && typeof toggleCtrlSettings === 'function') { pop.hidden = true; toggleCtrlSettings(h); } }
+      catch (e) { console.log('[tx] pin sync ERROR: ' + e); }
+    }
+    try { refresh(); } catch (e2) { console.log('[tx] refresh ERROR: ' + e2); }
+    console.log('[tx] panel ' + (open ? 'open' : 'closed') + ' house=' + h + ' warn=' + st.warn + ' play=' + st.play + ' note=' + st.note + ' hint=' + st.hint);
+  }
+
+  // ---- init (TX_FAIL_OPEN_V1) ----
+  try {
+    HOUSES.forEach(build);
+    // only now, with every panel built, does the gear change jobs
+    HOUSES.forEach(function (h) {
+      var b = $('settings-btn-' + h);
+      b.setAttribute('onclick', 'TX.toggle()'); b.setAttribute('aria-expanded', 'false');
+      b.title = h === 'roaming' ? 'Elsewhere, settings, alerts' : 'Speakers, queue, elsewhere, settings, alerts';
+    });
+    top.classList.add('tx-on');   // already in the markup; kept here so the module also works on a page without it
+    window.TX = { ver: VER, toggle: toggle, refresh: refresh, isOpen: function () { return open; }, state: function () { return JSON.parse(JSON.stringify(st)); },
+      errs: function () { errFull = !errFull; refresh(); } };
+  } catch (e) {
+    try {
+      top.classList.remove('tx-on', 'tx-open'); top.classList.add('tx-fail');
+      Object.keys(oldGear).forEach(function (h) { var b = $('settings-btn-' + h); if (b) { if (oldGear[h].onclick) b.setAttribute('onclick', oldGear[h].onclick); b.title = oldGear[h].title; } });
+      madeGear.forEach(function (b) { if (b.parentNode) b.parentNode.removeChild(b); });
+    } catch (e2) {}
+    console.error('[tx p3.73] drawer did not build: ' + (e && e.stack ? e.stack : e) + ' -- everything is shown the old way (fail open)');
+    return;
+  }
+  try { if (typeof renderStatusBar === 'function') renderStatusBar(); } catch (e) { console.log('[tx] renderStatusBar ERROR: ' + e); }   // fills the away view's new fleet block
+
+  // level-triggered (Rule 27): whenever the page re-renders one of the sources, read them again
+  var pend = 0;
+  function kick() { if (pend) return; pend = setTimeout(function () { pend = 0; try { refresh(); } catch (e) { console.log('[tx] refresh ERROR: ' + e); } }, 40); }
+  try {
+    var mo = new MutationObserver(kick);
+    mo.observe(top, { childList: true });                                                      // the house note appears under the header
+    HOUSES.forEach(function (h) { var p = $('panel-' + h); if (p) mo.observe(p, { attributes: true, attributeFilter: ['hidden'] }); });   // house switched
+    var sb = $('status-bar'); if (sb) mo.observe(sb, { childList: true });                    // errors and versions re-rendered
+    var ns = alerts.querySelector('#tx-note-slot'); if (ns) mo.observe(ns, { childList: true });   // the note is dismissed from inside the panel
+    var ew = $('elw-wrap'); if (ew) mo.observe(ew, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });   // Elsewhere re-rendered
+    var rv = $('rooms-vashon'); if (rv && rv.parentNode) mo.observe(rv.parentNode, { childList: true });   // TX_GEO_HINT_V1: the page drops the prompt after the Vashon chips
+    var hsl = $('tx-hint-slot'); if (hsl) mo.observe(hsl, { childList: true });                 // ... and removes it from wherever it is
+  } catch (e) { console.log('[tx] observer ERROR: ' + e + ' -- the panel still refreshes on open'); }
+  try { refresh(); } catch (e) { console.log('[tx] first refresh ERROR: ' + e); }
+  console.log('[tx] ' + VER + ' ready (TX_ORDER_V5, TX_GEO_HINT_V1), dot=' + DOT + ' house=' + curHouse());
+})();
+</script>
+<script id="tx-watchdog">
+// p3.73 TX_DRAWER_V1 watchdog: the gear-drawer module above did not start (it would have set window.TX) -> everything is shown the old way.
+if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if (_txTop && !_txTop.classList.contains('tx-fail')) { _txTop.classList.remove('tx-on', 'tx-open'); _txTop.classList.add('tx-fail'); } } catch (e) {} console.error('[tx p3.73] gear drawer did not start: versions, queue line, Elsewhere row and settings are shown the old way (fail open)'); }
 </script>
 </body>
 </html>
