@@ -14854,6 +14854,10 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 .tx-alert.tx-red .tx-ai, .tx-alert.tx-red .tx-am b { color: #f87171; }
 .tx-alert[onclick] { cursor: pointer; }
 .tx-alert .tx-at { opacity: .65; }
+.tx-errs .tx-el { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-errs.tx-full .tx-el { white-space: normal; overflow: visible; margin-top: 2px; }
+.tx-alert .tx-go { flex-shrink: 0; color: var(--text-dim); transition: transform .2s; }
+.tx-errs.tx-full .tx-go { transform: rotate(90deg); }
 
 /* Speakers: the chip garden, out of the queue expando */
 .tx-panel .q-rooms-wrap .room-selector-row { margin: 4px 0 0; }
@@ -14881,6 +14885,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 //   Alerts (house note, errors in the last 24h, version mismatches, silent-house lines) / Speakers / Queue / Elsewhere / Settings.
 // The page's own elements are MOVED (ids kept), so its renderers keep writing into them; none of the page's code is edited.
 // Starts closed on every load; nothing is remembered. ?dot=0 hides the gear's dot.
+// Order inside (TX_ORDER_V2): Alerts, Elsewhere, Speakers, Queue, Settings.
 (function () {
   'use strict';
   var HOUSES = ['caphill', 'vashon', 'roaming'];
@@ -14892,7 +14897,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
   var escH = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var curHouse = function () { var h = 'caphill'; try { h = house; } catch (e) {} return HOUSES.indexOf(h) >= 0 ? h : 'caphill'; };
   var fmtTs = function (ts) { try { var d = new Date(ts); if (isNaN(d)) return String(ts || ''); return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(ts || ''); } };
-  var open = false, last = {}, st = { house: null, warn: 0, play: 0, note: false, errs: 0 };
+  var open = false, errFull = false, last = {}, st = { house: null, warn: 0, play: 0, note: false, errs: 0 };
 
   // ---- build: one panel per house view, right under its buttons ----
   function build(h) {
@@ -14901,9 +14906,9 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     var p = mk('div', 'tx-panel', 'tx-panel-' + h);
     p.innerHTML =
       '<div class="tx-sec tx-alerts tx-empty" id="tx-alerts-' + h + '"></div>' +
+      '<div class="tx-sec tx-elw tx-empty" id="tx-elw-' + h + '"><div class="tx-label">Elsewhere</div></div>' +
       '<div class="tx-sec tx-spk" id="tx-spk-' + h + '"></div>' +
       '<div class="tx-sec tx-queue" id="tx-queue-' + h + '"></div>' +
-      '<div class="tx-sec tx-elw tx-empty" id="tx-elw-' + h + '"><div class="tx-label">Elsewhere</div></div>' +
       '<div class="tx-sec tx-set" id="tx-set-' + h + '"><div class="tx-label">Settings</div></div>';
     row.insertAdjacentElement('afterend', p);
     var rooms = $('qrooms-wrap-' + h), ql = $('qline-' + h), qe = $('qexp-' + h), pop = $('ctrl-settings-' + h);
@@ -14944,10 +14949,11 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     var errs = (d && d.recent_errors) || [], n = (d && d.errors_24h) || errs.length || 0;
     if (n) {
       warn++;
-      rows.push('<div class="tx-alert tx-errs"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + n + ' error' + (n === 1 ? '' : 's') + ' in the last 24h</b>' +
+      // one line per error; a tap on the row spells them out (TX_ERRS_COMPACT_V1)
+      rows.push('<div class="tx-alert tx-errs' + (errFull ? ' tx-full' : '') + '" onclick="TX.errs()"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + n + ' error' + (n === 1 ? '' : 's') + ' in the last 24h</b>' +
         errs.slice(0, 5).map(function (e) {
-          return '<div><span class="tx-at">' + escH(fmtTs(e.ts)) + '</span> ' + escH(e.source || '') + ': ' + escH(String(e.message || '').replace(/\s+/g, ' ').slice(0, 150)) + '</div>';
-        }).join('') + '</span></div>');
+          return '<div class="tx-el"><span class="tx-at">' + escH(fmtTs(e.ts)) + '</span> ' + escH(e.source || '') + ': ' + escH(String(e.message || '').replace(/\s+/g, ' ').slice(0, 300)) + '</div>';
+        }).join('') + '</span><span class="tx-go">\u203A</span></div>');
     }
     // 2. version mismatches: a machine on the wrong build, or a newer page is live (the lines the Fleet block turns red)
     var fd = $('fleet-detail-' + h);
@@ -14997,6 +15003,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
   var left = document.querySelector('.th-left');
   if (left) { var tag = mk('span', 'tx-mock-tag'); tag.textContent = 'mock'; left.appendChild(tag); }
   window.TX = { toggle: toggle, refresh: refresh, isOpen: function () { return open; }, state: function () { return JSON.parse(JSON.stringify(st)); } };
+  window.TX.errs = function () { errFull = !errFull; refresh(); };
   try { if (typeof renderStatusBar === 'function') renderStatusBar(); } catch (e) { console.log('[tx] renderStatusBar ERROR: ' + e); }   // fills Roaming's new fleet block
 
   // level-triggered: whenever the page re-renders one of the sources, read them again
@@ -15006,6 +15013,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
   mo.observe(top, { childList: true });                                                      // the house note appears under the header
   HOUSES.forEach(function (h) { var p = $('panel-' + h); if (p) mo.observe(p, { attributes: true, attributeFilter: ['hidden'] }); });   // house switched
   var sb = $('status-bar'); if (sb) mo.observe(sb, { childList: true });                    // errors and versions re-rendered
+  var ns = alerts.querySelector('#tx-note-slot'); if (ns) mo.observe(ns, { childList: true });   // the note is dismissed from inside the panel (TX_NOTE_OBS_V1)
   var ew = $('elw-wrap'); if (ew) mo.observe(ew, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });   // Elsewhere re-rendered
   try { refresh(); } catch (e) { console.log('[tx] first refresh ERROR: ' + e); }
   console.log('[tx] TX_MOCK_V1 ready, dot=' + DOT + ' house=' + curHouse());
