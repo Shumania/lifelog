@@ -1635,6 +1635,31 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
   .fx-x { padding: 1px 6px; }
   .fx-drawer .disc-pill { padding: 0 8px; gap: 3px; }
 }
+
+/* FX_FOUR_PILLS (p3.71): Sessions' Filter row has four pills (Genre, Where, Kind, month). Measured in the 440 frame with Where and
+   Kind both on, at the sizes every other row uses, it needs 390px and has 358: it would wrap on every phone. So the four-pill row
+   (.fx-r4, set by fx_drawer.js) is tightened in steps, only as far as each width needs; Days and Albums (three pills) are untouched.
+     520 and narrower: pills 9px padding, 4px gaps (what every Filter row already gets from 420 down);
+     480 and narrower: the month's year is short (Dec '26);
+     400 and narrower: pills 8px padding (as every Filter row there), no calendar on the month pill;
+     380 and narrower: pills 6px padding, 3px between them.
+   These rules name .fx-r4, so they outrank the general pill rules above whatever the order: every step restates what it needs. */
+@media (max-width: 520px) {
+  .fx-r4 .fx-c { gap: 4px; }
+  .fx-drawer .fx-r4 .disc-pill { padding: 0 9px; gap: 4px; }
+}
+@media (max-width: 480px) {
+  .fx-r4 .shf-y4 { display: none; }
+  .fx-r4 .shf-y2 { display: inline; }
+}
+@media (max-width: 400px) {
+  .fx-drawer .fx-r4 .disc-pill { padding: 0 8px; gap: 3px; }
+  .fx-r4 .shf-cal { display: none; }
+}
+@media (max-width: 380px) {
+  .fx-r4 .fx-c { gap: 3px; }
+  .fx-drawer .fx-r4 .disc-pill { padding: 0 6px; }
+}
 </style>
 </head>
 <body>
@@ -14212,8 +14237,9 @@ function maybeKioskReload() {
     }
     if (ymv) {
       o = OPEN.indexOf('when') >= 0;
-      // the year is written twice (2026 / '26): fx_drawer.css picks the short one where four pills would not fit one line
-      b += '<span class="disc-pill' + (o ? ' open' : '') + '" data-axis="when" data-ym="' + ymv + '" onclick="SHF.axis(\'when\')"><span class="shf-ml">\ud83d\udcc5 ' + MON[+ymv.slice(5, 7) - 1] +
+      // the year is written twice (2026 / '26) and the calendar has its own span: where Sessions' four pills would not fit
+      // one line, fx_drawer.css shows the short year (phones) and drops the calendar (400px and narrower). SHF_MONTH_LABEL
+      b += '<span class="disc-pill' + (o ? ' open' : '') + '" data-axis="when" data-ym="' + ymv + '" onclick="SHF.axis(\'when\')"><span class="shf-ml"><span class="shf-cal">\ud83d\udcc5 </span>' + MON[+ymv.slice(5, 7) - 1] +
         '<span class="shf-y4"> ' + ymv.slice(0, 4) + '</span><span class="shf-y2"> \u2019' + ymv.slice(2, 4) + '</span></span> <span class="db-caret">' + (o ? '\u25b4' : '\u25be') + '</span></span>';
     }
     b += '<span class="spacer"></span>';
