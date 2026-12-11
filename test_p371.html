@@ -12189,13 +12189,16 @@ const SH = (() => {
            // p3.63 (LB module): current zoom, the status line, a session by its DOM id, "is this day loaded"
            zoom: () => ZOOM, setStatus, sess: findSessionById, hasDay: k => (RLIST || LIST).some(s => dkey(s.start) === k),  // p2.81: SSE live history entry points; p2.89: +onRing
            // p3.71 SHF_FILTERS_V1: read-only views of SH's state for sh_filters.js, a session's kind, and one way to redraw.
-           // kind = the PUBLISHED title.kind (SHF_KIND_PUBLISHED); only a row with no published title (a live block not
-           // published yet) is filed by the page's own titleFor. cardKind = what the card itself reads as: the card's title
-           // comes from titleFor, not from the published title, and the two differ on some sessions (sh_filters.js has the
-           // numbers). To make the Kind filter follow the card: kind: cardKind's body, kindSource: 'card'.
+           // kind = what the session's CARD reads (SHF_KIND_CARD, decided 10 Dec 2026): radio, else titleFor(s).kind, the
+           // same call the card, the Days row and the side panel take their title from. So Kind = Playlist lists exactly
+           // the cards drawn with a playlist title. It is NOT the published title.kind: that field follows another rule
+           // and differs on some sessions (sh_filters.js has the numbers); a filter that disagrees with the card in front
+           // of the reader looks broken. To file by the published field instead (backups/apply_shf_patch_p371_titlekind.py):
+           //   kind: s => (s.title && typeof s.title.kind === 'string' && s.title.kind) || (s.isRadio ? 'radio' : titleFor(s).kind), kindSource: 'published'
+           // cardKind keeps its own name: sh_filters.js counts with it the loaded cards the filter disagrees with (0 here).
            _x: { months: () => MONTHS, index: () => INDEX, loadedMonths: () => LOADEDM, booted: () => booted, base: () => RLIST || LIST, dkey,
-                 kind: s => (s.title && typeof s.title.kind === 'string' && s.title.kind) || (s.isRadio ? 'radio' : titleFor(s).kind),
-                 cardKind: s => (s.isRadio ? 'radio' : titleFor(s).kind), kindSource: 'published',
+                 kind: s => (s.isRadio ? 'radio' : titleFor(s).kind),
+                 cardKind: s => (s.isRadio ? 'radio' : titleFor(s).kind), kindSource: 'card',
                  redraw() { if (booted) { render(); syncStatus(); } } } };
 })();
 window.SH = SH; /* LB_MODULE_ANCHOR */ // p2.90: top-level const is NOT a window property — without this, every `window.SH && ...` guard (onPending L4020, onRing L2560) silently no-ops
@@ -14012,14 +14015,16 @@ function maybeKioskReload() {
      - COUNTS ARE COMPLETE OR ABSENT (lesson LB_CHIPS_ALL_YEARS). A number on a chip, a month button or the caption is shown
        only when every month behind it is either loaded or known from the index. Otherwise the chip has no number, the
        button no number, and the caption counts the covered range and says "older months load as you scroll".
-     - KIND = the PUBLISHED title.kind of the session (SHF_KIND_PUBLISHED; the step-2 brief of 10 Dec names that field).
-       Only a row with no published title (a live block that is not published yet) is filed by the page's own rule.
-       KNOWN MISMATCH, not solved here: the card's title is NOT read from the published title; the page works it out again
-       (SH's titleFor), and the two rules differ: the page calls a session a playlist when one playlist holds half its plays,
-       the sessions build only at 80% and only if the playlist has a name. On 10 Dec 2026 they disagreed on 85 of 1,502
-       sessions (83 published "ledby" + 2 "artist" whose card is drawn as a playlist card). Those cards are listed under
-       Led by / Artist, not under Playlist. SH._x.cardKind gives the card's own kind; to filter by it instead, point
-       SH._x.kind at it (one line in apply_shf_patch.py, kindSource 'card'). SHF.state().cardDiff counts the loaded ones.
+     - KIND = WHAT THE CARD READS (SHF_KIND_CARD, decided 10 Dec 2026). SH._x.kind is radio for a radio session, else
+       SH's titleFor(s).kind: the call the card, the Days row and the side panel take their title from. So Kind = Playlist
+       lists exactly the cards drawn with a playlist title (the playlist's name, or "Mixed session" when it has none).
+       It is NOT the published title.kind. The two rules differ: the page calls a session a playlist when one playlist
+       holds half its plays, the sessions build only at 80% and only if the playlist has a name. On 10 Dec 2026 they
+       disagreed on 85 of 1,502 sessions (83 published "ledby" + 2 "artist", all drawn as playlist cards). Filed by the
+       published field, those cards sat under Led by / Artist while reading as playlists (the first p3.71 test build did
+       that). SH._x.kindSource says which rule a build uses; apply_shf_patch.py says how to switch back.
+       A session of 3 plays or fewer is drawn as a one-line row that shows no title; the same rule files it.
+       SHF.state().cardDiff counts the loaded cards whose kind here differs from the card's (0 under this rule).
      - A quick-plays row belongs to every place it has a play at (the data does not say which play was where). It has no
        kind: a Kind filter leaves it out.
      - A Kind filter can leave whole months empty. After two loaded months in a row with nothing, the Load row stops
@@ -14039,10 +14044,11 @@ function maybeKioskReload() {
   var LOCI = { c: ['\ud83c\udfe0', 'Cap Hill'], v: ['\ud83c\udf32', 'Vashon'], r: ['\ud83d\udcf1', 'Roaming'] };
   var LNAME = { caphill: 'c', vashon: 'v', roaming: 'r' };
   var WKEYS = ['c', 'v', 'r'];
-  // the five kinds the published title.kind has (read from all 19 month files on 10 Dec 2026: ledby 911, album 258,
-  // playlist 157, artist 145, radio 31); the page's own titleFor knows the same five.
+  // the five kinds a card can read as: SH's titleFor gives album / playlist / artist / ledby, and a radio session is radio.
+  // All 19 month files on 10 Dec 2026, by that rule: ledby 828, album 258, playlist 242, artist 143, radio 31 = 1,502,
+  // none outside the five (the published title.kind has the same five names: 911 / 258 / 157 / 145 / 31).
   // 'ledby' = several artists: the title reads "led by X" or "X + various". Not called "Mixed": a playlist with no name is
-  // drawn as "Mixed session". SHF_LEDBY_LABEL
+  // drawn as "Mixed session" and is a playlist card (25 of the 242). SHF_LEDBY_LABEL
   var KIND = { album: 'Album', playlist: 'Playlist', artist: 'Artist', ledby: 'Led by', radio: 'Radio' };
   var KWORD = { album: 'album', playlist: 'playlist', artist: 'one-artist', ledby: 'led-by', radio: 'radio' };
   var KKEYS = ['album', 'playlist', 'artist', 'ledby', 'radio'];
@@ -14072,7 +14078,7 @@ function maybeKioskReload() {
   var DK = new Map();            // session start -> Pacific day 'YYYY-MM-DD' (SH's own dkey)
   function dayOf(s) { var t = s.start, d = DK.get(t); if (!d) { d = X().dkey(t); if (DK.size > 30000) DK.clear(); DK.set(t, d); } return d; }
   function monOf(s) { return dayOf(s).slice(0, 7); }
-  var KC = new Map();            // session -> its kind (SH._x.kind: the published title.kind)
+  var KC = new Map();            // session -> its kind (SH._x.kind: what its card reads)
   var ODD = {};                  // kinds seen that the Kind list does not have (said once each in the console)
   function kindOf(s) {
     var key = s.publishedId + '|' + s.n + '|' + s.end, k = KC.get(key);
@@ -14398,7 +14404,8 @@ function maybeKioskReload() {
         // number from the files and allow for exactly these rows. SHF_STATE_LIVE
         out.live = (BASE || []).filter(function (s) { return s.__live || String(s.publishedId).indexOf('prov-') === 0; })
           .map(function (s) { return { id: String(s.publishedId), prov: String(s.publishedId).indexOf('prov-') === 0, day: dayOf(s), w: placesOf(s).join(''), k: s.isQuickLedger ? '' : kindOf(s) }; });
-        // SHF_KIND_PUBLISHED: where the kind comes from, and how many loaded sessions have a card that reads as another kind
+        // SHF_KIND_CARD: which rule files the kind ('card' = what the card reads), and how many loaded sessions have a card
+        // that reads as another kind than the one they are filed under (0 while the filter follows the card)
         var xx = X(); out.kindSource = xx.kindSource || '?'; out.cardDiff = 0;
         if (typeof xx.cardKind === 'function') (BASE || []).forEach(function (s) { if (!s.isQuickLedger && xx.loadedMonths().has(monOf(s)) && xx.cardKind(s) !== kindOf(s)) out.cardDiff++; });
       }
