@@ -14631,7 +14631,9 @@ function maybeKioskReload() {
     if (c.W.length && TOP) { log('Where is now [' + s + '] (picked in another view): the list starts at the newest month again'); TOP = null; YR = null; }
     LASTW = s;
   }
-  function fixTop(c) { if (TOP && c.months.indexOf(TOP) <= 0) TOP = null; }   // the newest month, or a month no longer there
+  // TOP is dropped when it is the newest month, a month no longer there, or a month with nothing newer to go back to under
+  // the pick (then the list from TOP is the whole list, and a "Newer" row would lead to a month with no row). TKF_TOP_NEWEST
+  function fixTop(c) { if (TOP && (c.months.indexOf(TOP) <= 0 || !newerOf(c))) TOP = null; }
   // the month the calendar pill names: TOP, else the newest month that has something to list
   function ymView(c) {
     if (TOP) return TOP;
