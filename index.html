@@ -1489,6 +1489,146 @@ body.house-roaming .shortcut-card { opacity: .4; }
 
 /* ═══ LB_CSS_END ═══ */
 </style>
+<style id="fx-css">
+/* FX_DRAWER_V1 (p3.70, 10 Dec 2026) -- the controls drawer (fx_drawer.js has the story and Andrew's words).
+   ONE design for the three drawers:
+     - every either/or switch is the same control as History's view buttons (.fx-seg): selected = solid green;
+     - everything that opens a list is the same pill with a caret (filters, and every Sort);
+     - a value picked in a list turns solid green like a selected switch;
+     - every control is 26px tall; labels sit in one left column; one caption line closes the drawer;
+     - a filter not built for a view yet is the same pill, greyed (.fx-off, FX_GREYED_FILTERS).
+   The page's own control rows stay in the page (its code reads them) but are taken off screen; the drawer shows copies.
+   FAIL OPEN: every "take it off screen" rule is switched off per tab by html.fx-fail-h / -d / -p, which fx_drawer.js sets
+   when it cannot build that tab's row (and a watchdog sets all three if the module never started). */
+
+/* ---------- the row with the arrow ---------- */
+.fx-row { display: flex; align-items: center; gap: 8px; min-width: 0; box-sizing: border-box; padding: 1px 16px; font-size: 12px; color: var(--text-dim);
+  border-bottom: 1px solid var(--border); }
+.fx-row.fx-on { border-bottom-color: transparent; }
+.fx-row [hidden] { display: none !important; }
+.fx-tog { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow: hidden; background: none; border: 0; margin: 0;
+  padding: 8px 4px 8px 0; font: inherit; color: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.fx-tog:hover .fx-chev { color: var(--text); }
+.fx-chev { flex: none; display: inline-block; width: 10px; text-align: center; font-size: 15px; line-height: 14px; transition: transform .18s; }
+.fx-row.fx-on .fx-chev { transform: rotate(90deg); }
+.fx-lead { flex: none; white-space: nowrap; color: var(--text); font-weight: 600; }
+.fx-bits, .fx-flt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-bits { flex-shrink: 20; }
+.fx-bits:empty, .fx-flt:empty { display: none; }
+.fx-flt { color: var(--accent); }
+.fx-xn { display: none; margin-right: 4px; font-weight: 700; color: var(--accent); }
+.fx-x, .fx-find { flex: none; background: none; border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font: inherit; font-size: 11px;
+  line-height: 16px; padding: 1px 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fx-x:hover, .fx-find:hover { color: var(--text); }
+.fx-sp { flex: 1 1 0; min-width: 0; }
+.fx-row .sh-zoomseg, .fx-row .fx-seg { margin-left: auto; }
+#tab-playlists > .fx-row { width: 100%; max-width: 720px; margin: 0 auto; }
+html:not(.fx-fail-d) #tab-discovery .discovery-list { padding-top: 10px; }
+
+/* ---------- THE switch: History's view buttons are the model (.sh-zoomseg, untouched); .fx-seg repeats its rules ---------- */
+.fx-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; flex-shrink: 0; max-width: 100%; box-sizing: border-box; }
+.fx-seg > button { background: #1c2338; color: var(--text); border: none; margin: 0; padding: 5px 13px; font-size: 12.5px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.fx-seg > button.on { background: var(--accent); color: #06201d; font-weight: 700; }
+.fx-seg > button i { font-style: normal; font-size: 10.5px; opacity: .75; margin-left: 6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* FX_ONE_FONT: History's view buttons never named a font, so they took the browser's own button font (Arial on Windows) while
+   everything around them used the page's. Every switch here, History's included, now uses the page font and one line height. */
+.fx-row .sh-zoomseg button, .fx-seg > button { font-family: inherit; line-height: 14px; }   /* 14 + 5 + 5 + the 1px frame = 26px, the height of every pill */
+
+/* ---------- the page's own control rows: still in the page, off screen (their position still answers the page's scroll-to code) ---------- */
+html:not(.fx-fail-h) #tab-sessions > .sh-toolbar,
+html:not(.fx-fail-h) #tab-history > .history-toolbar,
+html:not(.fx-fail-h) #sh-main > #lb-hbar,
+html:not(.fx-fail-h) #lb-hmain > .lb-hacount,
+html:not(.fx-fail-d) #discovery-list > .discovery-stat,
+html:not(.fx-fail-d) #discovery-list > .disc-browse,
+html:not(.fx-fail-d) #discovery-list > .lb-count,
+html:not(.fx-fail-p) #fx-drawer-p > #pl-stat {
+  position: absolute !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important;
+  min-width: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+/* Playlists' search / sort line is the drawer itself once the module has moved it; until then (first paint) it stays out of sight */
+html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { display: none; }
+
+/* ---------- the drawer ---------- */
+.fx-drawer { display: none; flex-direction: column; align-items: stretch; gap: 8px; box-sizing: border-box; padding: 2px 16px 10px; font-size: 12px; color: var(--text-dim);
+  border-bottom: 1px solid var(--border); background: none; }
+.fx-drawer.fx-show { display: flex; }
+#fx-drawer-p.fx-drawer { width: 100%; }
+.fx-r { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.fx-l { flex: 0 0 46px; height: 26px; display: flex; align-items: center; font-size: 11.5px; color: var(--text-dim); white-space: nowrap; }
+.fx-c { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fx-sub { margin-left: 54px; }                                    /* a list opened by a pill: under the Filter row, in the controls column */
+
+/* every control: 26px tall, 12.5px type, same surface */
+.fx-drawer .disc-pill, .fx-drawer .disc-filter-chip, .fx-drawer .disc-chip, .fx-drawer .db-clear, .fx-drawer .fx-sel > select, .fx-drawer .playlist-search {
+  box-sizing: border-box; height: 26px; margin: 0; font-size: 12.5px; line-height: 1; font-family: inherit; border-radius: 13px; border: 1px solid var(--border); }
+.fx-drawer .disc-pill, .fx-drawer .disc-filter-chip, .fx-drawer .fx-sel > select, .fx-drawer .playlist-search { background: #1c2338; color: var(--text); }
+.fx-drawer .disc-pill, .fx-drawer .disc-filter-chip, .fx-drawer .disc-chip, .fx-drawer .db-clear {
+  display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; white-space: nowrap; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* the pill: opens a list */
+.fx-drawer .disc-pill.open { border-color: var(--text-dim); }
+.fx-drawer .disc-pill.active { border-color: var(--accent); color: var(--accent); }
+.fx-drawer .disc-pill.off { opacity: .45; }
+/* FX_GREYED_FILTERS: a filter this view does not have yet. Same pill, greyed; it opens nothing (a tap says where filters work). */
+.fx-drawer .disc-pill.fx-off { opacity: .4; cursor: default; }
+.fx-drawer .disc-pill .db-caret, .fx-sel::after { font-size: 9px; line-height: 1; opacity: .7; }
+.fx-drawer .disc-pill .db-n { font-size: 10px; background: var(--accent); color: #06201d; border-radius: 8px; padding: 0 5px; font-weight: 700; line-height: 14px; }
+/* Sort: a real <select>, dressed as the same pill */
+.fx-sel { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+.fx-drawer .fx-sel > select { -webkit-appearance: none; appearance: none; padding: 0 28px 0 12px; outline: none; cursor: pointer; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.fx-sel::after { content: '\25be'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text); pointer-events: none; }
+/* a value in an opened list: outlined until picked, then solid green like a selected switch */
+.fx-drawer .disc-chips { padding: 0; gap: 6px; }
+.fx-drawer .disc-chip { background: none; color: var(--text-dim); }
+.fx-drawer .disc-chip .db-c { opacity: .7; margin-left: 0; font-size: 10.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.fx-drawer .disc-chip.zero:not(.on) { opacity: .4; }
+.fx-drawer .disc-chip.on, .fx-drawer .disc-filter-chip.on { background: var(--accent); border-color: var(--accent); color: #06201d; font-weight: 700; }
+.fx-drawer .db-clear { background: none; color: var(--text-dim); padding: 0 10px; font-size: 11.5px; }
+.fx-drawer .db-clear:hover { color: var(--text); }
+/* the month picker opened by the calendar pill */
+.fx-jump { display: flex; flex-direction: column; gap: 6px; }
+.fx-drawer .lb-jyears, .fx-drawer .lb-jmonths, .fx-drawer .lb-jrow { margin: 0; }
+.fx-drawer .lb-jm.on { background: var(--accent); border-color: var(--accent); color: #06201d; }
+.fx-drawer .lb-jm.on i { color: #06201d; opacity: .75; }
+/* Search */
+.fx-drawer .playlist-search { flex: 1 1 160px; min-width: 0; padding: 0 12px; outline: none; }
+.fx-drawer .playlist-search:focus { border-color: var(--accent); }
+/* the caption: what the list below holds, and how fresh it is */
+.fx-info { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 11.5px; line-height: 1.45; color: var(--text-dim); }
+.fx-info-t { flex: 1 1 0; min-width: 0; }
+.fx-info-t b { color: var(--text); }
+.fx-info .sh-syncchip { flex: none; }
+
+@media (max-width: 720px) {
+  /* the view buttons take most of the row: it keeps "Filters", the clear button with the count inside it; no sync mark (FX_SYNC_HIDDEN, Andrew 10 Dec) */
+  #fx-row-h .fx-bits, #fx-row-h .fx-flt, #fx-row-d .fx-bits, #fx-row-d .fx-flt { display: none; }
+  #fx-row-h .fx-xn, #fx-row-d .fx-xn { display: inline; }
+}
+@media (max-width: 480px) {
+  .fx-row { gap: 6px; }
+  #fx-row-h, #fx-drawer-h { padding-left: 12px; padding-right: 12px; }   /* History's album grid starts 12px in; the other two lists start 16px in */
+  .fx-seg > button { padding: 5px 10px; }                           /* as .sh-zoomseg on a phone */
+  .fx-l { flex-basis: 40px; }
+  .fx-sub { margin-left: 0; }
+  .fx-drawer .disc-chips { margin-right: -16px; padding-right: 16px; padding-bottom: 0; }   /* a phone scrolls a long list sideways, to the screen edge */
+  #fx-drawer-h .disc-chips { margin-right: -12px; padding-right: 12px; }
+}
+@media (max-width: 420px) {
+  /* FX_FILTER_ROW_FITS: History's Filter row is the widest (three pills, two of them with a count once filters are on). Measured at 375
+     with both filters on it missed one line by half a pixel at 9px padding; tighter pills and gaps from 420 down keep it on one line. */
+  .fx-r { gap: 6px; }
+  .fx-c { gap: 4px; }
+  .fx-drawer .disc-pill { padding: 0 9px; gap: 4px; }
+}
+@media (max-width: 400px) {
+  /* FX_NARROW: "Filters" + clear + four view buttons do not fit a 375 / 393 phone at full size. EVERY switch shrinks the same
+     way (row and drawer), so they still match; the Filter row's three pills (two with a count) get tighter so they stay on one line. */
+  .fx-row { gap: 4px; }
+  .fx-row .sh-zoomseg button, .fx-seg > button { padding: 5px 6px; font-size: 12px; }
+  .fx-tog { gap: 4px; padding-right: 2px; }
+  .fx-x { padding: 1px 6px; }
+  .fx-drawer .disc-pill { padding: 0 8px; gap: 3px; }
+}
+</style>
 </head>
 <body>
 
@@ -1784,7 +1924,7 @@ body.house-roaming .shortcut-card { opacity: .4; }
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.69';
+const PAGE_VERSION = 'p3.70';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -13766,6 +13906,364 @@ function maybeKioskReload() {
   // Auto-refresh head every 60s (p2.97: same tick also drives the kiosk self-reload check — no new timer to leak)
   setInterval(() => { loadData(false); maybeKioskReload(); }, 60000);
 })();
+</script>
+<script id="fx-js">
+/* FX_DRAWER_V1 (p3.70, 10 Dec 2026) -- the controls drawer: one slim arrow row per tab, the controls behind it.
+   Andrew, 10 Dec: 11:59 AM PT "put the filters below a shelf or expando arrow: basically lean into browse as the default";
+   12:59 PM the view buttons stay on the row, every switch looks the same (green selected), one layout under the arrow;
+   3:27 PM the History sync time and its warning ALWAYS stay hidden (they are in the drawer's caption only: the closed row never changes);
+   3:43 PM the drawer ALWAYS starts closed (nothing is remembered across loads);
+   3:50 PM "have filters there but greyed out while not supported": History's Tracks / Sessions / Days show the Filter row
+   greyed (FX_GREYED_FILTERS) until each filter is built for them.
+   Built from the approved mock (browse_mock/filters_20261210/fx2_layer.js, test_filters2.html).
+
+   HOW IT WORKS (non-obvious, read before changing):
+     - The page keeps drawing its OWN control rows exactly as before (History toolbar, #lb-hbar, Discovery's .disc-browse, ...).
+       fx_drawer.css takes those rows off screen; the page's code still reads them, and their position still answers the page's
+       scroll-to code (topOf(#lb-hbar)).
+     - The drawer is rebuilt from COPIES of those rows whenever they change, so a tap on a copy runs the page's own inline handler
+       (LB.hAxis(...), discToggleChip(...), ...) and every count is the page's own. Ids come off the copies: the page looks its
+       originals up by id. Playlists' three controls are fixed parts of the page, so they are MOVED (not copied) into the layout.
+     - Fail open: if a tab's row cannot be built, <html> gets fx-fail-h / -d / -p and the CSS shows that tab's old controls again.
+     - Nothing here sends a command to a house. */
+(function () {
+  'use strict';
+  var TAG = '[fx p3.70]';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = function (s, r) { return (r || document).querySelector(s); };
+  var qa = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var log = function () { try { console.log.apply(console, [TAG].concat([].slice.call(arguments))); } catch (e) {} };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var SEP = '\u0001';
+  var TABS = { h: 'tab-sessions', d: 'tab-discovery', p: 'tab-playlists' };
+  var open = { h: false, d: false, p: false }, last = { h: '', d: '', p: '' }, sigs = { h: null, d: null, p: null }, rows = {}, drawers = {};
+  var WHERE = { c: 'Cap Hill', v: 'Vashon', r: 'Roaming', u: 'Place unknown' };
+  var DSORT = { played: 'Recently played', longest: 'Longest since played', added: 'Newest card', year: 'Year', az: 'A\u2013Z' };
+  var DBY = { recent: 'Recent', genre: 'by Genre', mood: 'by Mood' };
+  var DECADE = { early: '1950s & earlier', none: 'No year' };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var VIEWNAME = { T: 'Tracks', S: 'Sessions', D: 'Days', A: 'Albums' };
+  var capWord = function (s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var vocab = function () { try { return (typeof _discTags !== 'undefined' && _discTags && _discTags.vocab) || null; } catch (e) { return null; } };
+  var gLabel = function (k) { var v = vocab(); return (v && v.genres && v.genres[k]) || capWord(k); };
+  var mLabel = function (k) { var v = vocab(); return (v && v.moods && v.moods[k] && v.moods[k].label) || capWord(k); };
+  var wLabel = function (k) { var y = String(k).slice(0, 4), m = MON[(+String(k).slice(5, 7) || 1) - 1] || k; return y === String(new Date().getFullYear()) ? m : m + ' ' + y; };
+  var lbState = function () { try { return (window.LB && LB._state) ? LB._state() : null; } catch (e) { return null; } };
+  var zoom = function () { var on = q('#sh-zoomseg .sh-on'); return on ? on.id.slice(-1) : 'S'; };
+  var kid = function (parent, cls) { if (!parent) return null; for (var i = 0; i < parent.children.length; i++) if (parent.children[i].classList.contains(cls)) return parent.children[i]; return null; };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // a copy of one of the page's own controls: ids come off (the page looks its originals up by id), inline handlers stay
+  var C = function (n) { var c = n.cloneNode(true); c.removeAttribute('id'); qa('[id]', c).forEach(function (x) { x.removeAttribute('id'); }); return c; };
+  var fail = function (t, why) {
+    try { document.documentElement.classList.add('fx-fail-' + t); } catch (e) {}
+    console.error(TAG + ' tab ' + t + ': ' + why + ' -> this tab keeps its old controls (fail open)');
+  };
+
+  // ================= the arrow row: what it says when closed =================
+  function model(t) {
+    var lead = '', bits = [], flt = [], view = '';
+    var st = lbState();
+    if (t === 'h') {
+      var z = zoom();
+      lead = 'Filters';                      // every History view has a Filter row now (greyed where not built yet: FX_GREYED_FILTERS)
+      if (z === 'A' && st && st.H) {
+        bits.push(st.H.am === 'all' ? 'Any track' : '3+ tracks');
+        bits.push(st.H.as === 'time' ? 'Most time' : 'Recent');
+        ((st.H.f && st.H.f.g) || []).forEach(function (k) { flt.push(gLabel(k)); });
+        ((st.H.f && st.H.f.w) || []).forEach(function (k) { flt.push(WHERE[k] || k); });
+      }
+      // FX_SYNC_HIDDEN (Andrew 10 Dec 3:27 PM PT): the sync chip is never read for the row; it is in the drawer's caption (buildH)
+    } else if (t === 'd') {
+      view = (st && st.D && st.D.view) || 'cards';
+      var un = false; try { un = typeof _discUnplayedOnly === 'function' && _discUnplayedOnly(); } catch (e) {}
+      lead = 'Filters';
+      if (view === 'albums') {
+        bits.push(DSORT[st.D.sort] || st.D.sort);
+        (st.D.g || []).forEach(function (k) { flt.push(gLabel(k)); });
+        (st.D.m || []).forEach(function (k) { flt.push(mLabel(k)); });
+        (st.D.d || []).forEach(function (k) { flt.push(DECADE[k] || k); });
+      } else {
+        var bs = null; try { bs = _discBrowseState(); } catch (e) {}
+        if (bs) {
+          bits.push(DBY[bs.by] || bs.by);
+          (bs.g || []).forEach(function (k) { flt.push(gLabel(k)); });
+          (bs.m || []).forEach(function (k) { flt.push(mLabel(k)); });
+          (bs.w || []).slice().sort().forEach(function (k) { flt.push(wLabel(k)); });
+        }
+      }
+      if (un) flt.push('Unplayed only');
+    } else {
+      lead = 'Search & sort';
+      var sel = $('pl-sort'), inp = $('pl-search');
+      if (sel && sel.selectedIndex >= 0) bits.push(sel.options[sel.selectedIndex].text);
+      if (inp && inp.value.trim()) flt.push('\u201c' + inp.value.trim() + '\u201d');
+    }
+    return { lead: lead, bits: bits, flt: flt, view: view };
+  }
+  function paint(t) {
+    var r = rows[t]; if (!r) return;
+    var host = $(TABS[t]); if (!host || host.hidden) return;
+    var m; try { m = model(t); } catch (e) { console.error(TAG + ' row model failed for ' + t + ':', e); return; }
+    var sig = JSON.stringify(m) + '|' + open[t];
+    if (sig === last[t]) return;
+    last[t] = sig;
+    q('.fx-lead', r).textContent = m.lead;
+    q('.fx-bits', r).textContent = m.bits.join(' \u00b7 ');
+    q('.fx-xn', r).textContent = String(m.flt.length);
+    q('.fx-flt', r).textContent = m.flt.join(', ');
+    q('.fx-x', r).hidden = !m.flt.length;
+    r.classList.toggle('fx-active', m.flt.length > 0);
+    if (t === 'd') qa('.fx-seg > button', r).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === m.view); });
+  }
+
+  // ================= the drawer: one layout for every tab =================
+  function rowEl(label, nodes) {
+    var r = el('div', 'fx-r'); r.setAttribute('data-row', label.toLowerCase());
+    r.appendChild(el('span', 'fx-l', label));
+    var c = el('div', 'fx-c'); nodes.forEach(function (n) { if (n) c.appendChild(n); });
+    r.appendChild(c); return r;
+  }
+  function infoEl(html, extra) {
+    var i = el('div', 'fx-info'), t = el('span', 'fx-info-t'); t.innerHTML = html; i.appendChild(t);
+    if (extra) i.appendChild(extra);
+    return i;
+  }
+  // the page's small grey switch (spans) -> THE switch (buttons, green selected); each button keeps the span's own inline handler
+  function segFrom(src, name) {
+    var s = el('span', 'fx-seg'); s.setAttribute('data-seg', name);
+    [].forEach.call(src.children, function (sp) {
+      var b = el('button'); b.type = 'button'; b.innerHTML = sp.innerHTML;
+      if (sp.classList.contains('on')) b.className = 'on';
+      [].forEach.call(sp.attributes, function (a) { if (a.name === 'onclick' || /^data-/.test(a.name)) b.setAttribute(a.name, a.value); });
+      s.appendChild(b);
+    });
+    return s;
+  }
+  function selWrap(s, name) {
+    var w = el('span', 'fx-sel'); s.setAttribute('data-sel', name); s.setAttribute('aria-label', 'Sort');
+    s.addEventListener('change', function () { try { s.blur(); } catch (e) {} later(); });   // let go of the picker so the drawer can redraw
+    w.appendChild(s); return w;
+  }
+  // History > Albums: the page's two-way Sort switch -> the same Sort menu the other tabs have
+  function selFromSeg(src, attr, fn, name) {
+    var s = el('select');
+    [].forEach.call(src.children, function (sp) { var o = el('option', null, sp.textContent); o.value = sp.getAttribute(attr); if (sp.classList.contains('on')) o.selected = true; s.appendChild(o); });
+    s.addEventListener('change', function () { try { fn(s.value); } catch (e) { console.error(TAG + ' sort failed:', e); } });
+    return selWrap(s, name);
+  }
+  function axisOf(p) {
+    var a = p.getAttribute('data-axis'); if (a) return a;
+    if (p.id === 'lb-whenpill') return 'when';
+    var m = String(p.getAttribute('onclick') || '').match(/\('([a-z]+)'\)/); return m ? m[1] : '';
+  }
+  // FX_GREYED_FILTERS (Andrew 10 Dec 3:50 PM PT): a filter that is not built for this view yet is still drawn, greyed.
+  // It opens nothing and changes nothing; a tap only says where filters do work. When a filter is built for the view,
+  // its greyed pill is replaced by the real one (step 2: Where + month for Sessions and Days; Genre after that).
+  function offPill(label, axis, z) {
+    var p = el('span', 'disc-pill fx-off'); p.setAttribute('data-axis', axis); p.setAttribute('aria-disabled', 'true'); p.setAttribute('role', 'button');
+    var vn = VIEWNAME[z] || 'this view';
+    p.title = 'Not in ' + vn + ' yet';
+    p.appendChild(document.createTextNode(label + ' '));
+    p.appendChild(el('span', 'db-caret', '\u25be'));
+    p.addEventListener('click', function (e) {
+      e.stopPropagation();
+      try { if (typeof showToast === 'function') showToast('Filters aren\u2019t in ' + vn + ' yet. They work in Albums.'); } catch (err) { console.error(TAG + ' greyed-filter toast failed:', err); }
+      log('greyed filter "' + label + '" tapped in ' + vn + ': nothing changed');
+    });
+    return p;
+  }
+  // Show / Group -> Sort -> Filter (+ whatever list a pill has opened), from one of the page's .disc-browse bars
+  function fillFromBar(dr, bar, isHist) {
+    var amode = q('.lb-amode', bar);
+    if (amode) dr.appendChild(rowEl('Show', [segFrom(amode, 'show')]));
+    // FX_SHOW_UNPLAYED: Discovery's "Unplayed only" toggle is the same kind of choice as History's "3+ tracks | Any track",
+    // so it is drawn as the same switch on a Show row (All | Unplayed). The page has one function that flips it, so only the
+    // side that is NOT selected does anything.
+    var tog = q('.disc-filter-chip', bar);
+    if (tog && !amode) {
+      var unOn = tog.classList.contains('on'), sw = el('span', 'fx-seg'); sw.setAttribute('data-seg', 'show');
+      [['all', 'All', !unOn], ['unplayed', 'Unplayed', unOn]].forEach(function (x) {
+        var b = el('button', x[2] ? 'on' : null, x[1]); b.type = 'button'; b.setAttribute('data-show', x[0]);
+        if (!x[2]) b.addEventListener('click', function () { try { toggleDiscUnplayed(); log('show -> ' + x[0]); } catch (e) { console.error(TAG + ' unplayed switch failed:', e); } later(); });
+        sw.appendChild(b);
+      });
+      dr.appendChild(rowEl('Show', [sw]));
+    }
+    var group = qa('.disc-seg', bar).filter(function (x) { return !/lb-(viewseg|yseg|asort|amode)/.test(x.className); })[0];
+    if (group) dr.appendChild(rowEl('Group', [segFrom(group, 'group')]));
+    var asort = q('.lb-asort', bar), dsel = q('select.lb-select', bar);
+    if (asort) dr.appendChild(rowEl('Sort', [selFromSeg(asort, 'data-as', function (v) { LB.aSort(v); }, 'hsort')]));
+    if (dsel) { var s = C(dsel); s.className = ''; s.value = dsel.value; dr.appendChild(rowEl('Sort', [selWrap(s, 'dsort')])); }
+    var pills = qa('.disc-pill', bar).map(function (p) { var c = C(p); c.setAttribute('data-axis', axisOf(p)); return c; });
+    if (isHist) { var rank = { g: 0, w: 1, when: 2 }; pills.sort(function (a, b) { return (rank[a.getAttribute('data-axis')] || 0) - (rank[b.getAttribute('data-axis')] || 0); }); }   // genre first, time last, as in Discovery
+    // No "clear" here: the arrow row carries the one clear button (count + x) whether the drawer is open or closed.
+    if (pills.length) dr.appendChild(rowEl('Filter', pills));
+    var jm = q('.lb-jmonths', bar), jy = q('.lb-jyears', bar) || q('.lb-jrow', bar);
+    if (jm) { var sub = el('div', 'fx-sub fx-jump'); if (jy) sub.appendChild(C(jy)); sub.appendChild(C(jm)); dr.appendChild(sub); }
+    qa('.disc-chips', bar).forEach(function (ch) { var c = C(ch); c.classList.add('fx-sub'); dr.appendChild(c); });
+  }
+  var inPicker = function (dr) { var a = document.activeElement; return !!(a && a.tagName === 'SELECT' && dr.contains(a)); };
+  var keepScroll = function (dr) { var o = {}; qa('.disc-chips', dr).forEach(function (c) { o[c.getAttribute('data-axis')] = c.scrollLeft; }); return o; };
+  var putScroll = function (dr, o) { qa('.disc-chips', dr).forEach(function (c) { var v = o[c.getAttribute('data-axis')]; if (v) c.scrollLeft = v; }); };
+
+  function buildH() {
+    var dr = drawers.h, host = $(TABS.h); if (!dr || !host || host.hidden) return;
+    var z = zoom(), bar = z === 'A' ? $('lb-hbar') : null, cnt = z === 'A' ? q('#lb-hmain > .lb-hacount') : null;
+    var upd = $('sh-updated'), chip = $('sh-syncchip'), ul = $('updated-label');
+    var chipOn = !!(chip && chip.style.display !== 'none' && chip.textContent);
+    var sig = [z, bar ? bar.innerHTML : '', cnt ? cnt.innerHTML : '', upd ? upd.textContent : '', chipOn ? chip.className + '|' + chip.textContent : '', z === 'T' && ul ? ul.textContent : ''].join(SEP);
+    if (sig === sigs.h || inPicker(dr)) return;
+    sigs.h = sig;
+    var keep = keepScroll(dr);
+    dr.textContent = '';
+    if (bar) fillFromBar(dr, bar, true);
+    else if (z !== 'A') dr.appendChild(rowEl('Filter', [offPill('Genre', 'g', z), offPill('Where', 'w', z), offPill('\ud83d\udcc5 Month', 'when', z)]));   // FX_GREYED_FILTERS: same pills, same order as Albums
+    var html = '';
+    if (z === 'A') html = cnt ? C(cnt).innerHTML : (upd ? esc(upd.textContent) : '');
+    else { html = esc(upd ? upd.textContent : ''); if (z === 'T' && ul && ul.textContent && !/^Loading/.test(ul.textContent)) html += (html ? ' \u00b7 ' : '') + esc(ul.textContent); }
+    dr.appendChild(infoEl(html, chipOn ? C(chip) : null));
+    putScroll(dr, keep);
+  }
+  function buildD() {
+    var dr = drawers.d, host = $(TABS.d); if (!dr || !host || host.hidden) return;
+    var list = $('discovery-list'); if (!list) return;
+    var bar = kid(list, 'disc-browse'), stat = kid(list, 'discovery-stat'), cnt = kid(list, 'lb-count');
+    var st = lbState(), view = (st && st.D && st.D.view) || 'cards';
+    var sig = [view, bar ? bar.innerHTML : '', stat ? stat.textContent : '', cnt ? cnt.innerHTML : ''].join(SEP);
+    if (sig === sigs.d || inPicker(dr)) return;
+    sigs.d = sig;
+    var keep = keepScroll(dr);
+    dr.textContent = '';
+    if (bar) fillFromBar(dr, bar, false);
+    var html = '';
+    if (view === 'albums' && cnt) html = C(cnt).innerHTML;
+    else {
+      var sum = bar && q('.disc-summary', bar), dc = sum && q('.db-count', sum);
+      if (sum && dc) html = esc(sum.children[0].textContent) + ' \u2192 <b>' + esc(dc.textContent) + '</b>';   // filters on: what they leave
+      else if (stat) html = esc(stat.textContent).replace(/^([\d,]+)/, '<b>$1</b>');
+    }
+    dr.appendChild(infoEl(html, null));
+    putScroll(dr, keep);
+  }
+  function buildP() {
+    var dr = drawers.p, host = $(TABS.p); if (!dr || !host || host.hidden) return;
+    var info = q('.fx-info-t', dr), st = $('pl-stat'); if (!info || !st) return;
+    var t = st.textContent || '', m = t.match(/^(\d[\d,]*)\/(\d[\d,]*) \u00b7 (.*)$/), html;
+    if (m) html = (m[1] === m[2] ? '<b>' + m[2] + '</b> playlists' : '<b>' + m[1] + '</b> of ' + m[2] + ' playlists') + ' \u00b7 ' + esc(m[3]);
+    else html = esc(t);
+    if (html !== sigs.p) { sigs.p = html; info.innerHTML = html; }
+  }
+  function refresh() {
+    ['h', 'd', 'p'].forEach(function (t) { try { paint(t); } catch (e) { console.error(TAG + ' row paint failed for ' + t + ':', e); } });
+    try { buildH(); } catch (e) { console.error(TAG + ' History drawer failed:', e); }
+    try { buildD(); } catch (e) { console.error(TAG + ' Discovery drawer failed:', e); }
+    try { buildP(); } catch (e) { console.error(TAG + ' Playlists drawer failed:', e); }
+  }
+  var pend = false;
+  function soon() { if (pend) return; pend = true; setTimeout(function () { pend = false; refresh(); }, 0); }
+  function later() { soon(); setTimeout(refresh, 250); setTimeout(refresh, 900); }
+
+  // ================= open / close / clear =================
+  function apply(t) {
+    var host = $(TABS[t]); if (host) { host.classList.toggle('fx-closed', !open[t]); host.classList.toggle('fx-open', open[t]); }
+    var r = rows[t]; if (r) { r.classList.toggle('fx-on', open[t]); q('.fx-tog', r).setAttribute('aria-expanded', open[t] ? 'true' : 'false'); }
+    var d = drawers[t]; if (d) d.classList.toggle('fx-show', open[t]);
+  }
+  function toggle(t, force) {
+    if (!rows[t]) return;
+    open[t] = (force === undefined || force === null) ? !open[t] : !!force;
+    apply(t); refresh();
+    log('drawer ' + t + ' -> ' + (open[t] ? 'open' : 'closed'));
+  }
+  function clearF(t) {
+    try {
+      if (t === 'h') LB.hClear();
+      else if (t === 'd') {
+        var st = lbState();
+        if (st && st.D && st.D.view === 'albums') LB.dClear(); else discClearFilters();
+        if (typeof _discUnplayedOnly === 'function' && _discUnplayedOnly()) toggleDiscUnplayed();
+      } else { var inp = $('pl-search'); if (inp) { inp.value = ''; renderPlaylists(); } }
+      log('cleared filters on ' + t);
+    } catch (e) { console.error(TAG + ' clear failed on ' + t + ':', e); }
+    later();
+  }
+  function mkRow(t, host, before) {
+    var r = el('div', 'fx-row'); r.id = 'fx-row-' + t;
+    r.innerHTML = '<button type="button" class="fx-tog" aria-expanded="false"><span class="fx-chev">\u203a</span><span class="fx-lead"></span><span class="fx-bits"></span><span class="fx-flt"></span></button>' +
+      '<button type="button" class="fx-x" hidden title="Clear filters" aria-label="Clear filters"><span class="fx-xn"></span>\u2715</button><span class="fx-sp"></span>';
+    host.insertBefore(r, before);
+    q('.fx-tog', r).addEventListener('click', function () { toggle(t); });
+    q('.fx-x', r).addEventListener('click', function (e) { e.stopPropagation(); clearF(t); });
+    rows[t] = r;
+    return r;
+  }
+  function mkDrawer(t, host, before) { var d = el('div', 'fx-drawer'); d.id = 'fx-drawer-' + t; host.insertBefore(d, before); drawers[t] = d; return d; }
+
+  function init() {
+    // ---- History ----
+    try {
+      var hs = $('tab-sessions'), tb = hs && q('.sh-toolbar', hs);
+      if (hs && tb) {
+        var rh = mkRow('h', hs, tb);
+        var z = $('sh-zoomseg'); if (z) rh.appendChild(z);                               // the four view buttons ride on the row (untouched: they are the model for every switch)
+        mkDrawer('h', hs, tb);
+      } else fail('h', 'History toolbar not found');
+    } catch (e) { fail('h', 'History row failed: ' + (e && e.message || e)); }
+    // ---- Discovery ----
+    try {
+      var dp = $('tab-discovery') && q('.content-panel', $('tab-discovery')), dl = $('discovery-list');
+      if (dp && dl) {
+        var rd = mkRow('d', dp, dl);
+        var seg = el('span', 'fx-seg'); seg.setAttribute('data-seg', 'view');
+        [['cards', 'Cards'], ['albums', 'Albums']].forEach(function (x) { var b = el('button', null, x[1]); b.type = 'button'; b.setAttribute('data-v', x[0]); seg.appendChild(b); });
+        seg.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('button[data-v]') : null; if (b && window.LB) { LB.view(b.getAttribute('data-v')); later(); } });
+        rd.appendChild(seg);
+        mkDrawer('d', dp, dl);
+      } else fail('d', 'Discovery list not found');
+    } catch (e) { fail('d', 'Discovery row failed: ' + (e && e.message || e)); }
+    // ---- Playlists: its three controls are fixed parts of the page, so they are moved (not copied) into the same layout ----
+    try {
+      var ps = $('tab-playlists'), pc = ps && q('.playlist-controls', ps);
+      var inp = $('pl-search'), srt = $('pl-sort'), stat = $('pl-stat');
+      if (ps && pc && inp && srt && stat) {
+        var rp = mkRow('p', ps, pc);
+        var f = el('button', 'fx-find', '\ud83d\udd0d'); f.type = 'button'; f.title = 'Search playlists'; f.setAttribute('aria-label', 'Search playlists');
+        f.addEventListener('click', function () { toggle('p', true); inp.focus(); try { inp.select(); } catch (e) {} });
+        rp.appendChild(f);
+        pc.classList.add('fx-drawer'); pc.id = 'fx-drawer-p'; drawers.p = pc;
+        pc.appendChild(rowEl('Search', [inp]));
+        pc.appendChild(rowEl('Sort', [selWrap(srt, 'psort')]));
+        pc.appendChild(infoEl('', null));
+      } else fail('p', 'Playlists controls not found');
+    } catch (e) { fail('p', 'Playlists row failed: ' + (e && e.message || e)); }
+    apply('h'); apply('d'); apply('p');
+    refresh();
+    // The page redraws its control rows wholesale. Redraw the copies when it does (observers), after any tap or edit, and on a
+    // slow safety tick while the page is on screen (covers anything the observers cannot see, e.g. a tab shown by code).
+    try {
+      var mo = new MutationObserver(soon);
+      ['sh-main', 'discovery-list'].forEach(function (id) { var n = $(id); if (n) mo.observe(n, { childList: true, subtree: true }); });
+      ['sh-updated', 'sh-syncchip', 'updated-label', 'pl-stat'].forEach(function (id) { var n = $(id); if (n) mo.observe(n, { childList: true, characterData: true, subtree: true, attributes: true }); });
+      var zs = $('sh-zoomseg'); if (zs) mo.observe(zs, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    } catch (e) { console.warn(TAG + ' no MutationObserver, the safety tick does the redraws:', e && e.message); }
+    document.addEventListener('click', later, true);
+    document.addEventListener('input', later, true);
+    document.addEventListener('change', later, true);
+    window.addEventListener('hashchange', later);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) later(); });
+    setInterval(function () { if (!document.hidden) refresh(); }, 2500);
+    window.FX = { toggle: toggle, clear: clearF, paint: refresh, state: function () { return { v: 3, open: { h: open.h, d: open.d, p: open.p }, rows: Object.keys(rows), fail: ['h', 'd', 'p'].filter(function (t) { return document.documentElement.classList.contains('fx-fail-' + t); }) }; } };
+    log('controls drawer ready: rows ' + Object.keys(rows).join(',') + ' | drawers ' + Object.keys(drawers).join(',') + ' | always starts closed | sync chip in the History caption only | greyed filters on Tracks / Sessions / Days');
+  }
+  try { init(); } catch (e) {
+    console.error(TAG + ' init failed, the old controls are shown instead:', e);
+    try { document.documentElement.classList.add('fx-fail-h', 'fx-fail-d', 'fx-fail-p'); } catch (e2) {}
+  }
+})();
+</script>
+<script id="fx-watchdog">
+// p3.70 FX_DRAWER_V1 watchdog: the drawer module above did not start (it would have set window.FX) -> show the old controls.
+if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-fail-d', 'fx-fail-p'); } catch (e) {} console.error('[fx p3.70] drawer module did not start: every tab keeps its old controls (fail open)'); }
 </script>
 </body>
 </html>
