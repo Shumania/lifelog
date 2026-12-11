@@ -15202,7 +15202,11 @@ html.pc-b .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp
     var t = document.createElement('div'); t.id = 'pc-mocktag'; t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? ' \u00b7 b' : '')) : 'MOCK \u00b7 piles off';
     (document.body || de).appendChild(t);
   } catch (e) { warn('could not mark the page:', e && e.message); }
-  window.PC = { ver: 'PC_MOCK_V1', on: ON, stack: STACK, covers: covers, facts: function () { return !!albBy; } };
+  // PC.setOn / PC.setStack: the mock's own test uses these to measure the same cards with and without piles in one load
+  function mark() { try { var de = document.documentElement; de.classList.toggle('pc-on', ON); de.classList.toggle('pc-b', ON && STACK); var t = document.getElementById('pc-mocktag'); if (t) t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? ' \u00b7 b' : '')) : 'MOCK \u00b7 piles off'; } catch (e) {} }
+  function redraw() { try { if (typeof renderDiscovery === 'function' && typeof data !== 'undefined' && data && data.play_commands) renderDiscovery(); } catch (e) { warn('redraw failed:', e && e.message); } }
+  window.PC = { ver: 'PC_MOCK_V1', isOn: function () { return ON; }, isStack: function () { return STACK; }, covers: covers, facts: function () { return !!albBy; },
+    setOn: function (v) { ON = !!v; mark(); redraw(); }, setStack: function (v) { STACK = !!v; mark(); redraw(); } };
   lg('layer on: piles ' + (ON ? 'on' : 'off (?piles=0)') + ', layout ' + (STACK ? 'b' : 'a'));
   // the cards may already be on screen (the layer loads last): draw them again with piles
   try { if (ON && typeof renderDiscovery === 'function' && typeof data !== 'undefined' && data && data.play_commands) renderDiscovery(); } catch (e) { warn('first redraw failed:', e && e.message); }
