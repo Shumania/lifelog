@@ -14878,6 +14878,9 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 .tx-panel .ctrl-settings-pop, .tx-panel .ctrl-settings-pop[hidden] { display: flex !important; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0; padding: 0; border: none; background: none; width: auto; max-width: 100%; }
 .tx-panel .ctrl-settings-item { padding: 6px 10px 6px 0; }
 .tx-panel .ctrl-settings-pop .fleet-detail { flex-basis: 100%; padding: 4px 0 0; }
+
+/* TX_TAG_NARROW_V1: the mock tag would push the refresh button onto a second line on the narrowest phones */
+@media (max-width: 400px) { .tx-mock-tag { display: none; } }
 </style>
 <script id="tx-js">
 // TX_MOCK_V1 -- mock layer only (test_top.html), never part of a release.
