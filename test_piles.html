@@ -15079,9 +15079,9 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
 .pc-fan { min-width: 104px; }
 .pc-fan img { background: var(--surface); }
 
-/* PC_LAYOUT_V2. NAME ABOVE THE DETAILS at every width (pile on the left, across both lines), the way a list reads:
-   one layout for phone, iPad and desktop, no new breakpoint, and no name is cut short (the page caps a name at 160px
-   when it sits beside the details). The header's top and bottom padding match a list's (12px). */
+/* PC_LAYOUT_V3. Base rules = NAME ABOVE THE DETAILS (pile on the left, across both lines), the way a list reads; no name
+   is cut short there (the page caps a name at 160px when it sits beside the details). The header's top and bottom
+   padding match a list's (12px). Layout "b" (?v=b) uses these at every width; the default "a" only up to 720px. */
 .discovery-card.pc-card > .disc-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fan name exp" "fan info exp"; column-gap: 12px; row-gap: 2px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
 .discovery-card.pc-card > .disc-header > .pc-fan { grid-area: fan; }
 .discovery-card.pc-card > .disc-header > .disc-artist-badge { grid-area: name; max-width: none; align-self: end; }
@@ -15091,8 +15091,8 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
   .pc-fan { min-width: 80px; }
   .discovery-card.pc-card > .disc-header { padding: 12px; }
 }
-/* ?v=a (html.pc-a): on screens wider than 720px the name stays BESIDE the details, as the page draws it today, with the
-   pile in front. Below that width there is no room beside a pile (99px left for the details at 481), so it stays above. */
+/* Default "a" (html.pc-a): on screens wider than 720px the name stays BESIDE the details, as the page draws it today,
+   with the pile in front. Below that width there is no room beside a pile (99px left for the details at 481). */
 @media (min-width: 721px) {
   html.pc-a .discovery-card.pc-card > .disc-header { display: flex; }
   html.pc-a .discovery-card.pc-card > .disc-header > .disc-artist-badge { max-width: 160px; align-self: auto; }
@@ -15120,9 +15120,10 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
 // edited. The card inside an album sheet (o.sheet) is left as it is. FAIL OPEN: any error here returns the page's own
 // markup untouched.
 //
-// LAYOUT (PC_LAYOUT_V2): the name sits ABOVE the details at every width, the way a list reads (pc_layer.css).
-// SWITCHES (this mock only):  ?piles=0  the page as it is today
-//                             ?v=a      wider than 720px the name stays beside the details, as today (phones are the same)
+// LAYOUT (PC_LAYOUT_V3, pc_layer.css). Default "a" = the smallest change: wider than 720px the card reads as it does
+// today (name beside the details) with the pile in front; at 720px and narrower there is no room beside a pile, so the
+// name sits ABOVE the details, the way a list reads. "b" = name above the details at every width.
+// SWITCHES (this mock only):  ?piles=0  the page as it is today      ?v=b  name above the details at every width
 (function () {
   'use strict';
   var TAG = '[piles-mock]';
@@ -15131,7 +15132,7 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
   var Q = null; try { Q = new URLSearchParams(location.search); } catch (e) { Q = null; }
   var qp = function (k) { try { return Q ? Q.get(k) : null; } catch (e) { return null; } };
   var ON = qp('piles') !== '0';
-  var STACK = qp('v') !== 'a';
+  var STACK = qp('v') === 'b';
   var N = 4, IMG = 'https://i.scdn.co/image/';
   var albBy = null, asked = false, tally = null, tallyT = 0;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -15180,7 +15181,7 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
     if (!tally) tally = { cards: 0, by: {} };
     tally.cards++; tally.by[n] = (tally.by[n] || 0) + 1;
     clearTimeout(tallyT);
-    tallyT = setTimeout(function () { var t = tally; tally = null; lg('piles drawn on ' + t.cards + ' cards; covers per card ' + JSON.stringify(t.by) + '; album facts ' + (albBy ? 'in' : 'not in yet') + '; layout ' + (STACK ? 'name above the details everywhere' : 'a (name beside the details on wide screens)')); }, 250);
+    tallyT = setTimeout(function () { var t = tally; tally = null; lg('piles drawn on ' + t.cards + ' cards; covers per card ' + JSON.stringify(t.by) + '; album facts ' + (albBy ? 'in' : 'not in yet') + '; layout ' + (STACK ? 'b (name above the details everywhere)' : 'a (name beside the details above 720px)')); }, 250);
   }
   var orig = window._discCardHtml;
   if (typeof orig !== 'function') { warn('the page has no _discCardHtml: nothing changed'); return; }
@@ -15205,7 +15206,7 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
       var de = document.documentElement; de.classList.toggle('pc-on', ON); de.classList.toggle('pc-a', ON && !STACK);
       var t = document.getElementById('pc-mocktag');
       if (!t) { t = document.createElement('div'); t.id = 'pc-mocktag'; (document.body || de).appendChild(t); }
-      t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? '' : ' \u00b7 a')) : 'MOCK \u00b7 piles off';
+      t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? ' \u00b7 b' : '')) : 'MOCK \u00b7 piles off';
     } catch (e) { warn('could not mark the page:', e && e.message); }
   }
   mark();
