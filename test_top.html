@@ -14897,7 +14897,8 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 //   Alerts (house note, errors in the last 24h, version mismatches, silent-house lines) / Speakers / Queue / Elsewhere / Settings.
 // The page's own elements are MOVED (ids kept), so its renderers keep writing into them; none of the page's code is edited.
 // Starts closed on every load; nothing is remembered. ?dot=0 hides the gear's dot.
-// Order inside (TX_ORDER_V3, Andrew 11 Dec 9:52 AM PT: "move the alerts to the bottom of that drawer"): Elsewhere, Speakers, Queue, Settings, Alerts.
+// Order inside (TX_ORDER_V4, Andrew 11 Dec 10:56 AM PT: "Elsewhere can be under speaker groups but above alerts"): Speakers, Elsewhere, Queue, Settings, Alerts.
+//   (TX_ORDER_V3, 9:52 AM PT: "move the alerts to the bottom of that drawer".) The away view has no Speakers or Queue: Elsewhere, Settings, Alerts.
 // TX_SAMPLE_V1 (same message: "include playing elsewhere data so we can see where that shows up"): sample Elsewhere rows, see below. ?sample=0 turns them off.
 (function () {
   'use strict';
@@ -14919,8 +14920,8 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     var row = panel.querySelector('.controls-row'); if (!row) { console.log('[tx] no buttons row for ' + h); return; }
     var p = mk('div', 'tx-panel', 'tx-panel-' + h);
     p.innerHTML =
-      '<div class="tx-sec tx-elw tx-empty" id="tx-elw-' + h + '"><div class="tx-label">Elsewhere<span class="tx-sample-tag" hidden>sample</span></div></div>' +
       '<div class="tx-sec tx-spk" id="tx-spk-' + h + '"></div>' +
+      '<div class="tx-sec tx-elw tx-empty" id="tx-elw-' + h + '"><div class="tx-label">Elsewhere<span class="tx-sample-tag" hidden>sample</span></div></div>' +   // TX_ORDER_V4: under Speakers
       '<div class="tx-sec tx-queue" id="tx-queue-' + h + '"></div>' +
       '<div class="tx-sec tx-set" id="tx-set-' + h + '"><div class="tx-label">Settings</div></div>' +
       '<div class="tx-sec tx-alerts tx-empty" id="tx-alerts-' + h + '"></div>';   // TX_ORDER_V3: alerts last
@@ -14936,7 +14937,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     var btn = $('settings-btn-' + h);
     if (!btn) { btn = mk('button', 'ctrl-btn settings-btn', 'settings-btn-' + h); btn.textContent = '\u2699'; row.appendChild(btn); }
     btn.setAttribute('onclick', 'TX.toggle()');
-    btn.title = 'Speakers, queue, elsewhere, alerts, settings';
+    btn.title = 'Speakers, elsewhere, queue, settings, alerts';
     var dot = mk('span', 'tx-dot'); dot.hidden = true; btn.appendChild(dot);
   }
 
@@ -15062,7 +15063,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
   var ns = alerts.querySelector('#tx-note-slot'); if (ns) mo.observe(ns, { childList: true });   // the note is dismissed from inside the panel (TX_NOTE_OBS_V1)
   var ew = $('elw-wrap'); if (ew) mo.observe(ew, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });   // Elsewhere re-rendered
   try { refresh(); } catch (e) { console.log('[tx] first refresh ERROR: ' + e); }
-  console.log('[tx] TX_MOCK_V1 ready (TX_ORDER_V3, TX_SAMPLE_V1), dot=' + DOT + ' sample=' + SAMPLE + ' house=' + curHouse());
+  console.log('[tx] TX_MOCK_V1 ready (TX_ORDER_V4, TX_SAMPLE_V1), dot=' + DOT + ' sample=' + SAMPLE + ' house=' + curHouse());
 })();
 </script>
 </body>
