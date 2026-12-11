@@ -15078,25 +15078,27 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
 /* four covers wide even when a card has fewer, so every name starts at the same place as the list titles */
 .pc-fan { min-width: 104px; }
 .pc-fan img { background: var(--surface); }
-/* a card's header lines up with a list's header (the list uses 12px top and bottom) */
-.discovery-card.pc-card > .disc-header { padding-top: 12px; padding-bottom: 12px; }
 
-/* NAME ABOVE THE DETAILS (pile on the left, across both lines), the way a list reads.
-   Phones always: beside a pile there is no room for the name and the details on one line.
-   Wider screens only with ?v=b (html.pc-b). The two blocks below are the same rules. */
+/* PC_LAYOUT_V2. NAME ABOVE THE DETAILS at every width (pile on the left, across both lines), the way a list reads:
+   one layout for phone, iPad and desktop, no new breakpoint, and no name is cut short (the page caps a name at 160px
+   when it sits beside the details). The header's top and bottom padding match a list's (12px). */
+.discovery-card.pc-card > .disc-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fan name exp" "fan info exp"; column-gap: 12px; row-gap: 2px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+.discovery-card.pc-card > .disc-header > .pc-fan { grid-area: fan; }
+.discovery-card.pc-card > .disc-header > .disc-artist-badge { grid-area: name; max-width: none; align-self: end; }
+.discovery-card.pc-card > .disc-header > .disc-hinfo { grid-area: info; align-self: start; }
+.discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp; margin-left: 0; }
 @media (max-width: 480px) {
   .pc-fan { min-width: 80px; }
-  .discovery-card.pc-card > .disc-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fan name exp" "fan info exp"; column-gap: 12px; row-gap: 2px; align-items: center; padding: 12px; }
-  .discovery-card.pc-card > .disc-header > .pc-fan { grid-area: fan; }
-  .discovery-card.pc-card > .disc-header > .disc-artist-badge { grid-area: name; max-width: none; align-self: end; }
-  .discovery-card.pc-card > .disc-header > .disc-hinfo { grid-area: info; align-self: start; }
-  .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp; margin-left: 0; }
+  .discovery-card.pc-card > .disc-header { padding: 12px; }
 }
-html.pc-b .discovery-card.pc-card > .disc-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fan name exp" "fan info exp"; column-gap: 12px; row-gap: 2px; align-items: center; }
-html.pc-b .discovery-card.pc-card > .disc-header > .pc-fan { grid-area: fan; }
-html.pc-b .discovery-card.pc-card > .disc-header > .disc-artist-badge { grid-area: name; max-width: none; align-self: end; }
-html.pc-b .discovery-card.pc-card > .disc-header > .disc-hinfo { grid-area: info; align-self: start; }
-html.pc-b .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp; margin-left: 0; }
+/* ?v=a (html.pc-a): on screens wider than 720px the name stays BESIDE the details, as the page draws it today, with the
+   pile in front. Below that width there is no room beside a pile (99px left for the details at 481), so it stays above. */
+@media (min-width: 721px) {
+  html.pc-a .discovery-card.pc-card > .disc-header { display: flex; }
+  html.pc-a .discovery-card.pc-card > .disc-header > .disc-artist-badge { max-width: 160px; align-self: auto; }
+  html.pc-a .discovery-card.pc-card > .disc-header > .disc-hinfo { align-self: auto; }
+  html.pc-a .discovery-card.pc-card > .disc-header > .disc-expand { margin-left: auto; }
+}
 
 /* the mock's own tag (not part of any release) */
 #pc-mocktag { position: fixed; left: 8px; bottom: 8px; z-index: 9999; font-size: 10px; line-height: 1; padding: 4px 7px; border-radius: 8px; background: rgba(245, 158, 11, 0.92); color: #111; font-weight: 700; letter-spacing: .3px; pointer-events: none; }
@@ -15118,7 +15120,9 @@ html.pc-b .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp
 // edited. The card inside an album sheet (o.sheet) is left as it is. FAIL OPEN: any error here returns the page's own
 // markup untouched.
 //
-// SWITCHES (this mock only):  ?piles=0  the page as it is today      ?v=b  name above the details at every width
+// LAYOUT (PC_LAYOUT_V2): the name sits ABOVE the details at every width, the way a list reads (pc_layer.css).
+// SWITCHES (this mock only):  ?piles=0  the page as it is today
+//                             ?v=a      wider than 720px the name stays beside the details, as today (phones are the same)
 (function () {
   'use strict';
   var TAG = '[piles-mock]';
@@ -15127,7 +15131,7 @@ html.pc-b .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp
   var Q = null; try { Q = new URLSearchParams(location.search); } catch (e) { Q = null; }
   var qp = function (k) { try { return Q ? Q.get(k) : null; } catch (e) { return null; } };
   var ON = qp('piles') !== '0';
-  var STACK = qp('v') === 'b';
+  var STACK = qp('v') !== 'a';
   var N = 4, IMG = 'https://i.scdn.co/image/';
   var albBy = null, asked = false, tally = null, tallyT = 0;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -15176,7 +15180,7 @@ html.pc-b .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp
     if (!tally) tally = { cards: 0, by: {} };
     tally.cards++; tally.by[n] = (tally.by[n] || 0) + 1;
     clearTimeout(tallyT);
-    tallyT = setTimeout(function () { var t = tally; tally = null; lg('piles drawn on ' + t.cards + ' cards; covers per card ' + JSON.stringify(t.by) + '; album facts ' + (albBy ? 'in' : 'not in yet') + '; layout ' + (STACK ? 'b (name above the details everywhere)' : 'a (name beside the details on wide screens)')); }, 250);
+    tallyT = setTimeout(function () { var t = tally; tally = null; lg('piles drawn on ' + t.cards + ' cards; covers per card ' + JSON.stringify(t.by) + '; album facts ' + (albBy ? 'in' : 'not in yet') + '; layout ' + (STACK ? 'name above the details everywhere' : 'a (name beside the details on wide screens)')); }, 250);
   }
   var orig = window._discCardHtml;
   if (typeof orig !== 'function') { warn('the page has no _discCardHtml: nothing changed'); return; }
@@ -15195,15 +15199,16 @@ html.pc-b .discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp
       return out.replace('class="discovery-card', 'class="discovery-card pc-card');
     } catch (e) { warn('pile failed for one card, drawn as today:', e && e.message); return html; }
   };
-  try {
-    var de = document.documentElement;
-    if (ON) de.classList.add('pc-on');
-    if (ON && STACK) de.classList.add('pc-b');
-    var t = document.createElement('div'); t.id = 'pc-mocktag'; t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? ' \u00b7 b' : '')) : 'MOCK \u00b7 piles off';
-    (document.body || de).appendChild(t);
-  } catch (e) { warn('could not mark the page:', e && e.message); }
   // PC.setOn / PC.setStack: the mock's own test uses these to measure the same cards with and without piles in one load
-  function mark() { try { var de = document.documentElement; de.classList.toggle('pc-on', ON); de.classList.toggle('pc-b', ON && STACK); var t = document.getElementById('pc-mocktag'); if (t) t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? ' \u00b7 b' : '')) : 'MOCK \u00b7 piles off'; } catch (e) {} }
+  function mark() {
+    try {
+      var de = document.documentElement; de.classList.toggle('pc-on', ON); de.classList.toggle('pc-a', ON && !STACK);
+      var t = document.getElementById('pc-mocktag');
+      if (!t) { t = document.createElement('div'); t.id = 'pc-mocktag'; (document.body || de).appendChild(t); }
+      t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? '' : ' \u00b7 a')) : 'MOCK \u00b7 piles off';
+    } catch (e) { warn('could not mark the page:', e && e.message); }
+  }
+  mark();
   function redraw() { try { if (typeof renderDiscovery === 'function' && typeof data !== 'undefined' && data && data.play_commands) renderDiscovery(); } catch (e) { warn('redraw failed:', e && e.message); } }
   window.PC = { ver: 'PC_MOCK_V1', isOn: function () { return ON; }, isStack: function () { return STACK; }, covers: covers, facts: function () { return !!albBy; },
     setOn: function (v) { ON = !!v; mark(); redraw(); }, setStack: function (v) { STACK = !!v; mark(); redraw(); } };
