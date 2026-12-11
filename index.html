@@ -1538,6 +1538,7 @@ html:not(.fx-fail-d) #tab-discovery .discovery-list { padding-top: 10px; }
 html:not(.fx-fail-h) #tab-sessions > .sh-toolbar,
 html:not(.fx-fail-h) #tab-history > .history-toolbar,
 html:not(.fx-fail-h) #sh-main > #lb-hbar,
+html:not(.fx-fail-h) #sh-main > #shf-bar,
 html:not(.fx-fail-h) #lb-hmain > .lb-hacount,
 html:not(.fx-fail-d) #discovery-list > .discovery-stat,
 html:not(.fx-fail-d) #discovery-list > .disc-browse,
@@ -1547,6 +1548,12 @@ html:not(.fx-fail-p) #fx-drawer-p > #pl-stat {
   min-width: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
 /* Playlists' search / sort line is the drawer itself once the module has moved it; until then (first paint) it stays out of sight */
 html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { display: none; }
+/* p3.71 FX_SHF_REAL: Sessions and Days draw their own filter bar (#shf-bar, sh_filters.js) as the first thing in #sh-main, like
+   Albums' #lb-hbar: off screen above, copied into the drawer. The first day header keeps the 10px top margin it had when it
+   was the first thing in the list. The month pill carries the year twice (2026 / '26); the short one is for narrow phones. */
+#shf-bar + .sh-daygrp .sh-dayhdr { margin-top: 10px; }
+.shf-y2 { display: none; }
+#sh-main > .shf-newer { margin-top: 10px; }                      /* "Newer: <month>" leads the list after a month jump */
 
 /* ---------- the drawer ---------- */
 .fx-drawer { display: none; flex-direction: column; align-items: stretch; gap: 8px; box-sizing: border-box; padding: 2px 16px 10px; font-size: 12px; color: var(--text-dim);
@@ -1627,6 +1634,31 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
   .fx-tog { gap: 4px; padding-right: 2px; }
   .fx-x { padding: 1px 6px; }
   .fx-drawer .disc-pill { padding: 0 8px; gap: 3px; }
+}
+
+/* FX_FOUR_PILLS (p3.71): Sessions' Filter row has four pills (Genre, Where, Kind, month). Measured in the 440 frame with Where and
+   Kind both on, at the sizes every other row uses, it needs 390px and has 358: it would wrap on every phone. So the four-pill row
+   (.fx-r4, set by fx_drawer.js) is tightened in steps, only as far as each width needs; Days and Albums (three pills) are untouched.
+     520 and narrower: pills 9px padding, 4px gaps (what every Filter row already gets from 420 down);
+     480 and narrower: the month's year is short (Dec '26);
+     400 and narrower: pills 8px padding (as every Filter row there), no calendar on the month pill;
+     380 and narrower: pills 6px padding, 3px between them.
+   These rules name .fx-r4, so they outrank the general pill rules above whatever the order: every step restates what it needs. */
+@media (max-width: 520px) {
+  .fx-r4 .fx-c { gap: 4px; }
+  .fx-drawer .fx-r4 .disc-pill { padding: 0 9px; gap: 4px; }
+}
+@media (max-width: 480px) {
+  .fx-r4 .shf-y4 { display: none; }
+  .fx-r4 .shf-y2 { display: inline; }
+}
+@media (max-width: 400px) {
+  .fx-drawer .fx-r4 .disc-pill { padding: 0 8px; gap: 3px; }
+  .fx-r4 .shf-cal { display: none; }
+}
+@media (max-width: 380px) {
+  .fx-r4 .fx-c { gap: 3px; }
+  .fx-drawer .fx-r4 .disc-pill { padding: 0 6px; }
 }
 </style>
 </head>
@@ -1924,7 +1956,7 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.70';
+const PAGE_VERSION = 'p3.71';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -11056,6 +11088,19 @@ const SH = (() => {
   const STATS = { nullDur: 0, missingArt: 0, unknownFields: new Set() };
   const GRID_MQ = window.matchMedia('(min-width: 900px)');
   let _io = null;                // IntersectionObserver for the load-older row
+  // p3.71 SHF_FILTERS_V1 (Where / Kind / month jump for Sessions and Days; module SHF = sh_filters.js, end of <body>).
+  // Month chunks no longer load strictly newest to oldest: a month jump fetches the month it lands on, and a Where filter
+  // skips months the index says cannot match. LOADEDM = the months whose chunk is in (oldestLoadedIdx is no longer read).
+  // Which rows the list shows and which chunk the Load row fetches next is SHF's call. EVERY call into SHF goes through
+  // shf(): if the module is missing or throws, the answer is the default, i.e. History is drawn as before p3.71
+  // (no filter, newest month first). Fail open.
+  const LOADEDM = new Set();
+  function shf(name, dflt, a, b) {
+    try { const M = window.SHF; if (M && typeof M[name] === 'function') { const r = M[name](a, b); return r === undefined ? dflt : r; } }
+    catch (e) { console.error('[shf p3.71] SHF.' + name + ' threw -> drawn as before p3.71 (fail open):', e); }
+    return dflt;
+  }
+  function nextMonth() { const m = shf('next', undefined); return m !== undefined ? m : (MONTHS.find(x => !LOADEDM.has(x.month)) || null); }
 
   // ---------------- p2.81 SSE Live History (v2.56 — design Rev 2, Rule 27) ----------------
   // D1: snapshots, not deltas — each push carries the machine's whole pending buffer.
@@ -11316,7 +11361,10 @@ const SH = (() => {
     const a = (s.accounts || []).filter(Boolean);
     return !a.length || a.includes('main');
   }
-  function visList() { return withProvisional(ACCT === 'all' ? LIST : LIST.filter(acctVisible)); }  // p2.81: provisional rows ride the same list
+  function visList() {   // p2.81: provisional rows ride the same list
+    const base = withProvisional(ACCT === 'all' ? LIST : LIST.filter(acctVisible));
+    return shf('view', base, base);   // p3.71 SHF_FILTERS_V1: Where / Kind / month window (Sessions and Days); `base` itself when SHF is absent
+  }
   function syncAcctChip() {
     const el = document.getElementById('sh-acctchip');
     if (!el) return;
@@ -11398,14 +11446,18 @@ const SH = (() => {
   function setStatus(txt) { const el = document.getElementById('sh-updated'); if (el) el.textContent = txt; }
   function syncStatus() { if (ZOOM === 'albums') return; setStatus(statusLine()); }  // p3.63: the Albums view writes its own status line (LB.hDraw)
   function statusLine() {
-    // p2.72: counts reflect the account filter when one is active
-    const vis = visList();
-    const days = groupByDay(vis).size;
     let gen = '';
     if (INDEX && INDEX.generated_at) {
       const d = new Date(INDEX.generated_at);
       if (!isNaN(d)) gen = ' · updated ' + d.toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
+    // p3.71 SHF_FILTERS_V1: while a filter or a month jump is on, SHF words the line ("43 sessions at Vashon back to Nov 2026 ...");
+    // the "updated" time stays on it. '' = nothing picked: the line below, unchanged.
+    const cap = shf('caption', '');
+    if (cap) return cap + gen;
+    // p2.72: counts reflect the account filter when one is active
+    const vis = visList();
+    const days = groupByDay(vis).size;
     const nS = vis.filter(s => !s.isQuickLedger).length, nL = vis.length - nS;
     const filt = ACCT === 'all' ? '' : (ACCT === 'main' ? ' · main only' : ' · TB only');
     return nS + ' sessions · ' + nL + ' quick ledgers · ' + days + ' days loaded' + filt + gen;
@@ -11424,6 +11476,7 @@ const SH = (() => {
       integrate(docs);
       _lastHeadFetch = Date.now();  // p2.81: boot counts as a head fetch
       oldestLoadedIdx = eager.length - 1;
+      for (const m of eager) LOADEDM.add(m.month);   // p3.71
       booted = true;
       syncAcctChip(); // p2.72: restore persisted account filter chip state
       setZoom(ZOOM); // renders + syncs the Sessions/Days seg buttons (zoom restored from localStorage)
@@ -11441,32 +11494,46 @@ const SH = (() => {
     return new Date(Date.UTC(p[0], p[1] - 1, 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
   }
   function loadMoreRowHtml() {
-    if (!booted || oldestLoadedIdx >= MONTHS.length - 1) return '';
-    const m = MONTHS[oldestLoadedIdx + 1];
-    return '<div class="sh-loadrow" id="sh-loadmore" onclick="SH.loadMore()">⌄ Load ' + esc(monthLabel(m.month)) + '</div>';
+    if (!booted) return '';
+    const m = nextMonth();   // p3.71: SHF's plan (default: the newest month not loaded, as before)
+    if (!m) return '';
+    // SHF.loadRow gives its own row only while a filter has left two loaded months in a row empty (the row then waits for a tap)
+    return shf('loadRow', '', m) || '<div class="sh-loadrow" id="sh-loadmore" onclick="SH.loadMore()">⌄ Load ' + esc(monthLabel(m.month)) + '</div>';
   }
-  async function loadMore() {
-    if (!booted || monthLoading || oldestLoadedIdx >= MONTHS.length - 1) return;
+  // p3.71 SHF_FILTERS_V1: `how` says who asked.
+  //   'auto' = the Load row scrolled into view: ONE month, and none at all while SHF holds the row for a tap (so a Kind
+  //            filter with few matches cannot pull every month file just because the short list leaves the row on screen);
+  //   'one'  = a month jump: exactly the month the list now starts at;
+  //   a tap (no argument) = one month, and on through months that add nothing to a filtered list until one does or none is left.
+  async function loadMore(how) {
+    if (!booted || monthLoading) return;
+    if (how === 'auto' && shf('held', false)) return;
+    let m = nextMonth();
+    if (!m) return;
     monthLoading = true;
-    const m = MONTHS[oldestLoadedIdx + 1];
-    const row = document.getElementById('sh-loadmore');
-    if (row) { row.textContent = 'Loading ' + monthLabel(m.month) + '…'; row.classList.add('sh-busy'); }
     try {
-      const doc = await fetchJson(m.file);
-      integrate([doc]);
-      oldestLoadedIdx++;
-      render();
-      syncStatus();
+      for (let i = 0; m && i < 60; i++) {
+        const row = document.getElementById('sh-loadmore');
+        if (row) { row.textContent = 'Loading ' + monthLabel(m.month) + '…'; row.classList.add('sh-busy'); }
+        const doc = await fetchJson(m.file);
+        integrate([doc]);
+        LOADEDM.add(m.month);
+        console.log('[sessions] month chunk in: ' + m.month + ' (' + (how || 'tap') + ') · ' + LOADEDM.size + ' of ' + MONTHS.length + ' months loaded');
+        render();
+        syncStatus();
+        if (how === 'auto' || how === 'one' || shf('rowsIn', 1, m.month) > 0) break;
+        m = nextMonth();
+      }
     } catch (e) {
-      console.error('[sessions] month load failed:', m.month, e);
+      console.error('[sessions] month load failed:', m && m.month, e);
       const r2 = document.getElementById('sh-loadmore');
-      if (r2) { r2.textContent = '⚠ Failed to load ' + monthLabel(m.month) + ' — tap to retry'; r2.classList.remove('sh-busy'); }
+      if (r2 && m) { r2.textContent = '⚠ Failed to load ' + monthLabel(m.month) + ' — tap to retry'; r2.classList.remove('sh-busy'); }
     } finally { monthLoading = false; }
   }
   function watchLoadRow() {
     const row = document.getElementById('sh-loadmore');
     if (!_io && 'IntersectionObserver' in window)
-      _io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) loadMore(); }, { rootMargin: '300px' });
+      _io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) loadMore('auto'); }, { rootMargin: '300px' });   // p3.71: 'auto' (see loadMore)
     if (_io) { _io.disconnect(); if (row) _io.observe(row); }
   }
 
@@ -11966,12 +12033,13 @@ const SH = (() => {
       }
     }
   }
-  function zoomToDay(k) { PENDING_SCROLL = k; PENDING_SCROLL_SESS = null; setZoom('sessions'); }
+  // p3.71: SHF.reveal drops a filter that would hide the day asked for and moves the month window onto it
+  function zoomToDay(k) { shf('reveal', null, k, null); PENDING_SCROLL = k; PENDING_SCROLL_SESS = null; setZoom('sessions'); }
   // spec G2.7: clicking an anchor row lands on THAT session's card (falls back to the day header)
-  function zoomToSession(k, sid) { PENDING_SCROLL = k; PENDING_SCROLL_SESS = sid; setZoom('sessions'); }
+  function zoomToSession(k, sid) { shf('reveal', null, k, sid); PENDING_SCROLL = k; PENDING_SCROLL_SESS = sid; setZoom('sessions'); }
   function renderDays() {
     const days = groupByDay(visList()); // p2.72: account filter applies here too
-    if (!days.size) { document.getElementById('sh-main').innerHTML = '<div class="sh-status">No sessions match this filter.</div>' + loadMoreRowHtml(); watchLoadRow(); return; }
+    if (!days.size) { document.getElementById('sh-main').innerHTML = shf('topHtml', '') + (shf('emptyHtml', '') || '<div class="sh-status">No sessions match this filter.</div>') + loadMoreRowHtml(); watchLoadRow(); return; }
     const fdayShort = ts => new Date(ts).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '');
     const dayDur = ss => ss.reduce((a, s) => a + (s.isQuickLedger ? s.qdur : sessDurMs(s)), 0);
     // p2.72 (GAP B): locus icons on Days rows — only when the day spans multiple loci
@@ -11986,7 +12054,7 @@ const SH = (() => {
       if (!weeks.has(wk)) weeks.set(wk, { label: dt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }), days: [] });
       weeks.get(wk).days.push([k, ss]);
     }
-    let out = '<div class="sh-daysledger">';
+    let out = shf('topHtml', '') + '<div class="sh-daysledger">';   // p3.71 SHF_FILTERS_V1 (see render)
     for (const [, w] of weeks) {
       const wDur = w.days.reduce((a, kv) => a + dayDur(kv[1]), 0);
       out += `<div class="sh-weekhdr"><b>Week of ${w.label}</b> · ${fdur(wDur)} · ${w.days.length} day${w.days.length === 1 ? '' : 's'} listened</div>`;
@@ -12076,9 +12144,9 @@ const SH = (() => {
     main.className = ZOOM === 'days' ? 'sh-vG sh-zdays' : 'sh-vG';
     if (ZOOM === 'days') { renderDays(); return; }
     const vis = visList(); // p2.72: account filter applies to both zoom levels
-    if (!vis.length) { main.innerHTML = '<div class="sh-status">No sessions match this filter.</div>' + loadMoreRowHtml(); watchLoadRow(); return; }
+    if (!vis.length) { main.innerHTML = shf('topHtml', '') + (shf('emptyHtml', '') || '<div class="sh-status">No sessions match this filter.</div>') + loadMoreRowHtml(); watchLoadRow(); return; }
     const days = groupByDay(vis);
-    let out = '';
+    let out = shf('topHtml', '');   // p3.71 SHF_FILTERS_V1: #shf-bar (+ "Newer: <month>" after a month jump); '' when SHF is absent
     for (const [k, ss] of days) {
       // quick-plays ledger docks at the END of its day group (spec G2.4 §2)
       const cards = ss.filter(s => !s.isQuickLedger).concat(ss.filter(s => s.isQuickLedger));
@@ -12119,7 +12187,19 @@ const SH = (() => {
   return { onShow, setZoom, toggle: toggleSession, toggleRun: toggleRunG, closePanel, zoomToDay, zoomToSession, expl: gotoExploration, loadMore, retryBoot, cycleAcct,
            onPending, onRing, hasSync, refreshHead,
            // p3.63 (LB module): current zoom, the status line, a session by its DOM id, "is this day loaded"
-           zoom: () => ZOOM, setStatus, sess: findSessionById, hasDay: k => (RLIST || LIST).some(s => dkey(s.start) === k) };  // p2.81: SSE live history entry points; p2.89: +onRing
+           zoom: () => ZOOM, setStatus, sess: findSessionById, hasDay: k => (RLIST || LIST).some(s => dkey(s.start) === k),  // p2.81: SSE live history entry points; p2.89: +onRing
+           // p3.71 SHF_FILTERS_V1: read-only views of SH's state for sh_filters.js, a session's kind, and one way to redraw.
+           // kind = what the session's CARD reads (SHF_KIND_CARD, decided 10 Dec 2026): radio, else titleFor(s).kind, the
+           // same call the card, the Days row and the side panel take their title from. So Kind = Playlist lists exactly
+           // the cards drawn with a playlist title. It is NOT the published title.kind: that field follows another rule
+           // and differs on some sessions (sh_filters.js has the numbers); a filter that disagrees with the card in front
+           // of the reader looks broken. To file by the published field instead (backups/apply_shf_patch_p371_titlekind.py):
+           //   kind: s => (s.title && typeof s.title.kind === 'string' && s.title.kind) || (s.isRadio ? 'radio' : titleFor(s).kind), kindSource: 'published'
+           // cardKind keeps its own name: sh_filters.js counts with it the loaded cards the filter disagrees with (0 here).
+           _x: { months: () => MONTHS, index: () => INDEX, loadedMonths: () => LOADEDM, booted: () => booted, base: () => RLIST || LIST, dkey,
+                 kind: s => (s.isRadio ? 'radio' : titleFor(s).kind),
+                 cardKind: s => (s.isRadio ? 'radio' : titleFor(s).kind), kindSource: 'card',
+                 redraw() { if (booted) { render(); syncStatus(); } } } };
 })();
 window.SH = SH; /* LB_MODULE_ANCHOR */ // p2.90: top-level const is NOT a window property — without this, every `window.SH && ...` guard (onPending L4020, onRing L2560) silently no-ops
 
@@ -13907,6 +13987,454 @@ function maybeKioskReload() {
   setInterval(() => { loadData(false); maybeKioskReload(); }, 60000);
 })();
 </script>
+<script id="shf-js">
+/* SHF_FILTERS_V1 (p3.71, 10 Dec 2026) -- History > Sessions and History > Days: Where, Kind (Sessions only), month jump.
+   Andrew, 10 Dec 3:50 PM PT: after the drawer, "Where, Kind and the month jump for Sessions and Days", then Genre; a filter
+   a view does not have yet is shown greyed (so Genre stays greyed here, and Tracks keeps its three greyed pills).
+
+   HOW IT WORKS (non-obvious, read before changing):
+     - This module holds the filter state and decides what the list shows. The page's History code (the SH module) asks it
+       through small hooks, each wrapped on the SH side (shf()) so that a missing or throwing SHF means "draw as before
+       p3.71" (fail open):
+         SH.visList()              -> SHF.view(list)   the rows the filters and the month window leave
+         SH's Load row             -> SHF.next()       which month chunk to fetch next; SHF.held() / SHF.loadRow() / SHF.rowsIn()
+         SH.render()               -> SHF.topHtml()    the page's own filter bar (#shf-bar) + the "Newer" row; SHF.emptyHtml()
+         SH.statusLine()           -> SHF.caption()    what the list holds, in words ('' = SH's own line, unchanged)
+         SH.zoomToDay / ToSession  -> SHF.reveal()     a tap on a day must land on it, whatever filter was on
+     - The bar is drawn into #sh-main the way Albums draws #lb-hbar. fx_drawer.css takes it off screen and fx_drawer.js shows
+       COPIES of its pills and lists in the drawer; a tap on a copy runs the inline handler here (SHF.axis / chip / jump / year).
+     - State, not events (standing rule 27): every draw is computed from F (picked values), TOP (the month the list starts
+       at; null = the newest) and what SH has loaded. Nothing is remembered across page loads (History > Albums does not
+       remember its filters either).
+     - MONTH WINDOW. SH used to load month files strictly newest to oldest and show all of them. Now the list shows the run
+       of loaded months from TOP down and stops at the first month that still has to be fetched (the Load row). A month
+       jump moves TOP and fetches only that month; the "Newer" row on top of the list steps back up one month at a time.
+       A loaded month that is not in the run (a gap) is not drawn: a list with a hole would read as complete.
+     - WHERE uses sessions/index.json (every day's places) to skip months that cannot match without fetching them, and to
+       count days. KIND is not in the index: a month's kinds are known only once its file is in.
+     - COUNTS ARE COMPLETE OR ABSENT (lesson LB_CHIPS_ALL_YEARS). A number on a chip, a month button or the caption is shown
+       only when every month behind it is either loaded or known from the index. Otherwise the chip has no number, the
+       button no number, and the caption counts the covered range and says "older months load as you scroll".
+     - KIND = WHAT THE CARD READS (SHF_KIND_CARD, decided 10 Dec 2026). SH._x.kind is radio for a radio session, else
+       SH's titleFor(s).kind: the call the card, the Days row and the side panel take their title from. So Kind = Playlist
+       lists exactly the cards drawn with a playlist title (the playlist's name, or "Mixed session" when it has none).
+       It is NOT the published title.kind. The two rules differ: the page calls a session a playlist when one playlist
+       holds half its plays, the sessions build only at 80% and only if the playlist has a name. On 10 Dec 2026 they
+       disagreed on 85 of 1,502 sessions (83 published "ledby" + 2 "artist", all drawn as playlist cards). Filed by the
+       published field, those cards sat under Led by / Artist while reading as playlists (the first p3.71 test build did
+       that). SH._x.kindSource says which rule a build uses; apply_shf_patch.py says how to switch back.
+       A session of 3 plays or fewer is drawn as a one-line row that shows no title; the same rule files it.
+       SHF.state().cardDiff counts the loaded cards whose kind here differs from the card's (0 under this rule).
+     - A quick-plays row belongs to every place it has a play at (the data does not say which play was where). It has no
+       kind: a Kind filter leaves it out.
+     - A Kind filter can leave whole months empty. After two loaded months in a row with nothing, the Load row stops
+       fetching by itself and asks for a tap; the tap then looks on through older months until one has a match.
+     - Nothing here sends a command to a house. */
+(function () {
+  'use strict';
+  var TAG = '[shf p3.71]';
+  var log = function () { try { console.log.apply(console, [TAG].concat([].slice.call(arguments))); } catch (e) {} };
+  var $ = function (id) { return document.getElementById(id); };
+  var num = function (n) { return Number(n).toLocaleString('en-US'); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var monShort = function (ym) { return MON[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); };
+  var monLong = function (ym) { return MONL[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); };
+  // the same letters as sessions/index.json (lociKey) and History > Albums
+  var LOCI = { c: ['\ud83c\udfe0', 'Cap Hill'], v: ['\ud83c\udf32', 'Vashon'], r: ['\ud83d\udcf1', 'Roaming'] };
+  var LNAME = { caphill: 'c', vashon: 'v', roaming: 'r' };
+  var WKEYS = ['c', 'v', 'r'];
+  // the five kinds a card can read as: SH's titleFor gives album / playlist / artist / ledby, and a radio session is radio.
+  // All 19 month files on 10 Dec 2026, by that rule: ledby 828, album 258, playlist 242, artist 143, radio 31 = 1,502,
+  // none outside the five (the published title.kind has the same five names: 911 / 258 / 157 / 145 / 31).
+  // 'ledby' = several artists: the title reads "led by X" or "X + various". Not called "Mixed": a playlist with no name is
+  // drawn as "Mixed session" and is a playlist card (25 of the 242). SHF_LEDBY_LABEL
+  var KIND = { album: 'Album', playlist: 'Playlist', artist: 'Artist', ledby: 'Led by', radio: 'Radio' };
+  var KWORD = { album: 'album', playlist: 'playlist', artist: 'one-artist', ledby: 'led-by', radio: 'radio' };
+  var KKEYS = ['album', 'playlist', 'artist', 'ledby', 'radio'];
+  var LBL = { w: 'Where', k: 'Kind' };
+  var HOLD_AFTER = 2;            // loaded months in a row with no match before the Load row waits for a tap
+
+  // ---------------- state ----------------
+  var F = { w: [], k: [] };      // picked places and kinds. Several values of one filter = OR; the two filters together = AND.
+  var TOP = null;                // the month the list starts at ('2026-03'); null = the newest month
+  var YR = null;                 // the year the month picker is showing
+  var OPEN = [];                 // lists open under the Filter row: 'w', 'k', 'when'
+  var DEAD = false;              // set by die(): something here threw, so History is drawn without filters from then on
+  var BASE = null;               // the last full list SH handed to view() (published + live rows)
+  var lastSig = '';
+
+  var X = function () { try { return (window.SH && SH._x) || null; } catch (e) { return null; } };
+  var zoomNow = function () { try { return (window.SH && SH.zoom) ? SH.zoom() : ''; } catch (e) { return ''; } };
+  var isView = function (z) { return z === 'sessions' || z === 'days'; };
+  var ready = function () { var x = X(); return !!(x && x.booted() && x.months().length); };
+  var isPhone = function () { try { return window.matchMedia('(max-width: 480px)').matches; } catch (e) { return false; } };
+  var toggleIn = function (arr, k) { return arr.indexOf(k) >= 0 ? arr.filter(function (v) { return v !== k; }) : arr.concat([k]); };
+  var openAxis = function (open, a) { return open.indexOf(a) >= 0 ? open.filter(function (v) { return v !== a; }) : (isPhone() ? [a] : open.concat([a])); };   // a phone shows one list at a time, as in Albums
+  var anyF = function (z) { return F.w.length > 0 || (z === 'sessions' && F.k.length > 0); };   // Kind does not apply in Days
+  var orList = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; };
+
+  // ---------------- per-row facts (cached: the list is walked on every draw) ----------------
+  var DK = new Map();            // session start -> Pacific day 'YYYY-MM-DD' (SH's own dkey)
+  function dayOf(s) { var t = s.start, d = DK.get(t); if (!d) { d = X().dkey(t); if (DK.size > 30000) DK.clear(); DK.set(t, d); } return d; }
+  function monOf(s) { return dayOf(s).slice(0, 7); }
+  var KC = new Map();            // session -> its kind (SH._x.kind: what its card reads)
+  var ODD = {};                  // kinds seen that the Kind list does not have (said once each in the console)
+  function kindOf(s) {
+    var key = s.publishedId + '|' + s.n + '|' + s.end, k = KC.get(key);
+    if (k === undefined) {
+      try { k = X().kind(s) || ''; } catch (e) { k = ''; console.warn(TAG + ' no kind for session ' + s.publishedId + ' (it is left out while a Kind filter is on):', e && e.message); }
+      if (k && KKEYS.indexOf(k) < 0 && !ODD[k]) { ODD[k] = 1; console.warn(TAG + ' kind "' + k + '" (first seen on ' + s.publishedId + ') is not in the Kind list: such sessions are listed only while no Kind filter is on'); }
+      if (KC.size > 30000) KC.clear();
+      KC.set(key, k);
+    }
+    return k;
+  }
+  function placesOf(s) {
+    if (s.isQuickLedger) { var out = []; (s.loci || []).forEach(function (l) { if (LNAME[l] && out.indexOf(LNAME[l]) < 0) out.push(LNAME[l]); }); return out; }
+    return LNAME[s.locus] ? [LNAME[s.locus]] : [];   // a session with no known place: listed only while no Where filter is on
+  }
+  function placeOk(s) { if (!F.w.length) return true; var p = placesOf(s); for (var i = 0; i < p.length; i++) if (F.w.indexOf(p[i]) >= 0) return true; return false; }
+  function kindOk(s, z) { if (z !== 'sessions' || !F.k.length) return true; return !s.isQuickLedger && F.k.indexOf(kindOf(s)) >= 0; }
+
+  // ---------------- what sessions/index.json knows (no month file needed) ----------------
+  var IXC = { ref: null, ok: false, by: {} };
+  function ixBuild() {
+    var ix = X().index();
+    if (IXC.ref === ix) return IXC;
+    IXC = { ref: ix, ok: false, by: {} };
+    try {
+      var cols = (ix && ix.dayCols) || [], iD = cols.indexOf('date'), iL = cols.indexOf('loci'), lk = (ix && ix.lociKey) || {};
+      var same = lk.c === 'caphill' && lk.v === 'vashon' && lk.r === 'roaming';
+      if (iD >= 0 && iL >= 0 && same && Array.isArray(ix.days)) {
+        ix.days.forEach(function (d) { var m = String(d[iD]).slice(0, 7); (IXC.by[m] = IXC.by[m] || []).push(String(d[iL] || '')); });
+        IXC.ok = true;
+      }
+      log('index read: ' + (IXC.ok ? Object.keys(IXC.by).length + ' months, ' + ix.days.length + ' days with their places' : 'NOT usable (dayCols / lociKey differ): no month is skipped and no count comes from the index'));
+    } catch (e) { console.warn(TAG + ' index not usable:', e && e.message); }
+    return IXC;
+  }
+  var ixOk = function () { return ixBuild().ok; };
+  // days of month m with a play at any of the places in w (all days when w is empty)
+  function ixDays(m, w) {
+    var a = ixBuild().by[m] || []; if (!w.length) return a.length;
+    var n = 0;
+    for (var i = 0; i < a.length; i++) for (var j = 0; j < w.length; j++) if (a[i].indexOf(w[j]) >= 0) { n++; break; }
+    return n;
+  }
+  function ixSessions(m) { var ms = X().months(); for (var i = 0; i < ms.length; i++) if (ms[i].month === m) return typeof ms[i].sessions === 'number' ? ms[i].sessions : null; return null; }
+  // can a month whose file is not loaded hold a row the filters would keep? Only Where can say no.
+  function canMatch(m) { return !F.w.length || !ixOk() || ixDays(m, F.w) > 0; }
+
+  // ---------------- one pass over what is loaded ----------------
+  // per month: n = sessions (Sessions) or days (Days) the filters leave; rows = list rows they leave (quick-plays rows
+  // included); w[place] / k[kind] = what each chip would count (a chip counts under the OTHER filter, as in Albums).
+  function tally(z) {
+    var x = X(), base = BASE || x.base() || [], loaded = x.loadedMonths(), months = x.months(), newest = months.length ? months[0].month : '';
+    var per = {};
+    for (var i = 0; i < base.length; i++) {
+      var s = base[i], m = monOf(s);
+      if (m > newest) m = newest;                       // a live row the index does not know yet (just after midnight on the 1st)
+      else if (!loaded.has(m)) continue;                // a row of a month whose file is not in: that month is not complete, so it is not counted
+      var p = per[m] || (per[m] = { n: 0, rows: 0, w: {}, k: {}, _d: {}, _dw: {} });
+      var led = !!s.isQuickLedger, pl = placesOf(s), wOk = placeOk(s), j;
+      if (z === 'days') {
+        var d = dayOf(s);
+        if (wOk) { p.rows++; if (!p._d[d]) { p._d[d] = 1; p.n++; } }
+        for (j = 0; j < pl.length; j++) if (!p._dw[pl[j] + d]) { p._dw[pl[j] + d] = 1; p.w[pl[j]] = (p.w[pl[j]] || 0) + 1; }
+      } else {
+        var kd = led ? '' : kindOf(s), kOk = !F.k.length || (!led && F.k.indexOf(kd) >= 0);
+        if (wOk && kOk) { p.rows++; if (!led) p.n++; }
+        if (!led) {
+          if (kOk && pl.length) p.w[pl[0]] = (p.w[pl[0]] || 0) + 1;
+          if (wOk && kd) p.k[kd] = (p.k[kd] || 0) + 1;
+        }
+      }
+    }
+    return per;
+  }
+  // how many sessions / days month m holds under the filters, or null while that cannot be known
+  function monthCount(m, z, per) {
+    if (X().loadedMonths().has(m)) return per[m] ? per[m].n : 0;
+    if (!ixOk()) return null;
+    if (z === 'days') return ixDays(m, F.w);            // the index has every day's places
+    if (!F.w.length && !F.k.length) return ixSessions(m);
+    if (F.w.length && ixDays(m, F.w) === 0) return 0;
+    return null;                                        // sessions at a place / of a kind: only the month file knows
+  }
+  // what a chip would count over every month, or null while some month behind it is unknown
+  function chipCount(a, key, z, per) {
+    var months = X().months(), loaded = X().loadedMonths(), n = 0;
+    for (var i = 0; i < months.length; i++) {
+      var m = months[i].month;
+      if (loaded.has(m)) { n += (per[m] && per[m][a][key]) || 0; continue; }
+      if (!ixOk()) return null;
+      if (a === 'w') { var d = ixDays(m, [key]); if (z === 'days') { n += d; continue; } if (d === 0) continue; return null; }
+      if (F.w.length && ixDays(m, F.w) === 0) continue;
+      return null;
+    }
+    return n;
+  }
+
+  // ---------------- the month window ----------------
+  function monthIdx(ym) { var ms = X().months(); for (var i = 0; i < ms.length; i++) if (ms[i].month === ym) return i; return -1; }
+  // run = the loaded months the list shows, from TOP down; next = the first month below that still has to be fetched
+  function plan() {
+    var months = X().months(), loaded = X().loadedMonths(), i0 = 0;
+    if (TOP) { i0 = monthIdx(TOP); if (i0 <= 0) { TOP = null; i0 = 0; } }
+    var run = {}, runList = [], next = null;
+    for (var i = i0; i < months.length; i++) {
+      var m = months[i].month;
+      if (loaded.has(m)) { run[m] = 1; runList.push(m); continue; }
+      if (!canMatch(m)) continue;                       // the index says nothing there can match: no fetch, and the month counts as covered
+      next = months[i]; break;
+    }
+    return { i0: i0, run: run, runList: runList, next: next };
+  }
+  // loaded months at the old end of the run that hold no row for the current filters
+  function emptyTail(p, per) { var n = 0; for (var i = p.runList.length - 1; i >= 0; i--) { if (per[p.runList[i]] && per[p.runList[i]].rows > 0) break; n++; } return n; }
+  function isHeld(z, p, per) { return anyF(z) && !!p.next && p.runList.length > 0 && emptyTail(p, per) >= HOLD_AFTER; }
+  // the month the calendar pill names: TOP, else the newest month that is not known to be empty
+  function ymView(z, per) {
+    var months = X().months(); if (!months.length) return null;
+    if (TOP) return TOP;
+    for (var i = 0; i < months.length; i++) { var c = monthCount(months[i].month, z, per); if (c === null || c > 0) return months[i].month; }
+    return months[0].month;
+  }
+  function newerOf(z, per, p) {
+    var months = X().months();
+    for (var i = p.i0 - 1; i >= 0; i--) { var c = monthCount(months[i].month, z, per); if (c === null || c > 0) return months[i].month; }
+    return null;
+  }
+
+  // ---------------- hooks called by SH ----------------
+  function view(list) {
+    BASE = list;
+    var z = zoomNow();
+    if (!isView(z) || !ready()) return list;            // Tracks and Albums: exactly what SH had before
+    var p = plan(), months = X().months(), newest = months[0].month, out = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i], m = monOf(s);
+      if (m > newest) { if (TOP) continue; }            // a live row newer than the index: part of the newest window
+      else if (!p.run[m]) continue;
+      if (!placeOk(s) || !kindOk(s, z)) continue;
+      out.push(s);
+    }
+    var sig = [z, F.w.join(''), z === 'sessions' ? F.k.join(',') : '', TOP || '', p.runList.join(','), p.next ? p.next.month : '', out.length, list.length].join('|');
+    if (sig !== lastSig) {
+      lastSig = sig;
+      log('view ' + z + ': ' + out.length + ' of ' + list.length + ' loaded rows \u00b7 where=' + (F.w.join('') || '-') + ' kind=' + (z === 'sessions' ? (F.k.join(',') || '-') : 'n/a') + ' \u00b7 list starts at ' + (TOP || 'the newest month') +
+        ' \u00b7 months drawn: ' + (p.runList.length ? p.runList[0] + '..' + p.runList[p.runList.length - 1] + ' (' + p.runList.length + ')' : 'none yet') + ' \u00b7 next to fetch: ' + (p.next ? p.next.month : 'nothing'));
+    }
+    return out;
+  }
+  function next() {
+    var z = zoomNow();
+    if (!isView(z) || !ready()) return undefined;       // undefined = SH's old order (newest month not loaded)
+    return plan().next;                                 // a month object, or null when nothing older is needed
+  }
+  function held() { var z = zoomNow(); if (!isView(z) || !ready()) return false; return isHeld(z, plan(), tally(z)); }
+  function rowsIn(m) { var z = zoomNow(); if (!isView(z) || !ready()) return 1; var per = tally(z); return per[m] ? per[m].rows : 0; }
+  function what(z, n) {
+    var unit = z === 'days' ? (n === 1 ? 'day' : 'days') : (n === 1 ? 'session' : 'sessions');
+    var kinds = z === 'sessions' && F.k.length ? orList(KKEYS.filter(function (k) { return F.k.indexOf(k) >= 0; }).map(function (k) { return KWORD[k]; })) + ' ' : '';
+    var places = F.w.length ? ' at ' + orList(WKEYS.filter(function (k) { return F.w.indexOf(k) >= 0; }).map(function (k) { return LOCI[k][1]; })) : '';
+    return kinds + unit + places;
+  }
+  function loadRow(m) {
+    var z = zoomNow(); if (!isView(z) || !ready()) return '';
+    var p = plan(), per = tally(z);
+    if (!isHeld(z, p, per)) return '';                  // '' = SH's own "Load <month>" row
+    var t = emptyTail(p, per), a = p.runList[p.runList.length - 1], b = p.runList[p.runList.length - t];
+    return '<div class="sh-loadrow shf-held" id="sh-loadmore" onclick="SH.loadMore()">No ' + what(z, 2) + ' in ' + (a === b ? monShort(a) : monShort(a) + ' to ' + monShort(b)) + ' \u00b7 tap to look further back</div>';
+  }
+  function barInner(z) {
+    var months = X().months(), per = tally(z), p = plan(), ymv = ymView(z, per), a, o, n, i;
+    var b = '<div class="disc-browse"><div class="disc-browse-row">';
+    var axes = z === 'sessions' ? ['w', 'k'] : ['w'];     // Kind is a Sessions filter; Genre (greyed) is added by the drawer
+    for (i = 0; i < axes.length; i++) {
+      a = axes[i]; n = F[a].length; o = OPEN.indexOf(a) >= 0;
+      b += '<span class="disc-pill' + (o ? ' open' : '') + (n ? ' active' : '') + '" data-axis="' + a + '" onclick="SHF.axis(\'' + a + '\')">' + LBL[a] + (n ? ' <span class="db-n">' + n + '</span>' : '') + ' <span class="db-caret">' + (o ? '\u25b4' : '\u25be') + '</span></span>';
+    }
+    if (ymv) {
+      o = OPEN.indexOf('when') >= 0;
+      // the year is written twice (2026 / '26) and the calendar has its own span: where Sessions' four pills would not fit
+      // one line, fx_drawer.css shows the short year (phones) and drops the calendar (400px and narrower). SHF_MONTH_LABEL
+      b += '<span class="disc-pill' + (o ? ' open' : '') + '" data-axis="when" data-ym="' + ymv + '" onclick="SHF.axis(\'when\')"><span class="shf-ml"><span class="shf-cal">\ud83d\udcc5 </span>' + MON[+ymv.slice(5, 7) - 1] +
+        '<span class="shf-y4"> ' + ymv.slice(0, 4) + '</span><span class="shf-y2"> \u2019' + ymv.slice(2, 4) + '</span></span> <span class="db-caret">' + (o ? '\u25b4' : '\u25be') + '</span></span>';
+    }
+    b += '<span class="spacer"></span>';
+    if (anyF(z)) b += '<span class="db-clear" onclick="SHF.clear()">\u2715 clear</span>';   // seen only if the drawer failed and the bar is shown in the page
+    b += '</div>';
+    if (ymv && OPEN.indexOf('when') >= 0) {
+      var years = [], has = {};
+      months.forEach(function (mm) { has[mm.month] = 1; var y = mm.month.slice(0, 4); if (years.indexOf(y) < 0) years.push(y); });
+      if (!YR || years.indexOf(YR) < 0) YR = ymv.slice(0, 4);
+      b += '<div class="lb-jyears">' + years.map(function (y) {
+        var yc = 0;
+        for (var q = 0; q < months.length; q++) if (months[q].month.slice(0, 4) === y && yc !== null) { var c = monthCount(months[q].month, z, per); yc = c === null ? null : yc + c; }
+        return '<button class="lb-jm lb-jy' + (YR === y ? ' on' : '') + (yc === 0 ? ' off' : '') + '" data-yr="' + y + '" onclick="SHF.year(\'' + y + '\')">' + y + '<i>' + (yc === null ? '\u00a0' : num(yc)) + '</i></button>';
+      }).join('') + '</div>';
+      b += '<div class="lb-jmonths">';
+      for (i = 0; i < 12; i++) {
+        var ym = YR + '-' + (i < 9 ? '0' : '') + (i + 1), mc = has[ym] ? monthCount(ym, z, per) : 0;
+        if (!has[ym] || mc === 0) b += '<button class="lb-jm off" disabled>' + MON[i] + '<i>' + (has[ym] ? '0' : '\u2013') + '</i></button>';   // no data that month (–) or nothing the filters keep (0)
+        else b += '<button class="lb-jm' + (ymv === ym ? ' on' : '') + '" data-ym="' + ym + '" onclick="SHF.jump(\'' + ym + '\')">' + MON[i] + '<i>' + (mc === null ? '\u00a0' : num(mc)) + '</i></button>';
+      }
+      b += '</div>';
+    }
+    for (i = 0; i < OPEN.length; i++) {
+      a = OPEN[i];
+      if (axes.indexOf(a) < 0) continue;
+      var keys = a === 'w' ? WKEYS : KKEYS, chips = '';
+      for (var j = 0; j < keys.length; j++) {
+        var k = keys[j], on = F[a].indexOf(k) >= 0, cnt = chipCount(a, k, z, per);
+        chips += '<span class="disc-chip' + (on ? ' on' : '') + (cnt === 0 ? ' zero' : '') + '" data-k="' + k + '" onclick="SHF.chip(\'' + a + '\',\'' + k + '\')">' + (a === 'w' ? LOCI[k][0] + ' ' + LOCI[k][1] : KIND[k]) +
+          (cnt === null ? '' : '<span class="db-c">' + num(cnt) + '</span>') + '</span>';   // no number while some month behind it is not loaded
+      }
+      b += '<div class="disc-chips" data-axis="' + a + '">' + chips + '</div>';
+    }
+    return b + '</div>';
+  }
+  function topHtml() {
+    var z = zoomNow(); if (!isView(z) || !ready()) return '';
+    var html = '<div class="lb-hbar shf-bar" id="shf-bar">' + barInner(z) + '</div>';
+    if (TOP) { var per = tally(z), nw = newerOf(z, per, plan()); if (nw) html += '<div class="sh-loadrow shf-newer" id="shf-newer" onclick="SHF.jump(\'' + nw + '\')">\u2191 Newer: ' + monLong(nw) + '</div>'; }
+    return html;
+  }
+  function emptyHtml() {
+    var z = zoomNow(); if (!isView(z) || !ready()) return '';
+    var p = plan();
+    if (!p.runList.length && p.next) return '<!-- shf: ' + p.next.month + ' is being fetched; the Load row below says so -->';
+    if (!anyF(z)) return '';
+    if (isHeld(z, p, tally(z))) return '<!-- shf: nothing in the months loaded so far; the Load row below says so and waits for a tap -->';
+    var lo = p.runList.length ? p.runList[p.runList.length - 1] : null;
+    if (p.next && lo) return '<div class="sh-status">No ' + what(z, 2) + (TOP ? (lo === TOP ? ' in ' + monShort(TOP) : ' from ' + monShort(lo) + ' to ' + monShort(TOP)) : ' back to ' + monShort(lo)) + '.</div>';
+    return '<div class="sh-status">No ' + what(z, 2) + '. <span class="db-clear" onclick="SHF.clear()">clear filters</span></div>';
+  }
+  // What the list holds. '' while nothing is picked and the list starts at the newest month: SH's own line stays.
+  // SH adds " · updated <when the data was published>" after it, as on its own line.
+  function caption() {
+    var z = zoomNow(); if (!isView(z) || !ready()) return '';
+    if (!anyF(z) && !TOP) return '';
+    var per = tally(z), p = plan(), months = X().months(), n = 0, last = -1, i;
+    for (i = p.i0; i < months.length; i++) { var c = monthCount(months[i].month, z, per); if (c === null) break; n += c; last = i; }
+    if (last < 0) return 'Loading ' + monLong(months[p.i0].month) + '\u2026';
+    var complete = i >= months.length, lo = months[last].month, txt = num(n) + ' ' + what(z, n);
+    if (complete) return txt + ' \u00b7 ' + (TOP ? (lo === TOP ? monShort(TOP) : monShort(lo) + ' to ' + monShort(TOP)) : monShort(lo) + ' to today');
+    // not the full total: say how far back the number reaches, and how the rest comes in
+    return txt + (TOP ? ' \u00b7 ' + (lo === TOP ? monShort(TOP) : monShort(lo) + ' to ' + monShort(TOP)) : ' back to ' + monShort(lo)) +
+      (isHeld(z, p, per) ? ' \u00b7 older months not looked at yet' : ' \u00b7 older months load as you scroll');
+  }
+  // A day (or one session of it) was asked for by a tap: a Days row, or "That day" on an album sheet. Make it showable.
+  function reveal(day, sid) {
+    if (!day) return;
+    if (F.k.length) { log('day ' + day + ' opened: Kind (' + F.k.join(',') + ') dropped so the day can be shown'); F.k = []; }
+    if (!ready()) return;
+    if (F.w.length) {
+      var base = BASE || X().base() || [], okW = false, target = null, i;
+      if (sid != null) { try { target = SH.sess(sid); } catch (e) { target = null; } }
+      if (target) okW = placeOk(target);
+      else for (i = 0; i < base.length; i++) if (dayOf(base[i]) === day && placeOk(base[i])) { okW = true; break; }
+      if (!okW) { log('day ' + day + ' opened: nothing of it is at ' + F.w.join('') + ', Where dropped so the day can be shown'); F.w = []; }
+    }
+    var m = day.slice(0, 7), mi = monthIdx(m);
+    if (mi >= 0 && !plan().run[m]) { TOP = mi === 0 ? null : m; YR = null; log('day ' + day + ' opened: the list now starts at ' + (TOP || 'the newest month')); }
+  }
+
+  // ---------------- taps (inline handlers on the bar; the drawer's copies run them) ----------------
+  function redrawBar() { var el = $('shf-bar'), z = zoomNow(); if (el && isView(z) && ready()) el.innerHTML = barInner(z); }
+  function redraw() { var x = X(); if (x) x.redraw(); }
+  function toTop() { try { var el = $('sh-main'); if (!el) return; var y = el.getBoundingClientRect().top + window.scrollY - 8; if (window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } catch (e) {} }
+  function axis(a) {
+    OPEN = openAxis(OPEN, a);
+    if (a === 'when') YR = null;                        // the picker opens on the year of the month in view
+    log('list ' + a + ' -> ' + (OPEN.indexOf(a) >= 0 ? 'open' : 'closed') + ' (open now: ' + (OPEN.join(',') || 'none') + ')');
+    redrawBar();
+  }
+  function year(y) { YR = String(y); log('month picker shows ' + YR + ' (the list stays where it is until a month is tapped)'); redrawBar(); }
+  function chip(a, k) {
+    if (a !== 'w' && a !== 'k') return;
+    if ((a === 'w' ? WKEYS : KKEYS).indexOf(k) < 0) { console.warn(TAG + ' unknown value ' + a + '=' + k + ': ignored'); return; }
+    F[a] = toggleIn(F[a], k); TOP = null; YR = null;      // as in Albums: a filter change starts the list at the newest month again
+    log('filter ' + a + ' -> [' + F[a].join(',') + '] \u00b7 where=' + (F.w.join('') || '-') + ' kind=' + (F.k.join(',') || '-') + ' \u00b7 list back at the newest month');
+    redraw(); toTop();
+  }
+  function clear() {
+    var z = zoomNow();
+    log('clear in ' + z + ': where [' + F.w.join('') + ']' + (z === 'sessions' ? ', kind [' + F.k.join(',') + ']' : ' (Kind is a Sessions filter: left as it is, [' + F.k.join(',') + '])'));
+    F.w = []; if (z !== 'days') F.k = [];
+    redraw();
+  }
+  function jump(ym) {
+    if (!ready()) return;
+    var i = monthIdx(ym);
+    if (i < 0) { console.warn(TAG + ' month ' + ym + ' is not in sessions/index.json: no jump'); return; }
+    TOP = i === 0 ? null : ym; YR = ym.slice(0, 4);
+    var have = X().loadedMonths().has(ym);
+    log('jump -> ' + ym + (have ? ' (already loaded)' : ' (fetching that month only)') + ' \u00b7 list starts at ' + (TOP || 'the newest month'));
+    redraw(); toTop();
+    if (!have) { try { SH.loadMore('one'); } catch (e) { console.error(TAG + ' month fetch could not start for ' + ym + ' (the Load row in the list still fetches it):', e); } }
+  }
+
+  // ---------------- fail open ----------------
+  function die(where, e) {
+    if (DEAD) return;
+    DEAD = true; F = { w: [], k: [] }; TOP = null; OPEN = [];
+    console.error(TAG + ' ' + where + ' failed -> filters are off for this visit and History is drawn as before p3.71 (fail open):', e);
+    setTimeout(function () { try { var x = X(); if (x) x.redraw(); } catch (e2) { console.error(TAG + ' redraw after the failure also failed:', e2); } }, 0);
+  }
+  function guard(name, fn, dflt) {
+    return function () {
+      var d = typeof dflt === 'function' ? dflt.apply(null, arguments) : dflt;
+      if (DEAD) return d;
+      try { return fn.apply(null, arguments); } catch (e) { die(name, e); return d; }
+    };
+  }
+  function state() {
+    var z = zoomNow(), out = { v: 1, dead: DEAD, zoom: z, f: { w: F.w.slice(), k: F.k.slice() }, top: TOP, yr: YR, open: OPEN.slice(), on: !DEAD && isView(z) && (anyF(z) || !!TOP) };
+    try {
+      if (!DEAD && isView(z) && ready()) {
+        var per = tally(z), p = plan(), rows = 0;
+        p.runList.forEach(function (m) { rows += per[m] ? per[m].rows : 0; });
+        out.ym = ymView(z, per); out.run = p.runList.slice(); out.next = p.next ? p.next.month : null; out.held = isHeld(z, p, per); out.rows = rows;
+        out.loaded = Array.from(X().loadedMonths()).sort(); out.caption = caption();
+        // rows the published files cannot fully know: a live block that is not published yet (prov: true), and a published
+        // session the page has extended with live plays (its kind can differ from the files'). Tests re-derive every other
+        // number from the files and allow for exactly these rows. SHF_STATE_LIVE
+        out.live = (BASE || []).filter(function (s) { return s.__live || String(s.publishedId).indexOf('prov-') === 0; })
+          .map(function (s) { return { id: String(s.publishedId), prov: String(s.publishedId).indexOf('prov-') === 0, day: dayOf(s), w: placesOf(s).join(''), k: s.isQuickLedger ? '' : kindOf(s) }; });
+        // SHF_KIND_CARD: which rule files the kind ('card' = what the card reads), and how many loaded sessions have a card
+        // that reads as another kind than the one they are filed under (0 while the filter follows the card)
+        var xx = X(); out.kindSource = xx.kindSource || '?'; out.cardDiff = 0;
+        if (typeof xx.cardKind === 'function') (BASE || []).forEach(function (s) { if (!s.isQuickLedger && xx.loadedMonths().has(monOf(s)) && xx.cardKind(s) !== kindOf(s)) out.cardDiff++; });
+      }
+    } catch (e) { out.err = String(e && e.message || e); }
+    return out;
+  }
+
+  window.SHF = {
+    // hooks (SH)
+    view: guard('view', view, function (list) { return list; }),
+    next: guard('next', next, undefined),
+    held: guard('held', held, false),
+    rowsIn: guard('rowsIn', rowsIn, 1),
+    loadRow: guard('loadRow', loadRow, ''),
+    topHtml: guard('topHtml', topHtml, ''),
+    emptyHtml: guard('emptyHtml', emptyHtml, ''),
+    caption: guard('caption', caption, ''),
+    reveal: guard('reveal', reveal, undefined),
+    // taps
+    axis: guard('axis', axis), year: guard('year', year), chip: guard('chip', chip), clear: guard('clear', clear), jump: guard('jump', jump),
+    // for the drawer's closed row and for tests
+    state: state, kindName: function (k) { return KIND[k] || k; }, placeName: function (k) { return LOCI[k] ? LOCI[k][1] : k; },
+    filters: function () { return { w: F.w.slice(), k: F.k.slice() }; },                              // cheap: read on every paint of the closed row
+    on: function () { var z = zoomNow(); return !DEAD && isView(z) && (anyF(z) || !!TOP); }           // is the caption SHF's (a filter or a month jump is on)?
+  };
+  log('filters ready for History > Sessions and Days: Where (' + WKEYS.map(function (k) { return LOCI[k][1]; }).join(' / ') + '), Kind in Sessions (' + KKEYS.map(function (k) { return KIND[k]; }).join(' / ') +
+    '), month jump \u00b7 nothing remembered across loads \u00b7 Genre stays greyed');
+})();
+</script>
 <script id="fx-js">
 /* FX_DRAWER_V1 (p3.70, 10 Dec 2026) -- the controls drawer: one slim arrow row per tab, the controls behind it.
    Andrew, 10 Dec: 11:59 AM PT "put the filters below a shelf or expando arrow: basically lean into browse as the default";
@@ -13916,6 +14444,10 @@ function maybeKioskReload() {
    3:50 PM "have filters there but greyed out while not supported": History's Tracks / Sessions / Days show the Filter row
    greyed (FX_GREYED_FILTERS) until each filter is built for them.
    Built from the approved mock (browse_mock/filters_20261210/fx2_layer.js, test_filters2.html).
+   p3.71 FX_SHF_REAL: Sessions and Days now have real Where, Kind (Sessions only) and month pills. The page draws them in its
+   own bar #shf-bar (module SHF, sh_filters.js), and this drawer copies that bar the way it copies Albums' #lb-hbar. Genre
+   stays greyed there (added here, first in the row). Tracks is unchanged: three greyed pills. If #shf-bar is not there
+   (SHF missing or switched off after an error), Sessions and Days fall back to the three greyed pills of p3.70.
 
    HOW IT WORKS (non-obvious, read before changing):
      - The page keeps drawing its OWN control rows exactly as before (History toolbar, #lb-hbar, Discovery's .disc-browse, ...).
@@ -13971,6 +14503,12 @@ function maybeKioskReload() {
         bits.push(st.H.as === 'time' ? 'Most time' : 'Recent');
         ((st.H.f && st.H.f.g) || []).forEach(function (k) { flt.push(gLabel(k)); });
         ((st.H.f && st.H.f.w) || []).forEach(function (k) { flt.push(WHERE[k] || k); });
+      }
+      // FX_SHF_REAL (p3.71): Sessions and Days name their own picked values (Where is shared by the two; Kind is a Sessions filter)
+      if ((z === 'S' || z === 'D') && window.SHF && SHF.filters) {
+        var sf = SHF.filters();
+        (sf.w || []).forEach(function (k) { flt.push(WHERE[k] || k); });
+        if (z === 'S') (sf.k || []).forEach(function (k) { flt.push(SHF.kindName(k)); });
       }
       // FX_SYNC_HIDDEN (Andrew 10 Dec 3:27 PM PT): the sync chip is never read for the row; it is in the drawer's caption (buildH)
     } else if (t === 'd') {
@@ -14059,7 +14597,8 @@ function maybeKioskReload() {
   // FX_GREYED_FILTERS (Andrew 10 Dec 3:50 PM PT): a filter that is not built for this view yet is still drawn, greyed.
   // It opens nothing and changes nothing; a tap only says where filters do work. When a filter is built for the view,
   // its greyed pill is replaced by the real one (step 2: Where + month for Sessions and Days; Genre after that).
-  function offPill(label, axis, z) {
+  // `one` (p3.71): the view has other filters that do work, so the toast names this one ("Genre isn't in Sessions yet ...").
+  function offPill(label, axis, z, one) {
     var p = el('span', 'disc-pill fx-off'); p.setAttribute('data-axis', axis); p.setAttribute('aria-disabled', 'true'); p.setAttribute('role', 'button');
     var vn = VIEWNAME[z] || 'this view';
     p.title = 'Not in ' + vn + ' yet';
@@ -14067,13 +14606,14 @@ function maybeKioskReload() {
     p.appendChild(el('span', 'db-caret', '\u25be'));
     p.addEventListener('click', function (e) {
       e.stopPropagation();
-      try { if (typeof showToast === 'function') showToast('Filters aren\u2019t in ' + vn + ' yet. They work in Albums.'); } catch (err) { console.error(TAG + ' greyed-filter toast failed:', err); }
+      try { if (typeof showToast === 'function') showToast(one ? one + ' isn\u2019t in ' + vn + ' yet. It works in Albums.' : 'Filters aren\u2019t in ' + vn + ' yet. They work in Albums.'); } catch (err) { console.error(TAG + ' greyed-filter toast failed:', err); }
       log('greyed filter "' + label + '" tapped in ' + vn + ': nothing changed');
     });
     return p;
   }
   // Show / Group -> Sort -> Filter (+ whatever list a pill has opened), from one of the page's .disc-browse bars
-  function fillFromBar(dr, bar, isHist) {
+  // `lead` (p3.71): a pill this drawer adds in front of the bar's own (the greyed Genre on Sessions / Days)
+  function fillFromBar(dr, bar, isHist, lead) {
     var amode = q('.lb-amode', bar);
     if (amode) dr.appendChild(rowEl('Show', [segFrom(amode, 'show')]));
     // FX_SHOW_UNPLAYED: Discovery's "Unplayed only" toggle is the same kind of choice as History's "3+ tracks | Any track",
@@ -14095,9 +14635,10 @@ function maybeKioskReload() {
     if (asort) dr.appendChild(rowEl('Sort', [selFromSeg(asort, 'data-as', function (v) { LB.aSort(v); }, 'hsort')]));
     if (dsel) { var s = C(dsel); s.className = ''; s.value = dsel.value; dr.appendChild(rowEl('Sort', [selWrap(s, 'dsort')])); }
     var pills = qa('.disc-pill', bar).map(function (p) { var c = C(p); c.setAttribute('data-axis', axisOf(p)); return c; });
-    if (isHist) { var rank = { g: 0, w: 1, when: 2 }; pills.sort(function (a, b) { return (rank[a.getAttribute('data-axis')] || 0) - (rank[b.getAttribute('data-axis')] || 0); }); }   // genre first, time last, as in Discovery
+    if (isHist) { var rank = { g: 0, w: 1, k: 2, when: 3 }; pills.sort(function (a, b) { return (rank[a.getAttribute('data-axis')] || 0) - (rank[b.getAttribute('data-axis')] || 0); }); }   // genre first, time last, as in Discovery (Kind, Sessions only, sits before the month)
+    if (lead) pills.unshift(lead);
     // No "clear" here: the arrow row carries the one clear button (count + x) whether the drawer is open or closed.
-    if (pills.length) dr.appendChild(rowEl('Filter', pills));
+    if (pills.length) { var fr = rowEl('Filter', pills); if (pills.length > 3) fr.classList.add('fx-r4'); dr.appendChild(fr); }   // fx-r4 (p3.71): four pills (Sessions) get tighter on a narrow phone, see fx_drawer.css
     var jm = q('.lb-jmonths', bar), jy = q('.lb-jyears', bar) || q('.lb-jrow', bar);
     if (jm) { var sub = el('div', 'fx-sub fx-jump'); if (jy) sub.appendChild(C(jy)); sub.appendChild(C(jm)); dr.appendChild(sub); }
     qa('.disc-chips', bar).forEach(function (ch) { var c = C(ch); c.classList.add('fx-sub'); dr.appendChild(c); });
@@ -14109,18 +14650,25 @@ function maybeKioskReload() {
   function buildH() {
     var dr = drawers.h, host = $(TABS.h); if (!dr || !host || host.hidden) return;
     var z = zoom(), bar = z === 'A' ? $('lb-hbar') : null, cnt = z === 'A' ? q('#lb-hmain > .lb-hacount') : null;
+    var sbar = (z === 'S' || z === 'D') ? $('shf-bar') : null;   // FX_SHF_REAL (p3.71): the page's own Where / Kind / month bar for Sessions and Days
     var upd = $('sh-updated'), chip = $('sh-syncchip'), ul = $('updated-label');
     var chipOn = !!(chip && chip.style.display !== 'none' && chip.textContent);
-    var sig = [z, bar ? bar.innerHTML : '', cnt ? cnt.innerHTML : '', upd ? upd.textContent : '', chipOn ? chip.className + '|' + chip.textContent : '', z === 'T' && ul ? ul.textContent : ''].join(SEP);
+    var sig = [z, bar ? bar.innerHTML : '', sbar ? sbar.innerHTML : '', cnt ? cnt.innerHTML : '', upd ? upd.textContent : '', chipOn ? chip.className + '|' + chip.textContent : '', z === 'T' && ul ? ul.textContent : ''].join(SEP);
     if (sig === sigs.h || inPicker(dr)) return;
     sigs.h = sig;
     var keep = keepScroll(dr);
     dr.textContent = '';
     if (bar) fillFromBar(dr, bar, true);
-    else if (z !== 'A') dr.appendChild(rowEl('Filter', [offPill('Genre', 'g', z), offPill('Where', 'w', z), offPill('\ud83d\udcc5 Month', 'when', z)]));   // FX_GREYED_FILTERS: same pills, same order as Albums
+    else if (sbar) fillFromBar(dr, sbar, true, offPill('Genre', 'g', z, 'Genre'));   // FX_SHF_REAL: Genre (greyed), Where, Kind (Sessions), month
+    else if (z !== 'A') dr.appendChild(rowEl('Filter', [offPill('Genre', 'g', z), offPill('Where', 'w', z), offPill('\ud83d\udcc5 Month', 'when', z)]));   // FX_GREYED_FILTERS: same pills, same order as Albums (Tracks; Sessions / Days only if their bar is missing)
     var html = '';
     if (z === 'A') html = cnt ? C(cnt).innerHTML : (upd ? esc(upd.textContent) : '');
-    else { html = esc(upd ? upd.textContent : ''); if (z === 'T' && ul && ul.textContent && !/^Loading/.test(ul.textContent)) html += (html ? ' \u00b7 ' : '') + esc(ul.textContent); }
+    else {
+      html = esc(upd ? upd.textContent : '');
+      var son = false; try { son = !!(sbar && window.SHF && SHF.on && SHF.on()); } catch (e) { son = false; }
+      if (son) html = html.replace(/^([\d,]+)/, '<b>$1</b>');   // a filter or a month jump is on: the caption leads with what is left, as in Albums
+      if (z === 'T' && ul && ul.textContent && !/^Loading/.test(ul.textContent)) html += (html ? ' \u00b7 ' : '') + esc(ul.textContent);
+    }
     dr.appendChild(infoEl(html, chipOn ? C(chip) : null));
     putScroll(dr, keep);
   }
@@ -14177,7 +14725,7 @@ function maybeKioskReload() {
   }
   function clearF(t) {
     try {
-      if (t === 'h') LB.hClear();
+      if (t === 'h') { if (zoom() !== 'A' && window.SHF && SHF.clear) SHF.clear(); else LB.hClear(); }   // FX_SHF_REAL: Sessions / Days clear their own filters
       else if (t === 'd') {
         var st = lbState();
         if (st && st.D && st.D.view === 'albums') LB.dClear(); else discClearFilters();
@@ -14253,7 +14801,7 @@ function maybeKioskReload() {
     document.addEventListener('visibilitychange', function () { if (!document.hidden) later(); });
     setInterval(function () { if (!document.hidden) refresh(); }, 2500);
     window.FX = { toggle: toggle, clear: clearF, paint: refresh, state: function () { return { v: 3, open: { h: open.h, d: open.d, p: open.p }, rows: Object.keys(rows), fail: ['h', 'd', 'p'].filter(function (t) { return document.documentElement.classList.contains('fx-fail-' + t); }) }; } };
-    log('controls drawer ready: rows ' + Object.keys(rows).join(',') + ' | drawers ' + Object.keys(drawers).join(',') + ' | always starts closed | sync chip in the History caption only | greyed filters on Tracks / Sessions / Days');
+    log('controls drawer ready: rows ' + Object.keys(rows).join(',') + ' | drawers ' + Object.keys(drawers).join(',') + ' | always starts closed | sync chip in the History caption only | Sessions / Days: ' + (window.SHF ? 'Where, Kind, month real, Genre greyed' : 'SHF module missing, three greyed pills') + ' | Tracks: three greyed pills');
   }
   try { init(); } catch (e) {
     console.error(TAG + ' init failed, the old controls are shown instead:', e);
