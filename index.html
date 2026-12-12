@@ -1736,6 +1736,65 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 .tx-panel .ctrl-settings-item { padding: 6px 10px 6px 0; }
 .tx-panel .ctrl-settings-pop .fleet-detail { flex-basis: 100%; padding: 4px 0 0; }
 </style>
+<style id="pc-css">
+/* pc_cards.css -- PC_CARDS_V1 (p3.74): a pile of album covers on every Discovery card, and a cover on every row of an
+   open card. Andrew 2026-12-11 3:01 PM PT ("a pile of albums for all cards not just the lists"), 4:11 PM PT ("the
+   expanded cards to have the images too, instead of just the CD icon"), 9:49 PM PT ("It's okay to have write-up wraps
+   under the cover on phones, let's build that and make this the real thing").
+   Every class below (pc-card, pc-fan, pc-row, pc-cov ...) is put on the page ONLY by pc_cards.js: if that module does
+   not run, none of these rules matches anything and the cards are drawn exactly as p3.73 drew them (fail open).
+   The pile itself reuses the list shelf's own class (.lb-shelf-fan: 44px covers, 38px on phones, each overlapping the
+   one before), so a card's pile and a list's pile cannot drift apart. The rules here only say where it sits. */
+
+/* four covers wide even when a card has fewer, so every name starts at the same place as the list titles */
+.pc-fan { min-width: 104px; }
+.pc-fan img { background: var(--surface); }
+
+/* PC_LAYOUT_V3. Base rules = NAME ABOVE THE DETAILS (pile on the left, across both lines), the way a list reads; no name
+   is cut short there (the page caps a name at 160px when it sits beside the details). The header's top and bottom
+   padding match a list's (12px). These apply up to 720px; wider screens use the html.pc-a rules below. */
+.discovery-card.pc-card > .disc-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "fan name exp" "fan info exp"; column-gap: 12px; row-gap: 2px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+.discovery-card.pc-card > .disc-header > .pc-fan { grid-area: fan; }
+.discovery-card.pc-card > .disc-header > .disc-artist-badge { grid-area: name; max-width: none; align-self: end; }
+.discovery-card.pc-card > .disc-header > .disc-hinfo { grid-area: info; align-self: start; }
+.discovery-card.pc-card > .disc-header > .disc-expand { grid-area: exp; margin-left: 0; }
+@media (max-width: 480px) {
+  .pc-fan { min-width: 80px; }
+  .discovery-card.pc-card > .disc-header { padding: 12px; }
+}
+/* html.pc-a (what ships; set by pc_cards.js while its STACK constant is false): on screens wider than 720px the name
+   stays BESIDE the details, as the page drew it before, with the pile in front. Below that width there is no room
+   beside a pile (99px left for the details at 481). Without pc-a the name sits above the details at every width. */
+@media (min-width: 721px) {
+  html.pc-a .discovery-card.pc-card > .disc-header { display: flex; }
+  html.pc-a .discovery-card.pc-card > .disc-header > .disc-artist-badge { max-width: 160px; align-self: auto; }
+  html.pc-a .discovery-card.pc-card > .disc-header > .disc-hinfo { align-self: auto; }
+  html.pc-a .discovery-card.pc-card > .disc-header > .disc-expand { margin-left: auto; }
+}
+
+/* PC_ROWS_V1: a cover in front of every row of an open card.
+   The tile is the size of one cover in the pile (44px, 38px on phones). It sits at the top of the row; the text block
+   stays beside it, and centres on it when the text is shorter than the tile. */
+.pc-cov { width: 44px; height: 44px; flex: 0 0 auto; display: block; border-radius: 6px; object-fit: cover; background: var(--surface); }
+span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid var(--border); font-size: 18px; line-height: 1; }
+.suggestion-info.pc-row { display: flex; align-items: flex-start; gap: 10px; }
+.suggestion-info.pc-row > .pc-txt { flex: 1 1 auto; min-width: 0; align-self: center; }
+/* "Started from": the song's cover where its note icon was */
+.disc-source-track > .pc-cov.pc-src { width: 36px; height: 36px; border-radius: 5px; }
+@media (max-width: 480px) {
+  .pc-cov { width: 38px; height: 38px; }
+  span.pc-cov.pc-ph { font-size: 16px; }
+}
+/* PC_ROWS_WRAP_720. html.pc-wrap (what ships; Andrew 2026-12-11 9:49 PM PT), 720px and narrower (the same width at which
+   the card's name moves above its details): the text starts beside the cover and carries on underneath it at full width.
+   Measured on one open card (Gidon Kremer, 13 rows): all the text beside the cover costs +15% height at 440 and +16% at 481;
+   wrapping under it costs +1.4% at 440. Wider screens keep the text beside the cover (+7% at 744). */
+@media (max-width: 720px) {
+  html.pc-wrap .suggestion-info.pc-row { display: block; }
+  html.pc-wrap .suggestion-info.pc-row::after { content: ''; display: block; clear: both; }
+  html.pc-wrap .suggestion-info.pc-row > .pc-cov { float: left; margin: 2px 10px 2px 0; }
+}
+</style>
 </head>
 <body>
 
@@ -2031,7 +2090,7 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.73';
+const PAGE_VERSION = 'p3.74';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -15066,6 +15125,259 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 <script id="tx-watchdog">
 // p3.73 TX_DRAWER_V1 watchdog: the gear-drawer module above did not start (it would have set window.TX) -> everything is shown the old way.
 if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if (_txTop && !_txTop.classList.contains('tx-fail')) { _txTop.classList.remove('tx-on', 'tx-open'); _txTop.classList.add('tx-fail'); } } catch (e) {} console.error('[tx p3.73] gear drawer did not start: versions, queue line, Elsewhere row and settings are shown the old way (fail open)'); }
+</script>
+<script id="pc-js">
+// pc_cards.js -- PC_CARDS_V1 (p3.74). Album covers on the Discovery cards.
+// Andrew 2026-12-11: 3:01 PM PT "show a pile of albums for all cards not just the lists" (mock test_piles.html);
+// 4:11 PM PT "the expanded cards to have the images too, instead of just the CD icon"; 9:49 PM PT "It's okay to have
+// write-up wraps under the cover on phones, let's build that and make this the real thing".
+//
+// WHAT IT DOES
+//   1. Every Discovery card drawn in the Cards view gets the same pile of covers a list shelf has, in front of the
+//      artist's name. Nothing else on the card changes (same name, same details line, same tags, same body).
+//   2. PC_ROWS_V1: inside an open card every row gets a tile in front of it: the album's cover (an album row: its own
+//      album; a song row: the album the song is on) when one is known, else a plain tile holding the icon the row
+//      would have carried (disc / note / radio), so every row lines up. The row's own leading disc / note / radio icon
+//      is dropped from its title, because the tile now says it. Any other leading icon (handshake = collaboration,
+//      knobs = producer ...) carries meaning and stays in the title. The "Started from" row shows the song's album
+//      cover in place of its note icon when one is known.
+//
+// WHICH COVERS GO IN A PILE: the card's own rows, in the order the card lists them, the first four different covers.
+// For an artist explored more than once (one card, earlier explorations folded inside) the newest exploration's rows
+// come first.
+//
+// WHERE A COVER COMES FROM, in this order:
+//   a. the weekly album facts (browse/disc.json `art`), read through the page's own LB._load.disc(): no second download;
+//   b. until those facts are in: the copy this module kept from the last visit (PC_ART_CACHE_V1, below);
+//   c. the row's own stored `album_image` (a card made since the last weekly build has only this).
+//
+// HOW: the page's own _discCardHtml(), renderSuggRow() and _discMemberHtml() are wrapped; only the markup they return is
+// changed (the label sent to play / queue / like is untouched). The page's code is not edited. The card inside an album
+// sheet (o.sheet) and its rows are left as they are.
+// FAIL OPEN: any error in a wrapper returns the page's own markup untouched; if this file does not run at all, no pc-*
+// class is ever put on the page and pc_cards.css matches nothing. apply_pc_patch.py refuses to build if the markup the
+// wrappers look for is no longer in the page, so a change upstream stops the build instead of silently dropping covers.
+//
+// LAYOUT (pc_cards.css). Wider than 720px the card reads as before (name beside the details) with the pile in front; at
+// 720px and narrower there is no room beside a pile, so the name sits ABOVE the details, the way a list reads. Rows:
+// at 720px and narrower the write-up starts beside the cover and carries on UNDER it; wider, it stays beside the cover.
+// Four constants below hold these choices. Nothing is stored for them and nothing is read from the address.
+(function () {
+  'use strict';
+  var TAG = '[piles p3.74]';
+  function lg() { try { console.log.apply(console, [TAG].concat([].slice.call(arguments))); } catch (e) {} }
+  function warn() { try { console.warn.apply(console, [TAG].concat([].slice.call(arguments))); } catch (e) {} }
+  var ON = true;        // false = the cards exactly as p3.73 drew them (one switch)
+  var STACK = false;    // false = wider than 720px the name stays beside the details (the default Andrew was shown); true = name above the details at every width
+  var ROWS = true;      // a cover in front of every row of an open card
+  var WRAP = true;      // 720px and narrower: the write-up carries on under the cover (Andrew 2026-12-11 9:49 PM PT)
+  var N = 4, IMG = 'https://i.scdn.co/image/', PFX = 'ab67616d00001e02', LS_ART = 'pcArt';
+  var albBy = null, asked = false, askAt = 0, tally = null, tallyT = 0;
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var items = function (c) { var s = (c && c.suggestions) || []; return Array.isArray(s) ? s : (s.items || []); };
+  // one picture, whatever size was stored: the last 24 characters name the picture itself
+  var picKey = function (u) { var m = /([0-9a-f]{24})$/i.exec(String(u || '')); return m ? m[1].toLowerCase() : String(u || ''); };
+  // the facts store a cover as 40 characters, the first 16 always the same (the 300px size); the kept copy drops those 16
+  var full = function (art) { art = String(art || ''); return !art ? '' : (/^https?:/.test(art) ? art : IMG + (art.length === 24 ? PFX + art : art)); };
+  var compact = function (art) { art = String(art || ''); return (art.length === 40 && art.indexOf(PFX) === 0) ? art.slice(16) : art; };
+
+  // ---- PC_ART_CACHE_V1: the covers the cards used on the last visit ----
+  // WHY: the album facts (browse/disc.json, about 490 KB) land a moment after the cards are first drawn. Until then a row
+  // knows only its own stored picture, and about a third of the cards have rows without one, so their piles would fill
+  // in late. The answers for the albums the cards name are small (about 1,600 albums, 80 KB), so the last good copy is
+  // kept in localStorage (the same idea as the list tiles' LS_LAY) and used ONLY until the facts are in. When the facts
+  // are in they win, the copy is rewritten if it changed, and this module draws the cards again ONLY if a picture that
+  // was already drawn would now be a different one (the page itself redraws once when the facts land in any case).
+  var artC = null, artCBuilt = '';
+  function readCache() {
+    if (artC) return artC;
+    artC = Object.create(null);
+    try {
+      var x = JSON.parse(localStorage.getItem(LS_ART) || 'null');
+      if (x && x.v === 1 && x.a && typeof x.a === 'object') { for (var k in x.a) if (has(x.a, k) && typeof x.a[k] === 'string') artC[k] = x.a[k]; artCBuilt = String(x.built || ''); }
+    } catch (e) { warn('could not read the covers kept from the last visit (the piles then fill in when the album facts land):', e && e.message); }
+    lg('covers kept from the last visit: ' + Object.keys(artC).length + (artCBuilt ? ', built ' + artCBuilt : ' (none: first visit, or storage is off)'));
+    return artC;
+  }
+  var shown = Object.create(null);     // album id -> the picture drawn for it BEFORE the facts were in ('*' = more than one)
+  function knownArt(id) {              // '' = nothing known for this album id
+    if (!id) return '';
+    if (albBy) { var a = albBy[id]; return (a && a.art) ? full(a.art) : ''; }
+    var c = readCache()[id]; return c ? full(c) : '';
+  }
+  function ownArt(it) { var own = String((it && it.album_image) || ''); return /^https:\/\/i\.scdn\.co\/image\/[0-9a-f]+$/i.test(own) ? own.replace('ab67616d0000b273', PFX) : ''; }   // the 300px copy is plenty for a 44px tile
+  // the album(s) a row is about: an album row names its own; a song row names the album it is on (not used for a pile)
+  function rowIds(it, forPile) {
+    var m = /^spotify:album:([A-Za-z0-9]+)/.exec(String((it && it.uri) || ''));
+    if (m) return [m[1]];
+    if (forPile) return [];
+    var out = [], c = it && it.canonical_album_id ? String(it.canonical_album_id) : '', u = String((it && it.album_uri) || '').split(':').pop();
+    if (c) out.push(c);
+    if (u && u !== c) out.push(u);
+    return out;
+  }
+  function pick(it, forPile) {
+    if (!it || it.type === 'section_header' || it.type === 'narrative') return '';
+    var ids = rowIds(it, forPile), u = '';
+    for (var i = 0; i < ids.length && !u; i++) u = knownArt(ids[i]);
+    if (!u) u = ownArt(it);
+    if (!albBy) { var k = picKey(u); for (var j = 0; j < ids.length; j++) shown[ids[j]] = (ids[j] in shown && shown[ids[j]] !== k) ? '*' : k; }
+    return u;
+  }
+  var artOf = function (it) { return pick(it, true); };      // for a pile
+  var rowArt = function (it) { return pick(it, false); };    // for a row tile
+  // how many albums drawn before the facts were in would now show a different picture
+  function changedByFacts() {
+    var n = 0, c = readCache();
+    for (var id in shown) {
+      var a = albBy[id], want = (a && a.art) ? picKey(full(a.art)) : null;
+      if (want === null ? (id in c) : (shown[id] !== want)) n++;
+    }
+    return n;
+  }
+  function saveCache(d) {
+    try {
+      var cmds = (typeof data !== 'undefined' && data && Array.isArray(data.play_commands)) ? data.play_commands : [];
+      var out = {}, n = 0;
+      cmds.forEach(function (c) { items(c).forEach(function (it) {
+        var ids = rowIds(it, false);
+        for (var i = 0; i < ids.length; i++) { var a = albBy[ids[i]]; if (a && a.art && !has(out, ids[i])) { out[ids[i]] = compact(a.art); n++; } }
+      }); });
+      if (!n) { lg('covers not kept: no card names an album the facts know (the copy from the last visit stays as it is)'); return; }
+      var next = JSON.stringify({ v: 1, built: d.built || '', a: out }), prev = null;
+      try { prev = localStorage.getItem(LS_ART); } catch (e) { prev = null; }
+      if (prev === next) lg('covers kept from the last visit are still right: ' + n + ' albums, built ' + d.built);
+      else { localStorage.setItem(LS_ART, next); lg('covers kept for the next cold load: ' + n + ' albums, ' + next.length + ' characters, built ' + d.built); }
+      var m = Object.create(null); for (var k in out) m[k] = out[k];
+      artC = m; artCBuilt = String(d.built || '');
+    } catch (e) { warn('could not keep the covers for the next cold load (this visit is unaffected):', e && e.message); }
+  }
+
+  function covers(cmd, x) {
+    var members = (x && x.members && x.members.length) ? x.members : [cmd], out = [], seen = {};
+    for (var i = 0; i < members.length && out.length < N; i++) {
+      var its = items(members[i]);
+      for (var j = 0; j < its.length && out.length < N; j++) {
+        var u = artOf(its[j]); if (!u) continue;
+        var k = picKey(u); if (seen[k]) continue;
+        seen[k] = 1; out.push(u);
+      }
+    }
+    return out;
+  }
+  function fanHtml(cv) {
+    return '<div class="lb-shelf-fan pc-fan" data-n="' + cv.length + '">' + cv.map(function (u) { return '<img src="' + esc(u) + '" loading="lazy" alt="" onerror="this.remove()">'; }).join('') + '</div>';
+  }
+
+  // ---- PC_ROWS_V1: the cover for ONE row ----
+  var DISC = '\uD83D\uDCBF', NOTE = '\uD83C\uDFB5', RADIO = '\uD83D\uDCFB';
+  var kindOf = function (it) { var m = /^spotify:(album|track|playlist):/.exec(String((it && it.uri) || '')); return m ? m[1] : ''; };
+  var iconOf = function (k) { return k === 'album' ? DISC : (k === 'playlist' ? RADIO : NOTE); };
+  var tileHtml = function (u, icon, extra) {
+    return u ? '<img class="pc-cov' + (extra || '') + '" src="' + esc(u) + '" loading="lazy" alt="" data-ic="' + icon + '" onerror="PC.covFail(this)">'
+             : '<span class="pc-cov pc-ph' + (extra || '') + '">' + icon + '</span>';
+  };
+  var SHEET = false;                                       // true while the card inside an album sheet is being drawn
+  var rtally = null, rtallyT = 0;
+  function rnote(k) {
+    if (!rtally) rtally = { rows: 0, cover: 0, icon: 0, src: 0 };
+    rtally[k]++; if (k !== 'src') rtally.rows++;
+    clearTimeout(rtallyT);
+    rtallyT = setTimeout(function () { var t = rtally; rtally = null; lg('rows drawn: ' + t.rows + ' (' + t.cover + ' with a cover, ' + t.icon + ' with an icon tile); "Started from" rows given a cover: ' + t.src + '; album facts ' + (albBy ? 'in' : 'not in yet')); }, 250);
+  }
+  var origRow = window.renderSuggRow;
+  if (typeof origRow === 'function') {
+    window.renderSuggRow = function (s) {
+      var html = origRow.apply(this, arguments);
+      if (!ON || !ROWS || SHEET || !s) return html;
+      try {
+        var open = '<div class="suggestion-title">', a = html.indexOf(open); if (a < 0) return html;
+        var acts = html.indexOf('<div class="sugg-actions">', a); if (acts < 0) return html;
+        var end = html.lastIndexOf('</div>', acts); if (end < a) return html;          // the tag that closes .suggestion-info
+        var k = kindOf(s), icon = iconOf(k), u = rowArt(s);
+        var lab = String(s.label || ''), cut = lab.indexOf(icon) === 0 ? lab.slice(icon.length).replace(/^\uFE0F?\s*/, '') : lab;
+        var body = html.slice(a + open.length, end);
+        if (cut !== lab && cut && typeof window.esc === 'function') { var e0 = window.esc(lab); if (body.indexOf(e0) === 0) body = window.esc(cut) + body.slice(e0.length); }   // the page's own esc: the same text it wrote
+        var head = html.slice(0, a), ci = head.lastIndexOf('class="suggestion-info'); if (ci < 0) return html;
+        head = head.slice(0, ci) + 'class="suggestion-info pc-row' + head.slice(ci + 'class="suggestion-info'.length);
+        rnote(u ? 'cover' : 'icon');
+        return head + tileHtml(u, icon) + '<div class="pc-txt">' + open + body + '</div>' + html.slice(end);
+      } catch (e) { warn('row cover failed, row drawn as before:', e && e.message); return html; }
+    };
+  } else warn('the page has no renderSuggRow: rows unchanged');
+  var origMem = window._discMemberHtml;
+  if (typeof origMem === 'function') {
+    window._discMemberHtml = function (cmd, i, inSheet) {
+      var was = SHEET, html; SHEET = !!inSheet;
+      try { html = origMem.apply(this, arguments); } finally { SHEET = was; }
+      if (!ON || !ROWS || inSheet) return html;
+      try {
+        var st = null, its = items(cmd); for (var j = 0; j < its.length; j++) if (its[j] && its[j].type === 'source_track') { st = its[j]; break; }
+        var u = st ? rowArt(st) : ''; if (!u) return html;                               // no cover known: the note icon stays
+        var ic = '<div class="disc-source-icon">' + NOTE + '</div>', p = html.indexOf(ic); if (p < 0) return html;
+        rnote('src');
+        return html.slice(0, p) + tileHtml(u, NOTE, ' pc-src') + html.slice(p + ic.length);
+      } catch (e) { warn('"Started from" cover failed, drawn as before:', e && e.message); return html; }
+    };
+  } else warn('the page has no _discMemberHtml: "Started from" rows unchanged');
+
+  // the album facts: asked for only while Discovery is on screen (the page asks for the same file then), read once
+  function wantFacts() {
+    if (albBy || asked || !window.LB || !LB._load || !LB._load.disc || !LB.discShown) return;
+    if (Date.now() < askAt) return;                        // the file failed a moment ago: wait a minute before asking again
+    var showing = false; try { showing = !!LB.discShown(); } catch (e) { showing = false; }
+    if (!showing) return;
+    asked = true;
+    LB._load.disc().then(function (d) {
+      var m = Object.create(null), n = 0;
+      (d.albums || []).forEach(function (a) { m[a.id] = a; (a.alt || []).forEach(function (z) { m[z] = a; }); if (a.art) n++; });
+      albBy = m;
+      var before = Object.keys(shown).length, ch = changedByFacts();
+      shown = Object.create(null);
+      lg('album facts in: ' + (d.albums || []).length + ' albums, ' + n + ' with a cover, built ' + d.built + '; albums drawn before they were in: ' + before + ', of which ' + ch + ' now show a different picture' + (ch ? ' -> drawing the cards again once' : ' -> nothing of mine to redraw'));
+      saveCache(d);
+      if (ch) { try { if (LB.discView() === 'cards' && LB.discShown() && typeof renderDiscovery === 'function') renderDiscovery(); } catch (e) { warn('redraw after the album facts failed:', e && e.message); } }
+    }).catch(function (e) { asked = false; askAt = Date.now() + 60000; warn('album facts unavailable; covers come from the last visit and from the rows themselves; asking again in a minute:', e && e.message); });
+  }
+  function note(n) {
+    if (!tally) tally = { cards: 0, by: {} };
+    tally.cards++; tally.by[n] = (tally.by[n] || 0) + 1;
+    clearTimeout(tallyT);
+    tallyT = setTimeout(function () { var t = tally; tally = null; lg('piles drawn on ' + t.cards + ' cards; covers per card ' + JSON.stringify(t.by) + '; album facts ' + (albBy ? 'in' : 'not in yet (covers from the last visit: ' + Object.keys(readCache()).length + ')')); }, 250);
+  }
+  var orig = window._discCardHtml;
+  if (typeof orig !== 'function') { warn('the page has no _discCardHtml: nothing changed'); return; }
+  window._discCardHtml = function (cmd, i, cardKey, isOpen, o) {
+    var html = orig.apply(this, arguments);
+    if (!ON) return html;
+    try {
+      if (o && o.sheet) return html;                       // the card inside an album sheet stays as it is
+      wantFacts();
+      var cv = covers(cmd, o && o.x);
+      note(cv.length);
+      if (!cv.length) return html;                         // nothing to show: the card as it was
+      var a = html.indexOf('<div class="disc-header"'); if (a < 0) return html;
+      var b = html.indexOf('>', a); if (b < 0) return html;
+      var out = html.slice(0, b + 1) + fanHtml(cv) + html.slice(b + 1);
+      return out.replace('class="discovery-card', 'class="discovery-card pc-card');
+    } catch (e) { warn('pile failed for one card, drawn as before:', e && e.message); return html; }
+  };
+  // the layout classes pc_cards.css keys on
+  try {
+    var de = document.documentElement;
+    de.classList.toggle('pc-on', ON); de.classList.toggle('pc-a', ON && !STACK); de.classList.toggle('pc-wrap', ON && ROWS && WRAP);
+  } catch (e) { warn('could not mark the page (the name then sits above the details at every width):', e && e.message); }
+  window.PC = { ver: 'PC_CARDS_V1', rowsVer: 'PC_ROWS_V1', cacheVer: 'PC_ART_CACHE_V1',
+    isOn: function () { return ON; }, isStack: function () { return STACK; }, isRows: function () { return ROWS; }, isWrap: function () { return WRAP; },
+    covers: covers, rowArt: rowArt, facts: function () { return !!albBy; },
+    kept: function () { return { n: Object.keys(readCache()).length, built: artCBuilt }; },
+    // a cover that fails to load becomes the icon tile the row would have had
+    covFail: function (im) { try { var s = document.createElement('span'); s.className = im.className + ' pc-ph pc-bad'; s.textContent = im.getAttribute('data-ic') || DISC; im.replaceWith(s); } catch (e) {} } };
+  lg('module on: piles ' + (ON ? 'on' : 'OFF') + ', name ' + (STACK ? 'above the details everywhere' : 'beside the details above 720px') + ', row covers ' + (ROWS ? 'on' : 'off') + ', write-up ' + (WRAP ? 'under the cover at 720px and narrower' : 'beside the cover everywhere'));
+  // the cards may already be on screen (this file loads last): draw them again with piles
+  try { if (ON && typeof renderDiscovery === 'function' && typeof data !== 'undefined' && data && data.play_commands) { lg('cards were drawn before this module started: drawing them again'); renderDiscovery(); } } catch (e) { warn('first redraw failed:', e && e.message); }
+})();
 </script>
 </body>
 </html>
