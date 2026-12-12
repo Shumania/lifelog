@@ -15101,6 +15101,24 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
 }
 
 /* the mock's own tag (not part of any release) */
+
+/* PC_ROWS_V1: a cover in front of every row of an open card (Andrew 2026-12-11 4:11 PM PT).
+   The tile is the size of one cover in the pile (44px, 38px on phones). It sits at the top of the row; the text block
+   stays beside it, and centres on it when the text is shorter than the tile. */
+.pc-cov { width: 44px; height: 44px; flex: 0 0 auto; display: block; border-radius: 6px; object-fit: cover; background: var(--surface); }
+span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid var(--border); font-size: 18px; line-height: 1; }
+.suggestion-info.pc-row { display: flex; align-items: flex-start; gap: 10px; }
+.suggestion-info.pc-row > .pc-txt { flex: 1 1 auto; min-width: 0; align-self: center; }
+/* "Started from": the song's cover where its note icon was */
+.disc-source-track > .pc-cov.pc-src { width: 36px; height: 36px; border-radius: 5px; }
+@media (max-width: 480px) {
+  .pc-cov { width: 38px; height: 38px; }
+  span.pc-cov.pc-ph { font-size: 16px; }
+  /* ?rows=wrap (html.pc-wrap): the text starts beside the cover and carries on underneath it at full width */
+  html.pc-wrap .suggestion-info.pc-row { display: block; }
+  html.pc-wrap .suggestion-info.pc-row::after { content: ''; display: block; clear: both; }
+  html.pc-wrap .suggestion-info.pc-row > .pc-cov { float: left; margin: 2px 10px 2px 0; }
+}
 #pc-mocktag { position: fixed; left: 8px; bottom: 8px; z-index: 9999; font-size: 10px; line-height: 1; padding: 4px 7px; border-radius: 8px; background: rgba(245, 158, 11, 0.92); color: #111; font-weight: 700; letter-spacing: .3px; pointer-events: none; }
 </style>
 <script id="pc-js">
@@ -15124,6 +15142,18 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
 // today (name beside the details) with the pile in front; at 720px and narrower there is no room beside a pile, so the
 // name sits ABOVE the details, the way a list reads. "b" = name above the details at every width.
 // SWITCHES (this mock only):  ?piles=0  the page as it is today      ?v=b  name above the details at every width
+//
+// PC_ROWS_V1 (Andrew 2026-12-11 4:11 PM PT, screenshot uploads/image (230).png: "we would want the expanded cards to have
+// the images too, instead of just the CD icon?"). Inside an open card every row gets a tile in front of it:
+//   - the album's cover (an album row: its own album; a song row: the album the song is on) when one is known;
+//   - else a plain tile holding the icon the row would have carried (disc / note / radio), so every row lines up.
+// The row's own leading disc / note / radio icon is dropped from its title, because the tile now says it. Any other
+// leading icon (handshake = collaboration, knobs = producer ...) carries meaning and stays in the title.
+// The "Started from" row shows the song's album cover in place of its note icon when one is known.
+// HOW: the page's renderSuggRow() and _discMemberHtml() are wrapped; only the markup they return is changed (the label
+// sent to play / queue / like is untouched). Rows of the card inside an album sheet are left as they are.
+// SWITCHES (this mock only):  ?rows=0  rows as today (piles only)
+//                             ?rows=wrap  phones: the text wraps under the cover instead of staying beside it
 (function () {
   'use strict';
   var TAG = '[piles-mock]';
@@ -15133,6 +15163,8 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
   var qp = function (k) { try { return Q ? Q.get(k) : null; } catch (e) { return null; } };
   var ON = qp('piles') !== '0';
   var STACK = qp('v') === 'b';
+  var ROWS = qp('rows') !== '0';
+  var WRAP = qp('rows') === 'wrap';
   var N = 4, IMG = 'https://i.scdn.co/image/';
   var albBy = null, asked = false, tally = null, tallyT = 0;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -15163,6 +15195,69 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
   function fanHtml(cv) {
     return '<div class="lb-shelf-fan pc-fan" data-n="' + cv.length + '">' + cv.map(function (u) { return '<img src="' + esc(u) + '" loading="lazy" alt="" onerror="this.remove()">'; }).join('') + '</div>';
   }
+  // ---- PC_ROWS_V1: the cover for ONE row ----
+  var DISC = '\uD83D\uDCBF', NOTE = '\uD83C\uDFB5', RADIO = '\uD83D\uDCFB';
+  var kindOf = function (it) { var m = /^spotify:(album|track|playlist):/.exec(String((it && it.uri) || '')); return m ? m[1] : ''; };
+  var iconOf = function (k) { return k === 'album' ? DISC : (k === 'playlist' ? RADIO : NOTE); };
+  function rowArt(it) {
+    if (!it) return '';
+    var uri = String(it.uri || ''), m = /^spotify:album:([A-Za-z0-9]+)/.exec(uri), a = (m && albBy) ? albBy[m[1]] : null;
+    if (!a && albBy && !m) {                               // a song: the album it is on, when the row says which
+      var ids = [it.canonical_album_id, String(it.album_uri || '').split(':').pop()];
+      for (var i = 0; i < ids.length && !a; i++) if (ids[i]) a = albBy[ids[i]] || null;
+    }
+    if (a && a.art) return /^https?:/.test(a.art) ? a.art : IMG + a.art;
+    var own = String(it.album_image || '');
+    if (/^https:\/\/i\.scdn\.co\/image\/[0-9a-f]+$/i.test(own)) return own.replace('ab67616d0000b273', 'ab67616d00001e02');
+    return '';
+  }
+  var tileHtml = function (u, icon, extra) {
+    return u ? '<img class="pc-cov' + (extra || '') + '" src="' + esc(u) + '" loading="lazy" alt="" data-ic="' + icon + '" onerror="PC.covFail(this)">'
+             : '<span class="pc-cov pc-ph' + (extra || '') + '">' + icon + '</span>';
+  };
+  var SHEET = false;                                       // true while the card inside an album sheet is being drawn
+  var rtally = null, rtallyT = 0;
+  function rnote(k) {
+    if (!rtally) rtally = { rows: 0, cover: 0, icon: 0, src: 0 };
+    rtally[k]++; if (k !== 'src') rtally.rows++;
+    clearTimeout(rtallyT);
+    rtallyT = setTimeout(function () { var t = rtally; rtally = null; lg('rows drawn: ' + t.rows + ' (' + t.cover + ' with a cover, ' + t.icon + ' with an icon tile); "Started from" rows given a cover: ' + t.src + '; album facts ' + (albBy ? 'in' : 'not in yet')); }, 250);
+  }
+  var origRow = window.renderSuggRow;
+  if (typeof origRow === 'function') {
+    window.renderSuggRow = function (s) {
+      var html = origRow.apply(this, arguments);
+      if (!ON || !ROWS || SHEET || !s) return html;
+      try {
+        var open = '<div class="suggestion-title">', a = html.indexOf(open); if (a < 0) return html;
+        var acts = html.indexOf('<div class="sugg-actions">', a); if (acts < 0) return html;
+        var end = html.lastIndexOf('</div>', acts); if (end < a) return html;          // the tag that closes .suggestion-info
+        var k = kindOf(s), icon = iconOf(k), u = rowArt(s);
+        var lab = String(s.label || ''), cut = lab.indexOf(icon) === 0 ? lab.slice(icon.length).replace(/^\uFE0F?\s*/, '') : lab;
+        var body = html.slice(a + open.length, end);
+        if (cut !== lab && cut) { var e0 = window.esc(lab); if (body.indexOf(e0) === 0) body = window.esc(cut) + body.slice(e0.length); }   // the page's own esc: the same text it wrote
+        var head = html.slice(0, a), ci = head.lastIndexOf('class="suggestion-info'); if (ci < 0) return html;
+        head = head.slice(0, ci) + 'class="suggestion-info pc-row' + head.slice(ci + 'class="suggestion-info'.length);
+        rnote(u ? 'cover' : 'icon');
+        return head + tileHtml(u, icon) + '<div class="pc-txt">' + open + body + '</div>' + html.slice(end);
+      } catch (e) { warn('row cover failed, row drawn as today:', e && e.message); return html; }
+    };
+  } else warn('the page has no renderSuggRow: rows unchanged');
+  var origMem = window._discMemberHtml;
+  if (typeof origMem === 'function') {
+    window._discMemberHtml = function (cmd, i, inSheet) {
+      var was = SHEET, html; SHEET = !!inSheet;
+      try { html = origMem.apply(this, arguments); } finally { SHEET = was; }
+      if (!ON || !ROWS || inSheet) return html;
+      try {
+        var st = null, its = items(cmd); for (var j = 0; j < its.length; j++) if (its[j] && its[j].type === 'source_track') { st = its[j]; break; }
+        var u = st ? rowArt(st) : ''; if (!u) return html;                               // no cover known: the note icon stays
+        var ic = '<div class="disc-source-icon">' + NOTE + '</div>', p = html.indexOf(ic); if (p < 0) return html;
+        rnote('src');
+        return html.slice(0, p) + tileHtml(u, NOTE, ' pc-src') + html.slice(p + ic.length);
+      } catch (e) { warn('"Started from" cover failed, drawn as today:', e && e.message); return html; }
+    };
+  } else warn('the page has no _discMemberHtml: "Started from" rows unchanged');
   // the album facts: asked for only while Discovery is on screen (the page asks for the same file then), read once
   function wantFacts() {
     if (albBy || asked || !window.LB || !LB._load || !LB.discShown) return;
@@ -15204,6 +15299,7 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
   function mark() {
     try {
       var de = document.documentElement; de.classList.toggle('pc-on', ON); de.classList.toggle('pc-a', ON && !STACK);
+      de.classList.toggle('pc-wrap', ON && ROWS && WRAP);
       var t = document.getElementById('pc-mocktag');
       if (!t) { t = document.createElement('div'); t.id = 'pc-mocktag'; (document.body || de).appendChild(t); }
       t.textContent = ON ? ('MOCK \u00b7 album piles' + (STACK ? ' \u00b7 b' : '')) : 'MOCK \u00b7 piles off';
@@ -15211,8 +15307,12 @@ if (!window.TX) { try { var _txTop = document.querySelector('.top-section'); if 
   }
   mark();
   function redraw() { try { if (typeof renderDiscovery === 'function' && typeof data !== 'undefined' && data && data.play_commands) renderDiscovery(); } catch (e) { warn('redraw failed:', e && e.message); } }
-  window.PC = { ver: 'PC_MOCK_V1', isOn: function () { return ON; }, isStack: function () { return STACK; }, covers: covers, facts: function () { return !!albBy; },
-    setOn: function (v) { ON = !!v; mark(); redraw(); }, setStack: function (v) { STACK = !!v; mark(); redraw(); } };
+  window.PC = { ver: 'PC_MOCK_V1', rowsVer: 'PC_ROWS_V1', isOn: function () { return ON; }, isStack: function () { return STACK; }, covers: covers, facts: function () { return !!albBy; },
+    isRows: function () { return ROWS; }, isWrap: function () { return WRAP; }, rowArt: rowArt,
+    // a cover that fails to load becomes the icon tile the row would have had
+    covFail: function (im) { try { var s = document.createElement('span'); s.className = im.className + ' pc-ph pc-bad'; s.textContent = im.getAttribute('data-ic') || DISC; im.replaceWith(s); } catch (e) {} },
+    setOn: function (v) { ON = !!v; mark(); redraw(); }, setStack: function (v) { STACK = !!v; mark(); redraw(); },
+    setRows: function (v) { ROWS = !!v; mark(); redraw(); }, setWrap: function (v) { WRAP = !!v; mark(); } };
   lg('layer on: piles ' + (ON ? 'on' : 'off (?piles=0)') + ', layout ' + (STACK ? 'b' : 'a'));
   // the cards may already be on screen (the layer loads last): draw them again with piles
   try { if (ON && typeof renderDiscovery === 'function' && typeof data !== 'undefined' && data && data.play_commands) renderDiscovery(); } catch (e) { warn('first redraw failed:', e && e.message); }
