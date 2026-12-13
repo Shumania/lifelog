@@ -1,46 +1,16 @@
 {
-  "pick_date": "2026-12-10",
-  "playlist_id": "1o5AHT19VyJK43CmLTjbLl",
-  "playlist_uri": "spotify:playlist:1o5AHT19VyJK43CmLTjbLl",
-  "name": "Burn – Disco Goth",
-  "track_count": 25,
-  "approx_minutes": 110,
-  "pool_index": 7,
+  "pick_date": "2026-12-13",
+  "playlist_id": "7mCv3RbsJnsfbbPGvntjwD",
+  "playlist_uri": "spotify:playlist:7mCv3RbsJnsfbbPGvntjwD",
+  "name": "Burn – Peloton Pop",
+  "track_count": 21,
+  "approx_minutes": 84,
+  "pool_index": 0,
   "pool_size": 10,
-  "week_start": "2026-12-10",
-  "week_end": "2026-12-17",
+  "week_start": "2026-12-13",
+  "week_end": "2026-12-20",
   "week_days": 8,
   "week": [
-    {
-      "pick_date": "2026-12-10",
-      "playlist_id": "1o5AHT19VyJK43CmLTjbLl",
-      "playlist_uri": "spotify:playlist:1o5AHT19VyJK43CmLTjbLl",
-      "name": "Burn – Disco Goth",
-      "track_count": 25,
-      "approx_minutes": 110,
-      "pool_index": 7,
-      "pool_size": 10
-    },
-    {
-      "pick_date": "2026-12-11",
-      "playlist_id": "3nn1WGhuozlkQziurKgPSD",
-      "playlist_uri": "spotify:playlist:3nn1WGhuozlkQziurKgPSD",
-      "name": "Burn – Indie Dance",
-      "track_count": 25,
-      "approx_minutes": 122,
-      "pool_index": 8,
-      "pool_size": 10
-    },
-    {
-      "pick_date": "2026-12-12",
-      "playlist_id": "1zqaISVO0rGmAEQnOQwxAG",
-      "playlist_uri": "spotify:playlist:1zqaISVO0rGmAEQnOQwxAG",
-      "name": "Burn – Funk",
-      "track_count": 26,
-      "approx_minutes": 134,
-      "pool_index": 9,
-      "pool_size": 10
-    },
     {
       "pick_date": "2026-12-13",
       "playlist_id": "7mCv3RbsJnsfbbPGvntjwD",
@@ -89,6 +59,36 @@
       "track_count": 25,
       "approx_minutes": 101,
       "pool_index": 4,
+      "pool_size": 10
+    },
+    {
+      "pick_date": "2026-12-18",
+      "playlist_id": "00yGhGC07FWDcqrmaM0wrh",
+      "playlist_uri": "spotify:playlist:00yGhGC07FWDcqrmaM0wrh",
+      "name": "Burn – Hip-Hop",
+      "track_count": 25,
+      "approx_minutes": 83,
+      "pool_index": 5,
+      "pool_size": 10
+    },
+    {
+      "pick_date": "2026-12-19",
+      "playlist_id": "6krNi2dy59vc48IiNE8gn5",
+      "playlist_uri": "spotify:playlist:6krNi2dy59vc48IiNE8gn5",
+      "name": "Burn – Rock",
+      "track_count": 25,
+      "approx_minutes": 91,
+      "pool_index": 6,
+      "pool_size": 10
+    },
+    {
+      "pick_date": "2026-12-20",
+      "playlist_id": "1o5AHT19VyJK43CmLTjbLl",
+      "playlist_uri": "spotify:playlist:1o5AHT19VyJK43CmLTjbLl",
+      "name": "Burn – Disco Goth",
+      "track_count": 25,
+      "approx_minutes": 110,
+      "pool_index": 7,
       "pool_size": 10
     }
   ]
