@@ -1,6 +1,6 @@
 {
- "version": 19,
- "generated_at": "2026-12-08T17:13:51Z",
+ "version": 20,
+ "generated_at": "2026-12-13T19:08:30Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,9 +37,9 @@
   }
  },
  "counts": {
-  "cards": 204,
+  "cards": 205,
   "moods": {
-   "mellow": 73,
+   "mellow": 74,
    "upbeat": 56,
    "loud": 20,
    "heady": 39,
@@ -52,7 +52,7 @@
    "folk_country_americana": 26,
    "electronic": 35,
    "global": 22,
-   "classical": 22,
+   "classical": 23,
    "pop": 15
   }
  },
@@ -2574,6 +2574,19 @@
    "m": "upbeat",
    "s": [
     "indie rock"
+   ],
+   "src": "explore-run"
+  },
+  "350": {
+   "g": [
+    "classical"
+   ],
+   "m": "mellow",
+   "s": [
+    "baroque",
+    "early music",
+    "baroque opera",
+    "lute song"
    ],
    "src": "explore-run"
   }
