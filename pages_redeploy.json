@@ -1,10 +1,9 @@
 {
  "purpose": "Forces a fresh GitHub Pages deployment when the live site serves empty files. Written only by scripts/pages_guard.ts.",
- "nudged_at": "2026-12-13T22:04:45.623Z",
+ "nudged_at": "2026-12-13T22:24:07.630Z",
  "empty_files": 1,
  "sample": [
   "playlists.json"
  ],
- "deployment_stamp": "2026-12-13T21:52:07Z",
  "drill": true
 }
