@@ -1,7 +1,9 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V1, built 20261214T213901Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V2, built 20261214T220137Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
-     Not linked from the app. Reads ONE file (test_search_names.json). It has no command path at all: no ntfy, no Sonos,
+     V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
+     were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
+     Not linked from the app. Reads TWO files from its own folder (test_search_names.json, then test_search_songs.json). It has no command path at all: no ntfy, no Sonos,
      no Spotify API, no storage. The only things it can do are filter a list and show links.
      Source: work/search_test/test_search.src.html + sx_match.js, joined by scripts/search/build_page.ts. -->
 <html lang="en">
@@ -54,6 +56,10 @@
   .sx-fix button { background: none; border: 0; color: var(--accent2); font: inherit; cursor: pointer; text-decoration: underline; padding: 4px 0; text-align: left; overflow-wrap: anywhere; }
   .sx-none { margin: 16px 0 0; color: var(--text-dim); overflow-wrap: anywhere; }
   .sx-none b { color: var(--text); }
+  .sx-none small { display: block; margin-top: 6px; font-size: 13px; }
+  .sx-songs { margin: 14px 0 0; font-size: 13px; color: var(--text-dim); }
+  .sx-songs.bad { padding: 10px 12px; border: 1px solid #7f1d1d; background: #1f1215; border-radius: 10px; color: #fecaca; }
+  .sx-songs.bad button { margin-top: 8px; }
 
   .sx-sec { margin-top: 16px; }
   .sx-sec-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 0 2px 6px; }
@@ -116,7 +122,7 @@
     <div class="sx-head"><h1>Search</h1><span class="sx-tag">test page</span></div>
     <div class="sx-box">
       <span class="sx-ico" aria-hidden="true">&#128269;</span>
-      <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="Artist, album, playlist or card" aria-label="Search names"
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="Artist, album, song, playlist or card" aria-label="Search names"
              autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
       <button id="clr" type="button" aria-label="Clear" hidden>&#10005;</button>
     </div>
@@ -126,7 +132,9 @@
 </div>
 
 <script>
-// sx_match.js -- name search with spelling help for the standalone search TEST page (SX_MATCH_V4, 2026-12-14).
+// sx_match.js -- name search with spelling help for the standalone search TEST page (SX_MATCH_V5, 2026-12-14).
+// V5: songs. addSongs() puts one line per played song of an album into an index made by build(). Nothing else
+// about the matching changed; a song is found by its title, or by its title plus the album's artist.
 // The same file is inlined into test_search.html by build_page.ts and loaded by selftest_match.ts, so the
 // numbers in the self-test are numbers for the code the page runs. No DOM, no network, no storage in here.
 //
@@ -232,6 +240,36 @@ var SX = (function () {
     var a = ix.sorted, lo = 0, hi = a.length;
     while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < p) lo = m + 1; else hi = m; }
     return lo < a.length && a[lo].lastIndexOf(p, 0) === 0;
+  }
+
+  // songs = the parsed test_search_songs.json: columns t (title), a (album row of the NAMES file), n (plays),
+  // m (last played month). Song lines go AFTER everything build() made, so album and artist indexes do not move.
+  // A song's words are its title, then its album's artist. Only the TITLE words are added to the vocabulary
+  // (the artist words are there already, from the albums), weighted by the song's plays.
+  function addSongs(ix, songs) {
+    var t0 = Date.now(), T = songs.t || [], A = songs.a || [], N = songs.n || [], M = songs.m || [];
+    var nAlb = ix.counts.album, added = 0, skipped = 0, fresh = [], i;
+    if (ix.counts.song) throw new Error('songs are already in this index');
+    for (i = 0; i < T.length; i++) {
+      var ai = A[i], al = ai >= 0 && ai < nAlb ? ix.items[ai] : null;
+      if (!T[i] || !al || al.kind !== 'album') { skipped++; continue; }
+      var it = { kind: 'song', label: T[i], sub: al.sub, n: N[i] || 0, lpm: M[i] || 0, ai: ai, anorm: al.anorm, aparts: al.aparts };
+      it.norm = norm(it.label);
+      var h = toks(it.norm), nl = h.length, w8 = Math.max(1, it.n), seen = Object.create(null);
+      for (var y = 0; y < nl; y++) {
+        var w = h[y]; if (seen[w]) continue; seen[w] = 1;
+        if (ix.vocab[w] === undefined) { ix.vocab[w] = w8; fresh.push(w); } else ix.vocab[w] += w8;
+      }
+      ix.nlab.push(nl);
+      if (al.anorm) h = h.concat(toks(al.anorm));
+      ix.items.push(it); ix.hay.push(h);
+      added++;
+    }
+    for (i = 0; i < fresh.length; i++) { var L = fresh[i].length; (ix.byLen[L] || (ix.byLen[L] = [])).push(fresh[i]); if (L > ix.maxLen) ix.maxLen = L; }
+    if (fresh.length) ix.sorted = Object.keys(ix.vocab).sort();
+    ix.counts.song = added; ix.counts.words = ix.sorted.length;
+    ix.songMs = Date.now() - t0;
+    return { added: added, skipped: skipped, new_words: fresh.length, ms: ix.songMs };
   }
 
   // Damerau-Levenshtein (a swapped pair counts as one slip), stops early above cap
@@ -350,15 +388,15 @@ var SX = (function () {
     return out;
   }
 
-  var KIND_BONUS = { artist: 1.5, playlist: 2, card: 2, album: 0 };
+  var KIND_BONUS = { artist: 1.5, playlist: 2, card: 2, album: 0, song: 0 };
   // plays count on a log scale (10 plays = 1, 100 = 2). A name that IS the typed words gets 3, one that starts
   // with them 1.5. An album also scores when its ARTIST is the words (1.5, or 1 for starts-with), so "bill evans"
-  // lists his most-played albums before the albums that merely have his name in the title.
+  // lists his most-played albums before the albums that merely have his name in the title. Songs: the same.
   function score(ix, i, qn) {
     var it = ix.items[i];
     var s = Math.log(1 + (it.n || 0)) / Math.LN10, b = 0;
     if (it.norm === qn) b = 3; else if (it.norm.lastIndexOf(qn, 0) === 0) b = 1.5;
-    if (it.kind === 'album' && b < 1.5 && it.anorm) {
+    if ((it.kind === 'album' || it.kind === 'song') && b < 1.5 && it.anorm) {
       var ap = it.aparts, a;
       for (a = 0; a < ap.length; a++) { if (ap[a] === qn) { b = 1.5; break; } if (b < 1 && ap[a].lastIndexOf(qn, 0) === 0) b = 1; }
     }
@@ -444,7 +482,7 @@ var SX = (function () {
     return out;
   }
 
-  return { norm: norm, build: build, search: search, albumsOfArtist: albumsOfArtist, _dl: dl, _suggest: suggest, _plain: plain, _fits: fits };
+  return { norm: norm, build: build, addSongs: addSongs, search: search, albumsOfArtist: albumsOfArtist, _dl: dl, _suggest: suggest, _plain: plain, _fits: fits };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 
@@ -452,18 +490,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261214T213901Z', NAMES_URL = 'test_search_names.json';
+  var BUILD = '20261214T220137Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
-  var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon'];
-  var KINDS = { artist: 'Artists', album: 'Albums', playlist: 'Playlists', card: 'Discovery cards' };
-  var GLYPH = { artist: '\uD83C\uDFA4', album: '\uD83D\uDCBF', playlist: '\uD83D\uDCC3', card: '\uD83E\uDDED' };
-  var FIRST = { artist: 4, album: 6, playlist: 5, card: 4 }, MOST = 60, SUB_FIRST = 8;
+  var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts'];
+  var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Discovery cards' };
+  var GLYPH = { artist: '\uD83C\uDFA4', album: '\uD83D\uDCBF', song: '\uD83C\uDFB5', playlist: '\uD83D\uDCC3', card: '\uD83E\uDDED' };
+  var FIRST = { artist: 4, album: 6, song: 5, playlist: 5, card: 4 }, MOST = 60, SUB_FIRST = 8;
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var $q = document.getElementById('q'), $out = document.getElementById('out'), $clr = document.getElementById('clr'), $foot = document.getElementById('foot');
   var ix = null, meta = null, loadErr = null;
+  // the song list comes second: 'idle' | 'loading' | 'ready' | 'error'. Until it is 'ready' songs are NOT searched,
+  // and the page says so wherever an answer could be read as "you never played that".
+  var songs = { state: 'idle', err: null, n: 0 };
   var S = { q: '', fuzzy: true, open: {}, more: {}, ask: false };
-  window.SXT = { state: S, build: BUILD };           // for the self-test and the console
+  window.SXT = { state: S, build: BUILD, songs: songs };           // for the self-test and the console
 
   function lg(m) { try { console.log('[search-test] ' + m); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -476,6 +517,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   function spotifySearchUrl(q) { return 'https://open.spotify.com/search/' + encodeURIComponent(q).replace(/'/g, '%27'); }
   function linkAttrs() { return isPhone() ? '' : ' target="_blank" rel="noopener"'; }
   function plays(n) { return n === 1 ? '1 song play' : Number(n).toLocaleString('en-US') + ' song plays'; }
+  function songPlays(n) { return n === 1 ? '1 play' : Number(n).toLocaleString('en-US') + ' plays'; }
   function monthOf(lpm) { if (!lpm) return ''; var y = 2015 + Math.floor((lpm - 1) / 12), m = (lpm - 1) % 12; return MON[m] + ' ' + y; }
   function dayOf(d) { if (!d) return ''; var p = d.split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
   function ptStamp(iso) {
@@ -493,6 +535,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     } else if (it.kind === 'artist') {
       b.push(it.n ? plays(it.n) : 'not played yet');
       b.push(it.albums === 1 ? '1 album' : it.albums + ' albums');
+      if (it.lpm) b.push('last ' + monthOf(it.lpm));
+    } else if (it.kind === 'song') {
+      if (it.sub) b.push(it.sub);
+      b.push('on ' + ix.items[it.ai].label);
+      b.push(songPlays(it.n));
       if (it.lpm) b.push('last ' + monthOf(it.lpm));
     } else if (it.kind === 'playlist') {
       if (it.tracks != null) b.push(it.tracks === 1 ? '1 track' : it.tracks + ' tracks');
@@ -539,6 +586,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       if (al.length > show.length && !all) h += '<button type="button" class="sx-more-btn" data-more="sub:' + esc(key) + '">Show all ' + al.length + '</button>';
       else if (al.length > show.length) h += '<div class="sx-cap">First ' + show.length + ' of ' + al.length + ' shown.</div>';
       h += '</div>';
+    } else if (it.kind === 'song') {
+      h += '<div class="sx-acts"><a class="sx-btn sp" href="' + esc(spotifySearchUrl(it.label + ' ' + it.sub)) + '"' + linkAttrs() + '>Find in Spotify \u2197</a></div>';
+      h += '<p class="sx-real">Test page: on the real page this tap would open the album below at this song, with Play and Queue.</p>';
+      h += '<p>' + songPlays(it.n) + ' is the number that album\u2019s sheet shows for this song. A song on two albums is two lines.</p>';
+      h += '<div class="sx-sub-h" style="margin-top:10px">The album it is on</div><div class="sx-sub">' + rowHtml(it.ai, key + '>' + it.ai) + '</div>';
     } else if (it.kind === 'playlist') {
       h += '<div class="sx-acts"><a class="sx-btn sp" href="https://open.spotify.com/playlist/' + esc(it.id) + '"' + linkAttrs() + '>Open in Spotify \u2197</a></div>';
       h += '<p class="sx-real">Test page: on the real page this tap opens the playlist in the Playlists tab, with Play and Queue.</p>';
@@ -558,17 +610,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     if (!ix) { $out.innerHTML = '<div class="sx-none">Loading the name list\u2026</div>'; return; }
     if (!q) { $out.innerHTML = emptyHtml(); return; }
     var res = SX.search(ix, q, { fuzzy: S.fuzzy });
-    var by = { artist: [], album: [], playlist: [], card: [] }, top = {};
+    var by = { artist: [], album: [], song: [], playlist: [], card: [] }, top = {};
     for (var h = 0; h < res.hits.length; h++) { var k = ix.items[res.hits[h][0]].kind; by[k].push(res.hits[h][0]); if (top[k] === undefined) top[k] = res.hits[h][1]; }
     var order = Object.keys(by).filter(function (k) { return by[k].length; }).sort(function (a, b) { return top[b] - top[a]; });
     lg('"' + q + '" -> ' + res.how + (res.corrected ? ' (used "' + res.corrected + '")' : '') + ' \u00b7 ' + res.hits.length + ' found [' +
-      order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off'));
-    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms };
+      order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off') + ' \u00b7 songs ' + songs.state);
+    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state };
 
     var html = '';
     if (res.corrected) html += '<div class="sx-fix" id="sx-fix">Showing results for <b>' + esc(res.corrected) + '</b> \u00b7 <button type="button" data-raw="1">search instead for \u201c' + esc(q) + '\u201d</button></div>';
     else if (!S.fuzzy) html += '<div class="sx-fix" id="sx-fix">Spelling help is off for this search \u00b7 <button type="button" data-raw="0">turn it back on</button></div>';
-    if (!res.hits.length) html += '<div class="sx-none" id="sx-none">Nothing on the page is named <b>\u201c' + esc(q) + '\u201d</b>.</div>';
+    // An empty answer must say what was looked through: it was read as "no plays in my history" on 14 Dec.
+    if (!res.hits.length) html += '<div class="sx-none" id="sx-none">' + (songs.state === 'ready'
+      ? 'No artist, album, song, playlist or card here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs are listed once you have played them. Radio plays are not in this list.</small>'
+      : 'No artist, album, playlist or card here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs have not been searched: see below.</small>') + '</div>';
     for (var o = 0; o < order.length; o++) {
       var kind = order[o], list = by[kind], all = !!S.more[kind], show = all ? list.slice(0, MOST) : list.slice(0, FIRST[kind]);
       html += '<div class="sx-sec" data-sec="' + kind + '"><div class="sx-sec-h">' + KINDS[kind] + '<span>' + list.length.toLocaleString('en-US') + '</span></div><div class="sx-list">';
@@ -577,8 +632,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       else if (list.length > show.length) html += '<div class="sx-cap">First ' + show.length + ' of ' + list.length.toLocaleString('en-US') + ' shown. Keep typing to narrow it down.</div>';
       html += '</div></div>';
     }
+    html += songsNoteHtml();
     html += elseHtml(q, res.hits.length);
     $out.innerHTML = html;
+  }
+
+  // shown under the results whenever songs were NOT part of the search
+  function songsNoteHtml() {
+    if (songs.state === 'ready') return '';
+    if (songs.state === 'error') return '<div class="sx-songs bad" id="sx-songs"><b>Songs were not searched.</b> The song list did not load: ' + esc(songs.err) +
+      '<br><button type="button" class="sx-btn" data-reload-songs="1">Try again</button></div>';
+    return '<div class="sx-songs" id="sx-songs">Songs are still loading\u2026 they will join these results in a moment.</div>';
   }
 
   // the two ways out, always under the results (and all there is when nothing matched)
@@ -593,9 +657,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   function emptyHtml() {
     var c = ix.counts, chips = '';
     for (var t = 0; t < TRY.length; t++) chips += '<button type="button" class="sx-chip" data-try="' + esc(TRY[t]) + '">' + esc(TRY[t]) + '</button>';
+    var songBit = songs.state === 'ready' ? Number(c.song).toLocaleString('en-US') + ' songs you have played, '
+      : songs.state === 'error' ? 'no songs (the song list did not load), ' : 'songs (still loading), ';
     return '<div class="sx-try"><div class="sx-try-h">Spelling does not have to be right. Try one:</div><div class="sx-chips">' + chips + '</div></div>' +
       '<div class="sx-note"><b>This is a test page.</b> It searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
-      c.playlist + ' playlists and ' + c.card + ' Discovery cards. Nothing here can play music or reach a speaker.</div>';
+      songBit + c.playlist + ' playlists and ' + c.card + ' Discovery cards. Nothing here can play music or reach a speaker.</div>' +
+      (songs.state === 'error' ? songsNoteHtml() : '');
   }
 
   function footer() {
@@ -611,6 +678,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     if ((el = t.closest('[data-more]'))) { S.more[el.getAttribute('data-more')] = true; render(); return; }
     if ((el = t.closest('[data-ask]'))) { S.ask = !S.ask; lg('Ask tapped: test page, NOTHING sent. Would send: "' + S.q.trim() + '"'); render(); if (S.ask) { var p = document.getElementById('sx-askp'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' }); } return; }
     if ((el = t.closest('[data-reload]'))) { load(); return; }
+    if ((el = t.closest('[data-reload-songs]'))) { loadSongs(); return; }
     if ((el = t.closest('.sx-row'))) {
       var key = el.getAttribute('data-key');
       if (S.open[key]) delete S.open[key]; else S.open[key] = true;
@@ -645,26 +713,62 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   $clr.addEventListener('click', function () { setQuery('', true); });
 
   // ---------- load ----------
-  function load() {
-    loadErr = null; ix = null; render();
-    var t0 = Date.now(), url = NAMES_URL + '?b=' + encodeURIComponent(BUILD);
-    lg('loading ' + url);
-    fetch(url, { cache: 'no-cache' }).then(function (r) {
+  // The page's one way to the network: a file from its own folder, read as text. An EMPTY answer is an error
+  // (13 Dec 2026: the site answered whole files as empty for two hours), said plainly instead of a parse error.
+  function getText(url) {
+    if (url.indexOf(NAMES_URL) !== 0 && url.indexOf(SONGS_URL) !== 0) return Promise.reject(new Error('this page only reads its own two lists'));
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('the server answered ' + r.status);
       return r.text();
     }).then(function (txt) {
-      // 13 Dec 2026: the site answered whole files as EMPTY for two hours. Say so plainly instead of a parse error.
       if (!txt || !txt.length) throw new Error('the file came back empty');
+      return txt;
+    });
+  }
+  function load() {
+    loadErr = null; ix = null; songs.state = 'idle'; songs.err = null; songs.n = 0; render();
+    var t0 = Date.now(), url = NAMES_URL + '?b=' + encodeURIComponent(BUILD);
+    lg('loading ' + url);
+    getText(url).then(function (txt) {
       var t1 = Date.now(), d = JSON.parse(txt);
       if (!d || !d.albums || !d.albums.rows || !d.albums.rows.length) throw new Error('the file has no albums in it');
       var t2 = Date.now();
       ix = SX.build(d); meta = { built: d.built, through: d.through };
       window.SXT.ix = ix; window.SXT.meta = d.marker + ' ' + d.built;
       lg('name list: ' + txt.length.toLocaleString('en-US') + ' characters \u00b7 fetched in ' + (t1 - t0) + ' ms \u00b7 read in ' + (t2 - t1) + ' ms \u00b7 indexed in ' + ix.buildMs + ' ms \u00b7 ' + JSON.stringify(ix.counts));
+      songs.state = 'loading';
       footer(); render();
+      loadSongs();
     }).catch(function (e) {
       loadErr = String(e && e.message ? e.message : e);
       lg('LOAD ERROR: ' + loadErr + (e && e.stack ? '\n' + e.stack : ''));
+      render();
+    });
+  }
+  // second list: one line per song played. Artists, albums, playlists and cards are searchable while it loads.
+  function loadSongs() {
+    if (!ix) { lg('song list not asked for: there is no name list yet'); return; }
+    if (ix.counts.song) { lg('song list is already in'); return; }
+    var forIx = ix, t0 = Date.now(), url = SONGS_URL + '?b=' + encodeURIComponent(BUILD);
+    songs.state = 'loading'; songs.err = null;
+    lg('loading ' + url);
+    render();
+    getText(url).then(function (txt) {
+      var t1 = Date.now(), d = JSON.parse(txt);
+      if (!d || !d.t || !d.t.length || !d.a || !d.n || !d.m || d.a.length !== d.t.length || d.n.length !== d.t.length || d.m.length !== d.t.length) throw new Error('the file has no song list in it');
+      // album rows are positions in ONE name list; a song list made for another would name the wrong albums
+      if (d.names_built !== meta.built) throw new Error('it was made for a different name list (songs ' + d.names_built + ', names ' + meta.built + ')');
+      if (forIx !== ix) { lg('song list arrived for a name list that has since been reloaded: dropped'); return; }
+      var t2 = Date.now(), r = SX.addSongs(ix, d);
+      songs.state = 'ready'; songs.n = r.added;
+      window.SXT.songsMeta = d.marker + ' ' + d.built;
+      lg('song list: ' + txt.length.toLocaleString('en-US') + ' characters \u00b7 fetched in ' + (t1 - t0) + ' ms \u00b7 read in ' + (t2 - t1) + ' ms \u00b7 added in ' + r.ms + ' ms \u00b7 ' +
+        r.added + ' songs, ' + r.skipped + ' skipped, ' + r.new_words + ' new words \u00b7 ' + JSON.stringify(ix.counts));
+      footer(); render();
+    }).catch(function (e) {
+      if (forIx !== ix) return;
+      songs.state = 'error'; songs.err = String(e && e.message ? e.message : e);
+      lg('SONG LOAD ERROR: ' + songs.err + (e && e.stack ? '\n' + e.stack : ''));
       render();
     });
   }
