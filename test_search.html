@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V1, built 20261214T213128Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V1, built 20261214T213901Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
      Not linked from the app. Reads ONE file (test_search_names.json). It has no command path at all: no ntfy, no Sonos,
      no Spotify API, no storage. The only things it can do are filter a list and show links.
@@ -49,10 +49,10 @@
   .sx-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .sx-chip:active { background: var(--surface2); }
 
-  .sx-fix { margin: 12px 0 0; font-size: 14px; color: var(--text-dim); }
+  .sx-fix { margin: 12px 0 0; font-size: 14px; color: var(--text-dim); overflow-wrap: anywhere; }
   .sx-fix b { color: var(--accent); font-weight: 600; }
-  .sx-fix button { background: none; border: 0; color: var(--accent2); font: inherit; cursor: pointer; text-decoration: underline; padding: 4px 0; }
-  .sx-none { margin: 16px 0 0; color: var(--text-dim); }
+  .sx-fix button { background: none; border: 0; color: var(--accent2); font: inherit; cursor: pointer; text-decoration: underline; padding: 4px 0; text-align: left; overflow-wrap: anywhere; }
+  .sx-none { margin: 16px 0 0; color: var(--text-dim); overflow-wrap: anywhere; }
   .sx-none b { color: var(--text); }
 
   .sx-sec { margin-top: 16px; }
@@ -452,7 +452,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261214T213128Z', NAMES_URL = 'test_search_names.json';
+  var BUILD = '20261214T213901Z', NAMES_URL = 'test_search_names.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
   var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon'];
   var KINDS = { artist: 'Artists', album: 'Albums', playlist: 'Playlists', card: 'Discovery cards' };
@@ -587,7 +587,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       '<a class="sx-go sp" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Search Spotify for <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
       '<button type="button" class="sx-go' + (S.ask ? ' open' : '') + '" id="sx-ask" data-ask="1" aria-expanded="' + S.ask + '"><span class="sx-gt">Ask Tasklet: <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>' +
       '<div class="sx-askp" id="sx-askp"' + (S.ask ? '' : ' hidden') + '><b>Test page: nothing was sent.</b> On the real page, this is what would go to me:' +
-      '<div class="sx-msg">' + esc(q) + '</div>I would answer by text message, usually in one to six minutes. It could find things for you; it would not start music.</div></div>';
+      '<div class="sx-msg">' + esc(q) + '</div>I would answer by text message, usually in one to six minutes.</div></div>';
   }
 
   function emptyHtml() {
