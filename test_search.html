@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V3, built 20261215T001102Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V4, built 20261215T015624Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
      V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
      were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
@@ -9,7 +9,11 @@
      three stored values, renewed the same way index.html renews them and saved back). It only ever searches: ONE
      Spotify address (GET /v1/search), asked on a tap or Enter, never per keystroke. It never starts or removes a sign-in.
      Not linked from the app. Reads TWO files from its own folder (test_search_names.json, then test_search_songs.json). No ntfy, no Sonos, no
-     command path of any kind; "Ask Tasklet" still sends nothing.
+     command path of any kind.
+     V4, same day, 5:39 PM PT: "I love the mock, can we add the tasklet flow to it as well?" "Ask Tasklet" is REAL:
+     it posts the question to ONE Tasklet address (the "Ask from search page" automation). The key for that address
+     is NOT in this page or its repository: it is pasted once into each browser and kept there. Tasklet answers by
+     text message and, from this page, only looks things up.
      Source: work/search_test/test_search.src.html + sx_match.js, joined by scripts/search/build_page.ts. -->
 <html lang="en">
 <head>
@@ -131,7 +135,21 @@
   .sx-askp { border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px; background: var(--bg); padding: 12px; font-size: 13px; color: var(--text-dim); }
   .sx-askp[hidden] { display: none; }
   .sx-askp .sx-msg { margin: 8px 0; padding: 9px 11px; border-radius: 12px; background: var(--surface2); color: var(--text); font-size: 15px; overflow-wrap: anywhere; }
-  .sx-askp b { color: var(--warn); font-weight: 600; }
+  .sx-askp b { color: var(--text); font-weight: 600; }
+  .sx-askp b.ok { color: var(--accent); }
+  .sx-askp label { display: block; margin: 0 0 6px; color: var(--text); font-size: 13px; font-weight: 600; }
+  .sx-askp textarea, .sx-askp input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: inherit; font-size: 16px; }
+  .sx-askp textarea { min-height: 78px; resize: vertical; }
+  .sx-askp input { margin-top: 10px; }
+  .sx-askrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .sx-askn { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+  .sx-send { flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: #04130a; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .sx-send[disabled] { opacity: .45; cursor: default; }
+  .sx-askcap { margin-top: 10px; font-size: 12px; }
+  .sx-asklog { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; overflow-wrap: anywhere; }
+  .sx-askbad { margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid #7f1d1d; background: #1f1215; color: #fecaca; overflow-wrap: anywhere; }
+  .sx-askbad b { color: #fff; }
+  .sx-linkbtn { background: none; border: 0; padding: 6px 0; color: var(--text-dim); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 
   .sx-foot { margin-top: 26px; font-size: 12px; color: var(--text-dim); }
   .sx-err { margin-top: 16px; padding: 12px; border: 1px solid #7f1d1d; background: #1f1215; border-radius: 10px; color: #fecaca; font-size: 14px; }
@@ -516,7 +534,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261215T001102Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
+  var BUILD = '20261215T015624Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
   var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts'];
   var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Discovery cards' };
@@ -543,6 +561,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   // res: what Spotify said, by the exact text asked. Results and counters only: no sign-in value is kept in a variable.
   var SP = { res: {}, order: [], holdUntil: 0, holdTimer: null, calls: 0, renewals: 0, storeOk: true, warn: '', renewing: null, seen: null };
   window.SXT.sp = SP;
+
+  // ---------- "Ask Tasklet" (V4): REAL, one address, one stored value ----------
+  // The question goes to the "Ask from search page" automation in Tasklet. Its address has two halves: the id below
+  // (not a secret) and a key. The key is NOT in this page or its repository: it is pasted once into each browser and
+  // kept there under ASK_KEY. Without it the page cannot send, and says so. Tasklet answers by text message, and
+  // from this page it only looks things up (its side: subagents/search-ask.md).
+  var ASK_HOOK = 'https://webhooks.tasklet.ai/v1/public/webhook/', ASK_HOOK_ID = 'wti_bkdjgfbdq2hgt3vpfbre';
+  var ASK_KEY = 'lifelog_ask_token', ASK_MAX = 300, ASK_TIMEOUT_MS = 12000, ASK_KEEP = 5;
+  // state: 'ready' | 'sending' | 'sent' | 'failed'. text = the question as edited; forQ = the search it started from.
+  // draft = what is being pasted into the set-up box (dropped as soon as it is saved). The key is never logged.
+  var ASK = { state: 'ready', text: '', forQ: null, id: null, idText: '', draft: '', setupErr: '', err: null, sentAt: 0, sentText: '', log: [], sends: 0 };
+  window.SXT.ask = ASK;
 
   function lg(m) { try { console.log('[search-test] ' + m); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -647,14 +677,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     $clr.hidden = !S.q;
     if (loadErr) { $out.innerHTML = '<div class="sx-err">The name list did not load: ' + esc(loadErr) + '<br><button type="button" class="sx-btn" data-reload="1">Try again</button></div>'; return; }
     if (!ix) { $out.innerHTML = '<div class="sx-none">Loading the name list\u2026</div>'; return; }
-    if (!q) { $out.innerHTML = emptyHtml(); return; }
+    if (!q) { askSync(''); $out.innerHTML = emptyHtml(); return; }
     var res = SX.search(ix, q, { fuzzy: S.fuzzy });
     var by = { artist: [], album: [], song: [], playlist: [], card: [] }, top = {};
     for (var h = 0; h < res.hits.length; h++) { var k = ix.items[res.hits[h][0]].kind; by[k].push(res.hits[h][0]); if (top[k] === undefined) top[k] = res.hits[h][1]; }
     var order = Object.keys(by).filter(function (k) { return by[k].length; }).sort(function (a, b) { return top[b] - top[a]; });
     lg('"' + q + '" -> ' + res.how + (res.corrected ? ' (used "' + res.corrected + '")' : '') + ' \u00b7 ' + res.hits.length + ' found [' +
       order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off') + ' \u00b7 songs ' + songs.state);
-    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state };
+    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state, by: by };
+    askSync(q);
 
     // Two sets of results, each under its own title: what LifeLog holds, then what Spotify says (V3).
     var html = '<div class="sx-blk" id="sx-blk-ll"><span class="sx-blk-t">In LifeLog</span><button type="button" class="sx-jump" data-jump="sx-blk-sp">' + esc(jumpLabel(q)) + '</button></div>';
@@ -675,7 +706,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     html += songsNoteHtml();
     html += spotifyHtml(q, order);
     html += elseHtml(q, res.hits.length);
+    paint(html);
+  }
+
+  // A repaint (Spotify answering, the song list arriving) must not take the question out from under the fingers:
+  // the box being typed in gets its cursor back. Its text lives in ASK.text / ASK.draft, not in the page.
+  function paint(html) {
+    var a = document.activeElement, id = a && (a.id === 'sx-askt' || a.id === 'sx-askkey') ? a.id : null, s0 = 0, s1 = 0;
+    if (id) { try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }
     $out.innerHTML = html;
+    if (id) { var b = document.getElementById(id); if (b && !b.disabled) { try { b.focus({ preventScroll: true }); b.setSelectionRange(s0, s1); } catch (e) {} } }
   }
 
   // shown under the results whenever songs were NOT part of the search
@@ -687,14 +727,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   }
 
   // ---------- "On Spotify": the stored sign-in ----------
-  function spKeyOk(k) { return k === SP_KEYS.at || k === SP_KEYS.rt || k === SP_KEYS.exp; }
+  function spKeyOk(k) { return k === SP_KEYS.at || k === SP_KEYS.rt || k === SP_KEYS.exp || k === ASK_KEY; }
   function lsGet(k) {
-    if (!spKeyOk(k)) throw new Error('this page only reads the three Spotify sign-in values');
+    if (!spKeyOk(k)) throw new Error('this page only reads the three Spotify sign-in values and its own Ask key');
     try { var v = window.localStorage.getItem(k); SP.storeOk = true; return v; }
     catch (e) { if (SP.storeOk) lg('spotify: this browser will not let the page read what it has stored: ' + e); SP.storeOk = false; return null; }
   }
   function lsSet(k, v) {
-    if (!spKeyOk(k)) throw new Error('this page only writes the three Spotify sign-in values');
+    if (!spKeyOk(k)) throw new Error('this page only writes the three Spotify sign-in values and its own Ask key');
     window.localStorage.setItem(k, v);
   }
   function spSignedIn() { return !!lsGet(SP_KEYS.rt); }
@@ -929,13 +969,135 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     if (now !== SP.seen) { lg('spotify: the stored sign-in ' + (now ? 'is here now' : 'is gone') + ' (' + why + ')'); render(); }
   }
 
+  // ---------- "Ask Tasklet" ----------
+  function askKey() { var v = lsGet(ASK_KEY); return v ? String(v) : ''; }
+
+  // what was pasted -> the key, or why it cannot be one. The whole address is expected; the key alone is accepted.
+  // An address of any OTHER automation is refused, so a pasted link can never point this page somewhere else.
+  function askParse(pasted) {
+    var v = String(pasted || '').trim();
+    if (!v) return { ok: false, why: 'Nothing was pasted.' };
+    var key = v;
+    if (/^https?:/i.test(v)) {
+      var m = /^https:\/\/webhooks\.tasklet\.ai\/v1\/public\/webhook\/([A-Za-z0-9_]+)\?(?:[^#\s]*&)?token=([^&#\s]+)/.exec(v);
+      if (!m) return { ok: false, why: 'That is not the address on the \u201cAsk from search page\u201d card. It starts with ' + ASK_HOOK + ' and ends with a token.' };
+      if (m[1] !== ASK_HOOK_ID) return { ok: false, why: 'That is the address of a different Tasklet automation, not \u201cAsk from search page\u201d.' };
+      try { key = decodeURIComponent(m[2]); } catch (e) { key = m[2]; }
+    }
+    if (!/^[A-Za-z0-9._~-]{8,300}$/.test(key)) return { ok: false, why: 'That does not look like the key: it should be one run of letters and digits.' };
+    return { ok: true, key: key };
+  }
+  function askSave() {
+    var r = askParse(ASK.draft);
+    if (!r.ok) { ASK.setupErr = r.why; lg('ask set-up: not kept: ' + r.why); render(); return; }
+    try { lsSet(ASK_KEY, r.key); } catch (e) { ASK.setupErr = 'This browser would not keep it (' + String(e && e.message ? e.message : e) + ').'; lg('ask set-up: ' + ASK.setupErr); render(); return; }
+    ASK.draft = ''; ASK.setupErr = ''; ASK.err = null; if (ASK.state === 'failed') ASK.state = 'ready';
+    lg('ask set-up: the key is kept in this browser now (' + r.key.length + ' characters; the key itself is never logged). Nothing was sent.');
+    render();
+  }
+  // "taking it out" writes an empty value: this page never removes a stored value by name
+  function askForget() {
+    if (ASK.state === 'sending') return;
+    try { lsSet(ASK_KEY, ''); } catch (e) {}
+    ASK.draft = ''; ASK.setupErr = ''; ASK.err = null; ASK.state = 'ready';
+    lg('ask set-up: the key was taken out of this browser'); render();
+  }
+  // the question starts as the search text; a new search starts a new question
+  function askSync(q) {
+    if (ASK.forQ === q || ASK.state === 'sending') return;
+    ASK.forQ = q; ASK.text = q.slice(0, ASK_MAX); ASK.err = null; ASK.id = null; ASK.state = 'ready';
+  }
+  // what the page is showing, sent along so "this" in a question means what he is looking at
+  function askShown() {
+    var L = S.last || {}, by = L.by || {}, order = L.order || [];
+    var out = { how: L.how || null, corrected_to: L.corrected || null, found: L.n || 0, songs_searched: songs.state === 'ready', counts: {}, top: [] };
+    for (var o = 0; o < order.length; o++) {
+      var kind = order[o], list = by[kind] || [];
+      out.counts[kind] = list.length;
+      for (var r = 0; r < list.length && r < 3; r++) { var it = ix.items[list[r]]; out.top.push({ kind: kind, name: String(labelOf(it)).slice(0, 120), line: String(subOf(it)).slice(0, 160) }); }
+    }
+    var sp = SP.res[L.q];
+    out.spotify = sp ? (sp.state === 'ok' ? 'results shown' : sp.state) : 'not asked';
+    return out;
+  }
+  function askFail(kind, detail) {
+    ASK.state = 'failed'; ASK.err = { kind: kind, detail: detail };
+    lg('ask: NOT confirmed sent (' + kind + '): ' + detail); render();
+  }
+  // Sends ONE request, only from a tap on Send (or Enter in the question box). Never retries by itself.
+  function askSend() {
+    if (ASK.state === 'sending') { lg('ask: already sending'); return; }
+    var text = String(ASK.text || '').replace(/\s+/g, ' ').trim().slice(0, ASK_MAX);
+    if (!text) { lg('ask: nothing to send'); return; }
+    var key = askKey();
+    if (!key) { lg('ask: not sent, this browser has no key'); render(); return; }
+    // a second try carries the SAME id, so a question that did arrive the first time is answered once
+    if (!ASK.id || ASK.idText !== text) { ASK.id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ASK.idText = text; }
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var body = { text: text, typed: S.q.trim().slice(0, 200), shown: askShown(), source: window.SXT.askSource || 'search_test', build: BUILD, sent_at: new Date().toISOString(), id: ASK.id, tz: tz };
+    var ctl = null, timer = null, timedOut = false, opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    try { ctl = new AbortController(); opts.signal = ctl.signal; timer = setTimeout(function () { timedOut = true; ctl.abort(); }, ASK_TIMEOUT_MS); } catch (e) {}
+    ASK.state = 'sending'; ASK.err = null; ASK.sends++;
+    var t0 = Date.now(), again = 'Trying again is safe: a question that did arrive is answered once.';
+    lg('ask: sending ' + text.length + ' characters, id ' + ASK.id + ', source ' + body.source + ' (send ' + ASK.sends + ' since this page opened)');
+    render();
+    fetch(ASK_HOOK + ASK_HOOK_ID + '?token=' + encodeURIComponent(key), opts).then(function (r) {
+      clearTimeout(timer);
+      var ms = Date.now() - t0;
+      if (r.ok) {
+        ASK.state = 'sent'; ASK.sentAt = Date.now(); ASK.sentText = text; ASK.err = null;
+        ASK.log.unshift({ at: ASK.sentAt, text: text }); if (ASK.log.length > ASK_KEEP) ASK.log.length = ASK_KEEP;
+        lg('ask: Tasklet took it (HTTP ' + r.status + ', ' + ms + ' ms). The answer comes by text message.');
+        render(); return;
+      }
+      // Measured 14 Dec 2026 from a browser: a key Tasklet does not know is answered HTTP 404 (not 401 or 403).
+      if (r.status === 401 || r.status === 403 || r.status === 404) return askFail('key', 'Tasklet did not accept the key kept in this browser (HTTP ' + r.status + '), so nothing was sent. Paste the address from the card again. If it is refused again, the key was replaced: ask in the thread.');
+      if (r.status === 429) return askFail('busy', 'Tasklet asked this page to slow down (HTTP 429), so nothing was sent. Try again in a minute.');
+      return askFail('http', 'Tasklet answered HTTP ' + r.status + ', so I cannot tell whether it arrived. ' + again);
+    }).catch(function (e) {
+      clearTimeout(timer);
+      if (timedOut) return askFail('timeout', 'No answer from Tasklet in ' + Math.round(ASK_TIMEOUT_MS / 1000) + ' seconds, so I cannot tell whether it arrived. ' + again);
+      return askFail('network', 'Tasklet could not be reached (' + String(e && e.message ? e.message : e) + '). It most likely did not arrive: the connection, or a key Tasklet no longer accepts. ' + again);
+    });
+  }
+  function askPanelHtml() {
+    var key = askKey(), h = '', keyBad = !!(ASK.err && ASK.err.kind === 'key');
+    if (!SP.storeOk) return '<div class="sx-askbad" id="sx-askerr"><b>This browser will not let the page keep anything,</b> so it cannot hold the key that lets it send to Tasklet. Ask in the thread instead.</div>';
+    if (!key || keyBad) {
+      return (keyBad ? '<div class="sx-askbad" id="sx-askerr"><b>Not sent.</b> ' + esc(ASK.err.detail) + '</div>' : '') +
+        '<div id="sx-asksetup"><label for="sx-askkey">' + (keyBad ? 'Paste the address again' : 'One-time set-up for this browser') + '</label>' +
+        'The key that lets a browser send to Tasklet is kept out of this public page, so each browser is given it once. In Tasklet, open the <b>Ask from search page</b> card in the LifeLog thread, copy its address, and paste it here.' +
+        '<input id="sx-askkey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://webhooks.tasklet.ai/\u2026" aria-label="Address from the Ask from search page card" value="' + esc(ASK.draft) + '">' +
+        (ASK.setupErr ? '<div class="sx-askbad" id="sx-askseterr" style="margin:10px 0 0">' + esc(ASK.setupErr) + '</div>' : '') +
+        '<div class="sx-askrow"><span class="sx-askn">Kept in this browser only. Saving sends nothing.</span><button type="button" class="sx-send" id="sx-asksave" data-asksave="1">Save</button></div></div>';
+    }
+    if (ASK.state === 'sent') {
+      h = '<div id="sx-asksent"><b class="ok">\u2713 Sent to Tasklet at ' + esc(clock(ASK.sentAt)) + '.</b> The answer comes by text message to your phone, usually in one to six minutes.' +
+        '<div class="sx-msg">' + esc(ASK.sentText) + '</div>' +
+        '<div class="sx-askrow"><span class="sx-askn">From this page I only look things up: nothing plays and nothing changes.</span><button type="button" class="sx-send" id="sx-askagain" data-askagain="1">Ask something else</button></div></div>';
+    } else {
+      var busy = ASK.state === 'sending', txt = String(ASK.text || '');
+      h = (ASK.state === 'failed' && ASK.err ? '<div class="sx-askbad" id="sx-askerr"><b>Not sent.</b> ' + esc(ASK.err.detail) + '</div>' : '') +
+        '<label for="sx-askt">Your question for Tasklet</label>' +
+        '<textarea id="sx-askt" maxlength="' + ASK_MAX + '" rows="3" enterkeyhint="send" aria-label="Your question for Tasklet"' + (busy ? ' disabled' : '') + '>' + esc(txt) + '</textarea>' +
+        '<div class="sx-askrow"><span class="sx-askn" id="sx-askn">' + txt.length + ' / ' + ASK_MAX + '</span>' +
+        '<button type="button" class="sx-send" id="sx-asksend" data-asksend="1"' + (busy || !txt.trim() ? ' disabled' : '') + '>' + (busy ? 'Sending\u2026' : ASK.state === 'failed' ? 'Try again' : 'Send to Tasklet') + '</button></div>' +
+        '<div class="sx-askcap">It starts as your search. Add to it to ask a question, such as \u201cwhen did I last play this, and where?\u201d It goes to me with what this page is showing, and I answer by text message to your phone, usually in one to six minutes. From this page I only look things up: nothing plays and nothing changes.</div>';
+    }
+    if (ASK.log.length) {
+      var sent = [];
+      for (var i = 0; i < ASK.log.length; i++) sent.push(esc(clock(ASK.log[i].at)) + ' \u201c' + esc(ASK.log[i].text) + '\u201d');
+      h += '<div class="sx-asklog" id="sx-asklog">Sent since this page opened: ' + sent.join(' \u00b7 ') + '</div>';
+    }
+    return h + '<div class="sx-asklog"><button type="button" class="sx-linkbtn" data-askforget="1">Take the key out of this browser</button></div>';
+  }
+
   // the two ways out, always under the results (and all there is when nothing matched)
   function elseHtml(q, found) {
     return '<div class="sx-else" id="sx-else"><div class="sx-else-h">' + (found ? 'Not what you wanted?' : 'Look further') + '</div>' +
       '<a class="sx-go sp" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Open Spotify and search <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
       '<button type="button" class="sx-go' + (S.ask ? ' open' : '') + '" id="sx-ask" data-ask="1" aria-expanded="' + S.ask + '"><span class="sx-gt">Ask Tasklet: <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>' +
-      '<div class="sx-askp" id="sx-askp"' + (S.ask ? '' : ' hidden') + '><b>Test page: nothing was sent.</b> On the real page, this is what would go to me:' +
-      '<div class="sx-msg">' + esc(q) + '</div>I would answer by text message, usually in one to six minutes.</div></div>';
+      '<div class="sx-askp" id="sx-askp" data-state="' + (askKey() ? ASK.state : 'nokey') + '"' + (S.ask ? '' : ' hidden') + '>' + (S.ask ? askPanelHtml() : '') + '</div></div>';
   }
 
   function emptyHtml() {
@@ -946,10 +1108,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     var signed = spSignedIn(); SP.seen = signed;
     var spBit = !SP.storeOk ? 'this browser will not let the page read the saved Spotify sign-in, so that part cannot work here'
       : signed ? 'a Spotify sign-in was found in this browser, so that part works here' : 'no Spotify sign-in was found in this browser, so that part will explain how to add one';
+    var askBit = !SP.storeOk ? 'this browser will not let the page keep the key for that, so it cannot work here'
+      : askKey() ? 'this browser has the key for that' : 'this browser needs a one-time set-up first, shown when you tap it';
     return '<div class="sx-try"><div class="sx-try-h">Spelling does not have to be right. Try one:</div><div class="sx-chips">' + chips + '</div></div>' +
       '<div class="sx-note" id="sx-about"><b>This is a test page.</b> \u201cIn LifeLog\u201d searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
       songBit + c.playlist + ' playlists and ' + c.card + ' Discovery cards. \u201cOn Spotify\u201d is real: on a tap or Enter it asks Spotify\u2019s own search, using the Spotify sign-in the LifeLog page keeps in this browser (' + spBit +
-      '). Searching is all it does there. \u201cAsk Tasklet\u201d sends nothing. Nothing here can play music or reach a speaker.</div>' +
+      '). Searching is all it does there. \u201cAsk Tasklet\u201d is real too: when you tap Send it posts your question to me and I answer by text message (' + askBit +
+      '). From this page I only look things up. Nothing here can play music or reach a speaker.</div>' +
       (songs.state === 'error' ? songsNoteHtml() : '');
   }
 
@@ -964,7 +1129,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     if ((el = t.closest('[data-try]'))) { setQuery(el.getAttribute('data-try'), true); return; }
     if ((el = t.closest('[data-raw]'))) { S.fuzzy = el.getAttribute('data-raw') !== '1'; S.open = {}; S.more = {}; render(); return; }
     if ((el = t.closest('[data-more]'))) { S.more[el.getAttribute('data-more')] = true; render(); return; }
-    if ((el = t.closest('[data-ask]'))) { S.ask = !S.ask; lg('Ask tapped: test page, NOTHING sent. Would send: "' + S.q.trim() + '"'); render(); if (S.ask) { var p = document.getElementById('sx-askp'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' }); } return; }
+    if ((el = t.closest('[data-ask]'))) { S.ask = !S.ask; lg('Ask panel ' + (S.ask ? 'opened' : 'closed') + ' (nothing is sent until Send is tapped)'); render(); if (S.ask) { var p = document.getElementById('sx-askp'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' }); } return; }
+    if (t.closest('[data-asksave]')) { askSave(); return; }
+    if (t.closest('[data-asksend]')) { askSend(); return; }
+    if (t.closest('[data-askforget]')) { askForget(); return; }
+    if (t.closest('[data-askagain]')) { ASK.state = 'ready'; ASK.id = null; ASK.err = null; ASK.text = S.q.trim().slice(0, ASK_MAX); render(); var ta = document.getElementById('sx-askt'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } return; }
     if ((el = t.closest('[data-spgo]'))) { spSearch(S.q, el.getAttribute('data-spgo') === 'again' ? 'again' : 'tap'); return; }
     if ((el = t.closest('[data-jump]'))) { var to = document.getElementById(el.getAttribute('data-jump')); if (to && to.scrollIntoView) to.scrollIntoView({ block: 'start' }); return; }
     if ((el = t.closest('[data-reload]'))) { load(); return; }
@@ -981,6 +1150,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       return;
     }
     if ((el = t.closest('a[href]'))) lg('link tapped: ' + el.getAttribute('href'));
+  });
+
+  // the question and the pasted address are kept as they are typed; no repaint, so the keyboard stays up
+  $out.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'sx-askt') {
+      ASK.text = t.value;
+      if (ASK.state === 'failed') { ASK.state = 'ready'; ASK.err = null; }
+      var n = document.getElementById('sx-askn'), b = document.getElementById('sx-asksend');
+      if (n) n.textContent = t.value.length + ' / ' + ASK_MAX;
+      if (b) { b.disabled = !t.value.trim(); if (b.textContent === 'Try again') b.textContent = 'Send to Tasklet'; }
+    } else if (t.id === 'sx-askkey') { ASK.draft = t.value; }
+  });
+  // Enter sends the question (Shift+Enter is a new line) and saves a pasted address
+  $out.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
+    if (ev.target.id === 'sx-askt') { ev.preventDefault(); askSend(); }
+    else if (ev.target.id === 'sx-askkey') { ev.preventDefault(); askSave(); }
   });
 
   var timer = null;
@@ -1069,7 +1256,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 
   // a search carried in the address (#q=...) is put back, so coming back from Spotify keeps your place
   try { var m = /[#&]q=([^&]*)/.exec(location.hash || ''); if (m) { $q.value = decodeURIComponent(m[1]); S.q = $q.value; } } catch (e) {}
-  lg('standalone search test page, build ' + BUILD + ' \u00b7 phone=' + isPhone() + ' \u00b7 nothing goes to a speaker or to Tasklet; Spotify is asked only on a tap or Enter, and only to search');
+  lg('standalone search test page, build ' + BUILD + ' \u00b7 phone=' + isPhone() + ' \u00b7 nothing goes to a speaker; Spotify is asked only on a tap or Enter, and only to search; Tasklet is sent a question only when Send is tapped, and only if this browser was given the key');
   load();
 })();
 </script>
