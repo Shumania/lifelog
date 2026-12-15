@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V5, built 20261215T161550Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V5, built 20261215T162257Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
      V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
      were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
@@ -564,7 +564,8 @@ var SX = (function () {
   //   then the cards that HOLD an album that was found, or the album of a song that was found (via), in the order
   //   of the hit that led there. Only the first maxSongs song hits lead to a card (a common word finds thousands).
   // via[card] = { a: the album that led there, s: the song that led to that album or -1, more: how many OTHER found
-  // albums the card also holds }. A card found by name is never also listed as via.
+  // albums the card also holds }. A card found by name is never also listed as via. Two lines of ONE record (same
+  // Spotify id, two artist credits) count as one album in `more`.
   function explorations(ix, hits, opts) {
     var maxSongs = opts && opts.maxSongs != null ? opts.maxSongs : 10;
     var list = [], seen = Object.create(null), via = Object.create(null), direct = 0, songsUsed = 0, i;
@@ -579,9 +580,13 @@ var SX = (function () {
         var ci = cs[c];
         if (seen[ci] === 1) continue;
         var v = via[ci];
-        if (!v) { via[ci] = { a: ai, s: si, more: 0, all: [ai] }; list.push(ci); seen[ci] = 2; }
-        else if (v.a === ai) { if (si < 0) v.s = -1; }        // the album itself was found too: say the album, not one of its songs
-        else if (v.all.indexOf(ai) < 0) { v.all.push(ai); v.more++; }
+        var rid = ix.items[ai].id || ('line:' + ai);       // the record: its Spotify id, or the line itself when it has none
+        if (!v) { v = via[ci] = { a: ai, s: si, more: 0, all: [ai], recs: Object.create(null) }; v.recs[rid] = 1; list.push(ci); seen[ci] = 2; }
+        else if (v.a === ai || (ix.items[v.a].id && ix.items[v.a].id === ix.items[ai].id)) {
+          if (si < 0) v.s = -1;                                // the album itself was found too: say the album, not one of its songs
+          if (v.all.indexOf(ai) < 0) v.all.push(ai);           // (its other line, under another artist credit)
+        }
+        else if (v.all.indexOf(ai) < 0) { v.all.push(ai); if (!v.recs[rid]) { v.recs[rid] = 1; v.more++; } }
       }
     }
     return { list: list, via: via, direct: direct };
@@ -604,7 +609,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261215T161550Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
+  var BUILD = '20261215T162257Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
   var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts', 'atys'];
   var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Explorations' };
@@ -692,7 +697,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       if (!via) { var tg = cardTags(it); if (tg) b.push(tg); }
       if (it.month) b.push('explored ' + cardMonth(it));
       if (!via && it.albums && it.albums.length > 1) b.push(it.albums.length + ' albums');
-      if (it.nexp > 1) b.push(it.nexp + ' explorations');
+      if (!via && it.nexp > 1) b.push(it.nexp + ' explorations');
     }
     return b.join(' \u00b7 ');
   }
@@ -730,7 +735,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   function labelOf(it) { return it.kind === 'card' ? cardParts(it).name : it.label; }
   function rowHtml(i, key, via) {
     var it = ix.items[i], open = !!S.open[key];
-    var mark = it.kind === 'album' && ix.cardsOfAlbum[i] ? '<span class="sx-x" title="In an exploration" aria-label="in an exploration">' + GLYPH.card + '</span>' : '';
+    // the compass says "opening this shows an exploration": not on an album listed inside the only exploration it is in
+    var mark = it.kind === 'album' && ix.cardsOfAlbum[i] && ix.cardsOfAlbum[i].filter(notIn(chainOf(key))).length
+      ? '<span class="sx-x" title="In an exploration" aria-label="in an exploration">' + GLYPH.card + '</span>' : '';
     return '<button type="button" class="sx-row' + (open ? ' open' : '') + '" data-key="' + esc(key) + '" data-i="' + i + '" data-kind="' + it.kind + '" aria-expanded="' + open + '">' +
       '<span class="sx-k" aria-hidden="true">' + GLYPH[it.kind] + '</span>' +
       '<span class="sx-t"><span class="sx-l">' + esc(labelOf(it)) + '</span><span class="sx-s">' + esc(subOf(it, via)) + '</span></span>' + mark +
