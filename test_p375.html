@@ -2152,7 +2152,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
     <div class="content-tab" data-tab="discovery" onclick="setContentTab('discovery')">Discovery</div>
     <div class="content-tab" data-tab="playlists" onclick="setContentTab('playlists')">Playlists</div>
     <div class="content-tab" data-tab="shortcuts" onclick="setContentTab('shortcuts')">Shortcuts</div><!-- p3.11: rightmost per design_shortcuts_v1.md D1 -->
-    <div class="content-tab" data-tab="search" onclick="setContentTab('search')">Search</div><!-- p3.75 TEST (SR_SEARCH_V1): Andrew 14 Dec "a final tab if we keep the wording short (like Search)" -->
+    <div class="content-tab" data-tab="search" onclick="setContentTab('search')">Search</div><!-- p3.75 (SR_SEARCH_V1): Andrew 14 Dec "a final tab if we keep the wording short (like Search)" -->
   </div>
 
   <!-- p2.70: Sessions tab (Session History v2, variant G pass 2.7b). Lazy — nothing fetched until first opened. -->
@@ -2234,7 +2234,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
     </div>
   </div>
 
-  <div id="tab-search" hidden><!-- p3.75 TEST (SR_SEARCH_V1): the Search tab. Nothing is fetched until it is first opened. -->
+  <div id="tab-search" hidden><!-- p3.75 (SR_SEARCH_V1): the Search tab. Nothing is fetched until it is first opened. -->
     <div class="sx-wrap">
       <div class="sx-top">
         <div class="sx-box">
@@ -8453,7 +8453,7 @@ function setContentTab(tab, fromPop) {
   document.getElementById('tab-discovery').hidden = tab !== 'discovery';
   document.getElementById('tab-playlists').hidden = tab !== 'playlists';
   document.getElementById('tab-shortcuts').hidden = tab !== 'shortcuts';  // p3.11
-  { const srTab = document.getElementById('tab-search'); if (srTab) srTab.hidden = tab !== 'search'; }  // p3.75 TEST (SR_SEARCH_V1)
+  { const srTab = document.getElementById('tab-search'); if (srTab) srTab.hidden = tab !== 'search'; }  // p3.75 (SR_SEARCH_V1)
   try { localStorage.setItem(LS_CTAB, tab); } catch (e) {}  // p3.47: last tab shown = next cold launch's tab
   // p2.77: content tabs participate in browser history so Back works (installed-app back arrow included)
   if (!fromPop && (location.hash || '').replace('#', '') !== tab) {
@@ -8463,7 +8463,7 @@ function setContentTab(tab, fromPop) {
   if (tab === 'shortcuts' && !_shortcuts.length) loadShortcuts();  // p3.11: lazy — nothing fetched before first open
   if (tab === 'discovery') { _discTagsOnShow(); try { if (window.LB) LB.onDiscShow(); } catch (e) { console.warn('[browse] onDiscShow failed:', e && e.message); } }   // p3.63: album facts load when Discovery opens, not before  // p3.55: refresh stale browse tags / retry a failed load
   if (tab === 'sessions') SH.onShow();  // p2.70: lazy-init Sessions — nothing fetched before first open
-  if (tab === 'search') { try { if (window.SR && SR.onShow) SR.onShow(); } catch (e) { console.error('[search] onShow failed:', e); } }  // p3.75 TEST: lazy, nothing fetched before first open (the module also starts itself if the page opened on this tab)
+  if (tab === 'search') { try { if (window.SR && SR.onShow) SR.onShow(); } catch (e) { console.error('[search] onShow failed:', e); } }  // p3.75: lazy, nothing fetched before first open (the module also starts itself if the page opened on this tab)
 }
 
 // p2.77: honor #hash on load (default: sessions), and restore tabs on Back/Forward
@@ -14168,7 +14168,7 @@ function onDiscShow() {
 // PUBLIC API (inline handlers + the hooks the page calls)
 // ─────────────────────────────────────────────────────────────────────────────
 // ─────────────────────────────────────────────────────────────────────────────
-// SEARCH TAB → the album sheet (p3.75 TEST, marker SR_LB_ENTRY_V1). Nothing here is sent to a speaker.
+// SEARCH TAB → the album sheet (p3.75, marker SR_LB_ENTRY_V1). Nothing here is sent to a speaker.
 // srAlbum: an album line, or a song line, tapped in the Search tab. aid = the album's Spotify id when the name list
 //   has one; name / artist = as the line reads; song = the title of the song line (its row is opened, which shows its
 //   Play and Queue buttons, and brought into view once the sheet is drawn); played = the album has plays (then the
@@ -14215,7 +14215,7 @@ async function srTrack(aid, name, artist, song) {
 return {
   // sheet
   album: openAlbum, rowAlbum, srcAlbum, srcRow, hasSrc, sessAlbum, sessAlbumEl, hAlbum, npSet, npAlbum,
-  srAlbum, srTrack,   // p3.75 TEST: the Search tab's two entries (SR_LB_ENTRY_V1)
+  srAlbum, srTrack,   // p3.75: the Search tab's two entries (SR_LB_ENTRY_V1)
   openCard(eid, hl) { nav(() => cardSheet(eid, hl)); },
   shHl(v) { if (!CUR || !CUR.S._draw) return; reSheet(CUR.S._draw(v)); },
   trk: trkToggle, play: playAlbum, playRow,
@@ -16016,13 +16016,17 @@ var SX = (function () {
 if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 </script>
 <script id="sr-js">
-// sr_search.js -- the Search tab of the real page. p3.75 TEST BUILD ONLY (not released; Andrew has not seen it on a phone).
+// sr_search.js -- the Search tab of the real page. RELEASED in p3.75 (SR_RELEASED_V1): Andrew, 15 Dec 2026, 2:37 PM PT, after trying
+// the test copy test_p375.html: "New Search UX is great - let's ship it". For the release only three things changed against the
+// test copy: the two lists are search_names.json / search_songs.json (rebuilt every Sunday and after a new card by
+// scripts/search/publish_search_names.ts; the test_search_* files belong to the standalone test page), BUILD lost its
+// "-test", and the wording that said "test copy" was rewritten: the opening note and the two Spotify sign-in notes.
 // Marker: SR_SEARCH_V1 (play buttons: SR_PLAY_V2, 15 Dec 2026; a song line never waits between tap and send: SR_PLAY_V3)
 // Andrew, 15 Dec 2026, 8:48 AM PT: "Yes build a test copy of the real page with Search as the last tab", after asking
 // (8:38 AM) whether Spotify results could "play right now as well as have the other options to play next, regroup etc".
 // This is the standalone search test page (search_test/, SEARCH_TEST_V5) moved into the page: same matcher (sx_match.js,
-// its own inline script just above), same two name lists (test_search_names.json / test_search_songs.json: a snapshot,
-// nothing rebuilds them yet), same "On Spotify" block and same "Ask Tasklet" flow. What changed for the page:
+// its own inline script just above), same two name lists (in the test copy: test_search_names.json / test_search_songs.json,
+// a snapshot; released: see the top of this file), same "On Spotify" block and same "Ask Tasklet" flow. What changed for the page:
 //   * a tap on an album, song, exploration or playlist line opens the page's OWN album sheet / card / playlist;
 //   * songs, albums and playlists, in both blocks, carry the page's own two play buttons (SR_PLAY_V1 below);
 //   * Spotify results gained a Playlists group;
@@ -16031,8 +16035,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 // Inlined by apply_sr_patch.py, which also adds the tab, its markup and the album-sheet entries LB.srAlbum / LB.srTrack.
 (function () {
   'use strict';
-  var BUILD = 'p3.75-test', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
-  var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
+  var BUILD = 'p3.75', NAMES_URL = 'search_names.json', SONGS_URL = 'search_songs.json';   // SR_RELEASED_V1
   var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts', 'atys'];
   var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Explorations' };
   var GLYPH = { artist: '\uD83C\uDFA4', album: '\uD83D\uDCBF', song: '\uD83C\uDFB5', playlist: '\uD83D\uDCC3', card: '\uD83E\uDDED' };
@@ -16457,7 +16460,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
           SP.warn = '';
           lg('spotify: renewed in ' + (Date.now() - t0) + ' ms, good for ' + Math.round(secs / 60) + ' min, saved back for the LifeLog page' + (d.refresh_token ? ' (with a new renewal value)' : ' (renewal value unchanged)'));
         } catch (e) {
-          SP.warn = 'The renewed Spotify sign-in could not be saved in this browser (' + String(e && e.message ? e.message : e) + '). The LifeLog page may ask you to connect Spotify again.';
+          SP.warn = 'The renewed Spotify sign-in could not be saved in this browser (' + String(e && e.message ? e.message : e) + '). LifeLog may ask you to connect Spotify again.';
           lg('spotify: RENEWED BUT NOT SAVED: ' + e);
         }
         return { ok: true, token: d.access_token, how: 'renewed' };
@@ -16624,18 +16627,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     else h += '<p>' + (kind === 'playlist' ? 'Not one of the playlists in your Playlists tab.' : 'This exact release is not in LifeLog. Another edition of it may be: check \u201cIn LifeLog\u201d above.') + '</p>';
     return h + '</div>';
   }
-  function lifelogLink() { return '<a class="sx-btn" href="' + LIVE_PAGE + '" target="_blank" rel="noopener">Open LifeLog \u2197</a>'; }
+  // SR_RELEASED_V1: the test copy had an "Open LifeLog" link in the two sign-in notes below; this IS that page now, so the notes say where to tap instead.
   function spotifyHtml(q, localOrder) {
     var signed = spSignedIn(), cur = SP.res[q], held = Date.now() < SP.holdUntil, state, body = '';
     SP.seen = signed;
     if (!SP.storeOk) {
       state = 'nostore';
-      body = '<div class="sx-spm"><b>Spotify results cannot be shown in this browser.</b> It will not let this page read the Spotify sign-in that the LifeLog page saves. The link below still searches Spotify.</div>';
+      body = '<div class="sx-spm"><b>Spotify results cannot be shown in this browser.</b> It will not let the page read its saved Spotify sign-in. The link below still searches Spotify.</div>';
     } else if (!signed) {
       state = 'noauth';
-      body = '<div class="sx-spm"><b>Spotify is not connected in this browser.</b> Results from Spotify use the sign-in the LifeLog page keeps for Roaming, and there is none here. ' +
-        'To add one: open LifeLog in this same browser, choose Roaming, tap Connect with Spotify, then come back to this test copy (connecting always lands on the real page). An app on the Home Screen keeps its own sign-in, which a browser cannot see.' +
-        '<div class="sx-acts">' + lifelogLink() + '</div></div>';
+      body = '<div class="sx-spm"><b>Spotify is not connected in this browser.</b> Results from Spotify use the sign-in LifeLog keeps for Roaming, and there is none here. ' +
+        'To add one: choose Roaming in the house menu at the top of the page, tap Connect with Spotify, then come back to Search. The Home Screen app and a browser each keep their own sign-in.</div>';
     } else if (cur && cur.state === 'loading') {
       state = 'loading';
       body = '<div class="sx-spm">Asking Spotify for \u201c' + esc(q) + '\u201d\u2026</div>';
@@ -16655,8 +16657,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       body = '<div class="sx-spm">Spotify found nothing for <b>\u201c' + esc(q) + '\u201d</b> (asked at ' + esc(clock(cur.at)) + ').</div>';
     } else if (cur && cur.state === 'error' && cur.kind === 'expired') {
       state = 'expired';
-      body = '<div class="sx-spm bad"><b>Spotify did not accept the sign-in saved in this browser</b> (' + esc(cur.detail) + '). This page changed nothing. To fix it: open LifeLog in this same browser, choose Roaming, connect Spotify again, then come back.' +
-        '<div class="sx-acts">' + lifelogLink() + '<button type="button" class="sx-btn" data-spgo="again">Try again</button></div></div>';
+      body = '<div class="sx-spm bad"><b>Spotify did not accept the sign-in saved in this browser</b> (' + esc(cur.detail) + '). Search changed nothing. To fix it: choose Roaming in the house menu at the top of the page, connect Spotify again, then come back to Search.' +
+        '<div class="sx-acts"><button type="button" class="sx-btn" data-spgo="again">Try again</button></div></div>';
     } else if (cur && cur.state === 'error') {
       state = 'error';
       body = '<div class="sx-spm bad"><b>Spotify could not be asked:</b> ' + esc(cur.detail) + '. The link below still searches Spotify.' +
@@ -16821,7 +16823,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     var askBit = !SP.storeOk ? 'this browser will not let the page keep the key for that, so it cannot work here'
       : askKey() ? 'this browser has the key for that' : 'this browser needs a one-time set-up first, shown when you tap it';
     return '<div class="sx-try"><div class="sx-try-h">Spelling does not have to be right. Try one:</div><div class="sx-chips">' + chips + '</div></div>' +
-      '<div class="sx-note" id="sx-about"><b>Test copy of the real page.</b> The two buttons on a result are real: \u25B6 plays it on the speakers picked at the top of this page, \uFF0B opens the queue menu (play next, add to end, choose speakers). A tap on a result opens its album, card or playlist. \u201cIn LifeLog\u201d searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
+      '<div class="sx-note" id="sx-about"><b>How Search works.</b> \u25B6 plays a result on the speakers picked at the top of this page, \uFF0B opens the queue menu (play next, add to end, choose speakers). A tap on a result opens its album, card or playlist. \u201cIn LifeLog\u201d searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
       songBit + c.playlist + ' playlists and ' + c.card + ' explorations; a small ' + GLYPH.card + ' marks an album that sits in an exploration. \u201cOn Spotify\u201d asks Spotify\u2019s own search on a tap or Enter (' + spBit +
       '). \u201cAsk Tasklet\u201d sends your question to me and I answer by text message (' + askBit + '); from there I only look things up.</div>' +
       (songs.state === 'error' ? songsNoteHtml() : '');
