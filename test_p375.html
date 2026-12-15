@@ -16017,7 +16017,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 </script>
 <script id="sr-js">
 // sr_search.js -- the Search tab of the real page. p3.75 TEST BUILD ONLY (not released; Andrew has not seen it on a phone).
-// Marker: SR_SEARCH_V1
+// Marker: SR_SEARCH_V1 (play buttons: SR_PLAY_V2, 15 Dec 2026)
 // Andrew, 15 Dec 2026, 8:48 AM PT: "Yes build a test copy of the real page with Search as the last tab", after asking
 // (8:38 AM) whether Spotify results could "play right now as well as have the other options to play next, regroup etc".
 // This is the standalone search test page (search_test/, SEARCH_TEST_V5) moved into the page: same matcher (sx_match.js,
@@ -16229,16 +16229,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 
   // ---------- play / queue ----------
   function pd(o) { return encodeURIComponent(JSON.stringify(o)).replace(/'/g, '%27'); }
-  var PLAY = { busy: false, taps: 0, last: null };
+  var PLAY = { busy: false, taps: 0, last: null, lastTap: 0, dropped: 0 };
   window.SR.play = PLAY;
+  // SR_PLAY_V2: one tap, one message. The page's album / playlist funnel has no guard of its own against a double tap
+  // (its song funnel has one, 600 ms); this is the same 600 ms for every play button of this tab.
+  var TAP_GAP_MS = 600;
+  function tooSoon() {
+    var now = Date.now();
+    if (now - PLAY.lastTap < TAP_GAP_MS) { PLAY.dropped++; lg('play: second tap ' + (now - PLAY.lastTap) + ' ms after the last one, not acted on (one tap, one message)'); return true; }
+    PLAY.lastTap = now; return false;
+  }
   function note(what) { PLAY.last = what; lg('play: ' + what.action + ' ' + what.kind + ' via ' + what.via + ' \u00b7 ' + what.ref + ' \u00b7 "' + what.label + '" \u00b7 house=' + (typeof house !== 'undefined' ? house : '?')); }
   // a line of "In LifeLog"
   function playLine(i, action) {
     var it = ix.items[i], t0 = Date.now();
     PLAY.taps++;
+    if (tooSoon()) return;
     try {
       if (it.kind === 'album') {
-        if (it.id) { note({ action: action, kind: 'album', via: 'playDiscovery', ref: 'spotify:album:' + it.id, label: it.label }); playDiscovery(action, 'spotify:album:' + it.id, it.label + (it.sub ? ' \u2014 ' + it.sub : '')); }
+        // SR_PLAY_V2: with an address it goes the way a History row's album and a Spotify album line go (playContext), so
+        // both blocks behave alike: on a speaker house the same message; away from home \u25B6 starts it in Spotify and
+        // \uFF0B only opens its page (the other album funnel, playDiscovery, would START it from \uFF0B when signed in).
+        if (it.id) { note({ action: action, kind: 'album', via: 'playContext', ref: 'spotify:album:' + it.id, label: it.label }); playContext(action, pd({ context_uri: 'spotify:album:' + it.id, album: it.label, artist: firstArtist(it.sub), service: 'spotify' })); }
         else { note({ action: action, kind: 'album', via: 'playContext', ref: 'by name (no Spotify address on file)', label: it.label }); playContext(action, pd({ album: it.label, artist: firstArtist(it.sub), service: '' })); }
         return;
       }
@@ -16257,7 +16269,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
         directPlay(action, pd({ uri: '', sonos_uri: '', track_id: '', title: it.label, artist: firstArtist(al.sub), album: al.label, service: '' }));
       };
       if (!window.LB || typeof LB.srTrack !== 'function') { byName('no album data on this page'); return; }
-      if (PLAY.busy) { lg('play: still finding the recording for the last tap; this tap was not acted on'); return; }
+      if (PLAY.busy) { lg('play: still finding the recording for the last tap; this tap was not acted on'); try { showToast('Still finding the last song\u2026 tap again in a moment'); } catch (e) {} return; }
       PLAY.busy = true;
       var slow = setTimeout(function () { try { showToast('Finding that recording\u2026'); } catch (e) {} }, 600);
       var done = function () { clearTimeout(slow); PLAY.busy = false; };
@@ -16282,6 +16294,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     var cur = SP.res[S.q.trim()], it = cur && cur.state === 'ok' && cur.data[kind] ? cur.data[kind][n] : null;
     PLAY.taps++;
     if (!it || !it.id) { lg('play: that Spotify line is no longer on the page; nothing sent'); return; }
+    if (tooSoon()) return;
     try {
       if (kind === 'song') {
         note({ action: action, kind: 'spotify song', via: 'directPlay', ref: 'spotify:track:' + it.id, label: it.name });
@@ -16702,7 +16715,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     // a second try carries the SAME id, so a question that did arrive the first time is answered once
     if (!ASK.id || ASK.idText !== text) { ASK.id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ASK.idText = text; }
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    var body = { text: text, typed: S.q.trim().slice(0, 200), shown: askShown(), source: window.SR.askSource || 'search_test', build: BUILD, sent_at: new Date().toISOString(), id: ASK.id, tz: tz };
+    var body = { text: text, typed: S.q.trim().slice(0, 200), shown: askShown(), source: window.SR.askSource || 'search_tab', build: BUILD, sent_at: new Date().toISOString(), id: ASK.id, tz: tz };
     var ctl = null, timer = null, timedOut = false, opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
     try { ctl = new AbortController(); opts.signal = ctl.signal; timer = setTimeout(function () { timedOut = true; ctl.abort(); }, ASK_TIMEOUT_MS); } catch (e) {}
     ASK.state = 'sending'; ASK.err = null; ASK.sends++;
