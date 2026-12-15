@@ -16017,7 +16017,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 </script>
 <script id="sr-js">
 // sr_search.js -- the Search tab of the real page. p3.75 TEST BUILD ONLY (not released; Andrew has not seen it on a phone).
-// Marker: SR_SEARCH_V1 (play buttons: SR_PLAY_V2, 15 Dec 2026)
+// Marker: SR_SEARCH_V1 (play buttons: SR_PLAY_V2, 15 Dec 2026; a song line never waits between tap and send: SR_PLAY_V3)
 // Andrew, 15 Dec 2026, 8:48 AM PT: "Yes build a test copy of the real page with Search as the last tab", after asking
 // (8:38 AM) whether Spotify results could "play right now as well as have the other options to play next, regroup etc".
 // This is the standalone search test page (search_test/, SEARCH_TEST_V5) moved into the page: same matcher (sx_match.js,
@@ -16229,7 +16229,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 
   // ---------- play / queue ----------
   function pd(o) { return encodeURIComponent(JSON.stringify(o)).replace(/'/g, '%27'); }
-  var PLAY = { busy: false, taps: 0, last: null, lastTap: 0, dropped: 0 };
+  var PLAY = { taps: 0, last: null, lastTap: 0, dropped: 0, handed: 0 };
   window.SR.play = PLAY;
   // SR_PLAY_V2: one tap, one message. The page's album / playlist funnel has no guard of its own against a double tap
   // (its song funnel has one, 600 ms); this is the same 600 ms for every play button of this tab.
@@ -16240,9 +16240,49 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     PLAY.lastTap = now; return false;
   }
   function note(what) { PLAY.last = what; lg('play: ' + what.action + ' ' + what.kind + ' via ' + what.via + ' \u00b7 ' + what.ref + ' \u00b7 "' + what.label + '" \u00b7 house=' + (typeof house !== 'undefined' ? house : '?')); }
+  // SR_PLAY_V3 (AD-033: a tap sends its one message with NO waiting in between). A song line has no address of its
+  // own (the song list carries titles only); its row on the album's sheet does. Reading that sheet takes a few files,
+  // so it is NOT done at the tap (an iPhone that leaves the app mid-read would send the play late, on return). It is
+  // done BEFORE any tap: once typing has stopped, the song lines on the page have their recordings read in the
+  // background and kept. At the tap nothing is awaited: a kept address is sent as it is; without one the song goes
+  // out by title and artist in the same single message and the house computer looks it up (the way a History row
+  // without an address is played: it plays only a result whose title and artist agree).
+  var WARM = { ix: null, got: {}, pend: {}, timer: null, asked: 0, hits: 0, misses: 0, errs: 0, off: false };
+  window.SR.warm = WARM;
+  var WARM_N = 5, WARM_WAIT_MS = 450;
+  function warmSoon() { clearTimeout(WARM.timer); WARM.timer = setTimeout(warmNow, WARM_WAIT_MS); }
+  function warmNow() {
+    try {
+      if (WARM.off || !ix || !window.SR.shown || document.hidden) return;
+      if (!window.LB || typeof LB.srTrack !== 'function') return;
+      if (WARM.ix !== ix) { WARM.ix = ix; WARM.got = {}; WARM.pend = {}; }     // positions belong to one name list
+      var rows = $out.querySelectorAll('.sx-row[data-kind="song"]'), todo = [];
+      for (var r = 0; r < rows.length && todo.length < WARM_N; r++) {
+        var i = +rows[r].getAttribute('data-i');
+        if (WARM.got[i] === undefined && !WARM.pend[i] && todo.indexOf(i) < 0) todo.push(i);
+      }
+      if (!todo.length) return;
+      lg('warm: reading the recording of ' + todo.length + ' song line(s) ahead of any tap');
+      todo.forEach(function (i) {
+        var it = ix.items[i], al = ix.items[it.ai], forIx = ix, t0 = Date.now();
+        WARM.pend[i] = true; WARM.asked++;
+        LB.srTrack(al.id || '', al.label, al.sub || '', it.label).then(function (r) {
+          if (forIx !== WARM.ix) return;
+          delete WARM.pend[i];
+          var uri = r && r.uri && /^spotify:track:[A-Za-z0-9]{22}$/.test(r.uri) ? r.uri : '';
+          WARM.got[i] = { uri: uri, why: uri ? '' : !r ? 'no answer from the album data' : r.row < 0 ? 'the song is not on the album\u2019s listing' : 'its row has no Spotify address', ms: Date.now() - t0 };
+          lg('warm: "' + it.label + '" on ' + (r ? r.key : '?') + ' in ' + (Date.now() - t0) + ' ms: row ' + (r ? r.row : '?') + ' of ' + (r ? r.rows : '?') + ', address ' + (uri || 'none (' + WARM.got[i].why + ')'));
+        }, function (e) {
+          if (forIx !== WARM.ix) return;
+          delete WARM.pend[i]; WARM.errs++;                                    // not kept: read again at the next repaint
+          lg('warm: the album data for "' + it.label + '" could not be read (' + errText(e) + '); a tap sends it by title and artist');
+        });
+      });
+    } catch (e) { lg('WARM ERROR: ' + errText(e)); }
+  }
   // a line of "In LifeLog"
   function playLine(i, action) {
-    var it = ix.items[i], t0 = Date.now();
+    var it = ix.items[i];
     PLAY.taps++;
     if (tooSoon()) return;
     try {
@@ -16260,34 +16300,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
         return;
       }
       if (it.kind !== 'song') return;
-      // A song line has no address of its own (the song list carries titles only). The album's sheet does: its row
-      // gives the exact recording. Only when that row has none is the song looked up by title and artist, the way a
-      // sheet row without an address is (the house computer then plays it only if title and artist agree).
+      // SR_PLAY_V3: nothing is awaited here. The exact recording when it was read ahead of the tap (warmNow), else
+      // by title and artist in the same one message (the house computer plays it only if title and artist agree).
       var al = ix.items[it.ai];
-      var byName = function (why) {
+      var w = WARM.ix === ix ? WARM.got[i] : null;
+      if (w && w.uri) {
+        WARM.hits++;
+        note({ action: action, kind: 'song', via: 'directPlay', ref: w.uri, label: it.label });
+        directPlay(action, pd({ uri: w.uri, sonos_uri: '', track_id: w.uri.slice(14), title: it.label, artist: firstArtist(al.sub), album: al.label, service: 'spotify' }));
+      } else {
+        WARM.misses++;
+        var why = w ? w.why : WARM.pend[i] ? 'its recording was still being read at the tap' : 'its recording was not read ahead of the tap';
         note({ action: action, kind: 'song', via: 'directPlay', ref: 'by name (' + why + ')', label: it.label });
         directPlay(action, pd({ uri: '', sonos_uri: '', track_id: '', title: it.label, artist: firstArtist(al.sub), album: al.label, service: '' }));
-      };
-      if (!window.LB || typeof LB.srTrack !== 'function') { byName('no album data on this page'); return; }
-      if (PLAY.busy) { lg('play: still finding the recording for the last tap; this tap was not acted on'); try { showToast('Still finding the last song\u2026 tap again in a moment'); } catch (e) {} return; }
-      PLAY.busy = true;
-      var slow = setTimeout(function () { try { showToast('Finding that recording\u2026'); } catch (e) {} }, 600);
-      var done = function () { clearTimeout(slow); PLAY.busy = false; };
-      LB.srTrack(al.id || '', al.label, al.sub || '', it.label).then(function (r) {
-        done();
-        lg('play: the album sheet ' + (r ? r.key : '?') + ' answered in ' + (Date.now() - t0) + ' ms: row ' + (r ? r.row : '?') + ' of ' + (r ? r.rows : '?') + ', address ' + (r && r.uri ? r.uri : 'none'));
-        if (_tapTooOld(t0, 'search')) return;                 // the page was asleep in between: nothing is sent late
-        if (r && r.uri && /^spotify:track:[A-Za-z0-9]{22}$/.test(r.uri)) {
-          note({ action: action, kind: 'song', via: 'directPlay', ref: r.uri, label: it.label });
-          directPlay(action, pd({ uri: r.uri, sonos_uri: '', track_id: r.uri.slice(14), title: it.label, artist: firstArtist(al.sub), album: al.label, service: 'spotify' }));
-        } else byName(!r ? 'no answer from the album data' : r.row < 0 ? 'the song is not on the album\u2019s listing' : 'its row has no Spotify address');
-      }).catch(function (e) {
-        done();
-        lg('play: the album data could not be read (' + errText(e) + ')');
-        if (_tapTooOld(t0, 'search')) return;
-        byName('the album data could not be read');
-      });
-    } catch (e) { PLAY.busy = false; lg('PLAY ERROR: ' + errText(e)); toastBad('Couldn\u2019t ' + (action === 'queue' ? 'queue' : 'play') + ' that'); }
+      }
+      PLAY.handed++;                                           // handed to the page's funnel before this tap handler returned
+    } catch (e) { lg('PLAY ERROR: ' + errText(e)); toastBad('Couldn\u2019t ' + (action === 'queue' ? 'queue' : 'play') + ' that'); }
   }
   // a line of "On Spotify": the address is Spotify's own, so what plays is exactly the line that was tapped
   function playSp(kind, n, action) {
@@ -16365,6 +16393,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     html += spotifyHtml(q, order);
     html += elseHtml(q, res.hits.length);
     paint(html);
+    warmSoon();                                                // SR_PLAY_V3: song lines get their recordings read once typing stops
   }
 
   // A repaint (Spotify answering, the song list arriving) must not take the question out from under the fingers:
