@@ -1854,7 +1854,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
   .sx-pan .sx-real { color: var(--warn); }
   .sx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .sx-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
-  .sx-btn.sp { border-color: var(--spotify); color: var(--spotify); }
+  .sx-btn.sx-spot { border-color: var(--spotify); color: var(--spotify); }
   .sx-sub { margin: 0 -12px -12px; border-top: 1px solid var(--border); }
   .sx-sub .sx-row { padding-left: 14px; background: var(--bg); }
   .sx-sub .sx-row.open { background: var(--surface2); }
@@ -1894,7 +1894,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
   #sx-ask.open { border-radius: 0; }
   .sx-go .sx-gt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .sx-go .sx-gt i { font-style: normal; color: var(--text-dim); }
-  .sx-go.sp .sx-ga { color: var(--spotify); }
+  .sx-go.sx-spot .sx-ga { color: var(--spotify); }
   .sx-ga { flex: none; font-size: 16px; color: var(--text-dim); }
   .sx-askp { border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px; background: var(--bg); padding: 12px; font-size: 13px; color: var(--text-dim); }
   .sx-askp[hidden] { display: none; }
@@ -16618,7 +16618,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     var h = '<div class="sx-pan" data-sppan="' + kind + '"><div class="sx-acts">';
     if (ai >= 0) h += '<button type="button" class="sx-btn" data-go-album="' + ai + '"' + (kind === 'song' ? ' data-song="' + esc(it.name) + '"' : '') + '>Album in LifeLog \u203a</button>';
     if (pi >= 0) h += '<button type="button" class="sx-btn" data-go-pl="' + pi + '">In your Playlists \u203a</button>';
-    h += '<a class="sx-btn sp" href="' + esc(it.url) + '"' + linkAttrs() + '>Open in Spotify \u2197</a></div>';
+    h += '<a class="sx-btn sx-spot" href="' + esc(it.url) + '"' + linkAttrs() + '>Open in Spotify \u2197</a></div>';
     if (ai >= 0) h += '<p>' + (ix.items[ai].n ? 'This release is in your history: ' + plays(ix.items[ai].n) + '.' : 'This release is on a Discovery card and has not been played yet.') + '</p>';
     else if (pi >= 0) h += '<p>This is one of the playlists in your Playlists tab.</p>';
     else h += '<p>' + (kind === 'playlist' ? 'Not one of the playlists in your Playlists tab.' : 'This exact release is not in LifeLog. Another edition of it may be: check \u201cIn LifeLog\u201d above.') + '</p>';
@@ -16666,7 +16666,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       body = '<div class="sx-spm"><b>Spotify asked this page to slow down.</b> It can ask again at ' + esc(clock(SP.holdUntil)) + '. The link below still searches Spotify.</div>';
     } else {
       state = 'idle';
-      body = '<button type="button" class="sx-go sp" id="sx-spgo" data-spgo="tap"><span class="sx-gt">Show Spotify results for <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>';
+      body = '<button type="button" class="sx-go sx-spot" id="sx-spgo" data-spgo="tap"><span class="sx-gt">Show Spotify results for <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>';
     }
     return '<div class="sx-blk" id="sx-blk-sp"><span class="sx-blk-t">On Spotify</span><span class="sx-blk-s">' +
       (state === 'ok' ? 'asked ' + esc(clock(cur.at)) : state === 'idle' ? 'asked when you tap, or press Enter' : 'Spotify\u2019s own search') + '</span></div>' +
@@ -16805,7 +16805,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   // the two ways out, always under the results (and all there is when nothing matched)
   function elseHtml(q, found) {
     return '<div class="sx-else" id="sx-else"><div class="sx-else-h">' + (found ? 'Not what you wanted?' : 'Look further') + '</div>' +
-      '<a class="sx-go sp" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Open Spotify and search <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
+      '<a class="sx-go sx-spot" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Open Spotify and search <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
       '<button type="button" class="sx-go' + (S.ask ? ' open' : '') + '" id="sx-ask" data-ask="1" aria-expanded="' + S.ask + '"><span class="sx-gt">Ask Tasklet: <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>' +
       '<div class="sx-askp" id="sx-askp" data-state="' + (askKey() ? ASK.state : 'nokey') + '"' + (S.ask ? '' : ' hidden') + '>' + (S.ask ? askPanelHtml() : '') + '</div></div>';
   }
