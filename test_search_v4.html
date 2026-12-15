@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V4, built 20261215T015020Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V4, built 20261215T015624Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
      V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
      were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
@@ -534,7 +534,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261215T015020Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
+  var BUILD = '20261215T015624Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
   var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts'];
   var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Discovery cards' };
@@ -677,7 +677,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     $clr.hidden = !S.q;
     if (loadErr) { $out.innerHTML = '<div class="sx-err">The name list did not load: ' + esc(loadErr) + '<br><button type="button" class="sx-btn" data-reload="1">Try again</button></div>'; return; }
     if (!ix) { $out.innerHTML = '<div class="sx-none">Loading the name list\u2026</div>'; return; }
-    if (!q) { $out.innerHTML = emptyHtml(); return; }
+    if (!q) { askSync(''); $out.innerHTML = emptyHtml(); return; }
     var res = SX.search(ix, q, { fuzzy: S.fuzzy });
     var by = { artist: [], album: [], song: [], playlist: [], card: [] }, top = {};
     for (var h = 0; h < res.hits.length; h++) { var k = ix.items[res.hits[h][0]].kind; by[k].push(res.hits[h][0]); if (top[k] === undefined) top[k] = res.hits[h][1]; }
@@ -1050,8 +1050,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
         lg('ask: Tasklet took it (HTTP ' + r.status + ', ' + ms + ' ms). The answer comes by text message.');
         render(); return;
       }
-      if (r.status === 401 || r.status === 403) return askFail('key', 'Tasklet did not accept the key kept in this browser (HTTP ' + r.status + '), so nothing was sent. Paste the address from the card again.');
-      if (r.status === 404) return askFail('gone', 'Tasklet does not know this address any more (HTTP 404), so nothing was sent. The automation may have been replaced: ask in the thread.');
+      // Measured 14 Dec 2026 from a browser: a key Tasklet does not know is answered HTTP 404 (not 401 or 403).
+      if (r.status === 401 || r.status === 403 || r.status === 404) return askFail('key', 'Tasklet did not accept the key kept in this browser (HTTP ' + r.status + '), so nothing was sent. Paste the address from the card again. If it is refused again, the key was replaced: ask in the thread.');
       if (r.status === 429) return askFail('busy', 'Tasklet asked this page to slow down (HTTP 429), so nothing was sent. Try again in a minute.');
       return askFail('http', 'Tasklet answered HTTP ' + r.status + ', so I cannot tell whether it arrived. ' + again);
     }).catch(function (e) {
