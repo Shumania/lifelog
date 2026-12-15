@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V4, built 20261215T015624Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V5, built 20261215T162257Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
      V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
      were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
@@ -14,6 +14,11 @@
      it posts the question to ONE Tasklet address (the "Ask from search page" automation). The key for that address
      is NOT in this page or its repository: it is pasted once into each browser and kept there. Tasklet answers by
      text message and, from this page, only looks things up.
+     V5, 15 Dec 2026, 7:59 AM PT: "can we also include explorations in results with links to those cards?"
+     Discovery cards were already found by their own name; they are now called Explorations, are ALSO found by
+     what is inside them (an album that was found, or the album of a song that was found), are marked on the
+     album lines they hold, and open to show their albums. The link out still only reaches the Discovery tab:
+     the real page has no address that opens one card (it opens cards from inside itself).
      Source: work/search_test/test_search.src.html + sx_match.js, joined by scripts/search/build_page.ts. -->
 <html lang="en">
 <head>
@@ -100,6 +105,10 @@
   .sx-sub .sx-row.open { background: var(--surface2); }
   .sx-sub .sx-pan { background: var(--surface); }
   .sx-sub-h { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+  /* V5: a nested list that is NOT the last thing in its panel (an artist's own exploration, above the albums) */
+  .sx-sub.mid { margin: 0 -12px 12px; border-bottom: 1px solid var(--border); }
+  /* V5: the small compass on an album line that sits in an exploration */
+  .sx-x { flex: none; font-size: 12px; opacity: .85; }
 
   /* V3: the two sets of results each get a title line; Spotify lines are links with a cover */
   .sx-blk { margin-top: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
@@ -176,7 +185,11 @@
 </div>
 
 <script>
-// sx_match.js -- name search with spelling help for the standalone search TEST page (SX_MATCH_V5, 2026-12-14).
+// sx_match.js -- name search with spelling help for the standalone search TEST page (SX_MATCH_V6, 2026-12-15).
+// V6: explorations (Discovery cards) know what is inside them. A card line carries its album lines; the index
+// keeps the way back (album -> cards); explorations() lists the cards found by name, then the cards that HOLD an
+// album (or the album of a song) that was found. The name matching itself is unchanged: a card is still matched
+// by its own name, its artist and its earlier titles only, so no spelling result moves because of this.
 // V5: songs. addSongs() puts one line per played song of an album into an index made by build(). Nothing else
 // about the matching changed; a song is found by its title, or by its title plus the album's artist.
 // The same file is inlined into test_search.html by build_page.ts and loaded by selftest_match.ts, so the
@@ -260,9 +273,28 @@ var SX = (function () {
     var pls = data.playlists || [];
     for (i = 0; i < pls.length; i++) add({ kind: 'playlist', label: pls[i][1], sub: '', n: 0, id: pls[i][0], tracks: pls[i][2], lp: pls[i][3] });
     var cards = data.cards || [];
+    // album rows were added first and in order, so an album's row number in the file IS its item number here
+    var cardStart = items.length, cardsOfAlbum = Object.create(null), cardAlbumRefs = 0;
     for (i = 0; i < cards.length; i++) {
-      var cd = cards[i];
-      add({ kind: 'card', label: cd[1], sub: cd[2] || '', n: 0, id: cd[0], month: cd[3], nexp: cd[4] || 1, others: cd[5] || [] }, (cd[2] || '') + ' ' + (cd[5] || []).join(' '));
+      var cd = cards[i], ci = items.length, al = [], ra = cd[7] || [];
+      for (var z = 0; z < ra.length; z++) if (ra[z] >= 0 && ra[z] < nAlbums && al.indexOf(ra[z]) < 0) al.push(ra[z]);
+      it = add({ kind: 'card', label: cd[1], sub: cd[2] || '', n: 0, id: cd[0], month: cd[3], nexp: cd[4] || 1, others: cd[5] || [],
+        eids: cd[6] || [cd[0]], albums: al, g: cd[8] || [], mood: cd[9] || '', list: cd[10] || null, also: cd[11] || [], heard: cd[12] || 0 },
+        (cd[2] || '') + ' ' + (cd[5] || []).join(' '));
+      it.anorm = norm(it.sub);
+      for (z = 0; z < al.length; z++) { (cardsOfAlbum[al[z]] || (cardsOfAlbum[al[z]] = [])).push(ci); cardAlbumRefs++; }
+    }
+    var cardEnd = items.length;
+    // One record can be TWO album lines: the History line under one artist credit ("Joseph Haydn") and the
+    // Discovery line under another ("Les Arts Florissants, William Christie"). A line that carries the Spotify id
+    // of a card's album is that album too, so it leads to the same cards. The card's own list is not changed.
+    var byId = Object.create(null), twinLines = 0, ck;
+    for (ck in cardsOfAlbum) { var kid = items[ck].id; if (kid) byId[kid] = (byId[kid] || []).concat(cardsOfAlbum[ck]); }
+    for (i = 0; i < nAlbums; i++) {
+      var tid = items[i].id, bl = tid ? byId[tid] : null; if (!bl) continue;
+      var cur = cardsOfAlbum[i], had = !!cur; if (!cur) cur = cardsOfAlbum[i] = [];
+      for (var u = 0; u < bl.length; u++) if (cur.indexOf(bl[u]) < 0) cur.push(bl[u]);
+      if (!had) twinLines++;
     }
 
     // vocabulary: every word of every name, weighted by plays (min 1) so the better-known word wins a close call
@@ -275,7 +307,8 @@ var SX = (function () {
     for (i = 0; i < words.length; i++) { var L = words[i].length; (byLen[L] || (byLen[L] = [])).push(words[i]); if (L > maxLen) maxLen = L; }
     return {
       items: items, hay: hay, nlab: nlab, vocab: vocab, byLen: byLen, sorted: words.slice().sort(), maxLen: maxLen,
-      counts: { album: nAlbums, artist: order.length, playlist: pls.length, card: cards.length, words: words.length, shared_credits_split: folded },
+      cardsOfAlbum: cardsOfAlbum, cardStart: cardStart, cardEnd: cardEnd,
+      counts: { album: nAlbums, artist: order.length, playlist: pls.length, card: cards.length, card_albums: cardAlbumRefs, card_album_twin_lines: twinLines, words: words.length, shared_credits_split: folded },
       buildMs: Date.now() - t0
     };
   }
@@ -526,7 +559,49 @@ var SX = (function () {
     return out;
   }
 
-  return { norm: norm, build: build, addSongs: addSongs, search: search, albumsOfArtist: albumsOfArtist, _dl: dl, _suggest: suggest, _plain: plain, _fits: fits };
+  // V6. The explorations (Discovery cards) for a set of hits, as item numbers:
+  //   first the cards found by their OWN name, in hit order (direct),
+  //   then the cards that HOLD an album that was found, or the album of a song that was found (via), in the order
+  //   of the hit that led there. Only the first maxSongs song hits lead to a card (a common word finds thousands).
+  // via[card] = { a: the album that led there, s: the song that led to that album or -1, more: how many OTHER found
+  // albums the card also holds }. A card found by name is never also listed as via. Two lines of ONE record (same
+  // Spotify id, two artist credits) count as one album in `more`.
+  function explorations(ix, hits, opts) {
+    var maxSongs = opts && opts.maxSongs != null ? opts.maxSongs : 10;
+    var list = [], seen = Object.create(null), via = Object.create(null), direct = 0, songsUsed = 0, i;
+    for (i = 0; i < hits.length; i++) { if (ix.items[hits[i][0]].kind === 'card') { list.push(hits[i][0]); seen[hits[i][0]] = 1; direct++; } }
+    for (i = 0; i < hits.length; i++) {
+      var hi = hits[i][0], h = ix.items[hi], ai, si = -1;
+      if (h.kind === 'album') ai = hi;
+      else if (h.kind === 'song') { if (songsUsed >= maxSongs) continue; songsUsed++; ai = h.ai; si = hi; }
+      else continue;
+      var cs = ix.cardsOfAlbum[ai]; if (!cs) continue;
+      for (var c = 0; c < cs.length; c++) {
+        var ci = cs[c];
+        if (seen[ci] === 1) continue;
+        var v = via[ci];
+        var rid = ix.items[ai].id || ('line:' + ai);       // the record: its Spotify id, or the line itself when it has none
+        if (!v) { v = via[ci] = { a: ai, s: si, more: 0, all: [ai], recs: Object.create(null) }; v.recs[rid] = 1; list.push(ci); seen[ci] = 2; }
+        else if (v.a === ai || (ix.items[v.a].id && ix.items[v.a].id === ix.items[ai].id)) {
+          if (si < 0) v.s = -1;                                // the album itself was found too: say the album, not one of its songs
+          if (v.all.indexOf(ai) < 0) v.all.push(ai);           // (its other line, under another artist credit)
+        }
+        else if (v.all.indexOf(ai) < 0) { v.all.push(ai); if (!v.recs[rid]) { v.recs[rid] = 1; v.more++; } }
+      }
+    }
+    return { list: list, via: via, direct: direct };
+  }
+  // the cards about an artist line: the card's artist is that artist (a list pick counts: it is a card about their album)
+  function cardsOfArtist(ix, artistItem) {
+    var out = [], want = artistItem && artistItem.norm;
+    if (!want) return out;
+    for (var i = ix.cardStart; i < ix.cardEnd; i++) if (ix.items[i].anorm === want) out.push(i);
+    return out;
+  }
+  function cardsOfAlbum(ix, albumIndex) { return (ix.cardsOfAlbum[albumIndex] || []).slice(); }
+
+  return { norm: norm, build: build, addSongs: addSongs, search: search, albumsOfArtist: albumsOfArtist,
+    explorations: explorations, cardsOfArtist: cardsOfArtist, cardsOfAlbum: cardsOfAlbum, _dl: dl, _suggest: suggest, _plain: plain, _fits: fits };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 
@@ -534,10 +609,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261215T015624Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
+  var BUILD = '20261215T162257Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
-  var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts'];
-  var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Discovery cards' };
+  var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts', 'atys'];
+  var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Explorations' };
   var GLYPH = { artist: '\uD83C\uDFA4', album: '\uD83D\uDCBF', song: '\uD83C\uDFB5', playlist: '\uD83D\uDCC3', card: '\uD83E\uDDED' };
   var FIRST = { artist: 4, album: 6, song: 5, playlist: 5, card: 4 }, MOST = 60, SUB_FIRST = 8;
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -594,7 +669,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   function clock(ms) { try { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
 
   // ---------- one result line ----------
-  function subOf(it) {
+  function subOf(it, via) {
     var b = [];
     if (it.kind === 'album') {
       if (it.sub) b.push(it.sub);
@@ -616,12 +691,39 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       if (!b.length) b.push('Playlist');
     } else if (it.kind === 'card') {
       var parts = cardParts(it);
+      if (via) b.push(viaText(via));                       // found through what is inside it: say what
       if (parts.artist) b.push(parts.artist);
       if (parts.list) b.push(parts.list);
-      if (it.month) { var mm = it.month.split('-'); b.push('explored ' + MON[+mm[1] - 1] + ' ' + mm[0]); }
-      if (it.nexp > 1) b.push(it.nexp + ' explorations');
+      if (!via) { var tg = cardTags(it); if (tg) b.push(tg); }
+      if (it.month) b.push('explored ' + cardMonth(it));
+      if (!via && it.albums && it.albums.length > 1) b.push(it.albums.length + ' albums');
+      if (!via && it.nexp > 1) b.push(it.nexp + ' explorations');
     }
     return b.join(' \u00b7 ');
+  }
+  // ---------- explorations (V5) ----------
+  function cardMonth(it) { var mm = String(it.month || '').split('-'); return mm.length === 2 ? MON[+mm[1] - 1] + ' ' + mm[0] : ''; }
+  function cardTags(it) { var t = (it.g || []).slice(); if (it.mood) t.push(it.mood); return t.join(' \u00b7 '); }
+  // why a card is in the results when its own name was not what matched
+  function viaText(v) {
+    var al = ix.items[v.a], t = v.s >= 0 ? 'has \u201c' + ix.items[v.s].label + '\u201d on ' + al.label : 'has ' + al.label;
+    return v.more ? t + ' + ' + v.more + ' more found' : t;
+  }
+  // a nested line's key is the path of taps that led to it: "12>345>678"
+  function chainOf(key) { var p = String(key).split('>'), o = []; for (var c = 0; c < p.length; c++) o.push(+p[c]); return o; }
+  function notIn(chain) { return function (c) { return chain.indexOf(c) < 0; }; }
+  function cardFacts(it) {
+    var f = [], t = cardTags(it), m = cardMonth(it), n = it.albums ? it.albums.length : 0;
+    if (t || m) f.push((t ? t : '') + (t && m ? ' \u00b7 ' : '') + (m ? 'explored ' + m : ''));
+    if (n === 1) f.push(it.heard ? 'Its album is one you have heard.' : 'Its album is new to you.');
+    else if (n > 1) f.push(n + ' albums: ' + it.heard + ' heard, ' + (n - it.heard) + ' new.');
+    if (it.list && it.list[1]) f.push('Number ' + it.list[1] + ' on that list.');
+    if (it.nexp > 1) f.push(it.nexp + ' explorations of this artist are folded into this one card.');
+    if (it.also && it.also.length) {
+      var a = []; for (var x = 0; x < it.also.length; x++) a.push(it.also[x][0] + (it.also[x][1] ? ' #' + it.also[x][1] : ''));
+      f.push('Also holds ' + (a.length === 1 ? 'a pick' : 'picks') + ' from: ' + a.join(', ') + '.');
+    }
+    return f;
   }
   // a list pick is titled "Album · The list": show the album as the name and the list underneath
   function cardParts(it) {
@@ -631,11 +733,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     return { name: name, list: list, artist: artist };
   }
   function labelOf(it) { return it.kind === 'card' ? cardParts(it).name : it.label; }
-  function rowHtml(i, key) {
+  function rowHtml(i, key, via) {
     var it = ix.items[i], open = !!S.open[key];
+    // the compass says "opening this shows an exploration": not on an album listed inside the only exploration it is in
+    var mark = it.kind === 'album' && ix.cardsOfAlbum[i] && ix.cardsOfAlbum[i].filter(notIn(chainOf(key))).length
+      ? '<span class="sx-x" title="In an exploration" aria-label="in an exploration">' + GLYPH.card + '</span>' : '';
     return '<button type="button" class="sx-row' + (open ? ' open' : '') + '" data-key="' + esc(key) + '" data-i="' + i + '" data-kind="' + it.kind + '" aria-expanded="' + open + '">' +
       '<span class="sx-k" aria-hidden="true">' + GLYPH[it.kind] + '</span>' +
-      '<span class="sx-t"><span class="sx-l">' + esc(labelOf(it)) + '</span><span class="sx-s">' + esc(subOf(it)) + '</span></span>' +
+      '<span class="sx-t"><span class="sx-l">' + esc(labelOf(it)) + '</span><span class="sx-s">' + esc(subOf(it, via)) + '</span></span>' + mark +
       '<span class="sx-c" aria-hidden="true">\u203a</span></button>' + (open ? panelHtml(i, key) : '');
   }
 
@@ -648,8 +753,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
         : '<a class="sx-btn sp" href="' + esc(spotifySearchUrl(it.label + ' ' + it.sub)) + '"' + linkAttrs() + '>Find in Spotify \u2197</a>') + '</div>';
       h += '<p class="sx-real">Test page: on the real page this tap opens the album sheet, with its tracks and the Play and Queue buttons.</p>';
       if (!it.id) h += '<p>This album has no Spotify address on file, so the link searches Spotify for it.</p>';
+      // V5: the explorations this album sits in (not the one we came through)
+      var acs = (ix.cardsOfAlbum[i] || []).filter(notIn(chainOf(key)));
+      if (acs.length) {
+        h += '<div class="sx-sub-h" style="margin-top:10px">' + (acs.length === 1 ? 'In this exploration' : 'In these ' + acs.length + ' explorations') + '</div><div class="sx-sub" data-sub="cards">';
+        for (var c1 = 0; c1 < acs.length; c1++) h += rowHtml(acs[c1], key + '>' + acs[c1]);
+        h += '</div>';
+      }
     } else if (it.kind === 'artist') {
       var al = SX.albumsOfArtist(ix, it), all = !!S.more['sub:' + key], show = all ? al.slice(0, MOST) : al.slice(0, SUB_FIRST);
+      // V5: the artist's own exploration(s), above the albums
+      var mine = SX.cardsOfArtist(ix, it).filter(notIn(chainOf(key)));
+      if (mine.length) {
+        h += '<div class="sx-sub-h">' + (mine.length === 1 ? 'Explored: 1 card' : 'Explored: ' + mine.length + ' cards') + '</div><div class="sx-sub mid" data-sub="cards">';
+        for (var c2 = 0; c2 < mine.length; c2++) h += rowHtml(mine[c2], key + '>' + mine[c2]);
+        h += '</div>';
+      }
       h += '<div class="sx-sub-h">' + (al.length === 1 ? '1 album' : al.length + ' albums') + ', most played first</div><div class="sx-sub">';
       for (var a = 0; a < show.length; a++) h += rowHtml(show[a], key + '>' + show[a]);
       if (al.length > show.length && !all) h += '<button type="button" class="sx-more-btn" data-more="sub:' + esc(key) + '">Show all ' + al.length + '</button>';
@@ -666,7 +785,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     } else {
       h += '<div class="sx-acts"><a class="sx-btn" href="' + LIVE_PAGE + '#discovery"' + linkAttrs() + '>Open Discovery \u2197</a></div>';
       h += '<p class="sx-real">Test page: on the real page this tap opens this card. The link above only goes to the Discovery tab.</p>';
-      if (it.others && it.others.length) h += '<p>Also inside: ' + esc(it.others.join(' \u00b7 ')) + '</p>';
+      var facts = cardFacts(it);
+      for (var f1 = 0; f1 < facts.length; f1++) h += '<p>' + esc(facts[f1]) + '</p>';
+      // V5: what is inside it, in the card's own order
+      var cal = it.albums || [], call = !!S.more['sub:' + key], cshow = call ? cal.slice(0, MOST) : cal.slice(0, SUB_FIRST);
+      if (cal.length) {
+        h += '<div class="sx-sub-h" style="margin-top:10px">' + (cal.length === 1 ? 'The album in it' : 'The ' + cal.length + ' albums in it, in the card\u2019s order') + '</div><div class="sx-sub" data-sub="albums">';
+        for (var a1 = 0; a1 < cshow.length; a1++) h += rowHtml(cshow[a1], key + '>' + cshow[a1]);
+        if (cal.length > cshow.length && !call) h += '<button type="button" class="sx-more-btn" data-more="sub:' + esc(key) + '">Show all ' + cal.length + '</button>';
+        else if (cal.length > cshow.length) h += '<div class="sx-cap">First ' + cshow.length + ' of ' + cal.length + ' shown.</div>';
+        h += '</div>';
+      }
     }
     return h + '</div>';
   }
@@ -681,10 +810,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     var res = SX.search(ix, q, { fuzzy: S.fuzzy });
     var by = { artist: [], album: [], song: [], playlist: [], card: [] }, top = {};
     for (var h = 0; h < res.hits.length; h++) { var k = ix.items[res.hits[h][0]].kind; by[k].push(res.hits[h][0]); if (top[k] === undefined) top[k] = res.hits[h][1]; }
-    var order = Object.keys(by).filter(function (k) { return by[k].length; }).sort(function (a, b) { return top[b] - top[a]; });
+    // V5: explorations = the cards found by name (they keep their place among the groups), then the cards that hold
+    // an album that was found. When none was found by name the group goes right under the albums that led to it.
+    var ex = SX.explorations(ix, res.hits);
+    by.card = ex.list;
+    var order = Object.keys(by).filter(function (k) { return by[k].length && (k !== 'card' || ex.direct); }).sort(function (a, b) { return top[b] - top[a]; });
+    if (ex.list.length && !ex.direct) { var at = order.indexOf('album'); if (at < 0) at = order.indexOf('song'); order.splice(at < 0 ? order.length : at + 1, 0, 'card'); }
     lg('"' + q + '" -> ' + res.how + (res.corrected ? ' (used "' + res.corrected + '")' : '') + ' \u00b7 ' + res.hits.length + ' found [' +
-      order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off') + ' \u00b7 songs ' + songs.state);
-    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state, by: by };
+      order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off') + ' \u00b7 songs ' + songs.state + ' \u00b7 explorations ' + ex.direct + ' by name + ' + (ex.list.length - ex.direct) + ' by what is inside');
+    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state, by: by, via: ex.via, direct: ex.direct };
     askSync(q);
 
     // Two sets of results, each under its own title: what LifeLog holds, then what Spotify says (V3).
@@ -693,12 +827,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     else if (!S.fuzzy) html += '<div class="sx-fix" id="sx-fix">Spelling help is off for this search \u00b7 <button type="button" data-raw="0">turn it back on</button></div>';
     // An empty answer must say what was looked through: it was read as "no plays in my history" on 14 Dec.
     if (!res.hits.length) html += '<div class="sx-none" id="sx-none">' + (songs.state === 'ready'
-      ? 'No artist, album, song, playlist or card here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs are listed once you have played them. Radio plays are not in this list.</small>'
-      : 'No artist, album, playlist or card here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs have not been searched: see below.</small>') + '</div>';
+      ? 'No artist, album, song, playlist or exploration here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs are listed once you have played them. Radio plays are not in this list.</small>'
+      : 'No artist, album, playlist or exploration here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs have not been searched: see below.</small>') + '</div>';
     for (var o = 0; o < order.length; o++) {
       var kind = order[o], list = by[kind], all = !!S.more[kind], show = all ? list.slice(0, MOST) : list.slice(0, FIRST[kind]);
       html += '<div class="sx-sec" data-sec="' + kind + '"><div class="sx-sec-h">' + KINDS[kind] + '<span>' + list.length.toLocaleString('en-US') + '</span></div><div class="sx-list">';
-      for (var r = 0; r < show.length; r++) html += rowHtml(show[r], String(show[r]));
+      for (var r = 0; r < show.length; r++) html += rowHtml(show[r], String(show[r]), kind === 'card' ? ex.via[show[r]] : null);
       if (list.length > show.length && !all) html += '<button type="button" class="sx-more-btn" data-more="' + kind + '">Show ' + (list.length > MOST ? 'the first ' + MOST + ' of ' + list.length.toLocaleString('en-US') : 'all ' + list.length) + '</button>';
       else if (list.length > show.length) html += '<div class="sx-cap">First ' + show.length + ' of ' + list.length.toLocaleString('en-US') + ' shown. Keep typing to narrow it down.</div>';
       html += '</div></div>';
@@ -1014,7 +1148,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     for (var o = 0; o < order.length; o++) {
       var kind = order[o], list = by[kind] || [];
       out.counts[kind] = list.length;
-      for (var r = 0; r < list.length && r < 3; r++) { var it = ix.items[list[r]]; out.top.push({ kind: kind, name: String(labelOf(it)).slice(0, 120), line: String(subOf(it)).slice(0, 160) }); }
+      for (var r = 0; r < list.length && r < 3; r++) { var it = ix.items[list[r]]; out.top.push({ kind: kind, name: String(labelOf(it)).slice(0, 120), line: String(subOf(it, kind === 'card' && L.via ? L.via[list[r]] : null)).slice(0, 160) }); }
     }
     var sp = SP.res[L.q];
     out.spotify = sp ? (sp.state === 'ok' ? 'results shown' : sp.state) : 'not asked';
@@ -1112,7 +1246,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       : askKey() ? 'this browser has the key for that' : 'this browser needs a one-time set-up first, shown when you tap it';
     return '<div class="sx-try"><div class="sx-try-h">Spelling does not have to be right. Try one:</div><div class="sx-chips">' + chips + '</div></div>' +
       '<div class="sx-note" id="sx-about"><b>This is a test page.</b> \u201cIn LifeLog\u201d searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
-      songBit + c.playlist + ' playlists and ' + c.card + ' Discovery cards. \u201cOn Spotify\u201d is real: on a tap or Enter it asks Spotify\u2019s own search, using the Spotify sign-in the LifeLog page keeps in this browser (' + spBit +
+      songBit + c.playlist + ' playlists and ' + c.card + ' explorations (the Discovery cards). An exploration is found by its own name, or by an album inside it; a small ' + GLYPH.card + ' marks an album that sits in one. \u201cOn Spotify\u201d is real: on a tap or Enter it asks Spotify\u2019s own search, using the Spotify sign-in the LifeLog page keeps in this browser (' + spBit +
       '). Searching is all it does there. \u201cAsk Tasklet\u201d is real too: when you tap Send it posts your question to me and I answer by text message (' + askBit +
       '). From this page I only look things up. Nothing here can play music or reach a speaker.</div>' +
       (songs.state === 'error' ? songsNoteHtml() : '');
@@ -1226,7 +1360,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       render();
     });
   }
-  // second list: one line per song played. Artists, albums, playlists and cards are searchable while it loads.
+  // second list: one line per song played. Artists, albums, playlists and explorations are searchable while it loads.
   function loadSongs() {
     if (!ix) { lg('song list not asked for: there is no name list yet'); return; }
     if (ix.counts.song) { lg('song list is already in'); return; }
