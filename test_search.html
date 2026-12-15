@@ -1,10 +1,15 @@
 <!doctype html>
-<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V2, built 20261214T220137Z).
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V3, built 20261215T001102Z).
      Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
      V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
      were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
-     Not linked from the app. Reads TWO files from its own folder (test_search_names.json, then test_search_songs.json). It has no command path at all: no ntfy, no Sonos,
-     no Spotify API, no storage. The only things it can do are filter a list and show links.
+     V3, same day, 3:59 PM PT: "Yes let's add Spotify to test page as another block of results. So set of client only
+     results, set of Spotify results then option to link into Spotify or tasklet". The "On Spotify" block is REAL: it
+     asks Spotify's own search, using the Spotify sign-in the LifeLog page keeps in this browser for Roaming (the same
+     three stored values, renewed the same way index.html renews them and saved back). It only ever searches: ONE
+     Spotify address (GET /v1/search), asked on a tap or Enter, never per keystroke. It never starts or removes a sign-in.
+     Not linked from the app. Reads TWO files from its own folder (test_search_names.json, then test_search_songs.json). No ntfy, no Sonos, no
+     command path of any kind; "Ask Tasklet" still sends nothing.
      Source: work/search_test/test_search.src.html + sx_match.js, joined by scripts/search/build_page.ts. -->
 <html lang="en">
 <head>
@@ -91,6 +96,27 @@
   .sx-sub .sx-row.open { background: var(--surface2); }
   .sx-sub .sx-pan { background: var(--surface); }
   .sx-sub-h { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+
+  /* V3: the two sets of results each get a title line; Spotify lines are links with a cover */
+  .sx-blk { margin-top: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+  #sx-blk-sp { margin-top: 26px; scroll-margin-top: calc(112px + env(safe-area-inset-top)); }
+  .sx-blk-t { font-size: 14px; font-weight: 700; flex: none; }
+  .sx-blk-s { font-size: 12.5px; color: var(--text-dim); min-width: 0; text-align: right; overflow-wrap: anywhere; }
+  .sx-jump { flex: none; background: none; border: 0; color: var(--spotify); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .sx-blk + .sx-sec, .sx-blk + .sx-fix + .sx-sec { margin-top: 10px; }
+  a.sx-row { text-decoration: none; }
+  .sx-row .sx-ga { color: var(--spotify); }
+  .sx-art { position: relative; flex: none; width: 40px; height: 40px; border-radius: 6px; background: var(--surface2); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .sx-art.round { border-radius: 50%; }
+  .sx-art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #sx-sp .sx-sec:first-child { margin-top: 10px; }
+  #sx-spgo { margin-top: 10px; border-radius: 12px; }
+  .sx-spm { margin: 10px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font-size: 13px; overflow-wrap: anywhere; }
+  .sx-spm b { color: var(--text); font-weight: 600; }
+  .sx-spm.bad { border-color: #7f1d1d; background: #1f1215; color: #fecaca; }
+  .sx-spm.bad b { color: #fff; }
+  .sx-spm .sx-acts { margin: 10px 0 0; }
+  .sx-spcap { margin: 8px 2px 0; font-size: 12px; color: var(--text-dim); }
 
   .sx-else { margin-top: 22px; }
   .sx-else-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 0 2px 6px; }
@@ -490,7 +516,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 <script>
 (function () {
   'use strict';
-  var BUILD = '20261214T220137Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
+  var BUILD = '20261215T001102Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
   var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
   var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts'];
   var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Discovery cards' };
@@ -505,6 +531,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   var songs = { state: 'idle', err: null, n: 0 };
   var S = { q: '', fuzzy: true, open: {}, more: {}, ask: false };
   window.SXT = { state: S, build: BUILD, songs: songs };           // for the self-test and the console
+
+  // ---------- "On Spotify" (V3): REAL requests, search only ----------
+  // The LifeLog page keeps a Spotify sign-in in this browser for Roaming: three stored values. They are read and
+  // renewed here the way index.html does it (getSpotifyToken). A renewal MUST be saved back: Spotify hands out a new
+  // renewal value and may stop honouring the old one, so dropping it would sign the LifeLog page out in this browser.
+  // This page never starts a sign-in, never removes one, and has one Spotify address: GET /v1/search.
+  var SP_CLIENT_ID = '3a0b113d0c56401a8da7386014e605d3';                            // the LifeLog page's own public id, copied at build time
+  var SP_KEYS = { at: 'spotify_access_token', rt: 'spotify_refresh_token', exp: 'spotify_token_expiry' };
+  var SP_FIRST = 5, SP_TIMEOUT_MS = 12000, SP_KEEP = 30, SP_HOLD_DEFAULT_S = 60;
+  // res: what Spotify said, by the exact text asked. Results and counters only: no sign-in value is kept in a variable.
+  var SP = { res: {}, order: [], holdUntil: 0, holdTimer: null, calls: 0, renewals: 0, storeOk: true, warn: '', renewing: null, seen: null };
+  window.SXT.sp = SP;
 
   function lg(m) { try { console.log('[search-test] ' + m); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -523,6 +561,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
   function ptStamp(iso) {
     try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT'; } catch (e) { return iso; }
   }
+  function clock(ms) { try { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
 
   // ---------- one result line ----------
   function subOf(it) {
@@ -617,7 +656,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off') + ' \u00b7 songs ' + songs.state);
     S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state };
 
-    var html = '';
+    // Two sets of results, each under its own title: what LifeLog holds, then what Spotify says (V3).
+    var html = '<div class="sx-blk" id="sx-blk-ll"><span class="sx-blk-t">In LifeLog</span><button type="button" class="sx-jump" data-jump="sx-blk-sp">' + esc(jumpLabel(q)) + '</button></div>';
     if (res.corrected) html += '<div class="sx-fix" id="sx-fix">Showing results for <b>' + esc(res.corrected) + '</b> \u00b7 <button type="button" data-raw="1">search instead for \u201c' + esc(q) + '\u201d</button></div>';
     else if (!S.fuzzy) html += '<div class="sx-fix" id="sx-fix">Spelling help is off for this search \u00b7 <button type="button" data-raw="0">turn it back on</button></div>';
     // An empty answer must say what was looked through: it was read as "no plays in my history" on 14 Dec.
@@ -633,6 +673,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
       html += '</div></div>';
     }
     html += songsNoteHtml();
+    html += spotifyHtml(q, order);
     html += elseHtml(q, res.hits.length);
     $out.innerHTML = html;
   }
@@ -645,10 +686,253 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     return '<div class="sx-songs" id="sx-songs">Songs are still loading\u2026 they will join these results in a moment.</div>';
   }
 
+  // ---------- "On Spotify": the stored sign-in ----------
+  function spKeyOk(k) { return k === SP_KEYS.at || k === SP_KEYS.rt || k === SP_KEYS.exp; }
+  function lsGet(k) {
+    if (!spKeyOk(k)) throw new Error('this page only reads the three Spotify sign-in values');
+    try { var v = window.localStorage.getItem(k); SP.storeOk = true; return v; }
+    catch (e) { if (SP.storeOk) lg('spotify: this browser will not let the page read what it has stored: ' + e); SP.storeOk = false; return null; }
+  }
+  function lsSet(k, v) {
+    if (!spKeyOk(k)) throw new Error('this page only writes the three Spotify sign-in values');
+    window.localStorage.setItem(k, v);
+  }
+  function spSignedIn() { return !!lsGet(SP_KEYS.rt); }
+
+  // -> { ok: true, token, how } | { ok: false, why: 'none' | 'expired' | 'network', detail }. Never rejects.
+  // force = Spotify has just refused the stored sign-in (401): renew even if its time has not run out.
+  function spToken(force) {
+    var rt = lsGet(SP_KEYS.rt);
+    if (!rt) return Promise.resolve({ ok: false, why: 'none', detail: 'no Spotify sign-in is stored in this browser' });
+    var at = lsGet(SP_KEYS.at), exp = parseInt(lsGet(SP_KEYS.exp) || '0', 10) || 0, left = exp - Date.now();
+    if (!force && at && left > 60000) {
+      lg('spotify: the stored sign-in is good for another ' + Math.round(left / 60000) + ' min');
+      return Promise.resolve({ ok: true, token: at, how: 'stored' });
+    }
+    if (SP.renewing) { lg('spotify: a renewal is already on its way, waiting for it'); return SP.renewing; }
+    lg('spotify: ' + (force ? 'Spotify refused the stored sign-in' : exp ? 'the stored sign-in ran out ' + Math.max(0, Math.round(-left / 60000)) + ' min ago' : 'the stored sign-in has no time on file') + ', asking Spotify to renew it');
+    var t0 = Date.now();
+    SP.renewing = fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: SP_CLIENT_ID, grant_type: 'refresh_token', refresh_token: rt })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, d: d }; });
+    }).then(function (x) {
+      var d = x.d;
+      if (d && d.access_token) {
+        SP.renewals++;
+        var secs = Number(d.expires_in) > 0 ? Number(d.expires_in) : 3600;
+        try {
+          // the new renewal value first: it is the one that must not be lost
+          if (d.refresh_token) lsSet(SP_KEYS.rt, d.refresh_token);
+          lsSet(SP_KEYS.at, d.access_token);
+          lsSet(SP_KEYS.exp, String(Date.now() + secs * 1000));
+          SP.warn = '';
+          lg('spotify: renewed in ' + (Date.now() - t0) + ' ms, good for ' + Math.round(secs / 60) + ' min, saved back for the LifeLog page' + (d.refresh_token ? ' (with a new renewal value)' : ' (renewal value unchanged)'));
+        } catch (e) {
+          SP.warn = 'The renewed Spotify sign-in could not be saved in this browser (' + String(e && e.message ? e.message : e) + '). The LifeLog page may ask you to connect Spotify again.';
+          lg('spotify: RENEWED BUT NOT SAVED: ' + e);
+        }
+        return { ok: true, token: d.access_token, how: 'renewed' };
+      }
+      // Another window (the LifeLog page) may have renewed it at the same moment: then its answer is what is stored now.
+      var rt2 = lsGet(SP_KEYS.rt), at2 = lsGet(SP_KEYS.at), exp2 = parseInt(lsGet(SP_KEYS.exp) || '0', 10) || 0;
+      if (rt2 && rt2 !== rt && at2 && exp2 - Date.now() > 60000) {
+        lg('spotify: renewal refused (' + x.status + '), but another window renewed the sign-in meanwhile: using that one');
+        return { ok: true, token: at2, how: 'renewed by another window' };
+      }
+      var said = (d && (d.error_description || d.error)) ? String(d.error_description || d.error) : '';
+      lg('spotify: renewal not given (' + x.status + (said ? ', ' + said : '') + '). Nothing stored was changed.');
+      if (x.status === 400 || x.status === 401) return { ok: false, why: 'expired', detail: said || ('the sign-in server answered ' + x.status) };
+      return { ok: false, why: 'network', detail: 'Spotify\u2019s sign-in server answered ' + x.status + (said ? ' (' + said + ')' : '') };
+    }).catch(function (e) {
+      lg('spotify: the renewal could not be asked for: ' + e + '. Nothing stored was changed.');
+      return { ok: false, why: 'network', detail: String(e && e.message ? e.message : e) };
+    }).then(function (res) { SP.renewing = null; return res; });
+    return SP.renewing;
+  }
+
+  // ---------- "On Spotify": one search ----------
+  function spYear(d) { return d && /^\d{4}/.test(d) ? String(d).slice(0, 4) : ''; }
+  function spWho(a) { var n = []; for (var i = 0; a && i < a.length; i++) if (a[i] && a[i].name) n.push(a[i].name); return n.join(', '); }
+  function spId(x) { return x && typeof x.id === 'string' && /^[A-Za-z0-9]{22}$/.test(x.id) ? x.id : ''; }
+  // the smallest picture that is still 64 wide or more (Spotify lists 640, 300, 64)
+  function spPic(imgs) {
+    var ok = [];
+    for (var i = 0; imgs && i < imgs.length; i++) if (imgs[i] && /^https:\/\/[^\s"'<>]+$/.test(imgs[i].url || '')) ok.push(imgs[i]);
+    if (!ok.length) return '';
+    ok.sort(function (a, b) { return (a.width || 300) - (b.width || 300); });
+    for (var j = 0; j < ok.length; j++) if ((ok[j].width || 300) >= 64) return ok[j].url;
+    return ok[ok.length - 1].url;
+  }
+  function spNorm(d) {
+    var o = { song: [], album: [], artist: [], total: 0 }, i, x, id;
+    var tr = (d && d.tracks && d.tracks.items) || [], al = (d && d.albums && d.albums.items) || [], ar = (d && d.artists && d.artists.items) || [];
+    for (i = 0; i < tr.length && o.song.length < SP_FIRST; i++) {
+      x = tr[i]; id = spId(x); if (!id || !x.name) continue;
+      o.song.push({ name: x.name, sub: [spWho(x.artists), x.album && x.album.name, spYear(x.album && x.album.release_date)].filter(Boolean).join(' \u00b7 '),
+        img: spPic(x.album && x.album.images), url: 'https://open.spotify.com/track/' + id });
+    }
+    for (i = 0; i < al.length && o.album.length < SP_FIRST; i++) {
+      x = al[i]; id = spId(x); if (!id || !x.name) continue;
+      o.album.push({ name: x.name, sub: [spWho(x.artists), spYear(x.release_date), x.album_type === 'single' ? 'Single' : x.album_type === 'compilation' ? 'Compilation' : '',
+        x.total_tracks ? (x.total_tracks === 1 ? '1 track' : x.total_tracks + ' tracks') : ''].filter(Boolean).join(' \u00b7 '), img: spPic(x.images), url: 'https://open.spotify.com/album/' + id });
+    }
+    for (i = 0; i < ar.length && o.artist.length < SP_FIRST; i++) {
+      x = ar[i]; id = spId(x); if (!id || !x.name) continue;
+      o.artist.push({ name: x.name, sub: 'Artist', img: spPic(x.images), url: 'https://open.spotify.com/artist/' + id });
+    }
+    o.total = o.song.length + o.album.length + o.artist.length;
+    return o;
+  }
+  // Spotify sends three separate lists with no order between them. First the kinds whose top line IS what was typed
+  // (artist, album, song), then the kind LifeLog found best for the same text, then Songs, Albums, Artists.
+  function spOrder(data, q, localOrder) {
+    var want = SX.norm(q), out = [], k;
+    function add(kind) { if (data[kind] && data[kind].length && out.indexOf(kind) < 0) out.push(kind); }
+    var pri = ['artist', 'album', 'song'];
+    for (k = 0; k < pri.length; k++) if (data[pri[k]].length && SX.norm(data[pri[k]][0].name) === want) add(pri[k]);
+    for (k = 0; localOrder && k < localOrder.length; k++) if (localOrder[k] === 'artist' || localOrder[k] === 'album' || localOrder[k] === 'song') { add(localOrder[k]); break; }
+    add('song'); add('album'); add('artist');
+    return out;
+  }
+  function spPut(text, r) {
+    SP.res[text] = r;
+    var at = SP.order.indexOf(text); if (at >= 0) SP.order.splice(at, 1);
+    SP.order.push(text);
+    while (SP.order.length > SP_KEEP) { var old = SP.order.shift(); if (SP.res[old] && SP.res[old].state !== 'loading') delete SP.res[old]; }
+  }
+  // asks Spotify once (and once more after a renewal if the stored sign-in was refused). Never rejects.
+  function spAsk(text, retried) {
+    return spToken(retried).then(function (tk) {
+      if (!tk.ok) return { state: 'error', kind: tk.why, detail: tk.detail };
+      var ctl = null, timer = null, opts = { headers: { Authorization: 'Bearer ' + tk.token } };
+      try { ctl = new AbortController(); opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, SP_TIMEOUT_MS); } catch (e) {}
+      SP.calls++;
+      var url = 'https://api.spotify.com/v1/search?' + new URLSearchParams({ q: text, type: 'track,album,artist', limit: String(SP_FIRST), market: 'US' }).toString();
+      return fetch(url, opts).then(function (r) {
+        clearTimeout(timer);
+        if (r.status === 401) {
+          if (retried) return { state: 'error', kind: 'expired', detail: 'Spotify refused the sign-in again right after renewing it' };
+          lg('spotify: 401 with the ' + tk.how + ' sign-in, renewing once and asking again');
+          return spAsk(text, true);
+        }
+        if (r.status === 429) {
+          // stop at the first refusal: nothing more is asked until the time Spotify names (or a minute) has passed
+          var told = 0; try { told = parseInt(r.headers.get('Retry-After') || '0', 10) || 0; } catch (e) {}
+          var secs = told > 0 ? told : SP_HOLD_DEFAULT_S;
+          SP.holdUntil = Date.now() + secs * 1000;
+          clearTimeout(SP.holdTimer);
+          if (secs <= 3600) SP.holdTimer = setTimeout(function () { lg('spotify: the wait Spotify asked for is over'); render(); }, secs * 1000 + 250);
+          lg('spotify: 429, Spotify asked this page to slow down' + (told ? ' for ' + told + ' s' : ' (no time given, holding ' + secs + ' s)'));
+          return { state: 'wait' };
+        }
+        if (!r.ok) return r.json().catch(function () { return null; }).then(function (b) {
+          var m = b && b.error && b.error.message ? ' (' + b.error.message + ')' : '';
+          return { state: 'error', kind: 'http', detail: 'Spotify answered ' + r.status + m };
+        });
+        return r.json().then(function (d) { var n = spNorm(d); return n.total ? { state: 'ok', data: n } : { state: 'empty' }; });
+      }).catch(function (e) {
+        clearTimeout(timer);
+        var late = e && e.name === 'AbortError';
+        return { state: 'error', kind: late ? 'timeout' : 'network', detail: late ? 'no answer in ' + (SP_TIMEOUT_MS / 1000) + ' seconds' : String(e && e.message ? e.message : e) };
+      });
+    });
+  }
+  // from: 'tap' | 'enter' | 'again'. One request per text at a time; an answer already shown is not asked for again.
+  function spSearch(text, from) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var cur = SP.res[text];
+    if (cur && cur.state === 'loading') { lg('spotify: already asking for "' + text + '"'); return; }
+    if (cur && (cur.state === 'ok' || cur.state === 'empty') && from !== 'again') { lg('spotify: the answer for "' + text + '" is already shown (asked ' + clock(cur.at) + ')'); return; }
+    if (Date.now() < SP.holdUntil) { lg('spotify: not asked, Spotify told this page to wait until ' + clock(SP.holdUntil)); delete SP.res[text]; render(); return; }
+    var t0 = Date.now();
+    spPut(text, { state: 'loading', at: t0 });
+    lg('spotify: asking for "' + text + '" (' + from + ')');
+    render();
+    spAsk(text, false).then(function (r) {
+      r.at = Date.now(); r.ms = r.at - t0;
+      if (r.state === 'wait' || (r.state === 'error' && r.kind === 'none')) delete SP.res[text]; else spPut(text, r);
+      lg('spotify: "' + text + '" -> ' + r.state + (r.state === 'ok' ? ' \u00b7 ' + r.data.song.length + ' songs, ' + r.data.album.length + ' albums, ' + r.data.artist.length + ' artists' : '') +
+        (r.state === 'error' ? ' \u00b7 ' + r.kind + ': ' + r.detail : '') + ' \u00b7 ' + r.ms + ' ms \u00b7 Spotify asked ' + SP.calls + ' time(s) since this page opened, sign-in renewed ' + SP.renewals + ' time(s)');
+      render();
+    });
+  }
+
+  // ---------- "On Spotify": what is shown ----------
+  function jumpLabel(q) {
+    var cur = SP.res[q];
+    if (cur && cur.state === 'loading') return 'On Spotify\u2026 \u2193';
+    if (cur && cur.state === 'ok') return 'On Spotify \u00b7 ' + cur.data.total + ' \u2193';
+    return 'On Spotify \u2193';
+  }
+  function spRowHtml(kind, it) {
+    return '<a class="sx-row" data-sp="' + kind + '" href="' + esc(it.url) + '"' + linkAttrs() + '>' +
+      '<span class="sx-art' + (kind === 'artist' ? ' round' : '') + '" aria-hidden="true">' + GLYPH[kind] +
+      (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>' +
+      '<span class="sx-t"><span class="sx-l">' + esc(it.name) + '</span><span class="sx-s">' + esc(it.sub) + '</span></span>' +
+      '<span class="sx-ga" aria-hidden="true">\u2197</span></a>';
+  }
+  function lifelogLink() { return '<a class="sx-btn" href="' + LIVE_PAGE + '" target="_blank" rel="noopener">Open LifeLog \u2197</a>'; }
+  function spotifyHtml(q, localOrder) {
+    var signed = spSignedIn(), cur = SP.res[q], held = Date.now() < SP.holdUntil, state, body = '';
+    SP.seen = signed;
+    if (!SP.storeOk) {
+      state = 'nostore';
+      body = '<div class="sx-spm"><b>Spotify results cannot be shown in this browser.</b> It will not let this page read the Spotify sign-in that the LifeLog page saves. The link below still searches Spotify.</div>';
+    } else if (!signed) {
+      state = 'noauth';
+      body = '<div class="sx-spm"><b>Spotify is not connected in this browser.</b> Results from Spotify use the sign-in the LifeLog page keeps for Roaming, and there is none here. ' +
+        'To add one: open LifeLog in this same browser, choose Roaming, tap Connect with Spotify, then come back to this page. An app on the Home Screen keeps its own sign-in, which this page cannot see.' +
+        '<div class="sx-acts">' + lifelogLink() + '</div></div>';
+    } else if (cur && cur.state === 'loading') {
+      state = 'loading';
+      body = '<div class="sx-spm">Asking Spotify for \u201c' + esc(q) + '\u201d\u2026</div>';
+    } else if (cur && cur.state === 'ok') {
+      state = 'ok';
+      var ord = spOrder(cur.data, q, localOrder), names = { song: 'Songs', album: 'Albums', artist: 'Artists' };
+      for (var o = 0; o < ord.length; o++) {
+        var list = cur.data[ord[o]];
+        body += '<div class="sx-sec" data-spsec="' + ord[o] + '"><div class="sx-sec-h">' + names[ord[o]] + '<span>top ' + list.length + '</span></div><div class="sx-list">';
+        for (var r = 0; r < list.length; r++) body += spRowHtml(ord[o], list[r]);
+        body += '</div></div>';
+      }
+      body += '<div class="sx-spcap">Spotify\u2019s own answer for \u201c' + esc(q) + '\u201d, exactly as typed, asked at ' + esc(clock(cur.at)) + '. Spotify always offers something, even for text it does not know. A tap opens Spotify.</div>';
+      if (SP.warn) body += '<div class="sx-spm bad">' + esc(SP.warn) + '</div>';
+    } else if (cur && cur.state === 'empty') {
+      state = 'empty';
+      body = '<div class="sx-spm">Spotify found nothing for <b>\u201c' + esc(q) + '\u201d</b> (asked at ' + esc(clock(cur.at)) + ').</div>';
+    } else if (cur && cur.state === 'error' && cur.kind === 'expired') {
+      state = 'expired';
+      body = '<div class="sx-spm bad"><b>Spotify did not accept the sign-in saved in this browser</b> (' + esc(cur.detail) + '). This page changed nothing. To fix it: open LifeLog in this same browser, choose Roaming, connect Spotify again, then come back.' +
+        '<div class="sx-acts">' + lifelogLink() + '<button type="button" class="sx-btn" data-spgo="again">Try again</button></div></div>';
+    } else if (cur && cur.state === 'error') {
+      state = 'error';
+      body = '<div class="sx-spm bad"><b>Spotify could not be asked:</b> ' + esc(cur.detail) + '. The link below still searches Spotify.' +
+        '<div class="sx-acts"><button type="button" class="sx-btn" data-spgo="again">Try again</button></div></div>';
+    } else if (held) {
+      state = 'wait';
+      body = '<div class="sx-spm"><b>Spotify asked this page to slow down.</b> It can ask again at ' + esc(clock(SP.holdUntil)) + '. The link below still searches Spotify.</div>';
+    } else {
+      state = 'idle';
+      body = '<button type="button" class="sx-go sp" id="sx-spgo" data-spgo="tap"><span class="sx-gt">Show Spotify results for <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>';
+    }
+    return '<div class="sx-blk" id="sx-blk-sp"><span class="sx-blk-t">On Spotify</span><span class="sx-blk-s">' +
+      (state === 'ok' ? 'asked ' + esc(clock(cur.at)) : state === 'idle' ? 'asked when you tap, or press Enter' : 'Spotify\u2019s own search') + '</span></div>' +
+      '<div id="sx-sp" data-state="' + state + '">' + body + '</div>';
+  }
+  // the sign-in can appear or go while this page is open (connected in another window, then back here)
+  function spRecheck(why) {
+    if (!ix || SP.seen === null) return;
+    var now = spSignedIn();
+    if (now !== SP.seen) { lg('spotify: the stored sign-in ' + (now ? 'is here now' : 'is gone') + ' (' + why + ')'); render(); }
+  }
+
   // the two ways out, always under the results (and all there is when nothing matched)
   function elseHtml(q, found) {
     return '<div class="sx-else" id="sx-else"><div class="sx-else-h">' + (found ? 'Not what you wanted?' : 'Look further') + '</div>' +
-      '<a class="sx-go sp" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Search Spotify for <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
+      '<a class="sx-go sp" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Open Spotify and search <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
       '<button type="button" class="sx-go' + (S.ask ? ' open' : '') + '" id="sx-ask" data-ask="1" aria-expanded="' + S.ask + '"><span class="sx-gt">Ask Tasklet: <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>' +
       '<div class="sx-askp" id="sx-askp"' + (S.ask ? '' : ' hidden') + '><b>Test page: nothing was sent.</b> On the real page, this is what would go to me:' +
       '<div class="sx-msg">' + esc(q) + '</div>I would answer by text message, usually in one to six minutes.</div></div>';
@@ -659,9 +943,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     for (var t = 0; t < TRY.length; t++) chips += '<button type="button" class="sx-chip" data-try="' + esc(TRY[t]) + '">' + esc(TRY[t]) + '</button>';
     var songBit = songs.state === 'ready' ? Number(c.song).toLocaleString('en-US') + ' songs you have played, '
       : songs.state === 'error' ? 'no songs (the song list did not load), ' : 'songs (still loading), ';
+    var signed = spSignedIn(); SP.seen = signed;
+    var spBit = !SP.storeOk ? 'this browser will not let the page read the saved Spotify sign-in, so that part cannot work here'
+      : signed ? 'a Spotify sign-in was found in this browser, so that part works here' : 'no Spotify sign-in was found in this browser, so that part will explain how to add one';
     return '<div class="sx-try"><div class="sx-try-h">Spelling does not have to be right. Try one:</div><div class="sx-chips">' + chips + '</div></div>' +
-      '<div class="sx-note"><b>This is a test page.</b> It searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
-      songBit + c.playlist + ' playlists and ' + c.card + ' Discovery cards. Nothing here can play music or reach a speaker.</div>' +
+      '<div class="sx-note" id="sx-about"><b>This is a test page.</b> \u201cIn LifeLog\u201d searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
+      songBit + c.playlist + ' playlists and ' + c.card + ' Discovery cards. \u201cOn Spotify\u201d is real: on a tap or Enter it asks Spotify\u2019s own search, using the Spotify sign-in the LifeLog page keeps in this browser (' + spBit +
+      '). Searching is all it does there. \u201cAsk Tasklet\u201d sends nothing. Nothing here can play music or reach a speaker.</div>' +
       (songs.state === 'error' ? songsNoteHtml() : '');
   }
 
@@ -677,9 +965,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     if ((el = t.closest('[data-raw]'))) { S.fuzzy = el.getAttribute('data-raw') !== '1'; S.open = {}; S.more = {}; render(); return; }
     if ((el = t.closest('[data-more]'))) { S.more[el.getAttribute('data-more')] = true; render(); return; }
     if ((el = t.closest('[data-ask]'))) { S.ask = !S.ask; lg('Ask tapped: test page, NOTHING sent. Would send: "' + S.q.trim() + '"'); render(); if (S.ask) { var p = document.getElementById('sx-askp'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' }); } return; }
+    if ((el = t.closest('[data-spgo]'))) { spSearch(S.q, el.getAttribute('data-spgo') === 'again' ? 'again' : 'tap'); return; }
+    if ((el = t.closest('[data-jump]'))) { var to = document.getElementById(el.getAttribute('data-jump')); if (to && to.scrollIntoView) to.scrollIntoView({ block: 'start' }); return; }
     if ((el = t.closest('[data-reload]'))) { load(); return; }
     if ((el = t.closest('[data-reload-songs]'))) { loadSongs(); return; }
-    if ((el = t.closest('.sx-row'))) {
+    if ((el = t.closest('.sx-row[data-key]'))) {          // LifeLog lines open a panel; Spotify lines are plain links (no data-key)
       var key = el.getAttribute('data-key');
       if (S.open[key]) delete S.open[key]; else S.open[key] = true;
       lg((S.open[key] ? 'opened ' : 'closed ') + el.getAttribute('data-kind') + ' "' + ix.items[+el.getAttribute('data-i')].label + '"');
@@ -709,8 +999,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     if (now) run(); else timer = setTimeout(run, 70);
   }
   $q.addEventListener('input', function () { onType(false); });
-  $q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { onType(true); $q.blur(); } });
+  // Enter (the Search key on a phone) also asks Spotify, when this browser holds a sign-in. Typing alone never does.
+  $q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { onType(true); $q.blur(); if (ix && S.q.trim() && spSignedIn()) spSearch(S.q, 'enter'); } });
   $clr.addEventListener('click', function () { setQuery('', true); });
+  window.addEventListener('storage', function () { spRecheck('changed in another window'); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) spRecheck('page shown again'); });
+  window.addEventListener('pageshow', function () { spRecheck('page shown again'); });
 
   // ---------- load ----------
   // The page's one way to the network: a file from its own folder, read as text. An EMPTY answer is an error
@@ -775,7 +1069,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
 
   // a search carried in the address (#q=...) is put back, so coming back from Spotify keeps your place
   try { var m = /[#&]q=([^&]*)/.exec(location.hash || ''); if (m) { $q.value = decodeURIComponent(m[1]); S.q = $q.value; } } catch (e) {}
-  lg('standalone search test page, build ' + BUILD + ' \u00b7 phone=' + isPhone() + ' \u00b7 this page sends nothing anywhere');
+  lg('standalone search test page, build ' + BUILD + ' \u00b7 phone=' + isPhone() + ' \u00b7 nothing goes to a speaker or to Tasklet; Spotify is asked only on a tap or Enter, and only to search');
   load();
 })();
 </script>
