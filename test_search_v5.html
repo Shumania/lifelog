@@ -1,0 +1,1391 @@
+<!doctype html>
+<!-- LifeLog search: STANDALONE TEST PAGE (SEARCH_TEST_V5, built 20261215T161550Z).
+     Andrew, 14 Dec 2026: "Yes, make a standalone page to try this out."
+     V2, same day: he searched "everybody hurts" and read the empty answer as "no plays in my history"; song titles
+     were not searched at all. Songs are now a second list, and an empty answer says exactly what was searched.
+     V3, same day, 3:59 PM PT: "Yes let's add Spotify to test page as another block of results. So set of client only
+     results, set of Spotify results then option to link into Spotify or tasklet". The "On Spotify" block is REAL: it
+     asks Spotify's own search, using the Spotify sign-in the LifeLog page keeps in this browser for Roaming (the same
+     three stored values, renewed the same way index.html renews them and saved back). It only ever searches: ONE
+     Spotify address (GET /v1/search), asked on a tap or Enter, never per keystroke. It never starts or removes a sign-in.
+     Not linked from the app. Reads TWO files from its own folder (test_search_names.json, then test_search_songs.json). No ntfy, no Sonos, no
+     command path of any kind.
+     V4, same day, 5:39 PM PT: "I love the mock, can we add the tasklet flow to it as well?" "Ask Tasklet" is REAL:
+     it posts the question to ONE Tasklet address (the "Ask from search page" automation). The key for that address
+     is NOT in this page or its repository: it is pasted once into each browser and kept there. Tasklet answers by
+     text message and, from this page, only looks things up.
+     V5, 15 Dec 2026, 7:59 AM PT: "can we also include explorations in results with links to those cards?"
+     Discovery cards were already found by their own name; they are now called Explorations, are ALSO found by
+     what is inside them (an album that was found, or the album of a song that was found), are marked on the
+     album lines they hold, and open to show their albums. The link out still only reaches the Discovery tab:
+     the real page has no address that opens one card (it opens cards from inside itself).
+     Source: work/search_test/test_search.src.html + sx_match.js, joined by scripts/search/build_page.ts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0e1a">
+<title>LifeLog search (test)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0e1a; --surface: #131829; --surface2: #1a2035; --border: #232940;
+    --text: #e2e8f0; --text-dim: #8892a8; --accent: #4ade80; --accent2: #60a5fa; --spotify: #1db954; --warn: #f59e0b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; min-height: 100dvh;
+    font-size: 15px; line-height: 1.35;
+  }
+  .sx-wrap { max-width: 760px; margin: 0 auto; padding: 0 14px calc(40px + env(safe-area-inset-bottom)); }
+  .sx-top {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: calc(10px + env(safe-area-inset-top)) 0 10px; border-bottom: 1px solid var(--border);
+  }
+  .sx-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .sx-head h1 { font-size: 17px; font-weight: 700; }
+  .sx-tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 1px 8px; }
+  .sx-box { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0 10px; }
+  .sx-box:focus-within { border-color: var(--accent); }
+  .sx-ico { font-size: 15px; opacity: .7; flex: none; }
+  #q { flex: 1 1 auto; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; font-size: 17px; padding: 11px 0; -webkit-appearance: none; appearance: none; }
+  #q::placeholder { color: var(--text-dim); }
+  #q::-webkit-search-cancel-button { display: none; }
+  #clr { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--surface2); color: var(--text-dim); font-size: 13px; cursor: pointer; }
+  #clr[hidden] { display: none; }
+
+  .sx-note { margin: 14px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font-size: 13px; }
+  .sx-note b { color: var(--text); font-weight: 600; }
+  .sx-try { margin: 14px 0 0; }
+  .sx-try-h { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+  .sx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sx-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .sx-chip:active { background: var(--surface2); }
+
+  .sx-fix { margin: 12px 0 0; font-size: 14px; color: var(--text-dim); overflow-wrap: anywhere; }
+  .sx-fix b { color: var(--accent); font-weight: 600; }
+  .sx-fix button { background: none; border: 0; color: var(--accent2); font: inherit; cursor: pointer; text-decoration: underline; padding: 4px 0; text-align: left; overflow-wrap: anywhere; }
+  .sx-none { margin: 16px 0 0; color: var(--text-dim); overflow-wrap: anywhere; }
+  .sx-none b { color: var(--text); }
+  .sx-none small { display: block; margin-top: 6px; font-size: 13px; }
+  .sx-songs { margin: 14px 0 0; font-size: 13px; color: var(--text-dim); }
+  .sx-songs.bad { padding: 10px 12px; border: 1px solid #7f1d1d; background: #1f1215; border-radius: 10px; color: #fecaca; }
+  .sx-songs.bad button { margin-top: 8px; }
+
+  .sx-sec { margin-top: 16px; }
+  .sx-sec-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 0 2px 6px; }
+  .sx-sec-h span { font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .sx-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .sx-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sx-list > .sx-row:first-child { border-top: 0; }
+  .sx-row:active { background: var(--surface2); }
+  .sx-row.open { background: var(--surface2); }
+  .sx-k { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .sx-row.open .sx-k { background: var(--bg); }
+  .sx-t { flex: 1 1 auto; min-width: 0; }
+  .sx-l { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .sx-s { font-size: 12.5px; color: var(--text-dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .sx-c { flex: none; color: var(--text-dim); font-size: 18px; transition: transform .12s; }
+  .sx-row.open .sx-c { transform: rotate(90deg); }
+  .sx-more-btn { display: block; width: 100%; padding: 11px 12px; background: none; border: 0; border-top: 1px solid var(--border); color: var(--accent2); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .sx-cap { padding: 9px 12px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12.5px; }
+
+  .sx-pan { border-top: 1px solid var(--border); background: var(--bg); padding: 10px 12px 12px; }
+  .sx-pan p { font-size: 13px; color: var(--text-dim); }
+  .sx-pan p + p { margin-top: 6px; }
+  .sx-pan .sx-real { color: var(--warn); }
+  .sx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .sx-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
+  .sx-btn.sp { border-color: var(--spotify); color: var(--spotify); }
+  .sx-sub { margin: 0 -12px -12px; border-top: 1px solid var(--border); }
+  .sx-sub .sx-row { padding-left: 14px; background: var(--bg); }
+  .sx-sub .sx-row.open { background: var(--surface2); }
+  .sx-sub .sx-pan { background: var(--surface); }
+  .sx-sub-h { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+  /* V5: a nested list that is NOT the last thing in its panel (an artist's own exploration, above the albums) */
+  .sx-sub.mid { margin: 0 -12px 12px; border-bottom: 1px solid var(--border); }
+  /* V5: the small compass on an album line that sits in an exploration */
+  .sx-x { flex: none; font-size: 12px; opacity: .85; }
+
+  /* V3: the two sets of results each get a title line; Spotify lines are links with a cover */
+  .sx-blk { margin-top: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+  #sx-blk-sp { margin-top: 26px; scroll-margin-top: calc(112px + env(safe-area-inset-top)); }
+  .sx-blk-t { font-size: 14px; font-weight: 700; flex: none; }
+  .sx-blk-s { font-size: 12.5px; color: var(--text-dim); min-width: 0; text-align: right; overflow-wrap: anywhere; }
+  .sx-jump { flex: none; background: none; border: 0; color: var(--spotify); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .sx-blk + .sx-sec, .sx-blk + .sx-fix + .sx-sec { margin-top: 10px; }
+  a.sx-row { text-decoration: none; }
+  .sx-row .sx-ga { color: var(--spotify); }
+  .sx-art { position: relative; flex: none; width: 40px; height: 40px; border-radius: 6px; background: var(--surface2); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .sx-art.round { border-radius: 50%; }
+  .sx-art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #sx-sp .sx-sec:first-child { margin-top: 10px; }
+  #sx-spgo { margin-top: 10px; border-radius: 12px; }
+  .sx-spm { margin: 10px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text-dim); font-size: 13px; overflow-wrap: anywhere; }
+  .sx-spm b { color: var(--text); font-weight: 600; }
+  .sx-spm.bad { border-color: #7f1d1d; background: #1f1215; color: #fecaca; }
+  .sx-spm.bad b { color: #fff; }
+  .sx-spm .sx-acts { margin: 10px 0 0; }
+  .sx-spcap { margin: 8px 2px 0; font-size: 12px; color: var(--text-dim); }
+
+  .sx-else { margin-top: 22px; }
+  .sx-else-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 0 2px 6px; }
+  .sx-go { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  #sx-spotify { border-radius: 12px 12px 0 0; }
+  #sx-ask { border-top: 0; border-radius: 0 0 12px 12px; }
+  #sx-ask.open { border-radius: 0; }
+  .sx-go .sx-gt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .sx-go .sx-gt i { font-style: normal; color: var(--text-dim); }
+  .sx-go.sp .sx-ga { color: var(--spotify); }
+  .sx-ga { flex: none; font-size: 16px; color: var(--text-dim); }
+  .sx-askp { border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px; background: var(--bg); padding: 12px; font-size: 13px; color: var(--text-dim); }
+  .sx-askp[hidden] { display: none; }
+  .sx-askp .sx-msg { margin: 8px 0; padding: 9px 11px; border-radius: 12px; background: var(--surface2); color: var(--text); font-size: 15px; overflow-wrap: anywhere; }
+  .sx-askp b { color: var(--text); font-weight: 600; }
+  .sx-askp b.ok { color: var(--accent); }
+  .sx-askp label { display: block; margin: 0 0 6px; color: var(--text); font-size: 13px; font-weight: 600; }
+  .sx-askp textarea, .sx-askp input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: inherit; font-size: 16px; }
+  .sx-askp textarea { min-height: 78px; resize: vertical; }
+  .sx-askp input { margin-top: 10px; }
+  .sx-askrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .sx-askn { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+  .sx-send { flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: #04130a; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .sx-send[disabled] { opacity: .45; cursor: default; }
+  .sx-askcap { margin-top: 10px; font-size: 12px; }
+  .sx-asklog { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; overflow-wrap: anywhere; }
+  .sx-askbad { margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid #7f1d1d; background: #1f1215; color: #fecaca; overflow-wrap: anywhere; }
+  .sx-askbad b { color: #fff; }
+  .sx-linkbtn { background: none; border: 0; padding: 6px 0; color: var(--text-dim); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+
+  .sx-foot { margin-top: 26px; font-size: 12px; color: var(--text-dim); }
+  .sx-err { margin-top: 16px; padding: 12px; border: 1px solid #7f1d1d; background: #1f1215; border-radius: 10px; color: #fecaca; font-size: 14px; }
+  .sx-err button { margin-top: 10px; }
+  @media (max-width: 480px) {
+    .sx-wrap { padding-left: 12px; padding-right: 12px; }
+    .sx-row { padding: 8px 9px; gap: 9px; }
+  }
+</style>
+</head>
+<body>
+<div class="sx-wrap">
+  <div class="sx-top">
+    <div class="sx-head"><h1>Search</h1><span class="sx-tag">test page</span></div>
+    <div class="sx-box">
+      <span class="sx-ico" aria-hidden="true">&#128269;</span>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="Artist, album, song, playlist or card" aria-label="Search names"
+             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <button id="clr" type="button" aria-label="Clear" hidden>&#10005;</button>
+    </div>
+  </div>
+  <div id="out" aria-live="polite"></div>
+  <div class="sx-foot" id="foot"></div>
+</div>
+
+<script>
+// sx_match.js -- name search with spelling help for the standalone search TEST page (SX_MATCH_V6, 2026-12-15).
+// V6: explorations (Discovery cards) know what is inside them. A card line carries its album lines; the index
+// keeps the way back (album -> cards); explorations() lists the cards found by name, then the cards that HOLD an
+// album (or the album of a song) that was found. The name matching itself is unchanged: a card is still matched
+// by its own name, its artist and its earlier titles only, so no spelling result moves because of this.
+// V5: songs. addSongs() puts one line per played song of an album into an index made by build(). Nothing else
+// about the matching changed; a song is found by its title, or by its title plus the album's artist.
+// The same file is inlined into test_search.html by build_page.ts and loaded by selftest_match.ts, so the
+// numbers in the self-test are numbers for the code the page runs. No DOM, no network, no storage in here.
+//
+// What it does (grown from research/search_tab_20261212/spell_test.ts, the trial Andrew was shown 12 Dec):
+//   A. plain: every typed word must START a different word of the name (accents, case, punctuation ignored);
+//      "radio head" also finds "radiohead" (letters run together). If this finds anything, nothing is corrected.
+//   B. anchored (two or more words): keep the names that match all words but one, and look among THEIR words
+//      for the nearest to the odd one out ("harvest mon" -> moon, "erika badu" -> erykah). The other words
+//      narrow the field, so this may forgive one slip more than C.
+//   C. unknown words: a word no name has is swapped for the nearest real word (1 slip for 4-5 letters,
+//      2 for 6+, never for 3 letters or fewer); better-known words win a close call. The LAST word may be half
+//      typed, so it is also compared with the beginnings of longer words ("kruan" -> khruangbin).
+// A correction is always reported back (res.corrected) so the page can say "Showing results for ...".
+var SX = (function () {
+  'use strict';
+
+  function norm(s) {
+    return (s || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/['\u2019\u2018.]/g, '')        // d'angelo -> dangelo, r.e.m. -> rem
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+  function toks(n) { return n ? n.split(' ') : []; }
+
+  // data = the parsed test_search_names.json. Returns the index the other functions take.
+  function build(data) {
+    var t0 = Date.now();
+    var items = [], hay = [], nlab = [];
+    function add(it, extraWords) {
+      it.norm = norm(it.label);
+      var h = toks(it.norm);
+      nlab.push(h.length);                      // the first nlab words are the name itself, the rest the artist / other titles
+      if (extraWords) h = h.concat(toks(norm(extraWords)));
+      items.push(it); hay.push(h);
+      return it;
+    }
+    var rows = data.albums.rows, i, it;
+    // pass 1: the albums, and every artist string exactly as an album row carries it
+    var whole = Object.create(null);
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      it = add({ kind: 'album', label: r[0], sub: r[1] || '', n: r[2] || 0, lpm: r[3] || 0, year: r[4] || 0, id: r[5] || '' }, r[1] || '');
+      it.anorm = norm(it.sub);
+      if (it.anorm) whole[it.anorm] = whole[it.anorm] || it.sub;
+    }
+    var nAlbums = items.length;
+    // pass 2: "A, B" is credited to A and to B ONLY when each part is an artist in its own right: a credit line
+    // of its own somewhere, or a part of two or more different credit lines ("Khruangbin, Leon Bridges" and
+    // "Les Arts Florissants, William Christie" yes; "Earth, Wind & Fire", "Tyler, The Creator" stay whole).
+    var partIn = Object.create(null), partLabel = Object.create(null);
+    for (var wk in whole) {
+      if (whole[wk].indexOf(', ') < 0) continue;
+      var rp = whole[wk].split(', ');
+      for (var pi = 0; pi < rp.length; pi++) { var pk = norm(rp[pi]); if (!pk) continue; partIn[pk] = (partIn[pk] || 0) + 1; partLabel[pk] = partLabel[pk] || rp[pi]; }
+    }
+    function ownRight(pn) { return !!whole[pn] || partIn[pn] >= 2; }
+    var artists = Object.create(null), order = [], folded = 0;
+    function credit(key, label, a) {
+      var e = artists[key];
+      if (!e) { e = artists[key] = { kind: 'artist', label: label, sub: '', n: 0, lpm: 0, albums: 0 }; order.push(key); }
+      e.n += a.n; e.albums++; if (a.lpm > e.lpm) e.lpm = a.lpm;
+    }
+    for (i = 0; i < nAlbums; i++) {
+      it = items[i];
+      if (!it.anorm) { it.aparts = []; continue; }
+      var parts = null;
+      if (it.sub.indexOf(', ') > 0) {
+        var raw = it.sub.split(', '), ok = raw.length > 1, np = [];
+        for (var p = 0; p < raw.length && ok; p++) { var pn = norm(raw[p]); if (!pn || !ownRight(pn)) ok = false; else np.push(pn); }
+        if (ok) { parts = np; folded++; }
+      }
+      it.aparts = parts || [it.anorm];
+      for (var q = 0; q < it.aparts.length; q++) credit(it.aparts[q], parts ? (partLabel[it.aparts[q]] || whole[it.aparts[q]]) : it.sub, it);
+    }
+    for (i = 0; i < order.length; i++) add(artists[order[i]]);
+    var pls = data.playlists || [];
+    for (i = 0; i < pls.length; i++) add({ kind: 'playlist', label: pls[i][1], sub: '', n: 0, id: pls[i][0], tracks: pls[i][2], lp: pls[i][3] });
+    var cards = data.cards || [];
+    // album rows were added first and in order, so an album's row number in the file IS its item number here
+    var cardStart = items.length, cardsOfAlbum = Object.create(null), cardAlbumRefs = 0;
+    for (i = 0; i < cards.length; i++) {
+      var cd = cards[i], ci = items.length, al = [], ra = cd[7] || [];
+      for (var z = 0; z < ra.length; z++) if (ra[z] >= 0 && ra[z] < nAlbums && al.indexOf(ra[z]) < 0) al.push(ra[z]);
+      it = add({ kind: 'card', label: cd[1], sub: cd[2] || '', n: 0, id: cd[0], month: cd[3], nexp: cd[4] || 1, others: cd[5] || [],
+        eids: cd[6] || [cd[0]], albums: al, g: cd[8] || [], mood: cd[9] || '', list: cd[10] || null, also: cd[11] || [], heard: cd[12] || 0 },
+        (cd[2] || '') + ' ' + (cd[5] || []).join(' '));
+      it.anorm = norm(it.sub);
+      for (z = 0; z < al.length; z++) { (cardsOfAlbum[al[z]] || (cardsOfAlbum[al[z]] = [])).push(ci); cardAlbumRefs++; }
+    }
+    var cardEnd = items.length;
+    // One record can be TWO album lines: the History line under one artist credit ("Joseph Haydn") and the
+    // Discovery line under another ("Les Arts Florissants, William Christie"). A line that carries the Spotify id
+    // of a card's album is that album too, so it leads to the same cards. The card's own list is not changed.
+    var byId = Object.create(null), twinLines = 0, ck;
+    for (ck in cardsOfAlbum) { var kid = items[ck].id; if (kid) byId[kid] = (byId[kid] || []).concat(cardsOfAlbum[ck]); }
+    for (i = 0; i < nAlbums; i++) {
+      var tid = items[i].id, bl = tid ? byId[tid] : null; if (!bl) continue;
+      var cur = cardsOfAlbum[i], had = !!cur; if (!cur) cur = cardsOfAlbum[i] = [];
+      for (var u = 0; u < bl.length; u++) if (cur.indexOf(bl[u]) < 0) cur.push(bl[u]);
+      if (!had) twinLines++;
+    }
+
+    // vocabulary: every word of every name, weighted by plays (min 1) so the better-known word wins a close call
+    var vocab = Object.create(null);
+    for (i = 0; i < items.length; i++) {
+      var seen = Object.create(null), h2 = hay[i], w8 = Math.max(1, items[i].n || 0);
+      for (var y = 0; y < h2.length; y++) { var w = h2[y]; if (seen[w]) continue; seen[w] = 1; vocab[w] = (vocab[w] || 0) + w8; }
+    }
+    var words = Object.keys(vocab), byLen = Object.create(null), maxLen = 0;
+    for (i = 0; i < words.length; i++) { var L = words[i].length; (byLen[L] || (byLen[L] = [])).push(words[i]); if (L > maxLen) maxLen = L; }
+    return {
+      items: items, hay: hay, nlab: nlab, vocab: vocab, byLen: byLen, sorted: words.slice().sort(), maxLen: maxLen,
+      cardsOfAlbum: cardsOfAlbum, cardStart: cardStart, cardEnd: cardEnd,
+      counts: { album: nAlbums, artist: order.length, playlist: pls.length, card: cards.length, card_albums: cardAlbumRefs, card_album_twin_lines: twinLines, words: words.length, shared_credits_split: folded },
+      buildMs: Date.now() - t0
+    };
+  }
+
+  function hasPrefix(ix, p) {                    // does any name word start with p?
+    var a = ix.sorted, lo = 0, hi = a.length;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < p) lo = m + 1; else hi = m; }
+    return lo < a.length && a[lo].lastIndexOf(p, 0) === 0;
+  }
+
+  // songs = the parsed test_search_songs.json: columns t (title), a (album row of the NAMES file), n (plays),
+  // m (last played month). Song lines go AFTER everything build() made, so album and artist indexes do not move.
+  // A song's words are its title, then its album's artist. Only the TITLE words are added to the vocabulary
+  // (the artist words are there already, from the albums), weighted by the song's plays.
+  function addSongs(ix, songs) {
+    var t0 = Date.now(), T = songs.t || [], A = songs.a || [], N = songs.n || [], M = songs.m || [];
+    var nAlb = ix.counts.album, added = 0, skipped = 0, fresh = [], i;
+    if (ix.counts.song) throw new Error('songs are already in this index');
+    for (i = 0; i < T.length; i++) {
+      var ai = A[i], al = ai >= 0 && ai < nAlb ? ix.items[ai] : null;
+      if (!T[i] || !al || al.kind !== 'album') { skipped++; continue; }
+      var it = { kind: 'song', label: T[i], sub: al.sub, n: N[i] || 0, lpm: M[i] || 0, ai: ai, anorm: al.anorm, aparts: al.aparts };
+      it.norm = norm(it.label);
+      var h = toks(it.norm), nl = h.length, w8 = Math.max(1, it.n), seen = Object.create(null);
+      for (var y = 0; y < nl; y++) {
+        var w = h[y]; if (seen[w]) continue; seen[w] = 1;
+        if (ix.vocab[w] === undefined) { ix.vocab[w] = w8; fresh.push(w); } else ix.vocab[w] += w8;
+      }
+      ix.nlab.push(nl);
+      if (al.anorm) h = h.concat(toks(al.anorm));
+      ix.items.push(it); ix.hay.push(h);
+      added++;
+    }
+    for (i = 0; i < fresh.length; i++) { var L = fresh[i].length; (ix.byLen[L] || (ix.byLen[L] = [])).push(fresh[i]); if (L > ix.maxLen) ix.maxLen = L; }
+    if (fresh.length) ix.sorted = Object.keys(ix.vocab).sort();
+    ix.counts.song = added; ix.counts.words = ix.sorted.length;
+    ix.songMs = Date.now() - t0;
+    return { added: added, skipped: skipped, new_words: fresh.length, ms: ix.songMs };
+  }
+
+  // Damerau-Levenshtein (a swapped pair counts as one slip), stops early above cap
+  function dl(a, b, cap) {
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > cap) return cap + 1;
+    var pp = [], p = [], c = [], i, j;
+    for (j = 0; j <= lb; j++) p[j] = j;
+    for (i = 1; i <= la; i++) {
+      c = [i]; var rowMin = i;
+      for (j = 1; j <= lb; j++) {
+        var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+        var v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + cost);
+        if (i > 1 && j > 1 && a.charCodeAt(i - 1) === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) v = Math.min(v, pp[j - 2] + 1);
+        c[j] = v; if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > cap) return cap + 1;
+      pp = p; p = c;
+    }
+    return p[lb];
+  }
+  // typed letters against the first len-1, len and len+1 letters of a longer word (the word may be half typed)
+  function dlHead(tok, w, cap) {
+    var best = cap + 1;
+    for (var k = -1; k <= 1; k++) { var d = dl(tok, w.slice(0, tok.length + k), cap); if (d < best) best = d; if (!best) break; }
+    return best;
+  }
+  function capFor(len) { return len <= 3 ? 0 : len <= 5 ? 1 : 2; }
+  function capForHead(len) { return len <= 3 ? 0 : len <= 6 ? 1 : 2; }
+
+  // C: nearest real words for a typed word nobody has. half: it may be the START of a longer word.
+  // A half-word match counts half a slip worse; a ten-times better-known word is worth 0.3 of a slip.
+  var KNOWN = 0.3, KNOWN_ANCHORED = 0.5;
+  function suggest(ix, tok, half, max) {
+    var cap = capFor(tok.length), cands = [], L, list, i, w, d;
+    function push(w, d) { cands.push({ w: w, k: d - KNOWN * Math.log(ix.vocab[w]) / Math.LN10 }); }
+    if (cap) {
+      for (L = tok.length - cap; L <= tok.length + cap; L++) {
+        list = ix.byLen[L]; if (!list) continue;
+        for (i = 0; i < list.length; i++) { w = list[i]; d = dl(tok, w, cap); if (d <= cap) push(w, d); }
+      }
+    }
+    var capH = half ? capForHead(tok.length) : 0;
+    if (capH) {
+      for (L = tok.length + cap + 1; L <= ix.maxLen; L++) {
+        list = ix.byLen[L]; if (!list) continue;
+        for (i = 0; i < list.length; i++) { w = list[i]; d = dlHead(tok, w, capH); if (d <= capH) push(w, d + 0.5); }
+      }
+    }
+    cands.sort(function (x, y) { return x.k - y.k || (x.w < y.w ? -1 : 1); });
+    var out = [];
+    for (i = 0; i < cands.length && out.length < (max || 4); i++) out.push(cands[i].w);
+    return out;
+  }
+
+  // can every typed word start a DIFFERENT word of h? (skip = index of a typed word to leave out, or -1)
+  function fits(h, qt, skip) {
+    var n = qt.length, a, b;
+    // quick refusal: some word starts nothing at all
+    for (a = 0; a < n; a++) {
+      if (a === skip) continue;
+      var f = false;
+      for (b = 0; b < h.length; b++) if (h[b].lastIndexOf(qt[a], 0) === 0) { f = true; break; }
+      if (!f) return false;
+    }
+    if (n - (skip >= 0 ? 1 : 0) < 2) return true;
+    var used = [];
+    return (function place(a) {
+      if (a === n) return true;
+      if (a === skip) return place(a + 1);
+      for (var b = 0; b < h.length; b++) {
+        if (used[b] || h[b].lastIndexOf(qt[a], 0) !== 0) continue;
+        used[b] = 1; if (place(a + 1)) return true; used[b] = 0;
+      }
+      return false;
+    })(0);
+  }
+
+  // Letters run together. "radio head" finds radiohead, "soundsystem" finds sound system, "acdc" finds ac dc.
+  // The typed letters, spaces removed, must begin at the START of a word (so "rain" does not find "train"), stay
+  // inside the name or inside the artist (never run from one into the other), and either
+  //   - sit inside ONE word, when two or more words were typed (radio head -> radiohead), or
+  //   - cover two or more words and end on a whole word or 3+ letters into the last one. That last rule is what
+  //     keeps a doubled last letter out: "bachh" is not "Bach" + the h of "Hilary".
+  function runIn(h, from, to, qs, many) {
+    for (var b = from; b < to; b++) {
+      var left = qs, e = b;
+      while (e < to) {
+        var w = h[e];
+        if (left.length <= w.length) {
+          if (w.lastIndexOf(left, 0) !== 0) break;
+          if (e === b) { if (many) return true; break; }                      // inside one word
+          if (left.length === w.length || left.length >= 3) return true;         // spans words, ends cleanly
+          break;
+        }
+        if (left.lastIndexOf(w, 0) !== 0) break;
+        left = left.slice(w.length); e++;
+      }
+    }
+    return false;
+  }
+  function runTogether(ix, i, qs, many) {
+    var h = ix.hay[i], nl = ix.nlab[i];
+    return runIn(h, 0, nl, qs, many) || (nl < h.length && runIn(h, nl, h.length, qs, many));
+  }
+
+  // A: plain. Returns item indexes.
+  function plain(ix, qt, skip) {
+    var out = [], hay = ix.hay, n = hay.length, sk = skip === undefined ? -1 : skip;
+    var qs = sk < 0 ? qt.join('') : '';
+    if (qs.length < 4) qs = '';
+    var many = qt.length > 1;
+    for (var i = 0; i < n; i++) {
+      if (fits(hay[i], qt, sk) || (qs && runTogether(ix, i, qs, many))) out.push(i);
+    }
+    return out;
+  }
+
+  var KIND_BONUS = { artist: 1.5, playlist: 2, card: 2, album: 0, song: 0 };
+  // plays count on a log scale (10 plays = 1, 100 = 2). A name that IS the typed words gets 3, one that starts
+  // with them 1.5. An album also scores when its ARTIST is the words (1.5, or 1 for starts-with), so "bill evans"
+  // lists his most-played albums before the albums that merely have his name in the title. Songs: the same.
+  function score(ix, i, qn) {
+    var it = ix.items[i];
+    var s = Math.log(1 + (it.n || 0)) / Math.LN10, b = 0;
+    if (it.norm === qn) b = 3; else if (it.norm.lastIndexOf(qn, 0) === 0) b = 1.5;
+    if ((it.kind === 'album' || it.kind === 'song') && b < 1.5 && it.anorm) {
+      var ap = it.aparts, a;
+      for (a = 0; a < ap.length; a++) { if (ap[a] === qn) { b = 1.5; break; } if (b < 1 && ap[a].lastIndexOf(qn, 0) === 0) b = 1; }
+    }
+    return s + b + (KIND_BONUS[it.kind] || 0);
+  }
+  function rank(ix, idx, qt) {
+    var qn = qt.join(' ');
+    var sc = idx.map(function (i) { return [i, score(ix, i, qn)]; });
+    sc.sort(function (a, b) { return b[1] - a[1] || a[0] - b[0]; });
+    return sc;
+  }
+
+  // B: anchored. For each typed word in turn (the last one first: it is the one most likely still being typed)
+  // take the names that fit all the OTHER words and find, among their words, the nearest to this one.
+  // Returns the corrected word list or null.
+  function anchored(ix, qt, half) {
+    var order = [], k;
+    for (k = qt.length - 1; k >= 0; k--) order.push(k);
+    var best = null;
+    for (var o = 0; o < order.length; o++) {
+      k = order[o];
+      var tok = qt[k]; if (tok.length < 3) continue;
+      var S = plain(ix, qt, k); if (!S.length) continue;
+      // a small field lets us forgive one slip more; a big one (anchor like "the", "love") does not
+      var roomy = S.length <= 300;
+      var cap = capFor(tok.length) + (roomy ? 1 : 0); if (tok.length === 3) cap = roomy ? 1 : 0;
+      var capH = half ? capForHead(tok.length) : 0, headCost = k === qt.length - 1 ? 0.5 : 0.75;
+      if (!cap && !capH) continue;
+      for (var s = 0; s < S.length; s++) {
+        var h = ix.hay[S[s]], isc = Math.log(1 + (ix.items[S[s]].n || 0)) / Math.LN10;
+        for (var b = 0; b < h.length; b++) {
+          var w = h[b], d = cap ? dl(tok, w, cap) : 99, dd = d;
+          if (d > cap && capH && w.length > tok.length + 1) { var dh = dlHead(tok, w, capH); dd = dh <= capH ? dh + headCost : 99; } else if (d > cap) dd = 99;
+          if (dd === 99) continue;
+          var t2 = qt.slice(); t2[k] = w;
+          if (!fits(h, t2, -1)) continue;                 // the near word must not be one the other words need
+          var key = dd - KNOWN_ANCHORED * isc + o * 0.25;  // later choices of the odd word out count slightly worse
+          if (!best || key < best.key) best = { key: key, qt: t2 };
+        }
+      }
+    }
+    return best ? best.qt : null;
+  }
+
+  // q = what was typed. opts.fuzzy === false switches the spelling help off ("search instead for ...");
+  // opts.half === false switches off the half-typed-word help (self-test only).
+  // Returns { hits: [[itemIndex, score]...] best first, corrected: 'the words used' | null, words, ms, how }.
+  function search(ix, q, opts) {
+    var t0 = Date.now();
+    var fuzzy = !opts || opts.fuzzy !== false, half = !opts || opts.half !== false;
+    var qt = toks(norm(q));
+    var res = { hits: [], corrected: null, words: qt, ms: 0, how: 'empty', tries: 0 };
+    if (!qt.length) return res;
+    var idx = plain(ix, qt);
+    if (idx.length || !fuzzy) { res.hits = rank(ix, idx, qt); res.how = idx.length ? 'plain' : 'plain-none'; res.ms = Date.now() - t0; return res; }
+
+    var use = null, how = 'none';
+    if (qt.length > 1) { use = anchored(ix, qt, half); if (use) how = 'anchored'; }
+    if (!use) {
+      // C: only the words nobody has; best few replacements each; first combination that finds something
+      var last = qt.length - 1, tries = 0, cur = [];
+      var per = qt.map(function (t, k) { return hasPrefix(ix, t) ? [t] : suggest(ix, t, half && k === last, 4).concat([t]); });
+      (function walk(k) {
+        if (use || tries > 40) return;
+        if (k === qt.length) { tries++; if (cur.join(' ') !== qt.join(' ') && plain(ix, cur).length) use = cur.slice(); return; }
+        for (var o = 0; o < per[k].length; o++) { cur[k] = per[k][o]; walk(k + 1); if (use) return; }
+      })(0);
+      res.tries = tries;
+      if (use) how = 'nearest-word';
+    }
+    if (use) { res.hits = rank(ix, plain(ix, use), use); res.corrected = use.join(' '); res.words = use; }
+    res.how = res.hits.length ? how : 'none';
+    if (!res.hits.length) res.corrected = null;
+    res.ms = Date.now() - t0;
+    return res;
+  }
+
+  // the albums behind an artist line (credited alone, or beside others when each is an artist in their own right)
+  function albumsOfArtist(ix, artistItem) {
+    var want = artistItem.norm, out = [], items = ix.items, n = ix.counts.album;
+    for (var i = 0; i < n; i++) { var ap = items[i].aparts; for (var j = 0; j < ap.length; j++) if (ap[j] === want) { out.push(i); break; } }
+    out.sort(function (a, b) { return (items[b].n - items[a].n) || (items[b].lpm - items[a].lpm) || a - b; });
+    return out;
+  }
+
+  // V6. The explorations (Discovery cards) for a set of hits, as item numbers:
+  //   first the cards found by their OWN name, in hit order (direct),
+  //   then the cards that HOLD an album that was found, or the album of a song that was found (via), in the order
+  //   of the hit that led there. Only the first maxSongs song hits lead to a card (a common word finds thousands).
+  // via[card] = { a: the album that led there, s: the song that led to that album or -1, more: how many OTHER found
+  // albums the card also holds }. A card found by name is never also listed as via.
+  function explorations(ix, hits, opts) {
+    var maxSongs = opts && opts.maxSongs != null ? opts.maxSongs : 10;
+    var list = [], seen = Object.create(null), via = Object.create(null), direct = 0, songsUsed = 0, i;
+    for (i = 0; i < hits.length; i++) { if (ix.items[hits[i][0]].kind === 'card') { list.push(hits[i][0]); seen[hits[i][0]] = 1; direct++; } }
+    for (i = 0; i < hits.length; i++) {
+      var hi = hits[i][0], h = ix.items[hi], ai, si = -1;
+      if (h.kind === 'album') ai = hi;
+      else if (h.kind === 'song') { if (songsUsed >= maxSongs) continue; songsUsed++; ai = h.ai; si = hi; }
+      else continue;
+      var cs = ix.cardsOfAlbum[ai]; if (!cs) continue;
+      for (var c = 0; c < cs.length; c++) {
+        var ci = cs[c];
+        if (seen[ci] === 1) continue;
+        var v = via[ci];
+        if (!v) { via[ci] = { a: ai, s: si, more: 0, all: [ai] }; list.push(ci); seen[ci] = 2; }
+        else if (v.a === ai) { if (si < 0) v.s = -1; }        // the album itself was found too: say the album, not one of its songs
+        else if (v.all.indexOf(ai) < 0) { v.all.push(ai); v.more++; }
+      }
+    }
+    return { list: list, via: via, direct: direct };
+  }
+  // the cards about an artist line: the card's artist is that artist (a list pick counts: it is a card about their album)
+  function cardsOfArtist(ix, artistItem) {
+    var out = [], want = artistItem && artistItem.norm;
+    if (!want) return out;
+    for (var i = ix.cardStart; i < ix.cardEnd; i++) if (ix.items[i].anorm === want) out.push(i);
+    return out;
+  }
+  function cardsOfAlbum(ix, albumIndex) { return (ix.cardsOfAlbum[albumIndex] || []).slice(); }
+
+  return { norm: norm, build: build, addSongs: addSongs, search: search, albumsOfArtist: albumsOfArtist,
+    explorations: explorations, cardsOfArtist: cardsOfArtist, cardsOfAlbum: cardsOfAlbum, _dl: dl, _suggest: suggest, _plain: plain, _fits: fits };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = SX;
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var BUILD = '20261215T161550Z', NAMES_URL = 'test_search_names.json', SONGS_URL = 'test_search_songs.json';
+  var LIVE_PAGE = 'https://shumania.github.io/lifelog/';
+  var TRY = ['kruangbin', 'waltz for debbie', 'erika badu', 'burn fnuk', 'radio head', 'les arts', 'harvest mon', 'everbody hurts', 'atys'];
+  var KINDS = { artist: 'Artists', album: 'Albums', song: 'Songs', playlist: 'Playlists', card: 'Explorations' };
+  var GLYPH = { artist: '\uD83C\uDFA4', album: '\uD83D\uDCBF', song: '\uD83C\uDFB5', playlist: '\uD83D\uDCC3', card: '\uD83E\uDDED' };
+  var FIRST = { artist: 4, album: 6, song: 5, playlist: 5, card: 4 }, MOST = 60, SUB_FIRST = 8;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  var $q = document.getElementById('q'), $out = document.getElementById('out'), $clr = document.getElementById('clr'), $foot = document.getElementById('foot');
+  var ix = null, meta = null, loadErr = null;
+  // the song list comes second: 'idle' | 'loading' | 'ready' | 'error'. Until it is 'ready' songs are NOT searched,
+  // and the page says so wherever an answer could be read as "you never played that".
+  var songs = { state: 'idle', err: null, n: 0 };
+  var S = { q: '', fuzzy: true, open: {}, more: {}, ask: false };
+  window.SXT = { state: S, build: BUILD, songs: songs };           // for the self-test and the console
+
+  // ---------- "On Spotify" (V3): REAL requests, search only ----------
+  // The LifeLog page keeps a Spotify sign-in in this browser for Roaming: three stored values. They are read and
+  // renewed here the way index.html does it (getSpotifyToken). A renewal MUST be saved back: Spotify hands out a new
+  // renewal value and may stop honouring the old one, so dropping it would sign the LifeLog page out in this browser.
+  // This page never starts a sign-in, never removes one, and has one Spotify address: GET /v1/search.
+  var SP_CLIENT_ID = '3a0b113d0c56401a8da7386014e605d3';                            // the LifeLog page's own public id, copied at build time
+  var SP_KEYS = { at: 'spotify_access_token', rt: 'spotify_refresh_token', exp: 'spotify_token_expiry' };
+  var SP_FIRST = 5, SP_TIMEOUT_MS = 12000, SP_KEEP = 30, SP_HOLD_DEFAULT_S = 60;
+  // res: what Spotify said, by the exact text asked. Results and counters only: no sign-in value is kept in a variable.
+  var SP = { res: {}, order: [], holdUntil: 0, holdTimer: null, calls: 0, renewals: 0, storeOk: true, warn: '', renewing: null, seen: null };
+  window.SXT.sp = SP;
+
+  // ---------- "Ask Tasklet" (V4): REAL, one address, one stored value ----------
+  // The question goes to the "Ask from search page" automation in Tasklet. Its address has two halves: the id below
+  // (not a secret) and a key. The key is NOT in this page or its repository: it is pasted once into each browser and
+  // kept there under ASK_KEY. Without it the page cannot send, and says so. Tasklet answers by text message, and
+  // from this page it only looks things up (its side: subagents/search-ask.md).
+  var ASK_HOOK = 'https://webhooks.tasklet.ai/v1/public/webhook/', ASK_HOOK_ID = 'wti_bkdjgfbdq2hgt3vpfbre';
+  var ASK_KEY = 'lifelog_ask_token', ASK_MAX = 300, ASK_TIMEOUT_MS = 12000, ASK_KEEP = 5;
+  // state: 'ready' | 'sending' | 'sent' | 'failed'. text = the question as edited; forQ = the search it started from.
+  // draft = what is being pasted into the set-up box (dropped as soon as it is saved). The key is never logged.
+  var ASK = { state: 'ready', text: '', forQ: null, id: null, idText: '', draft: '', setupErr: '', err: null, sentAt: 0, sentText: '', log: [], sends: 0 };
+  window.SXT.ask = ASK;
+
+  function lg(m) { try { console.log('[search-test] ' + m); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function isPhone() {
+    try { var u = navigator.userAgentData; if (u && typeof u.mobile === 'boolean') return u.mobile; } catch (e) {}
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
+  // Same link shape the live page uses for "search Spotify" (p3.58). On a phone it is a plain same-window link, the
+  // tap that reached the Spotify app in the 24 Nov link test; on a computer it opens a new window.
+  function spotifySearchUrl(q) { return 'https://open.spotify.com/search/' + encodeURIComponent(q).replace(/'/g, '%27'); }
+  function linkAttrs() { return isPhone() ? '' : ' target="_blank" rel="noopener"'; }
+  function plays(n) { return n === 1 ? '1 song play' : Number(n).toLocaleString('en-US') + ' song plays'; }
+  function songPlays(n) { return n === 1 ? '1 play' : Number(n).toLocaleString('en-US') + ' plays'; }
+  function monthOf(lpm) { if (!lpm) return ''; var y = 2015 + Math.floor((lpm - 1) / 12), m = (lpm - 1) % 12; return MON[m] + ' ' + y; }
+  function dayOf(d) { if (!d) return ''; var p = d.split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+  function ptStamp(iso) {
+    try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT'; } catch (e) { return iso; }
+  }
+  function clock(ms) { try { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+
+  // ---------- one result line ----------
+  function subOf(it, via) {
+    var b = [];
+    if (it.kind === 'album') {
+      if (it.sub) b.push(it.sub);
+      if (it.year) b.push(it.year);
+      b.push(it.n ? plays(it.n) : 'not played yet');
+      if (it.lpm) b.push('last ' + monthOf(it.lpm));
+    } else if (it.kind === 'artist') {
+      b.push(it.n ? plays(it.n) : 'not played yet');
+      b.push(it.albums === 1 ? '1 album' : it.albums + ' albums');
+      if (it.lpm) b.push('last ' + monthOf(it.lpm));
+    } else if (it.kind === 'song') {
+      if (it.sub) b.push(it.sub);
+      b.push('on ' + ix.items[it.ai].label);
+      b.push(songPlays(it.n));
+      if (it.lpm) b.push('last ' + monthOf(it.lpm));
+    } else if (it.kind === 'playlist') {
+      if (it.tracks != null) b.push(it.tracks === 1 ? '1 track' : it.tracks + ' tracks');
+      if (it.lp) b.push('last played ' + dayOf(it.lp));
+      if (!b.length) b.push('Playlist');
+    } else if (it.kind === 'card') {
+      var parts = cardParts(it);
+      if (via) b.push(viaText(via));                       // found through what is inside it: say what
+      if (parts.artist) b.push(parts.artist);
+      if (parts.list) b.push(parts.list);
+      if (!via) { var tg = cardTags(it); if (tg) b.push(tg); }
+      if (it.month) b.push('explored ' + cardMonth(it));
+      if (!via && it.albums && it.albums.length > 1) b.push(it.albums.length + ' albums');
+      if (it.nexp > 1) b.push(it.nexp + ' explorations');
+    }
+    return b.join(' \u00b7 ');
+  }
+  // ---------- explorations (V5) ----------
+  function cardMonth(it) { var mm = String(it.month || '').split('-'); return mm.length === 2 ? MON[+mm[1] - 1] + ' ' + mm[0] : ''; }
+  function cardTags(it) { var t = (it.g || []).slice(); if (it.mood) t.push(it.mood); return t.join(' \u00b7 '); }
+  // why a card is in the results when its own name was not what matched
+  function viaText(v) {
+    var al = ix.items[v.a], t = v.s >= 0 ? 'has \u201c' + ix.items[v.s].label + '\u201d on ' + al.label : 'has ' + al.label;
+    return v.more ? t + ' + ' + v.more + ' more found' : t;
+  }
+  // a nested line's key is the path of taps that led to it: "12>345>678"
+  function chainOf(key) { var p = String(key).split('>'), o = []; for (var c = 0; c < p.length; c++) o.push(+p[c]); return o; }
+  function notIn(chain) { return function (c) { return chain.indexOf(c) < 0; }; }
+  function cardFacts(it) {
+    var f = [], t = cardTags(it), m = cardMonth(it), n = it.albums ? it.albums.length : 0;
+    if (t || m) f.push((t ? t : '') + (t && m ? ' \u00b7 ' : '') + (m ? 'explored ' + m : ''));
+    if (n === 1) f.push(it.heard ? 'Its album is one you have heard.' : 'Its album is new to you.');
+    else if (n > 1) f.push(n + ' albums: ' + it.heard + ' heard, ' + (n - it.heard) + ' new.');
+    if (it.list && it.list[1]) f.push('Number ' + it.list[1] + ' on that list.');
+    if (it.nexp > 1) f.push(it.nexp + ' explorations of this artist are folded into this one card.');
+    if (it.also && it.also.length) {
+      var a = []; for (var x = 0; x < it.also.length; x++) a.push(it.also[x][0] + (it.also[x][1] ? ' #' + it.also[x][1] : ''));
+      f.push('Also holds ' + (a.length === 1 ? 'a pick' : 'picks') + ' from: ' + a.join(', ') + '.');
+    }
+    return f;
+  }
+  // a list pick is titled "Album · The list": show the album as the name and the list underneath
+  function cardParts(it) {
+    var at = it.label.indexOf(' \u00b7 ');
+    var name = at > 0 ? it.label.slice(0, at) : it.label, list = at > 0 ? it.label.slice(at + 3) : '';
+    var artist = it.sub && SX.norm(it.sub) !== SX.norm(name) ? it.sub : '';
+    return { name: name, list: list, artist: artist };
+  }
+  function labelOf(it) { return it.kind === 'card' ? cardParts(it).name : it.label; }
+  function rowHtml(i, key, via) {
+    var it = ix.items[i], open = !!S.open[key];
+    var mark = it.kind === 'album' && ix.cardsOfAlbum[i] ? '<span class="sx-x" title="In an exploration" aria-label="in an exploration">' + GLYPH.card + '</span>' : '';
+    return '<button type="button" class="sx-row' + (open ? ' open' : '') + '" data-key="' + esc(key) + '" data-i="' + i + '" data-kind="' + it.kind + '" aria-expanded="' + open + '">' +
+      '<span class="sx-k" aria-hidden="true">' + GLYPH[it.kind] + '</span>' +
+      '<span class="sx-t"><span class="sx-l">' + esc(labelOf(it)) + '</span><span class="sx-s">' + esc(subOf(it, via)) + '</span></span>' + mark +
+      '<span class="sx-c" aria-hidden="true">\u203a</span></button>' + (open ? panelHtml(i, key) : '');
+  }
+
+  // ---------- what a tap shows. The real page would open its own sheet / card / playlist here. ----------
+  function panelHtml(i, key) {
+    var it = ix.items[i], h = '<div class="sx-pan" data-pan="' + esc(key) + '">';
+    if (it.kind === 'album') {
+      h += '<div class="sx-acts">' + (it.id
+        ? '<a class="sx-btn sp" href="https://open.spotify.com/album/' + esc(it.id) + '"' + linkAttrs() + '>Open in Spotify \u2197</a>'
+        : '<a class="sx-btn sp" href="' + esc(spotifySearchUrl(it.label + ' ' + it.sub)) + '"' + linkAttrs() + '>Find in Spotify \u2197</a>') + '</div>';
+      h += '<p class="sx-real">Test page: on the real page this tap opens the album sheet, with its tracks and the Play and Queue buttons.</p>';
+      if (!it.id) h += '<p>This album has no Spotify address on file, so the link searches Spotify for it.</p>';
+      // V5: the explorations this album sits in (not the one we came through)
+      var acs = (ix.cardsOfAlbum[i] || []).filter(notIn(chainOf(key)));
+      if (acs.length) {
+        h += '<div class="sx-sub-h" style="margin-top:10px">' + (acs.length === 1 ? 'In this exploration' : 'In these ' + acs.length + ' explorations') + '</div><div class="sx-sub" data-sub="cards">';
+        for (var c1 = 0; c1 < acs.length; c1++) h += rowHtml(acs[c1], key + '>' + acs[c1]);
+        h += '</div>';
+      }
+    } else if (it.kind === 'artist') {
+      var al = SX.albumsOfArtist(ix, it), all = !!S.more['sub:' + key], show = all ? al.slice(0, MOST) : al.slice(0, SUB_FIRST);
+      // V5: the artist's own exploration(s), above the albums
+      var mine = SX.cardsOfArtist(ix, it).filter(notIn(chainOf(key)));
+      if (mine.length) {
+        h += '<div class="sx-sub-h">' + (mine.length === 1 ? 'Explored: 1 card' : 'Explored: ' + mine.length + ' cards') + '</div><div class="sx-sub mid" data-sub="cards">';
+        for (var c2 = 0; c2 < mine.length; c2++) h += rowHtml(mine[c2], key + '>' + mine[c2]);
+        h += '</div>';
+      }
+      h += '<div class="sx-sub-h">' + (al.length === 1 ? '1 album' : al.length + ' albums') + ', most played first</div><div class="sx-sub">';
+      for (var a = 0; a < show.length; a++) h += rowHtml(show[a], key + '>' + show[a]);
+      if (al.length > show.length && !all) h += '<button type="button" class="sx-more-btn" data-more="sub:' + esc(key) + '">Show all ' + al.length + '</button>';
+      else if (al.length > show.length) h += '<div class="sx-cap">First ' + show.length + ' of ' + al.length + ' shown.</div>';
+      h += '</div>';
+    } else if (it.kind === 'song') {
+      h += '<div class="sx-acts"><a class="sx-btn sp" href="' + esc(spotifySearchUrl(it.label + ' ' + it.sub)) + '"' + linkAttrs() + '>Find in Spotify \u2197</a></div>';
+      h += '<p class="sx-real">Test page: on the real page this tap would open the album below at this song, with Play and Queue.</p>';
+      h += '<p>' + songPlays(it.n) + ' is the number that album\u2019s sheet shows for this song. A song on two albums is two lines.</p>';
+      h += '<div class="sx-sub-h" style="margin-top:10px">The album it is on</div><div class="sx-sub">' + rowHtml(it.ai, key + '>' + it.ai) + '</div>';
+    } else if (it.kind === 'playlist') {
+      h += '<div class="sx-acts"><a class="sx-btn sp" href="https://open.spotify.com/playlist/' + esc(it.id) + '"' + linkAttrs() + '>Open in Spotify \u2197</a></div>';
+      h += '<p class="sx-real">Test page: on the real page this tap opens the playlist in the Playlists tab, with Play and Queue.</p>';
+    } else {
+      h += '<div class="sx-acts"><a class="sx-btn" href="' + LIVE_PAGE + '#discovery"' + linkAttrs() + '>Open Discovery \u2197</a></div>';
+      h += '<p class="sx-real">Test page: on the real page this tap opens this card. The link above only goes to the Discovery tab.</p>';
+      var facts = cardFacts(it);
+      for (var f1 = 0; f1 < facts.length; f1++) h += '<p>' + esc(facts[f1]) + '</p>';
+      // V5: what is inside it, in the card's own order
+      var cal = it.albums || [], call = !!S.more['sub:' + key], cshow = call ? cal.slice(0, MOST) : cal.slice(0, SUB_FIRST);
+      if (cal.length) {
+        h += '<div class="sx-sub-h" style="margin-top:10px">' + (cal.length === 1 ? 'The album in it' : 'The ' + cal.length + ' albums in it, in the card\u2019s order') + '</div><div class="sx-sub" data-sub="albums">';
+        for (var a1 = 0; a1 < cshow.length; a1++) h += rowHtml(cshow[a1], key + '>' + cshow[a1]);
+        if (cal.length > cshow.length && !call) h += '<button type="button" class="sx-more-btn" data-more="sub:' + esc(key) + '">Show all ' + cal.length + '</button>';
+        else if (cal.length > cshow.length) h += '<div class="sx-cap">First ' + cshow.length + ' of ' + cal.length + ' shown.</div>';
+        h += '</div>';
+      }
+    }
+    return h + '</div>';
+  }
+
+  // ---------- the page ----------
+  function render() {
+    var q = S.q.trim();
+    $clr.hidden = !S.q;
+    if (loadErr) { $out.innerHTML = '<div class="sx-err">The name list did not load: ' + esc(loadErr) + '<br><button type="button" class="sx-btn" data-reload="1">Try again</button></div>'; return; }
+    if (!ix) { $out.innerHTML = '<div class="sx-none">Loading the name list\u2026</div>'; return; }
+    if (!q) { askSync(''); $out.innerHTML = emptyHtml(); return; }
+    var res = SX.search(ix, q, { fuzzy: S.fuzzy });
+    var by = { artist: [], album: [], song: [], playlist: [], card: [] }, top = {};
+    for (var h = 0; h < res.hits.length; h++) { var k = ix.items[res.hits[h][0]].kind; by[k].push(res.hits[h][0]); if (top[k] === undefined) top[k] = res.hits[h][1]; }
+    // V5: explorations = the cards found by name (they keep their place among the groups), then the cards that hold
+    // an album that was found. When none was found by name the group goes right under the albums that led to it.
+    var ex = SX.explorations(ix, res.hits);
+    by.card = ex.list;
+    var order = Object.keys(by).filter(function (k) { return by[k].length && (k !== 'card' || ex.direct); }).sort(function (a, b) { return top[b] - top[a]; });
+    if (ex.list.length && !ex.direct) { var at = order.indexOf('album'); if (at < 0) at = order.indexOf('song'); order.splice(at < 0 ? order.length : at + 1, 0, 'card'); }
+    lg('"' + q + '" -> ' + res.how + (res.corrected ? ' (used "' + res.corrected + '")' : '') + ' \u00b7 ' + res.hits.length + ' found [' +
+      order.map(function (k) { return k + ' ' + by[k].length; }).join(', ') + '] \u00b7 ' + res.ms + ' ms' + (S.fuzzy ? '' : ' \u00b7 spelling help off') + ' \u00b7 songs ' + songs.state + ' \u00b7 explorations ' + ex.direct + ' by name + ' + (ex.list.length - ex.direct) + ' by what is inside');
+    S.last = { q: q, how: res.how, corrected: res.corrected, n: res.hits.length, order: order, ms: res.ms, songs: songs.state, by: by, via: ex.via, direct: ex.direct };
+    askSync(q);
+
+    // Two sets of results, each under its own title: what LifeLog holds, then what Spotify says (V3).
+    var html = '<div class="sx-blk" id="sx-blk-ll"><span class="sx-blk-t">In LifeLog</span><button type="button" class="sx-jump" data-jump="sx-blk-sp">' + esc(jumpLabel(q)) + '</button></div>';
+    if (res.corrected) html += '<div class="sx-fix" id="sx-fix">Showing results for <b>' + esc(res.corrected) + '</b> \u00b7 <button type="button" data-raw="1">search instead for \u201c' + esc(q) + '\u201d</button></div>';
+    else if (!S.fuzzy) html += '<div class="sx-fix" id="sx-fix">Spelling help is off for this search \u00b7 <button type="button" data-raw="0">turn it back on</button></div>';
+    // An empty answer must say what was looked through: it was read as "no plays in my history" on 14 Dec.
+    if (!res.hits.length) html += '<div class="sx-none" id="sx-none">' + (songs.state === 'ready'
+      ? 'No artist, album, song, playlist or exploration here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs are listed once you have played them. Radio plays are not in this list.</small>'
+      : 'No artist, album, playlist or exploration here matches <b>\u201c' + esc(q) + '\u201d</b>.<small>Songs have not been searched: see below.</small>') + '</div>';
+    for (var o = 0; o < order.length; o++) {
+      var kind = order[o], list = by[kind], all = !!S.more[kind], show = all ? list.slice(0, MOST) : list.slice(0, FIRST[kind]);
+      html += '<div class="sx-sec" data-sec="' + kind + '"><div class="sx-sec-h">' + KINDS[kind] + '<span>' + list.length.toLocaleString('en-US') + '</span></div><div class="sx-list">';
+      for (var r = 0; r < show.length; r++) html += rowHtml(show[r], String(show[r]), kind === 'card' ? ex.via[show[r]] : null);
+      if (list.length > show.length && !all) html += '<button type="button" class="sx-more-btn" data-more="' + kind + '">Show ' + (list.length > MOST ? 'the first ' + MOST + ' of ' + list.length.toLocaleString('en-US') : 'all ' + list.length) + '</button>';
+      else if (list.length > show.length) html += '<div class="sx-cap">First ' + show.length + ' of ' + list.length.toLocaleString('en-US') + ' shown. Keep typing to narrow it down.</div>';
+      html += '</div></div>';
+    }
+    html += songsNoteHtml();
+    html += spotifyHtml(q, order);
+    html += elseHtml(q, res.hits.length);
+    paint(html);
+  }
+
+  // A repaint (Spotify answering, the song list arriving) must not take the question out from under the fingers:
+  // the box being typed in gets its cursor back. Its text lives in ASK.text / ASK.draft, not in the page.
+  function paint(html) {
+    var a = document.activeElement, id = a && (a.id === 'sx-askt' || a.id === 'sx-askkey') ? a.id : null, s0 = 0, s1 = 0;
+    if (id) { try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) {} }
+    $out.innerHTML = html;
+    if (id) { var b = document.getElementById(id); if (b && !b.disabled) { try { b.focus({ preventScroll: true }); b.setSelectionRange(s0, s1); } catch (e) {} } }
+  }
+
+  // shown under the results whenever songs were NOT part of the search
+  function songsNoteHtml() {
+    if (songs.state === 'ready') return '';
+    if (songs.state === 'error') return '<div class="sx-songs bad" id="sx-songs"><b>Songs were not searched.</b> The song list did not load: ' + esc(songs.err) +
+      '<br><button type="button" class="sx-btn" data-reload-songs="1">Try again</button></div>';
+    return '<div class="sx-songs" id="sx-songs">Songs are still loading\u2026 they will join these results in a moment.</div>';
+  }
+
+  // ---------- "On Spotify": the stored sign-in ----------
+  function spKeyOk(k) { return k === SP_KEYS.at || k === SP_KEYS.rt || k === SP_KEYS.exp || k === ASK_KEY; }
+  function lsGet(k) {
+    if (!spKeyOk(k)) throw new Error('this page only reads the three Spotify sign-in values and its own Ask key');
+    try { var v = window.localStorage.getItem(k); SP.storeOk = true; return v; }
+    catch (e) { if (SP.storeOk) lg('spotify: this browser will not let the page read what it has stored: ' + e); SP.storeOk = false; return null; }
+  }
+  function lsSet(k, v) {
+    if (!spKeyOk(k)) throw new Error('this page only writes the three Spotify sign-in values and its own Ask key');
+    window.localStorage.setItem(k, v);
+  }
+  function spSignedIn() { return !!lsGet(SP_KEYS.rt); }
+
+  // -> { ok: true, token, how } | { ok: false, why: 'none' | 'expired' | 'network', detail }. Never rejects.
+  // force = Spotify has just refused the stored sign-in (401): renew even if its time has not run out.
+  function spToken(force) {
+    var rt = lsGet(SP_KEYS.rt);
+    if (!rt) return Promise.resolve({ ok: false, why: 'none', detail: 'no Spotify sign-in is stored in this browser' });
+    var at = lsGet(SP_KEYS.at), exp = parseInt(lsGet(SP_KEYS.exp) || '0', 10) || 0, left = exp - Date.now();
+    if (!force && at && left > 60000) {
+      lg('spotify: the stored sign-in is good for another ' + Math.round(left / 60000) + ' min');
+      return Promise.resolve({ ok: true, token: at, how: 'stored' });
+    }
+    if (SP.renewing) { lg('spotify: a renewal is already on its way, waiting for it'); return SP.renewing; }
+    lg('spotify: ' + (force ? 'Spotify refused the stored sign-in' : exp ? 'the stored sign-in ran out ' + Math.max(0, Math.round(-left / 60000)) + ' min ago' : 'the stored sign-in has no time on file') + ', asking Spotify to renew it');
+    var t0 = Date.now();
+    SP.renewing = fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: SP_CLIENT_ID, grant_type: 'refresh_token', refresh_token: rt })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, d: d }; });
+    }).then(function (x) {
+      var d = x.d;
+      if (d && d.access_token) {
+        SP.renewals++;
+        var secs = Number(d.expires_in) > 0 ? Number(d.expires_in) : 3600;
+        try {
+          // the new renewal value first: it is the one that must not be lost
+          if (d.refresh_token) lsSet(SP_KEYS.rt, d.refresh_token);
+          lsSet(SP_KEYS.at, d.access_token);
+          lsSet(SP_KEYS.exp, String(Date.now() + secs * 1000));
+          SP.warn = '';
+          lg('spotify: renewed in ' + (Date.now() - t0) + ' ms, good for ' + Math.round(secs / 60) + ' min, saved back for the LifeLog page' + (d.refresh_token ? ' (with a new renewal value)' : ' (renewal value unchanged)'));
+        } catch (e) {
+          SP.warn = 'The renewed Spotify sign-in could not be saved in this browser (' + String(e && e.message ? e.message : e) + '). The LifeLog page may ask you to connect Spotify again.';
+          lg('spotify: RENEWED BUT NOT SAVED: ' + e);
+        }
+        return { ok: true, token: d.access_token, how: 'renewed' };
+      }
+      // Another window (the LifeLog page) may have renewed it at the same moment: then its answer is what is stored now.
+      var rt2 = lsGet(SP_KEYS.rt), at2 = lsGet(SP_KEYS.at), exp2 = parseInt(lsGet(SP_KEYS.exp) || '0', 10) || 0;
+      if (rt2 && rt2 !== rt && at2 && exp2 - Date.now() > 60000) {
+        lg('spotify: renewal refused (' + x.status + '), but another window renewed the sign-in meanwhile: using that one');
+        return { ok: true, token: at2, how: 'renewed by another window' };
+      }
+      var said = (d && (d.error_description || d.error)) ? String(d.error_description || d.error) : '';
+      lg('spotify: renewal not given (' + x.status + (said ? ', ' + said : '') + '). Nothing stored was changed.');
+      if (x.status === 400 || x.status === 401) return { ok: false, why: 'expired', detail: said || ('the sign-in server answered ' + x.status) };
+      return { ok: false, why: 'network', detail: 'Spotify\u2019s sign-in server answered ' + x.status + (said ? ' (' + said + ')' : '') };
+    }).catch(function (e) {
+      lg('spotify: the renewal could not be asked for: ' + e + '. Nothing stored was changed.');
+      return { ok: false, why: 'network', detail: String(e && e.message ? e.message : e) };
+    }).then(function (res) { SP.renewing = null; return res; });
+    return SP.renewing;
+  }
+
+  // ---------- "On Spotify": one search ----------
+  function spYear(d) { return d && /^\d{4}/.test(d) ? String(d).slice(0, 4) : ''; }
+  function spWho(a) { var n = []; for (var i = 0; a && i < a.length; i++) if (a[i] && a[i].name) n.push(a[i].name); return n.join(', '); }
+  function spId(x) { return x && typeof x.id === 'string' && /^[A-Za-z0-9]{22}$/.test(x.id) ? x.id : ''; }
+  // the smallest picture that is still 64 wide or more (Spotify lists 640, 300, 64)
+  function spPic(imgs) {
+    var ok = [];
+    for (var i = 0; imgs && i < imgs.length; i++) if (imgs[i] && /^https:\/\/[^\s"'<>]+$/.test(imgs[i].url || '')) ok.push(imgs[i]);
+    if (!ok.length) return '';
+    ok.sort(function (a, b) { return (a.width || 300) - (b.width || 300); });
+    for (var j = 0; j < ok.length; j++) if ((ok[j].width || 300) >= 64) return ok[j].url;
+    return ok[ok.length - 1].url;
+  }
+  function spNorm(d) {
+    var o = { song: [], album: [], artist: [], total: 0 }, i, x, id;
+    var tr = (d && d.tracks && d.tracks.items) || [], al = (d && d.albums && d.albums.items) || [], ar = (d && d.artists && d.artists.items) || [];
+    for (i = 0; i < tr.length && o.song.length < SP_FIRST; i++) {
+      x = tr[i]; id = spId(x); if (!id || !x.name) continue;
+      o.song.push({ name: x.name, sub: [spWho(x.artists), x.album && x.album.name, spYear(x.album && x.album.release_date)].filter(Boolean).join(' \u00b7 '),
+        img: spPic(x.album && x.album.images), url: 'https://open.spotify.com/track/' + id });
+    }
+    for (i = 0; i < al.length && o.album.length < SP_FIRST; i++) {
+      x = al[i]; id = spId(x); if (!id || !x.name) continue;
+      o.album.push({ name: x.name, sub: [spWho(x.artists), spYear(x.release_date), x.album_type === 'single' ? 'Single' : x.album_type === 'compilation' ? 'Compilation' : '',
+        x.total_tracks ? (x.total_tracks === 1 ? '1 track' : x.total_tracks + ' tracks') : ''].filter(Boolean).join(' \u00b7 '), img: spPic(x.images), url: 'https://open.spotify.com/album/' + id });
+    }
+    for (i = 0; i < ar.length && o.artist.length < SP_FIRST; i++) {
+      x = ar[i]; id = spId(x); if (!id || !x.name) continue;
+      o.artist.push({ name: x.name, sub: 'Artist', img: spPic(x.images), url: 'https://open.spotify.com/artist/' + id });
+    }
+    o.total = o.song.length + o.album.length + o.artist.length;
+    return o;
+  }
+  // Spotify sends three separate lists with no order between them. First the kinds whose top line IS what was typed
+  // (artist, album, song), then the kind LifeLog found best for the same text, then Songs, Albums, Artists.
+  function spOrder(data, q, localOrder) {
+    var want = SX.norm(q), out = [], k;
+    function add(kind) { if (data[kind] && data[kind].length && out.indexOf(kind) < 0) out.push(kind); }
+    var pri = ['artist', 'album', 'song'];
+    for (k = 0; k < pri.length; k++) if (data[pri[k]].length && SX.norm(data[pri[k]][0].name) === want) add(pri[k]);
+    for (k = 0; localOrder && k < localOrder.length; k++) if (localOrder[k] === 'artist' || localOrder[k] === 'album' || localOrder[k] === 'song') { add(localOrder[k]); break; }
+    add('song'); add('album'); add('artist');
+    return out;
+  }
+  function spPut(text, r) {
+    SP.res[text] = r;
+    var at = SP.order.indexOf(text); if (at >= 0) SP.order.splice(at, 1);
+    SP.order.push(text);
+    while (SP.order.length > SP_KEEP) { var old = SP.order.shift(); if (SP.res[old] && SP.res[old].state !== 'loading') delete SP.res[old]; }
+  }
+  // asks Spotify once (and once more after a renewal if the stored sign-in was refused). Never rejects.
+  function spAsk(text, retried) {
+    return spToken(retried).then(function (tk) {
+      if (!tk.ok) return { state: 'error', kind: tk.why, detail: tk.detail };
+      var ctl = null, timer = null, opts = { headers: { Authorization: 'Bearer ' + tk.token } };
+      try { ctl = new AbortController(); opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, SP_TIMEOUT_MS); } catch (e) {}
+      SP.calls++;
+      var url = 'https://api.spotify.com/v1/search?' + new URLSearchParams({ q: text, type: 'track,album,artist', limit: String(SP_FIRST), market: 'US' }).toString();
+      return fetch(url, opts).then(function (r) {
+        clearTimeout(timer);
+        if (r.status === 401) {
+          if (retried) return { state: 'error', kind: 'expired', detail: 'Spotify refused the sign-in again right after renewing it' };
+          lg('spotify: 401 with the ' + tk.how + ' sign-in, renewing once and asking again');
+          return spAsk(text, true);
+        }
+        if (r.status === 429) {
+          // stop at the first refusal: nothing more is asked until the time Spotify names (or a minute) has passed
+          var told = 0; try { told = parseInt(r.headers.get('Retry-After') || '0', 10) || 0; } catch (e) {}
+          var secs = told > 0 ? told : SP_HOLD_DEFAULT_S;
+          SP.holdUntil = Date.now() + secs * 1000;
+          clearTimeout(SP.holdTimer);
+          if (secs <= 3600) SP.holdTimer = setTimeout(function () { lg('spotify: the wait Spotify asked for is over'); render(); }, secs * 1000 + 250);
+          lg('spotify: 429, Spotify asked this page to slow down' + (told ? ' for ' + told + ' s' : ' (no time given, holding ' + secs + ' s)'));
+          return { state: 'wait' };
+        }
+        if (!r.ok) return r.json().catch(function () { return null; }).then(function (b) {
+          var m = b && b.error && b.error.message ? ' (' + b.error.message + ')' : '';
+          return { state: 'error', kind: 'http', detail: 'Spotify answered ' + r.status + m };
+        });
+        return r.json().then(function (d) { var n = spNorm(d); return n.total ? { state: 'ok', data: n } : { state: 'empty' }; });
+      }).catch(function (e) {
+        clearTimeout(timer);
+        var late = e && e.name === 'AbortError';
+        return { state: 'error', kind: late ? 'timeout' : 'network', detail: late ? 'no answer in ' + (SP_TIMEOUT_MS / 1000) + ' seconds' : String(e && e.message ? e.message : e) };
+      });
+    });
+  }
+  // from: 'tap' | 'enter' | 'again'. One request per text at a time; an answer already shown is not asked for again.
+  function spSearch(text, from) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var cur = SP.res[text];
+    if (cur && cur.state === 'loading') { lg('spotify: already asking for "' + text + '"'); return; }
+    if (cur && (cur.state === 'ok' || cur.state === 'empty') && from !== 'again') { lg('spotify: the answer for "' + text + '" is already shown (asked ' + clock(cur.at) + ')'); return; }
+    if (Date.now() < SP.holdUntil) { lg('spotify: not asked, Spotify told this page to wait until ' + clock(SP.holdUntil)); delete SP.res[text]; render(); return; }
+    var t0 = Date.now();
+    spPut(text, { state: 'loading', at: t0 });
+    lg('spotify: asking for "' + text + '" (' + from + ')');
+    render();
+    spAsk(text, false).then(function (r) {
+      r.at = Date.now(); r.ms = r.at - t0;
+      if (r.state === 'wait' || (r.state === 'error' && r.kind === 'none')) delete SP.res[text]; else spPut(text, r);
+      lg('spotify: "' + text + '" -> ' + r.state + (r.state === 'ok' ? ' \u00b7 ' + r.data.song.length + ' songs, ' + r.data.album.length + ' albums, ' + r.data.artist.length + ' artists' : '') +
+        (r.state === 'error' ? ' \u00b7 ' + r.kind + ': ' + r.detail : '') + ' \u00b7 ' + r.ms + ' ms \u00b7 Spotify asked ' + SP.calls + ' time(s) since this page opened, sign-in renewed ' + SP.renewals + ' time(s)');
+      render();
+    });
+  }
+
+  // ---------- "On Spotify": what is shown ----------
+  function jumpLabel(q) {
+    var cur = SP.res[q];
+    if (cur && cur.state === 'loading') return 'On Spotify\u2026 \u2193';
+    if (cur && cur.state === 'ok') return 'On Spotify \u00b7 ' + cur.data.total + ' \u2193';
+    return 'On Spotify \u2193';
+  }
+  function spRowHtml(kind, it) {
+    return '<a class="sx-row" data-sp="' + kind + '" href="' + esc(it.url) + '"' + linkAttrs() + '>' +
+      '<span class="sx-art' + (kind === 'artist' ? ' round' : '') + '" aria-hidden="true">' + GLYPH[kind] +
+      (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>' +
+      '<span class="sx-t"><span class="sx-l">' + esc(it.name) + '</span><span class="sx-s">' + esc(it.sub) + '</span></span>' +
+      '<span class="sx-ga" aria-hidden="true">\u2197</span></a>';
+  }
+  function lifelogLink() { return '<a class="sx-btn" href="' + LIVE_PAGE + '" target="_blank" rel="noopener">Open LifeLog \u2197</a>'; }
+  function spotifyHtml(q, localOrder) {
+    var signed = spSignedIn(), cur = SP.res[q], held = Date.now() < SP.holdUntil, state, body = '';
+    SP.seen = signed;
+    if (!SP.storeOk) {
+      state = 'nostore';
+      body = '<div class="sx-spm"><b>Spotify results cannot be shown in this browser.</b> It will not let this page read the Spotify sign-in that the LifeLog page saves. The link below still searches Spotify.</div>';
+    } else if (!signed) {
+      state = 'noauth';
+      body = '<div class="sx-spm"><b>Spotify is not connected in this browser.</b> Results from Spotify use the sign-in the LifeLog page keeps for Roaming, and there is none here. ' +
+        'To add one: open LifeLog in this same browser, choose Roaming, tap Connect with Spotify, then come back to this page. An app on the Home Screen keeps its own sign-in, which this page cannot see.' +
+        '<div class="sx-acts">' + lifelogLink() + '</div></div>';
+    } else if (cur && cur.state === 'loading') {
+      state = 'loading';
+      body = '<div class="sx-spm">Asking Spotify for \u201c' + esc(q) + '\u201d\u2026</div>';
+    } else if (cur && cur.state === 'ok') {
+      state = 'ok';
+      var ord = spOrder(cur.data, q, localOrder), names = { song: 'Songs', album: 'Albums', artist: 'Artists' };
+      for (var o = 0; o < ord.length; o++) {
+        var list = cur.data[ord[o]];
+        body += '<div class="sx-sec" data-spsec="' + ord[o] + '"><div class="sx-sec-h">' + names[ord[o]] + '<span>top ' + list.length + '</span></div><div class="sx-list">';
+        for (var r = 0; r < list.length; r++) body += spRowHtml(ord[o], list[r]);
+        body += '</div></div>';
+      }
+      body += '<div class="sx-spcap">Spotify\u2019s own answer for \u201c' + esc(q) + '\u201d, exactly as typed, asked at ' + esc(clock(cur.at)) + '. Spotify always offers something, even for text it does not know. A tap opens Spotify.</div>';
+      if (SP.warn) body += '<div class="sx-spm bad">' + esc(SP.warn) + '</div>';
+    } else if (cur && cur.state === 'empty') {
+      state = 'empty';
+      body = '<div class="sx-spm">Spotify found nothing for <b>\u201c' + esc(q) + '\u201d</b> (asked at ' + esc(clock(cur.at)) + ').</div>';
+    } else if (cur && cur.state === 'error' && cur.kind === 'expired') {
+      state = 'expired';
+      body = '<div class="sx-spm bad"><b>Spotify did not accept the sign-in saved in this browser</b> (' + esc(cur.detail) + '). This page changed nothing. To fix it: open LifeLog in this same browser, choose Roaming, connect Spotify again, then come back.' +
+        '<div class="sx-acts">' + lifelogLink() + '<button type="button" class="sx-btn" data-spgo="again">Try again</button></div></div>';
+    } else if (cur && cur.state === 'error') {
+      state = 'error';
+      body = '<div class="sx-spm bad"><b>Spotify could not be asked:</b> ' + esc(cur.detail) + '. The link below still searches Spotify.' +
+        '<div class="sx-acts"><button type="button" class="sx-btn" data-spgo="again">Try again</button></div></div>';
+    } else if (held) {
+      state = 'wait';
+      body = '<div class="sx-spm"><b>Spotify asked this page to slow down.</b> It can ask again at ' + esc(clock(SP.holdUntil)) + '. The link below still searches Spotify.</div>';
+    } else {
+      state = 'idle';
+      body = '<button type="button" class="sx-go sp" id="sx-spgo" data-spgo="tap"><span class="sx-gt">Show Spotify results for <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>';
+    }
+    return '<div class="sx-blk" id="sx-blk-sp"><span class="sx-blk-t">On Spotify</span><span class="sx-blk-s">' +
+      (state === 'ok' ? 'asked ' + esc(clock(cur.at)) : state === 'idle' ? 'asked when you tap, or press Enter' : 'Spotify\u2019s own search') + '</span></div>' +
+      '<div id="sx-sp" data-state="' + state + '">' + body + '</div>';
+  }
+  // the sign-in can appear or go while this page is open (connected in another window, then back here)
+  function spRecheck(why) {
+    if (!ix || SP.seen === null) return;
+    var now = spSignedIn();
+    if (now !== SP.seen) { lg('spotify: the stored sign-in ' + (now ? 'is here now' : 'is gone') + ' (' + why + ')'); render(); }
+  }
+
+  // ---------- "Ask Tasklet" ----------
+  function askKey() { var v = lsGet(ASK_KEY); return v ? String(v) : ''; }
+
+  // what was pasted -> the key, or why it cannot be one. The whole address is expected; the key alone is accepted.
+  // An address of any OTHER automation is refused, so a pasted link can never point this page somewhere else.
+  function askParse(pasted) {
+    var v = String(pasted || '').trim();
+    if (!v) return { ok: false, why: 'Nothing was pasted.' };
+    var key = v;
+    if (/^https?:/i.test(v)) {
+      var m = /^https:\/\/webhooks\.tasklet\.ai\/v1\/public\/webhook\/([A-Za-z0-9_]+)\?(?:[^#\s]*&)?token=([^&#\s]+)/.exec(v);
+      if (!m) return { ok: false, why: 'That is not the address on the \u201cAsk from search page\u201d card. It starts with ' + ASK_HOOK + ' and ends with a token.' };
+      if (m[1] !== ASK_HOOK_ID) return { ok: false, why: 'That is the address of a different Tasklet automation, not \u201cAsk from search page\u201d.' };
+      try { key = decodeURIComponent(m[2]); } catch (e) { key = m[2]; }
+    }
+    if (!/^[A-Za-z0-9._~-]{8,300}$/.test(key)) return { ok: false, why: 'That does not look like the key: it should be one run of letters and digits.' };
+    return { ok: true, key: key };
+  }
+  function askSave() {
+    var r = askParse(ASK.draft);
+    if (!r.ok) { ASK.setupErr = r.why; lg('ask set-up: not kept: ' + r.why); render(); return; }
+    try { lsSet(ASK_KEY, r.key); } catch (e) { ASK.setupErr = 'This browser would not keep it (' + String(e && e.message ? e.message : e) + ').'; lg('ask set-up: ' + ASK.setupErr); render(); return; }
+    ASK.draft = ''; ASK.setupErr = ''; ASK.err = null; if (ASK.state === 'failed') ASK.state = 'ready';
+    lg('ask set-up: the key is kept in this browser now (' + r.key.length + ' characters; the key itself is never logged). Nothing was sent.');
+    render();
+  }
+  // "taking it out" writes an empty value: this page never removes a stored value by name
+  function askForget() {
+    if (ASK.state === 'sending') return;
+    try { lsSet(ASK_KEY, ''); } catch (e) {}
+    ASK.draft = ''; ASK.setupErr = ''; ASK.err = null; ASK.state = 'ready';
+    lg('ask set-up: the key was taken out of this browser'); render();
+  }
+  // the question starts as the search text; a new search starts a new question
+  function askSync(q) {
+    if (ASK.forQ === q || ASK.state === 'sending') return;
+    ASK.forQ = q; ASK.text = q.slice(0, ASK_MAX); ASK.err = null; ASK.id = null; ASK.state = 'ready';
+  }
+  // what the page is showing, sent along so "this" in a question means what he is looking at
+  function askShown() {
+    var L = S.last || {}, by = L.by || {}, order = L.order || [];
+    var out = { how: L.how || null, corrected_to: L.corrected || null, found: L.n || 0, songs_searched: songs.state === 'ready', counts: {}, top: [] };
+    for (var o = 0; o < order.length; o++) {
+      var kind = order[o], list = by[kind] || [];
+      out.counts[kind] = list.length;
+      for (var r = 0; r < list.length && r < 3; r++) { var it = ix.items[list[r]]; out.top.push({ kind: kind, name: String(labelOf(it)).slice(0, 120), line: String(subOf(it, kind === 'card' && L.via ? L.via[list[r]] : null)).slice(0, 160) }); }
+    }
+    var sp = SP.res[L.q];
+    out.spotify = sp ? (sp.state === 'ok' ? 'results shown' : sp.state) : 'not asked';
+    return out;
+  }
+  function askFail(kind, detail) {
+    ASK.state = 'failed'; ASK.err = { kind: kind, detail: detail };
+    lg('ask: NOT confirmed sent (' + kind + '): ' + detail); render();
+  }
+  // Sends ONE request, only from a tap on Send (or Enter in the question box). Never retries by itself.
+  function askSend() {
+    if (ASK.state === 'sending') { lg('ask: already sending'); return; }
+    var text = String(ASK.text || '').replace(/\s+/g, ' ').trim().slice(0, ASK_MAX);
+    if (!text) { lg('ask: nothing to send'); return; }
+    var key = askKey();
+    if (!key) { lg('ask: not sent, this browser has no key'); render(); return; }
+    // a second try carries the SAME id, so a question that did arrive the first time is answered once
+    if (!ASK.id || ASK.idText !== text) { ASK.id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ASK.idText = text; }
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var body = { text: text, typed: S.q.trim().slice(0, 200), shown: askShown(), source: window.SXT.askSource || 'search_test', build: BUILD, sent_at: new Date().toISOString(), id: ASK.id, tz: tz };
+    var ctl = null, timer = null, timedOut = false, opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    try { ctl = new AbortController(); opts.signal = ctl.signal; timer = setTimeout(function () { timedOut = true; ctl.abort(); }, ASK_TIMEOUT_MS); } catch (e) {}
+    ASK.state = 'sending'; ASK.err = null; ASK.sends++;
+    var t0 = Date.now(), again = 'Trying again is safe: a question that did arrive is answered once.';
+    lg('ask: sending ' + text.length + ' characters, id ' + ASK.id + ', source ' + body.source + ' (send ' + ASK.sends + ' since this page opened)');
+    render();
+    fetch(ASK_HOOK + ASK_HOOK_ID + '?token=' + encodeURIComponent(key), opts).then(function (r) {
+      clearTimeout(timer);
+      var ms = Date.now() - t0;
+      if (r.ok) {
+        ASK.state = 'sent'; ASK.sentAt = Date.now(); ASK.sentText = text; ASK.err = null;
+        ASK.log.unshift({ at: ASK.sentAt, text: text }); if (ASK.log.length > ASK_KEEP) ASK.log.length = ASK_KEEP;
+        lg('ask: Tasklet took it (HTTP ' + r.status + ', ' + ms + ' ms). The answer comes by text message.');
+        render(); return;
+      }
+      // Measured 14 Dec 2026 from a browser: a key Tasklet does not know is answered HTTP 404 (not 401 or 403).
+      if (r.status === 401 || r.status === 403 || r.status === 404) return askFail('key', 'Tasklet did not accept the key kept in this browser (HTTP ' + r.status + '), so nothing was sent. Paste the address from the card again. If it is refused again, the key was replaced: ask in the thread.');
+      if (r.status === 429) return askFail('busy', 'Tasklet asked this page to slow down (HTTP 429), so nothing was sent. Try again in a minute.');
+      return askFail('http', 'Tasklet answered HTTP ' + r.status + ', so I cannot tell whether it arrived. ' + again);
+    }).catch(function (e) {
+      clearTimeout(timer);
+      if (timedOut) return askFail('timeout', 'No answer from Tasklet in ' + Math.round(ASK_TIMEOUT_MS / 1000) + ' seconds, so I cannot tell whether it arrived. ' + again);
+      return askFail('network', 'Tasklet could not be reached (' + String(e && e.message ? e.message : e) + '). It most likely did not arrive: the connection, or a key Tasklet no longer accepts. ' + again);
+    });
+  }
+  function askPanelHtml() {
+    var key = askKey(), h = '', keyBad = !!(ASK.err && ASK.err.kind === 'key');
+    if (!SP.storeOk) return '<div class="sx-askbad" id="sx-askerr"><b>This browser will not let the page keep anything,</b> so it cannot hold the key that lets it send to Tasklet. Ask in the thread instead.</div>';
+    if (!key || keyBad) {
+      return (keyBad ? '<div class="sx-askbad" id="sx-askerr"><b>Not sent.</b> ' + esc(ASK.err.detail) + '</div>' : '') +
+        '<div id="sx-asksetup"><label for="sx-askkey">' + (keyBad ? 'Paste the address again' : 'One-time set-up for this browser') + '</label>' +
+        'The key that lets a browser send to Tasklet is kept out of this public page, so each browser is given it once. In Tasklet, open the <b>Ask from search page</b> card in the LifeLog thread, copy its address, and paste it here.' +
+        '<input id="sx-askkey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://webhooks.tasklet.ai/\u2026" aria-label="Address from the Ask from search page card" value="' + esc(ASK.draft) + '">' +
+        (ASK.setupErr ? '<div class="sx-askbad" id="sx-askseterr" style="margin:10px 0 0">' + esc(ASK.setupErr) + '</div>' : '') +
+        '<div class="sx-askrow"><span class="sx-askn">Kept in this browser only. Saving sends nothing.</span><button type="button" class="sx-send" id="sx-asksave" data-asksave="1">Save</button></div></div>';
+    }
+    if (ASK.state === 'sent') {
+      h = '<div id="sx-asksent"><b class="ok">\u2713 Sent to Tasklet at ' + esc(clock(ASK.sentAt)) + '.</b> The answer comes by text message to your phone, usually in one to six minutes.' +
+        '<div class="sx-msg">' + esc(ASK.sentText) + '</div>' +
+        '<div class="sx-askrow"><span class="sx-askn">From this page I only look things up: nothing plays and nothing changes.</span><button type="button" class="sx-send" id="sx-askagain" data-askagain="1">Ask something else</button></div></div>';
+    } else {
+      var busy = ASK.state === 'sending', txt = String(ASK.text || '');
+      h = (ASK.state === 'failed' && ASK.err ? '<div class="sx-askbad" id="sx-askerr"><b>Not sent.</b> ' + esc(ASK.err.detail) + '</div>' : '') +
+        '<label for="sx-askt">Your question for Tasklet</label>' +
+        '<textarea id="sx-askt" maxlength="' + ASK_MAX + '" rows="3" enterkeyhint="send" aria-label="Your question for Tasklet"' + (busy ? ' disabled' : '') + '>' + esc(txt) + '</textarea>' +
+        '<div class="sx-askrow"><span class="sx-askn" id="sx-askn">' + txt.length + ' / ' + ASK_MAX + '</span>' +
+        '<button type="button" class="sx-send" id="sx-asksend" data-asksend="1"' + (busy || !txt.trim() ? ' disabled' : '') + '>' + (busy ? 'Sending\u2026' : ASK.state === 'failed' ? 'Try again' : 'Send to Tasklet') + '</button></div>' +
+        '<div class="sx-askcap">It starts as your search. Add to it to ask a question, such as \u201cwhen did I last play this, and where?\u201d It goes to me with what this page is showing, and I answer by text message to your phone, usually in one to six minutes. From this page I only look things up: nothing plays and nothing changes.</div>';
+    }
+    if (ASK.log.length) {
+      var sent = [];
+      for (var i = 0; i < ASK.log.length; i++) sent.push(esc(clock(ASK.log[i].at)) + ' \u201c' + esc(ASK.log[i].text) + '\u201d');
+      h += '<div class="sx-asklog" id="sx-asklog">Sent since this page opened: ' + sent.join(' \u00b7 ') + '</div>';
+    }
+    return h + '<div class="sx-asklog"><button type="button" class="sx-linkbtn" data-askforget="1">Take the key out of this browser</button></div>';
+  }
+
+  // the two ways out, always under the results (and all there is when nothing matched)
+  function elseHtml(q, found) {
+    return '<div class="sx-else" id="sx-else"><div class="sx-else-h">' + (found ? 'Not what you wanted?' : 'Look further') + '</div>' +
+      '<a class="sx-go sp" id="sx-spotify" href="' + esc(spotifySearchUrl(q)) + '"' + linkAttrs() + '><span class="sx-gt">Open Spotify and search <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u2197</span></a>' +
+      '<button type="button" class="sx-go' + (S.ask ? ' open' : '') + '" id="sx-ask" data-ask="1" aria-expanded="' + S.ask + '"><span class="sx-gt">Ask Tasklet: <i>\u201c' + esc(q) + '\u201d</i></span><span class="sx-ga">\u203a</span></button>' +
+      '<div class="sx-askp" id="sx-askp" data-state="' + (askKey() ? ASK.state : 'nokey') + '"' + (S.ask ? '' : ' hidden') + '>' + (S.ask ? askPanelHtml() : '') + '</div></div>';
+  }
+
+  function emptyHtml() {
+    var c = ix.counts, chips = '';
+    for (var t = 0; t < TRY.length; t++) chips += '<button type="button" class="sx-chip" data-try="' + esc(TRY[t]) + '">' + esc(TRY[t]) + '</button>';
+    var songBit = songs.state === 'ready' ? Number(c.song).toLocaleString('en-US') + ' songs you have played, '
+      : songs.state === 'error' ? 'no songs (the song list did not load), ' : 'songs (still loading), ';
+    var signed = spSignedIn(); SP.seen = signed;
+    var spBit = !SP.storeOk ? 'this browser will not let the page read the saved Spotify sign-in, so that part cannot work here'
+      : signed ? 'a Spotify sign-in was found in this browser, so that part works here' : 'no Spotify sign-in was found in this browser, so that part will explain how to add one';
+    var askBit = !SP.storeOk ? 'this browser will not let the page keep the key for that, so it cannot work here'
+      : askKey() ? 'this browser has the key for that' : 'this browser needs a one-time set-up first, shown when you tap it';
+    return '<div class="sx-try"><div class="sx-try-h">Spelling does not have to be right. Try one:</div><div class="sx-chips">' + chips + '</div></div>' +
+      '<div class="sx-note" id="sx-about"><b>This is a test page.</b> \u201cIn LifeLog\u201d searches names only: ' + c.album.toLocaleString('en-US') + ' albums, ' + c.artist.toLocaleString('en-US') + ' artists, ' +
+      songBit + c.playlist + ' playlists and ' + c.card + ' explorations (the Discovery cards). An exploration is found by its own name, or by an album inside it; a small ' + GLYPH.card + ' marks an album that sits in one. \u201cOn Spotify\u201d is real: on a tap or Enter it asks Spotify\u2019s own search, using the Spotify sign-in the LifeLog page keeps in this browser (' + spBit +
+      '). Searching is all it does there. \u201cAsk Tasklet\u201d is real too: when you tap Send it posts your question to me and I answer by text message (' + askBit +
+      '). From this page I only look things up. Nothing here can play music or reach a speaker.</div>' +
+      (songs.state === 'error' ? songsNoteHtml() : '');
+  }
+
+  function footer() {
+    if (!meta) { $foot.textContent = ''; return; }
+    $foot.textContent = 'Names saved ' + ptStamp(meta.built) + ' \u00b7 plays counted through ' + ptStamp(meta.through) + ' \u00b7 build ' + BUILD;
+  }
+
+  // ---------- taps ----------
+  $out.addEventListener('click', function (ev) {
+    var t = ev.target, el;
+    if ((el = t.closest('[data-try]'))) { setQuery(el.getAttribute('data-try'), true); return; }
+    if ((el = t.closest('[data-raw]'))) { S.fuzzy = el.getAttribute('data-raw') !== '1'; S.open = {}; S.more = {}; render(); return; }
+    if ((el = t.closest('[data-more]'))) { S.more[el.getAttribute('data-more')] = true; render(); return; }
+    if ((el = t.closest('[data-ask]'))) { S.ask = !S.ask; lg('Ask panel ' + (S.ask ? 'opened' : 'closed') + ' (nothing is sent until Send is tapped)'); render(); if (S.ask) { var p = document.getElementById('sx-askp'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' }); } return; }
+    if (t.closest('[data-asksave]')) { askSave(); return; }
+    if (t.closest('[data-asksend]')) { askSend(); return; }
+    if (t.closest('[data-askforget]')) { askForget(); return; }
+    if (t.closest('[data-askagain]')) { ASK.state = 'ready'; ASK.id = null; ASK.err = null; ASK.text = S.q.trim().slice(0, ASK_MAX); render(); var ta = document.getElementById('sx-askt'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } return; }
+    if ((el = t.closest('[data-spgo]'))) { spSearch(S.q, el.getAttribute('data-spgo') === 'again' ? 'again' : 'tap'); return; }
+    if ((el = t.closest('[data-jump]'))) { var to = document.getElementById(el.getAttribute('data-jump')); if (to && to.scrollIntoView) to.scrollIntoView({ block: 'start' }); return; }
+    if ((el = t.closest('[data-reload]'))) { load(); return; }
+    if ((el = t.closest('[data-reload-songs]'))) { loadSongs(); return; }
+    if ((el = t.closest('.sx-row[data-key]'))) {          // LifeLog lines open a panel; Spotify lines are plain links (no data-key)
+      var key = el.getAttribute('data-key');
+      if (S.open[key]) delete S.open[key]; else S.open[key] = true;
+      lg((S.open[key] ? 'opened ' : 'closed ') + el.getAttribute('data-kind') + ' "' + ix.items[+el.getAttribute('data-i')].label + '"');
+      var y = el.getBoundingClientRect().top;
+      render();
+      // keep the tapped line where the finger is
+      var again = $out.querySelector('.sx-row[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+      if (again) window.scrollBy(0, again.getBoundingClientRect().top - y);
+      return;
+    }
+    if ((el = t.closest('a[href]'))) lg('link tapped: ' + el.getAttribute('href'));
+  });
+
+  // the question and the pasted address are kept as they are typed; no repaint, so the keyboard stays up
+  $out.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'sx-askt') {
+      ASK.text = t.value;
+      if (ASK.state === 'failed') { ASK.state = 'ready'; ASK.err = null; }
+      var n = document.getElementById('sx-askn'), b = document.getElementById('sx-asksend');
+      if (n) n.textContent = t.value.length + ' / ' + ASK_MAX;
+      if (b) { b.disabled = !t.value.trim(); if (b.textContent === 'Try again') b.textContent = 'Send to Tasklet'; }
+    } else if (t.id === 'sx-askkey') { ASK.draft = t.value; }
+  });
+  // Enter sends the question (Shift+Enter is a new line) and saves a pasted address
+  $out.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
+    if (ev.target.id === 'sx-askt') { ev.preventDefault(); askSend(); }
+    else if (ev.target.id === 'sx-askkey') { ev.preventDefault(); askSave(); }
+  });
+
+  var timer = null;
+  function setQuery(v, focus) {
+    $q.value = v; onType(true);
+    if (focus) { try { $q.focus({ preventScroll: true }); } catch (e) {} window.scrollTo(0, 0); }
+  }
+  function onType(now) {
+    clearTimeout(timer);
+    var run = function () {
+      if ($q.value === S.q && !now) return;
+      S.q = $q.value; S.fuzzy = true; S.open = {}; S.more = {}; S.ask = false;
+      try { history.replaceState(null, '', location.pathname + location.search + (S.q.trim() ? '#q=' + encodeURIComponent(S.q.trim()) : '')); } catch (e) {}
+      render();
+    };
+    if (now) run(); else timer = setTimeout(run, 70);
+  }
+  $q.addEventListener('input', function () { onType(false); });
+  // Enter (the Search key on a phone) also asks Spotify, when this browser holds a sign-in. Typing alone never does.
+  $q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { onType(true); $q.blur(); if (ix && S.q.trim() && spSignedIn()) spSearch(S.q, 'enter'); } });
+  $clr.addEventListener('click', function () { setQuery('', true); });
+  window.addEventListener('storage', function () { spRecheck('changed in another window'); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) spRecheck('page shown again'); });
+  window.addEventListener('pageshow', function () { spRecheck('page shown again'); });
+
+  // ---------- load ----------
+  // The page's one way to the network: a file from its own folder, read as text. An EMPTY answer is an error
+  // (13 Dec 2026: the site answered whole files as empty for two hours), said plainly instead of a parse error.
+  function getText(url) {
+    if (url.indexOf(NAMES_URL) !== 0 && url.indexOf(SONGS_URL) !== 0) return Promise.reject(new Error('this page only reads its own two lists'));
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('the server answered ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      if (!txt || !txt.length) throw new Error('the file came back empty');
+      return txt;
+    });
+  }
+  function load() {
+    loadErr = null; ix = null; songs.state = 'idle'; songs.err = null; songs.n = 0; render();
+    var t0 = Date.now(), url = NAMES_URL + '?b=' + encodeURIComponent(BUILD);
+    lg('loading ' + url);
+    getText(url).then(function (txt) {
+      var t1 = Date.now(), d = JSON.parse(txt);
+      if (!d || !d.albums || !d.albums.rows || !d.albums.rows.length) throw new Error('the file has no albums in it');
+      var t2 = Date.now();
+      ix = SX.build(d); meta = { built: d.built, through: d.through };
+      window.SXT.ix = ix; window.SXT.meta = d.marker + ' ' + d.built;
+      lg('name list: ' + txt.length.toLocaleString('en-US') + ' characters \u00b7 fetched in ' + (t1 - t0) + ' ms \u00b7 read in ' + (t2 - t1) + ' ms \u00b7 indexed in ' + ix.buildMs + ' ms \u00b7 ' + JSON.stringify(ix.counts));
+      songs.state = 'loading';
+      footer(); render();
+      loadSongs();
+    }).catch(function (e) {
+      loadErr = String(e && e.message ? e.message : e);
+      lg('LOAD ERROR: ' + loadErr + (e && e.stack ? '\n' + e.stack : ''));
+      render();
+    });
+  }
+  // second list: one line per song played. Artists, albums, playlists and explorations are searchable while it loads.
+  function loadSongs() {
+    if (!ix) { lg('song list not asked for: there is no name list yet'); return; }
+    if (ix.counts.song) { lg('song list is already in'); return; }
+    var forIx = ix, t0 = Date.now(), url = SONGS_URL + '?b=' + encodeURIComponent(BUILD);
+    songs.state = 'loading'; songs.err = null;
+    lg('loading ' + url);
+    render();
+    getText(url).then(function (txt) {
+      var t1 = Date.now(), d = JSON.parse(txt);
+      if (!d || !d.t || !d.t.length || !d.a || !d.n || !d.m || d.a.length !== d.t.length || d.n.length !== d.t.length || d.m.length !== d.t.length) throw new Error('the file has no song list in it');
+      // album rows are positions in ONE name list; a song list made for another would name the wrong albums
+      if (d.names_built !== meta.built) throw new Error('it was made for a different name list (songs ' + d.names_built + ', names ' + meta.built + ')');
+      if (forIx !== ix) { lg('song list arrived for a name list that has since been reloaded: dropped'); return; }
+      var t2 = Date.now(), r = SX.addSongs(ix, d);
+      songs.state = 'ready'; songs.n = r.added;
+      window.SXT.songsMeta = d.marker + ' ' + d.built;
+      lg('song list: ' + txt.length.toLocaleString('en-US') + ' characters \u00b7 fetched in ' + (t1 - t0) + ' ms \u00b7 read in ' + (t2 - t1) + ' ms \u00b7 added in ' + r.ms + ' ms \u00b7 ' +
+        r.added + ' songs, ' + r.skipped + ' skipped, ' + r.new_words + ' new words \u00b7 ' + JSON.stringify(ix.counts));
+      footer(); render();
+    }).catch(function (e) {
+      if (forIx !== ix) return;
+      songs.state = 'error'; songs.err = String(e && e.message ? e.message : e);
+      lg('SONG LOAD ERROR: ' + songs.err + (e && e.stack ? '\n' + e.stack : ''));
+      render();
+    });
+  }
+
+  // a search carried in the address (#q=...) is put back, so coming back from Spotify keeps your place
+  try { var m = /[#&]q=([^&]*)/.exec(location.hash || ''); if (m) { $q.value = decodeURIComponent(m[1]); S.q = $q.value; } } catch (e) {}
+  lg('standalone search test page, build ' + BUILD + ' \u00b7 phone=' + isPhone() + ' \u00b7 nothing goes to a speaker; Spotify is asked only on a tap or Enter, and only to search; Tasklet is sent a question only when Send is tapped, and only if this browser was given the key');
+  load();
+})();
+</script>
+</body>
+</html>
