@@ -1,6 +1,6 @@
 {
- "version": 21,
- "generated_at": "2026-12-13T19:38:32Z",
+ "version": 22,
+ "generated_at": "2026-12-16T00:40:18Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,10 +37,10 @@
   }
  },
  "counts": {
-  "cards": 206,
+  "cards": 207,
   "moods": {
    "mellow": 74,
-   "upbeat": 56,
+   "upbeat": 57,
    "loud": 20,
    "heady": 40,
    "atmospheric": 16
@@ -51,7 +51,7 @@
    "soul_rnb_hiphop": 47,
    "folk_country_americana": 26,
    "electronic": 35,
-   "global": 22,
+   "global": 23,
    "classical": 24,
    "pop": 15
   }
@@ -2600,6 +2600,18 @@
     "early music",
     "baroque opera",
     "sacred music"
+   ],
+   "src": "explore-run"
+  },
+  "352": {
+   "g": [
+    "global"
+   ],
+   "m": "upbeat",
+   "s": [
+    "desert blues",
+    "malian blues",
+    "songhai music"
    ],
    "src": "explore-run"
   }
