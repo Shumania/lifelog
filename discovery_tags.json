@@ -1,6 +1,6 @@
 {
- "version": 22,
- "generated_at": "2026-12-16T00:40:18Z",
+ "version": 23,
+ "generated_at": "2026-12-16T01:32:02Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,10 +37,10 @@
   }
  },
  "counts": {
-  "cards": 207,
+  "cards": 208,
   "moods": {
    "mellow": 74,
-   "upbeat": 57,
+   "upbeat": 58,
    "loud": 20,
    "heady": 40,
    "atmospheric": 16
@@ -48,7 +48,7 @@
   "genres": {
    "jazz": 36,
    "rock_indie": 70,
-   "soul_rnb_hiphop": 47,
+   "soul_rnb_hiphop": 48,
    "folk_country_americana": 26,
    "electronic": 35,
    "global": 23,
@@ -2612,6 +2612,19 @@
     "desert blues",
     "malian blues",
     "songhai music"
+   ],
+   "src": "explore-run"
+  },
+  "353": {
+   "g": [
+    "soul_rnb_hiphop"
+   ],
+   "m": "upbeat",
+   "s": [
+    "funk",
+    "alternative r&b",
+    "spoken word",
+    "hip-hop"
    ],
    "src": "explore-run"
   }
