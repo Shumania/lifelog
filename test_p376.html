@@ -4690,7 +4690,10 @@ const RL = (() => {
   const ATTEMPT_TIMEOUT_MS = 8000;   // one try may wait this long for an answer (slow phone network)
   const GAPS_MS = [300, 700, 1200, 1800];
   // Worth another try: nothing answered, or the relay could not get through to ntfy.
-  const RETRYABLE = { offline: 1, relay_unreachable: 1, relay_fault: 1, ntfy_unreachable: 1 };
+  // ntfy_busy (relay r2): ntfy turned the relay away because of OTHER senders on Cloudflare's shared address
+  // (429 / 42909). The relay has already tried up to four times; a new try from here is a new request and may
+  // leave Cloudflare from another address. ntfy did not take the message, so the identical body is safe to resend.
+  const RETRYABLE = { offline: 1, relay_unreachable: 1, relay_fault: 1, ntfy_unreachable: 1, ntfy_busy: 1 };
   const TEXT = {
     offline: "You're offline. Nothing was sent.",
     relay_unreachable: "Couldn't reach the LifeLog relay. Nothing was sent.",
@@ -4700,6 +4703,7 @@ const RL = (() => {
     relay_unknown_answer: "The LifeLog relay gave an answer this page doesn't understand. It may not have been sent.",
     ntfy_refused: "The message service (ntfy) is refusing sends. Nothing reached the house.",
     ntfy_unreachable: "The message service (ntfy) is down. Nothing reached the house.",
+    ntfy_busy: "The message service (ntfy) turned the send away. Nothing reached the house. Try again.",
     rate_limited: "Too many taps at once. Try again in a moment.",
     rejected: "The LifeLog relay refused this command. Nothing was sent.",
   };
