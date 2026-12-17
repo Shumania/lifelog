@@ -1,6 +1,6 @@
 {
-  "version": 25,
-  "generated_at": "2026-11-22T22:07:38Z",
+  "version": 26,
+  "generated_at": "2026-12-17T20:12:04Z",
   "note": "Authored by agent per design_shortcuts_v1.md. Every shortcut is DIRECT: page expands steps client-side (resolve objects) and sends via existing ntfy transport. No LLM at tap time. Convention (2026-08-11): play shortcuts set volume to 18 before playing, unless the shortcut specifies otherwise. v17 (2026-10-03, p3.46): tiles with target:\"selection\" have no house/rooms — they play on the chips selected in the current house (resolve.selection → rooms = selectedRooms[house], room = rooms[0]; play_uri never regroups). inherit_volume:false skips the D10 default-volume injection (B1: leave levels as they are). v19 (2026-10-14): defaults.volume_by_room gains “Sara’s Office” = 12 (new Cap Hill speaker, quiet room; name carries a curly apostrophe U+2019 exactly as Sonos reports it).",
   "shortcuts": [
     {
@@ -403,10 +403,11 @@
       "Parents Bedroom": 9,
       "Master Bathroom": 9,
       "Basement Study": 30,
-      "Sara’s Office": 12
+      "Sara’s Office": 12,
+      "Study Computer Playbar": 46
     }
   },
-  "updated_at": "2026-11-22T22:07:38Z",
+  "updated_at": "2026-12-17T20:12:04Z",
   "notes": {
     "v10": "D10 (2026-08-22, Andrew): play shortcuts INHERIT defaults.volume_by_room at tap time (p3.24 runner injects set_volume before play-class steps lacking an explicit one). Explicit set_volume steps in a tile = deliberate override. All baked default-matching volume steps removed.",
     "v13": "daily-bach-caphill-main added: Daily Bach → Living Room + Dining Room + Kitchen (Cap Hill). Same bach_pick resolver as Vashon tiles; sync_rooms trio first; D11 tap-time volumes (9/9/9).",
@@ -418,9 +419,10 @@
     "v22": "v22 (2026-11-16, Andrew): new tiles pause-all-vashon / pause-all-caphill (\"Pause all rooms\", ⏸️) placed right after the vol1 tiles. Single step {action:\"pause\", resolve:{each_room:true}} — runs in both engines unchanged (page + service v2.72); no release. Built for the no-menu Apple Shortcuts wrappers (\"Pause Vashon\"); also listed in shortcuts_menu.json (12 items). Volumes and every other tile byte-identical to v21.",
     "v23": "v23 (2026-11-18, grouping spec R9 + D2): `structures` block (named room sets); steps may carry \"structure\" (engine v2.73+ expands it; explicit rooms[] kept for the p3.56 page runner). Shed = Arc + Boombox as one unit: daily-bach-shedarc and kcrw-e24-shedarc now target the Shed structure (KCRW gained a sync_rooms step). Other regroup steps annotated with their structure; behaviour unchanged for them.",
     "v24": "v24 (2026-11-22, Andrew, after the Watch run at 8:00 AM): daily-bach-vashon-main (\"Daily Bach → Main Interior ×3\") plays at volume 9 — three explicit set_volume steps (Maury, Kitchen Green Move 2, Sonos Move) between sync_rooms and replace_queue. Explicit steps = D10 override in both engines (page runShortcut + service run_shortcut), so no release. defaults.volume_by_room and every other tile byte-identical to v23.",
-    "v25": "v25 (2026-11-22, Andrew): new tile sigur-ros-radio-sauna (\"Sigur Sauna\", 📻) right after kexp-deck-sauna - Spotify artist radio for Sigur Rós on Sauna Porch. First tile whose play_uri step carries DIDL `meta` (Spotify service token; a Spotify station will not open on SoCo default TuneIn metadata). sync_rooms [Sauna Porch] first, then play_uri; volume inherits (35). Runs in both engines unchanged (page p3.56 + service v2.73): the step is passed through whole. Every other tile, defaults and structures byte-identical to v24."
+    "v25": "v25 (2026-11-22, Andrew): new tile sigur-ros-radio-sauna (\"Sigur Sauna\", 📻) right after kexp-deck-sauna - Spotify artist radio for Sigur Rós on Sauna Porch. First tile whose play_uri step carries DIDL `meta` (Spotify service token; a Spotify station will not open on SoCo default TuneIn metadata). sync_rooms [Sauna Porch] first, then play_uri; volume inherits (35). Runs in both engines unchanged (page p3.56 + service v2.73): the step is passed through whole. Every other tile, defaults and structures byte-identical to v24.",
+    "v26": "v26 (2026-12-17, Andrew: \"Yes, 46 can be default for now\"): defaults.volume_by_room gains \"Study Computer Playbar\": 46 (Cap Hill). Before this it fell under volume_fallback 18, so the daily 4 AM reset of idle rooms (and the restart-time reset on 16 Dec 6:33 PM PT) put it at 18 from his usual 46. The same table is the join-volume and the tap-time default, so the Playbar now also starts at 46 when it joins a group or is played to. Every tile, structure and other default byte-identical to v25."
   },
-  "updated": "2026-11-22",
+  "updated": "2026-12-17",
   "structures": {
     "note": "v23 (grouping spec R9, D2 2026-11-18): named room sets a step may reference as \"structure\" instead of \"rooms\". The service engine (v2.73+) expands them from this file; tiles also keep an explicit rooms[] so the p3.56 page runner keeps working until p3.57 reads structures. Shed = Arc + Boombox is ONE unit; Lower Deck and Sauna Porch are distinct (deck_sauna is a tile-only pairing).",
     "vashon": {
