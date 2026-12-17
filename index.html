@@ -1715,6 +1715,13 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 .tx-errs.tx-full .tx-el { white-space: normal; overflow: visible; margin-top: 2px; }
 .tx-alert .tx-go { flex-shrink: 0; color: var(--text-dim); transition: transform .2s; }
 .tx-errs.tx-full .tx-go { transform: rotate(90deg); }
+/* TX_ALERTS_V2 (p3.77): one line per ongoing problem; a line marked "known" is dim and off the dot; "Got it" marks it known on this device */
+.tx-prob .tx-el, .tx-ver .tx-el, .tx-errs.tx-new .tx-el { white-space: normal; overflow: visible; }
+.tx-alert.tx-known .tx-ai, .tx-alert.tx-known .tx-am b, .tx-alert.tx-known.tx-red .tx-ai, .tx-alert.tx-known.tx-red .tx-am b { color: var(--text-dim); font-weight: 500; }
+#tx-alert-rows .elw-row.er-warn.tx-known .er-icon, #tx-alert-rows .elw-row.er-warn.tx-known .er-where { color: var(--text-dim); font-weight: 500; }
+.tx-ok { flex-shrink: 0; align-self: center; font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text, #e8eaf0); background: transparent; border: 1px solid var(--border); border-radius: 15px; padding: 7px 11px; min-height: 30px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.tx-ok:active { background: rgba(255, 255, 255, .1); }
+.tx-kn { flex-shrink: 0; align-self: center; font-size: 10px; font-style: normal; letter-spacing: .6px; text-transform: uppercase; color: var(--text-dim); border: 1px solid var(--border); border-radius: 10px; padding: 2px 7px; white-space: nowrap; }
 
 /* Speakers: the chip garden, out of the queue expando */
 .tx-panel .q-rooms-wrap .room-selector-row { margin: 4px 0 0; }
@@ -2257,7 +2264,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.76';
+const PAGE_VERSION = 'p3.77';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -2999,7 +3006,7 @@ function selectPlaying(h) {
     const pick = _pausedGroupPick(h, never); // p3.31: factored (shared with TV-only branch)
     if (!pick) {
       console.log('[\u2299] no PLAYING groups and no recently-paused groups for ' + h + ' — no-op');
-      showToast('Nothing playing right now', true); return;
+      showToast('Nothing playing right now'); return;
     }
     selectedRooms[h] = pick.members;
     localStorage.setItem('ll_rooms_' + h, JSON.stringify(pick.members));
@@ -3342,7 +3349,7 @@ async function syncRooms(h, opts) {
     showToast(_pm ? 'Grouping in progress…' : 'Selection matches current speakers');
     return null;
   }
-  if (sel.length === 0) { showToast('No speakers selected', true); return null; }
+  if (sel.length === 0) { showToast('No speakers selected'); return null; }
   // Filter offline rooms
   const rooms = filterOfflineRooms([...sel], h);
   if (rooms.length === 0) { showToast('All selected rooms are offline', true); return null; }
@@ -3354,7 +3361,7 @@ async function syncRooms(h, opts) {
       (Date.now() - new Date(c.last_seen).getTime()) < 600000);
   }
   const cmdrId = cmdrForH ? cmdrForH.client_id : null;
-  if (!cmdrId) { showToast('No commander online for ' + h, true); console.error('[syncRooms] No commanderId for house=' + h); return null; }
+  if (!cmdrId) { showToast('✗ The ' + (HOUSE_LABELS[h] || h) + ' house computer has not checked in. Nothing was sent.', true); console.error('[syncRooms] No commanderId for house=' + h); return null; }
   if (btn) { btn.classList.add('syncing'); btn.textContent = 'Syncing…'; }
   if (!o.quiet) showToast(`🔊 Syncing ${rooms.length} speaker${rooms.length > 1 ? 's' : ''}…`);
   // p3.21: join-volume — every room NEWLY added to the group resets to its default
@@ -3368,23 +3375,8 @@ async function syncRooms(h, opts) {
   // multi-step action (a hidden iPhone web app stalls between sends) and judged "newly
   // added" from rooms_playing (2026-11-18: Master Bathroom reset 15 → 12 while already in
   // the group). They now run ONLY for a house computer KNOWN to be older than 2.73.
-  if (_svcAtLeast(h, 2, 73) !== false) {
-    console.log('[syncRooms] one send: join volumes are set by the house computer (version ' + ((_queueState[h] || {}).version || 'not known yet') + ')');
-  } else try {
-    const prevRooms = new Set(_rpGet(h) || []);
-    const newlyAdded = rooms.filter(r => !prevRooms.has(r));
-    if (newlyAdded.length) {
-      const jvols = await _geoVolDefaults();
-      for (const room of newlyAdded) {
-        const jv = (jvols && jvols[room] != null) ? jvols[room] : _scVolFallback;
-        console.log('[syncRooms] join-volume: ' + room + ' → ' + jv + ' (newly added; prev group: ' + JSON.stringify([...prevRooms]) + ')');
-        await postNtfy({ action: 'set_volume', room: room, volume: jv, t_requested: new Date().toISOString() }, h);
-        await _scSleep(300);
-      }
-    } else {
-      console.log('[syncRooms] join-volume: no newly-added rooms — no volume resets');
-    }
-  } catch (jve) { console.warn('[syncRooms] join-volume failed (continuing with sync):', jve && jve.message); }
+  // p3.77 QF_NO_OLD_PATHS_V1: the page's own set_volume sends for a house computer older than 2.73 are removed.
+  console.log('[syncRooms] one send: join volumes are set by the house computer (version ' + ((_queueState[h] || {}).version || 'not read yet') + ')');
   console.log('[syncRooms] Sending sync_rooms:', rooms, 'commander:', cmdrId, o.stageVolumes ? '+ stage_volumes (one message: the house computer sets the default volumes after the group forms)' : '');
   const _srPayload = { action: 'sync_rooms', rooms: rooms, target_client_id: cmdrId, t_requested: new Date().toISOString() };
   if (o.stageVolumes) _srPayload.stage_volumes = true;   // p3.61
@@ -3401,11 +3393,13 @@ async function syncRooms(h, opts) {
     console.log('[syncRooms] fresh-intent window armed for', h, '(2 min):', rooms.join(', '));
     // p2.69: rarely-used rooms NOT in the new group tuck back behind ⋯ immediately
     _demotedTucked[h] = _spRare(h).filter(r => !rooms.includes(r));  // p3.60: same rarely-used list the drawer draws
-    if (!o.quiet) showToast(`✓ Speakers grouped`);
+    // p3.77 QF_GROUP_RESULT_V1: accepted means SENT. "Speakers grouped" is said when the house computer reports it (QF.groupSent).
+    if (!o.quiet) { showToast('🔊 Sent: grouping ' + _roomsToastLabel(rooms.map(r => r.replace(/^Main /, '')))); QF.groupSent(h, _srPayload.cmd_ts, rooms); }
     renderRooms(h);
   } else {
     if (btn) btn.textContent = 'Group Speakers';
-    if (!o.quiet) showToast('✗ Sync failed', true);
+    // p3.77: no second message here. postNtfy has already said in plain words why nothing was sent; "Sync failed" replaced it with less.
+    console.error('[syncRooms] the message did not go out (see the red message): nothing changed');
     if (o.force) { try { updateSyncButton(h); } catch (e) { console.warn('[syncRooms] button refresh failed: ' + e); } }   // a forced send may have started from a disabled button
   }
   return { ok: ok, cmd_ts: _srPayload.cmd_ts || '', rooms: rooms };
@@ -3428,7 +3422,7 @@ function updateCommander() {
 // TRANSPORT CONTROLS
 // ══════════════════════════════════════════════════════════════════════════════
 const SONOS_MAP = { play: 'resume', prev: 'previous', toggle_shuffle: 'set_shuffle' };  // p2.80: 🔀 → deterministic set_shuffle
-let _lastCmdTime = 0;
+// p3.77: _lastCmdTime (the 0.4 s tap throttle) is gone, see sendCmd
 
 function filterOfflineRooms(rooms, h) {
   h = h || house;
@@ -3451,17 +3445,20 @@ function _roomsToastLabel(rooms) {
 }
 
 async function sendCmd(action) {
+  // p3.77 QF_SAME_TAP_V1: quick taps are KEPT. Until p3.76 any second tap inside 0.4 s was dropped without a word
+  // (three quick volume taps landed as one or two). Now every tap is sent, in tap order (QF.send in postNtfy), and
+  // waiting volume taps are counted into one message. Only pause and resume are merged: pausing twice inside 0.4 s
+  // means nothing more than pausing once, and a second copy could draw an error from an already-paused speaker.
   const now = Date.now();
-  if (now - _lastCmdTime < 400) return;  // throttle rapid taps
-  _lastCmdTime = now;
-  if (house === 'roaming') { await spotifyCmd(action); return; }
+  if ((action === 'pause' || action === 'play') && QF.sameTap('transport:' + house, action, now, 400)) return;
+  if (house === 'roaming') { await QF.roam(() => spotifyCmd(action)); return; }   // away from home: one Spotify request after another, in tap order
   const sonosAction = SONOS_MAP[action] || action;
   // p2.62 TRANSPORT-CLASS EXCEPTION (approved default): pause/skip/volume/mute with an
   // empty selection may target the currently playing (else paused) rooms — "pause what's
   // playing" is never a surprise. Content-START commands require explicit selection.
   const selNow = selectedRooms[house] || [];
   const rawRooms = selNow.length > 0 ? selNow : expandViaGroups(house, liveTargetRooms(house));
-  if (!rawRooms.length) { showToast('Tap a speaker first', true); return; }
+  if (!rawRooms.length) { showToast('Tap a speaker first'); return; }
   const rooms = filterOfflineRooms(rawRooms);
   if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
   // p3.32 D2: ▶ resume is content-start — gate it when aimed by a (possibly stale)
@@ -3523,14 +3520,14 @@ async function sendClearQueue(h) {
   if (pop) pop.hidden = true;
   // p2.62: destructive command — explicit selection required (no inferred targeting)
   const selNow = selectedRooms[h] || [];
-  if (!selNow.length) { showToast('Tap a speaker first', true); return; }
+  if (!selNow.length) { showToast('Tap a speaker first'); return; }
   const rooms = filterOfflineRooms(selNow, h);
   if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
   const room = rooms[0];
   if (!confirm('Clear the Sonos queue for ' + room + '?\nIf the queue is currently playing, playback will stop.')) return;
   showToast('🗑 Clearing queue · ' + room);
   await postNtfy({ action: 'clear_queue', room, rooms: [room], target_client_id: commanderId, t_requested: new Date().toISOString() });
-  setTimeout(_queueRefetch, 15000); setTimeout(_queueRefetch, 60000); setTimeout(_queueRefetch, 150000); // p2.92: expando catches up (Pages deploy lag ~1-3m)
+  // p3.77: the looks at 15 / 60 / 150 s are gone; clear_queue is a queue verb, so postNtfy starts the 10-second looks (QF.queueCmd)
 }
 
 // ===== p2.92: queue expando (design_queue_management_v2 Phase 2) =====
@@ -3565,6 +3562,8 @@ function _queueOnStateFiles(stateFiles) {
   for (const [h, state] of Object.entries(stateFiles || {})) {
     if (!state || !state.queue_summary) continue; // pre-2.57 service or no data
     _queueState[h] = { qs: state.queue_summary, version: state.version || '', np: state.now_playing || null, last_updated: state.last_updated || '', fetched_at: Date.now() }; // version feeds the F4 skew gate; np.rooms is the cold-load group-membership fallback (p2.94)
+    // p3.77 QF_QUEUE_FAST_V1: a group whose entry came from a NEWER live message keeps it until the file is as new (contract section 6)
+    try { QF.onFile(h, state); } catch (e) { console.error('[qf-queue] onFile hook ERROR: ' + (e && e.stack || e)); }
     renderQueueLine(h);
   }
 }
@@ -3575,12 +3574,9 @@ function _queueRefetch() { fetchStateFiles().then(_queueOnStateFiles).catch(e =>
 // Pacing: service debounce-hb pushes state ~75s post-command; Pages deploy adds ~1-3m.
 const _QUEUE_VERBS = new Set(['add_to_queue','play_album','play_track','play_playlist','play_uri',
   'play_spotify_uri','search_and_play','replace_queue','truncate_queue','clear_queue','play_next']);
-let _qCatchupTimers = [];
-function _queueScheduleCatchup() {
-  _qCatchupTimers.forEach(clearTimeout);
-  _qCatchupTimers = [20000, 100000, 220000].map(ms => setTimeout(_queueRefetch, ms));
-  console.log('[queue] catch-up refetches scheduled (20s/100s/220s)');
-}
+// p3.77 QF_QUEUE_FAST_V1: _queueScheduleCatchup (three looks at 20 s, 100 s and 220 s) is gone. After a play or queue
+// command the state file is looked for every 10 s until it is newer than the tap (QF.catchup, at most 30 looks), and a
+// house computer on 2.77+ fills the line at once with its fast message (QF.onLive).
 
 // p3.01: freshness guard — a queue snapshot OLDER than this page's own last queue-
 // mutating command must not be trusted for counts (2026-08-07 incident: user hit
@@ -3601,6 +3597,8 @@ function _qMarkCmd(h, kind) { _qCmdTs[h] = Date.now(); _qCmdKind[h] = kind || 't
 function _qSnapshotPending(h) {
   const cmd = _qCmdTs[h] || 0;
   if (!cmd || Date.now() - cmd > 10 * 60000) return false;
+  // p3.77 (contract rule 5): a fast message that answers this page's own command ends "updating" at once
+  try { if (QF.fastAnswered(h)) return false; } catch (e) { console.error('[qf-queue] fastAnswered ERROR: ' + e); }
   const st = _queueState[h];
   const ts = st && st.last_updated ? new Date(st.last_updated).getTime() : 0;
   return ts < cmd;
@@ -3745,7 +3743,7 @@ function renderQueueLine(h) {
   // p3.10: sources chain (v2.60+) beats the single provenance label; falls back cleanly
   const _srcHtml = _qSourcesHtml(e);
   document.getElementById('qtext-' + h).innerHTML =
-    'Queue — ' + esc(_qsLiveCoordFor(h, coord).replace(/^Main /, '')) + (() => { const n = _qsMembers(h, coord).length - 1; return n > 0 ? ' +' + n : ''; })() + ': <b>' + left + ' left</b> · ' + // p3.29: ALWAYS name the group (was multi-only) — display follows the selector, the label proves it
+    'Queue — ' + esc(_qsLiveCoordFor(h, coord).replace(/^Main /, '')) + (() => { const n = _qsMembers(h, coord).length - 1; return n > 0 ? ' +' + n : ''; })() + ': <b>' + left + (e.may_grow ? '+' : '') + ' left</b> · ' + (e.may_grow ? '<span style="color:#c98a00">still loading</span> · ' : '') + // p3.29: ALWAYS name the group. p3.77: may_grow = the house computer read it while a playlist was still unpacking; the count is provisional
     (_srcHtml || esc(e.provenance_label || (e.track_count + ' tracks'))) +
     (loadedMs != null ? ' · loaded ' + fmtAge(loadedMs) : '');
   document.getElementById('qstale-' + h).hidden = !(loadedMs != null && loadedMs > 12 * 3600 * 1000); // U5
@@ -3762,13 +3760,15 @@ function renderQueueLine(h) {
   html += '<div class="q-maint">' +
     '<span onclick="event.stopPropagation();sendTruncateQueue(\'' + h + '\')">✂ Clear after current track</span>' +
     '<span onclick="event.stopPropagation();sendClearQueue(\'' + h + '\')">🗑 Clear queue…</span></div>';
-  const ageMs = st.last_updated ? (Date.now() - new Date(st.last_updated).getTime()) : null;
+  // p3.77 (contract rule 6): the age is the ENTRY's own time: the live message's read time when the rows came from one, else the file's
+  const _luMs = QF.entryTime(h, ek, st.last_updated);
+  const ageMs = _luMs ? (Date.now() - _luMs) : null;
   if (ageMs != null && ageMs > 5 * 60000) { // F2: honest about age
     // p2.98 C3 (Rule 27 №2): if the publish pipeline is stalled (>30 min old) while SSE
     // has delivered anything newer for this house, say so — amber tint + suffix.
-    const delayed = ageMs > 30 * 60000 && (_sseFreshByHouse[h] || 0) > new Date(st.last_updated).getTime();
+    const delayed = ageMs > 30 * 60000 && (_sseFreshByHouse[h] || 0) > _luMs;
     html += '<div class="q-freshness"' + (delayed ? ' style="color:#c98a00" title="GitHub Pages deploys are delayed; live controls unaffected"' : '') +
-      '>as of ' + new Date(st.last_updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
+      '>as of ' + new Date(_luMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
       (delayed ? ' · publish delayed' : '') + '</div>';
     if (delayed && Date.now() - (_freshWarnLast[h] || 0) > 600000) { // once per 10 min per house
       _freshWarnLast[h] = Date.now();
@@ -3787,11 +3787,11 @@ function toggleQueueExpand(h) {
 
 async function sendTruncateQueue(h, coordOverride) {
   const key = coordOverride || _getQueueTargetGroup(h);
-  if (!key) { showToast('No queue found', true); return; }
+  if (!key) { showToast('There is no queue to trim'); return; }
   const coord = _qsLiveCoordFor(h, key); // p2.98 C1: key may be a prior-epoch label; send to the LIVE coordinator
   showToast('✂ Clearing after current · ' + coord);
   await postNtfy({ action: 'truncate_queue', room: coord, rooms: [coord], target_client_id: commanderId, t_requested: new Date().toISOString() });
-  setTimeout(_queueRefetch, 15000); setTimeout(_queueRefetch, 60000); setTimeout(_queueRefetch, 150000); // U4: count updates on next push (Pages deploy lag ~1-3m)
+  // p3.77: the looks at 15 / 60 / 150 s are gone; truncate_queue is a queue verb, so postNtfy starts the 10-second looks (QF.queueCmd)
 }
 
 // ===== p2.94: ＋ queue sheet (design_queue_management_v2 Phase 3, mockup v3.1) =====
@@ -3865,7 +3865,10 @@ function _qsMembers(h, coord) {
 // p2.98 C1: membership-aware — coord may be a prior-epoch entry key (see _qsEntryKey).
 function _qsPlaying(h, coord) { const g = (_groupsByHouse[h] || []).find(g => g.coordinator === coord || (g.members || []).includes(coord)); return g ? String(g.state || '').indexOf('PLAYING') === 0 : null; }
 // F4 version-skew gate: replace/truncate need service ≥ 2.57
-function _qsVerOk(h) { const st = _queueState[h]; const m = String((st && st.version) || '').match(/^(\d+)\.(\d+)/); return !!m && (+m[1] > 2 || (+m[1] === 2 && +m[2] >= 57)); }
+// p3.77 QF_NO_OLD_PATHS_V1 (QF_VEROK_V1): "version not read yet" = current, as everywhere else on this page (_svcAtLeast).
+// Was: true only once the version had been read and was 2.57+, so right after the page opened the + menu greyed out
+// "Replace queue" ("needs speaker update") and "Clear after current track".
+function _qsVerOk(h) { return _svcAtLeast(h, 2, 57) === true; }
 
 // Target resolution (§2.3 MG5-safe + E4). Returns {coord} | {choices:[..]} | {}
 // p2.98 C1: qs-membership tests go through _qsEntryKey so a group whose queue is keyed
@@ -3931,13 +3934,21 @@ function _qsResolveTarget(h) {
 // Constants + the usual_groups cache live in the config area (SP_BLOCKS, SP_GF_MIN, USUAL_URL).
 // ══════════════════════════════════════════════════════════════════════════════
 function _spKill() { try { return /[?&]nosp=1/.test(location.search) || localStorage.getItem('ll_nosp') === '1'; } catch (e) { return false; } }
-// true / false when the house computer's version is known; null = not known yet
+// p3.77 QF_NO_OLD_PATHS_V1: ALWAYS true. Both house computers have been on 2.76+ since 3 Dec 2026, and the page's
+// several-step paths for older ones are removed (they could stall half-way when an iPhone hid the app). "Version not
+// read yet" (the first moments after the page opens) is therefore treated as current: one message, and the house
+// computer does every step. Was: true / false when the version was known, null when it was not. A house computer that
+// REPORTS an older version is named once in the console; the page cannot do anything else for it.
+const _svcOldWarned = {};
 function _svcAtLeast(h, maj, min) {
-  let v = '';
-  try { v = String((_queueState[h] && _queueState[h].version) || ''); } catch (e) { return null; }
-  const m = v.match(/^(\d+)\.(\d+)/);
-  if (!m) return null;
-  return +m[1] > maj || (+m[1] === maj && +m[2] >= min);
+  try {
+    const m = String((_queueState[h] && _queueState[h].version) || '').match(/^(\d+)\.(\d+)/);
+    if (m && !(+m[1] > maj || (+m[1] === maj && +m[2] >= min)) && !_svcOldWarned[h + maj + '.' + min]) {
+      _svcOldWarned[h + maj + '.' + min] = 1;
+      console.warn('[svc] the ' + h + ' house computer reports v' + m[0] + ', older than ' + maj + '.' + min + ': this page no longer has the several-step paths for it. Commands go out as one message; update the house computer.');
+    }
+  } catch (e) {}
+  return true;
 }
 function _spOn(h) { return h !== 'roaming' && !_spKill() && _svcAtLeast(h, SP_GF_MIN[0], SP_GF_MIN[1]) === true; }
 
@@ -4247,8 +4258,10 @@ async function _spGroupOnly() {
   const h = c.h, rooms = [...c.sel];
   console.log('[sp] Group only → ' + rooms.join(', '));
   showToast('🔊 Grouping: ' + _spLabel(h, rooms));
-  const ok = await postNtfy({ action: 'sync_rooms', rooms, target_client_id: commanderId, t_requested: new Date().toISOString() }, h);
+  const _goPayload = { action: 'sync_rooms', rooms, target_client_id: commanderId, t_requested: new Date().toISOString() };
+  const ok = await postNtfy(_goPayload, h);
   if (ok) {
+    QF.groupSent(h, _goPayload.cmd_ts, rooms);   // p3.77: "Speakers grouped" is said when the house computer reports it
     _freshGroupIntent[h] = { ts: Date.now(), rooms: [...rooms] };
     c.committed = true; c.anchor = rooms[0]; c.sel0 = [...rooms];
     _spCommitSel(h, rooms);
@@ -4278,7 +4291,7 @@ async function _qsVerbSp(mode) {
   const c = _sheetCtx; if (!c) return;
   const h = c.h, online = _spOnline(h);
   const sel = _spOrder(h, c.sel.filter(r => online.includes(r)));
-  if (!sel.length) { showToast('Choose a speaker first', true); return; }
+  if (!sel.length) { showToast('Choose a speaker first'); return; }
   const plan = _spPlan(h, sel);
   const pend = _spPending(h, sel);
   // Rule 27 (send the wanted STATE): whenever the live topology does not show these rooms as
@@ -4291,17 +4304,16 @@ async function _qsVerbSp(mode) {
     const ch = _spChangeLine(c, plan, 'menu');
     if (!confirm('Speakers will change first.\n' + _spPlain(ch ? ch.html : _spLabel(h, sel)) + '\n\nGo ahead?')) { console.log('[qs-verb p3.60] speaker change declined — nothing sent'); return; }
     _stampSelTouch(h);
-  } else if (!mine && !_staleSelGate(h, sel)) return;   // p3.32 D2, unchanged for an untouched chip selection
-  if (mode === 'replace') {
-    const fgi = _freshGroupIntent[h];
-    const ageMs = fgi ? (Date.now() - fgi.ts) : -1;
-    const fresh = fgi && ageMs < 120000 && sel.some(r => fgi.rooms.includes(r));
-    if (fresh) console.log('[qs-verb p3.60] fresh-intent window active (' + Math.round(ageMs / 1000) + 's since the regroup) — replace confirm skipped');
-    else {
-      const playing = (plan.kase === 'unknown' || pend) ? null : plan.resultPlaying;   // unknown → confirm (safe)
-      if (playing !== false && !confirm('Replace the queue for ' + _spLabel(h, sel) + '? The current queue is cleared once the new content is loaded.')) return;
-    }
+  } else if (!mine) {
+    // p3.77 QF_PROMPTS_V1 (Andrew, 16 Dec 2026): "last chosen 9h ago. Play here?" is NOT asked in this menu any more. Its
+    // buttons name the speakers, so the tap is the answer; it counts as a fresh choice exactly as answering OK did.
+    // One-tap play keeps the question (_staleSelGate in directPlay / playContext / playDiscovery / sendCmd / tiles).
+    if (_selStaleAgeMs(h) >= CHIP_STALE_MS) console.log('[qs-verb p3.77] old speaker selection, not asked in the menu (the buttons name the speakers): ' + sel.join(', '));
+    _stampSelTouch(h);
   }
+  // p3.77 QF_PROMPTS_V1 (Andrew, 16 Dec 2026): "Replace the queue for X?" is NOT asked any more. The row tapped is called
+  // "Replace queue" and names the speakers. ("Clear the Sonos queue" and "Speakers will change first" still ask.)
+  if (mode === 'replace') console.log('[qs-verb p3.77] replace: sent without a second question → ' + sel.join(', '));
   const send = c.send;
   closeQueueSheet(true);   // E9: close on first tap (true = acted, the selection is kept)
   _spCommitSel(h, sel);
@@ -4513,7 +4525,7 @@ function _renderQueueSheet() {
     '<div class="qs-verb' + dis(offNext) + '" data-qv="next" onclick="_qsVerb(\'next\')"><span class="v-icon">⏭</span><span class="v-label">Play next ' + hintOr(nextHint, offNext) + '</span></div>' +
     '<div class="qs-verb' + dis(offEnd) + '" data-qv="end" onclick="_qsVerb(\'end\')"><span class="v-icon">⧺</span><span class="v-label">Add to end of queue ' + hintOr(c.canEnd === false ? '· inserts next only for this service' : endHint, offEnd) + '</span></div>' +
     '<div class="qs-verb' + dis(offNow) + '" data-qv="now" onclick="_qsVerb(\'now\')"><span class="v-icon">▶</span><span class="v-label">Play now ' + hintOr(nowHint, offNow) + '</span></div>' +
-    '<div class="qs-verb' + dis(offRep) + '" data-qv="replace" onclick="_qsVerb(\'replace\')"><span class="v-icon">♻</span><span class="v-label">Replace queue ' + hintOr(c.canReplace === false ? '· needs a resolvable URI' : repHint, offRep) + '</span>' + (verOk ? chip : '') + '</div>' +
+    '<div class="qs-verb' + dis(offRep) + '" data-qv="replace" onclick="_qsVerb(\'replace\')"><span class="v-icon">♻</span><span class="v-label">Replace queue ' + hintOr(c.canReplace === false ? '· needs a link to play' : repHint, offRep) + '</span></div>' + // p3.77 QF_NO_CONFIRMS_CHIP_V1: no "confirms" badge here any more (Replace is not asked twice); plain words for the hint
     '<div class="qs-verb v-danger' + dis(lock || stream || !e || gf) + '" data-qv="clear" onclick="_qsClearVerb()"><span class="v-icon">🗑</span><span class="v-label">Clear queue…</span><span class="v-confirm-chip">confirms</span></div>' + // p3.60: off while a speaker change is pending (nothing to clear on a group that is not formed)
     _qsDeepLinkRow(c) +
     '</div><div class="qs-divider"></div>';
@@ -4597,25 +4609,10 @@ async function _qsVerb(mode) {
   console.log('[qs-verb] ' + mode + ' → tap-time target: ' + members.join(', ') + (selNow.length ? ' (from selection)' : ' (from open-time target)'));
   // p3.32 D2: sheet verbs are play-class and selection-aimed — gate once here (the
   // funnel replay below carries sheetOpts, so the funnels' own gates don't re-fire).
-  if (selNow.length && !_staleSelGate(c.h, members)) return;
-  if (mode === 'replace') {
-    // p3.28: fresh-intent window — if this group was formed by Group Speakers within
-    // the last 2 min, skip the D3 confirm (grouping then playing is one obvious intent).
-    // p3.30: compare the intent against the rooms we are SENDING to (the selection) —
-    // not the stale target's member list, which let the confirm be skipped on 08-25
-    // while the command was aimed at the wrong group.
-    const fgi = _freshGroupIntent[c.h];
-    const ageMs = fgi ? (Date.now() - fgi.ts) : -1;
-    const fresh = fgi && ageMs < 120000 && members.some(r => fgi.rooms.includes(r));
-    if (fresh) {
-      console.log('[qs-verb] fresh-intent window active (' + Math.round(ageMs / 1000) + 's since Group Speakers) — replace confirm skipped for', members.join(', '));
-    } else {
-      // p3.30: during a topo-pending window the cached playing-state is stale too — treat
-      // as unknown (confirm; safe). Otherwise read playing off the tap-time coordinator.
-      const playing = _topoPendingFor(c.h, members) ? null : _qsPlaying(c.h, _qsCoordOf(c.h, coord));
-      if (playing !== false && !confirm('Replace the queue for ' + members.map(r => r.replace(/^Main /, '')).join(' + ') + '? The current queue is cleared once the new content is loaded.')) return; // D3: unknown → confirm (safe)
-    }
-  }
+  // p3.77 QF_PROMPTS_V1: not asked in the menu any more (see _qsVerbSp); the tap counts as a fresh choice.
+  if (selNow.length) _stampSelTouch(c.h);
+  // p3.77 QF_PROMPTS_V1: "Replace the queue for X?" is not asked any more (see _qsVerbSp).
+  if (mode === 'replace') console.log('[qs-verb p3.77] replace: sent without a second question → ' + members.join(', '));
   const send = c.send;
   closeQueueSheet(); // E9: close on first tap
   await send(mode, coord, members);
@@ -4625,7 +4622,7 @@ function _qsClearVerb() {
   // p3.60: with the speaker strip on, aim at the strip's selection — only when it is a live
   // group as it stands (the menu greys this row while a speaker change is pending).
   const sp = Array.isArray(c.sel);
-  if (sp && _spPlan(c.h, c.sel).changed) { showToast('Group these speakers first', true); return; }
+  if (sp && _spPlan(c.h, c.sel).changed) { showToast('Group these speakers first'); return; }
   // p3.30: tap-time selection-first resolution (same fix as _qsVerb — no stale labels)
   const selNow = sp ? [...c.sel] : filterOfflineRooms(selectedRooms[c.h] || []);
   const rooms = selNow.length ? [...selNow] : (c.target ? [_qsLiveCoordFor(c.h, c.target)] : []);
@@ -4641,7 +4638,7 @@ function _qsClearVerb() {
 function _qsTruncVerb() {
   const c = _sheetCtx; if (!c) return;
   const sp = Array.isArray(c.sel);  // p3.60: as _qsClearVerb
-  if (sp && _spPlan(c.h, c.sel).changed) { showToast('Group these speakers first', true); return; }
+  if (sp && _spPlan(c.h, c.sel).changed) { showToast('Group these speakers first'); return; }
   // p3.30: tap-time selection-first resolution (service resolves the live group)
   const selNow = sp ? [...c.sel] : filterOfflineRooms(selectedRooms[c.h] || []);
   const t = selNow.length ? selNow[0] : c.target;
@@ -4682,6 +4679,16 @@ function _qsTruncVerb() {
 //     RL.problem(), TX_SEND_ALERT_V1). Level-triggered: set by a failed tap, cleared by the next tap
 //     that is accepted. Kept in memory only, so a reload starts clean. "Too many taps" is a pause,
 //     not a fault, and raises no line. The page's own push_now nudge never raises or clears it.
+//  8. RL_TAP_CLOCK_V1 (p3.77): o.t0 = the moment of the TAP (page clock, ms). Since p3.77 taps to one house
+//     go out one at a time, in tap order (qf_fixes.js, QF.send), so a tap can wait behind another one. The
+//     5 s window of rule 4 is then measured from the TAP, not from when its turn came: a tap whose turn
+//     comes later than that is NOT sent at all (stage "tap_too_old", plain words, no alert line: it is a
+//     consequence of the send in front of it, which has already said why). Without o.t0 nothing changes.
+//  9. RL_CLEAR_NOT_SENT_V1 (p3.77): an ACCEPTED send takes down the red "nothing was sent" message of an EARLIER
+//     tap if it is still on screen (it stays 6 s). Through p3.76 the "-> caphill [200]" flash replaced it; that
+//     flash is gone (qf stage), and a verb with no message of its own (pause, next, previous) would otherwise
+//     leave "Nothing was sent" showing over a tap that WAS sent. Only this module's own failure text is taken
+//     down, and only while it is exactly what is on screen: any other message is left alone.
 const RL = (() => {
   const VER = 'RL_RELAY_V1';
   // A second address here = a standby relay: tries alternate between them (design stage 4).
@@ -4706,8 +4713,10 @@ const RL = (() => {
     ntfy_busy: "The message service (ntfy) turned the send away. Nothing reached the house. Try again.",
     rate_limited: "Too many taps at once. Try again in a moment.",
     rejected: "The LifeLog relay refused this command. Nothing was sent.",
+    tap_too_old: "That tap waited too long behind another one. Nothing was sent. Tap again.",   // rule 8
   };
   let prob = null;   // { stage, text, since, last, count } while sending is failing, else null
+  let failToast = null;   // rule 9: the exact text of the failure message this module last put on screen
 
   // One try. Never throws: always returns { ok, stage, status (ntfy's), http (the relay's), ... }.
   async function attempt(url, body, keepalive) {
@@ -4739,9 +4748,14 @@ const RL = (() => {
   // Send one command body to a house. o.keepalive === false = plain first try; o.tries = cap on tries.
   async function send(h, body, o) {
     o = o || {};
-    const t0 = Date.now();
+    // rule 8: the window runs from the tap when the caller knows it (never from a time in the future)
+    const t0 = (typeof o.t0 === 'number' && o.t0 > 0 && o.t0 <= Date.now()) ? o.t0 : Date.now();
     const maxTries = o.tries || 99;
     let tries = 0, last = null;
+    if (Date.now() - t0 >= TRY_FOR_MS) {
+      console.warn('[relay] this tap is already ' + (Date.now() - t0) + 'ms old when its turn comes (it waited behind another send): NOT sent');
+      return { ok: false, stage: 'tap_too_old', status: 0, http: 0, tries: 0, ms: Date.now() - t0 };
+    }
     for (;;) {
       const url = RELAYS[tries % RELAYS.length] + '/lifelog-cmd-' + h;   // rule 6
       tries++;
@@ -4773,6 +4787,7 @@ const RL = (() => {
       (res && res.status ? ' ntfy=' + res.status : '') + (res && res.reason ? ' reason=' + res.reason : '') + (res && res.error ? ' error=' + res.error : '') +
       (res && res.detail ? ' (' + res.detail + ')' : ''));
     showToast('\u2717 ' + text, true);
+    failToast = '\u2717 ' + text;   // rule 9
     try {
       const t = document.getElementById('toast');
       if (t) {
@@ -4781,15 +4796,31 @@ const RL = (() => {
         showToast._tm = setTimeout(() => { t.style.opacity = '0'; showToast._tm2 = setTimeout(() => { t.style.display = 'none'; }, 400); }, 6000);
       }
     } catch (e) { console.log('[relay] toast ERROR: ' + e); }
-    if (stage === 'rate_limited') return;   // rule 7
+    if (stage === 'rate_limited' || stage === 'tap_too_old') return;   // rules 7 and 8
     const now = Date.now();
     if (!prob) prob = { stage: stage, text: text, since: now, last: now, count: 1 };
     else { prob.stage = stage; prob.text = text; prob.last = now; prob.count++; }
     redraw();
   }
 
-  // An accepted tap: sending works, so the alert line goes.
+  // rule 9: take down this module's own "not sent" message from an earlier tap, if that is what is still showing
+  function clearFailToast() {
+    if (!failToast) return;
+    const want = failToast;
+    failToast = null;
+    try {
+      const t = document.getElementById('toast');
+      if (!t || !t.style || t.style.display === 'none' || t.textContent !== want) return;   // nothing showing, or something else: leave it
+      _toastClearTimers();
+      t.style.opacity = '0';
+      showToast._tm2 = setTimeout(() => { t.style.display = 'none'; }, 400);   // the page's own timer slot: a new message cancels it
+      console.log('[relay] the earlier "not sent" message is taken down: this send was accepted');
+    } catch (e) { console.log('[relay] clear toast ERROR: ' + e); }
+  }
+
+  // An accepted tap: sending works, so the alert line goes (and an earlier tap's "not sent" message, rule 9).
   function ok(h) {
+    clearFailToast();
     if (!prob) return;
     console.log('[relay] sending works again (' + h + '); it was failing (' + prob.stage + ') since ' + new Date(prob.since).toISOString() + ', ' + prob.count + ' failed taps');
     prob = null;
@@ -4804,24 +4835,541 @@ const RL = (() => {
 })();
 window.RL = RL;   // tx_drawer.js (a separate script) reads RL.problem()
 
-let _lastNtfyTime = 0;
+// ══════════════════════════════════════════════════════════════════════════════════════════
+// QF_FIXES_V1 (p3.77, 16 Dec 2026) -- the page half of the 16 Dec fix plan
+// (work/research/quality_review_20261216/fix_plan.md, Part A + Part B step 1). Andrew, 16 Dec 4:35 PM PT:
+// "let's go back to the backlog page fixes plan, let's do them all with your recommendations".
+// The text edits that call into this module are made by apply_qf_patch.py (the LAST build stage).
+//
+// WHAT LIVES HERE, AND THE NON-OBVIOUS RULES (read before changing anything):
+//  A. QUICK TAPS ARE KEPT (QF_SEND_ORDER_V1). Until p3.76 a second command inside 0.3 s was thrown away with
+//     "Too fast", and pause / skip / volume inside 0.4 s were dropped silently. Now EVERY tap is sent, and taps
+//     to one house go out ONE AT A TIME, IN TAP ORDER (QF.send): the next send starts when ntfy has taken the
+//     one before. That is how "the newest tap wins": the house computer runs commands one after another in the
+//     order they arrive (its execute_command is called inline from the stream loop; read 16 Dec 2026, v2.76.0),
+//     so the last tap is the one whose result stays. Order matters (pause then play must not arrive as play
+//     then pause). A tap whose turn comes later than RL's 5 s window is NOT sent (rl_relay.js rule 8): a page
+//     that wakes up must not start music late.
+//     When the page is hidden or closed, every tap still waiting is sent AT ONCE (each as a keepalive send),
+//     because a suspended page never reaches their turn. Order is then no longer guaranteed; losing the tap
+//     would be worse.
+//  B. VOLUME TAPS ARE COUNTED (QF_VOL_COUNT_V1), inside the same line of sends. The first tap goes at once
+//     (one step = 3 points, as before). A volume tap that arrives while it WAITS behind another send, and
+//     finds the tap just in front of it is the same button for the same rooms and also still waiting, is added
+//     to that one: ONE message with step = 3 x count. N taps therefore move the volume exactly N steps: the
+//     house computer's volume_up / volume_down take an integer `step` (v2.76.0 and v2.77.0, no new verb), read
+//     the speaker's level when the message runs, and clamp at 0 / 100 exactly as N single steps would. Only
+//     the LAST waiting tap is ever added to, so nothing changes places (up-up-down at 98 ends where three
+//     single taps would). If the counted message cannot be sent, every tap in it gets the same red message.
+//     (A send starts one microtask after its tap, so calls made inside ONE tick, which a finger cannot do,
+//     are all counted into the first message: still exact. Proven in test_qf_offline.ts, cases 2 to 7.)
+//  C. THE SAME BUTTON TWICE (QF_SAME_TAP_V1). The play and + buttons used to ignore ANY second tap inside 0.6 s.
+//     Now only the SAME button with the same content inside 0.6 s is treated as one tap (a double-tap would
+//     start the song twice or queue it twice); a different row or verb always goes. This is what tiles do:
+//     the same tile again = "already starting", another tile = sent. Pause and resume are the same idea
+//     (0.4 s): pausing twice means nothing more than pausing once. Skip, previous, volume, mute, repeat and
+//     shuffle are NEVER merged this way: two taps on skip mean two skips.
+//  D. AWAY FROM HOME (Spotify): the buttons run one after another, and volume counts from the level this page
+//     last SET (remembered 5 s) instead of the level Spotify last REPORTED, which lags by about a second.
+//  E. WEBHOOK SENDS (Like, Explore, playlist fetch / follow, Ask) are marked keepalive (QF.hookFetch) so the
+//     browser finishes them if the app is left in the same instant. They keep their JSON content type (the
+//     handlers read a JSON body). If the browser REFUSES the keepalive send (it answers at once; Safari has
+//     done this when a page is being hidden, p3.57), it is tried ONCE more as an ordinary send. A send that
+//     fails later than 0.3 s is not repeated: it may have arrived, and a second copy could be acted on twice.
+//  F. PLAIN WORDS (QF.plain): what the house computer reports when a command fails is technical
+//     ("UPnP Error 800 received ..."). The toast says it in plain words; the raw text stays in the console.
+//  G. THE QUEUE LINE (QF_QUEUE_FAST_V1). After a play or queue tap:
+//       - the state file is looked for EVERY 10 SECONDS (was: at 20, 100 and 220 s) until it is newer than the
+//         tap and has replaced anything taken from a live message. BOUNDED (QF_POLL_BOUND_V1): it gives up after
+//         30 looks or 10 minutes, whichever comes first (a look is not made, and not counted, while the page is
+//         hidden; the 10 minutes still run). Once the file is fresh, two more looks follow, 30 s and 120 s
+//         later (a long playlist can make the house computer write the file again), then the looks stop.
+//         A newer tap restarts the count for its house;
+//       - with a house computer on v2.77.0+ the live message carries `fast` (contract:
+//         work/fixplan_20261216/fastplay/CONTRACT.md, fast.v = 1). The line is filled from it at once.
+//     WHICH IS NEWER (contract section 6, standing rule 27): both carry the house computer's own clock.
+//     A `fast` entry is taken when its as_of_ms is later than what is held for that group AND later than the
+//     newest state file (+999 ms: the file's time is cut to the second and ties go to the file, which is the
+//     record). A state file that is as new or newer replaces the `fast` entry, so a wrong or partial message
+//     corrects itself. `queue: null` = could not be read, keep what is shown. track_count 0 = no queue (it
+//     must be able to replace an older file entry after Clear queue). A message this page does not understand
+//     (fast.v other than 1, missing times) is ignored and the file is used.
+//     The card needs nothing new: the same message's ordinary fields feed the page's existing handling.
+//  H. TIMING LINES (QF_TIMING_V1): one console line per stage after a play or queue tap, all starting
+//     "[timing]", all measured on THIS page's clock from the tap:
+//       tap -> relay accepted -> fast seen (same cmd_ts) -> card reads "Now Playing" -> queue line filled,
+//     each naming what filled it (live message with fast / without fast / state file, 10-second look number).
+//     They exist so a proof play can be timed from the console without guessing. They send nothing.
+//  I. "SPEAKERS GROUPED" IS SAID BY THE HOUSE COMPUTER (QF_GROUP_RESULT_V1). When the message is accepted the
+//     page only knows it was SENT and says so. The house computer answers every regroup with sync_rooms_result
+//     carrying the command's own cmd_ts (v2.76.0+); when that answer says success the page says "Speakers
+//     grouped". A failed regroup arrives as command_error and is shown in plain words (F). No answer = no claim.
+const QF = (() => {
+  const VER = 'QF_FIXES_V1';
+
+  // ───────────────────────────────────────── A + B. taps to one house go out in tap order; waiting volume taps are counted
+  const lanes = {};   // house -> { tail: Promise, waiting: [items not started yet], flying: number }
+  const VOL_VERBS = { volume_up: 1, volume_down: 1 };
+  // Returns a promise of RL.send's result ({ ok, stage, tries, ms, ... } + taps = how many taps the message carried).
+  // Never rejects. The body is built when the send STARTS, so a counted volume message carries its final step.
+  function send(h, payload, o) {
+    const lane = lanes[h] || (lanes[h] = { tail: Promise.resolve(), waiting: [], flying: 0 });
+    const now = Date.now();
+    const vk = (VOL_VERBS[payload.action] && typeof payload.step === 'number' && payload.step > 0)
+      ? payload.action + '|' + (payload.rooms || []).join('\u0001') + '|' + (payload.room || '') + '|' + (payload.target_client_id || '') : '';
+    if (vk) {
+      // rule B: only the LAST waiting tap is added to (nothing changes places), and only while it has not started
+      const last = lane.waiting[lane.waiting.length - 1];
+      if (last && last.vk === vk && !last.started) {
+        last.n++; last.payload.step = last.unit * last.n; last.tapMs = now;   // the newest tap keeps the message fresh for RL's 5 s window
+        console.log('[qf-send] ' + h + ': ' + payload.action + ' tap counted: ' + last.n + ' taps will go as ONE message with step ' + last.payload.step + ' (cmd_ts ' + last.payload.cmd_ts + ')');
+        return last.promise;
+      }
+    }
+    const it = { payload: payload, o: o || {}, tapMs: now, vk: vk, n: 1, unit: vk ? payload.step : 0, started: false };
+    it.promise = new Promise(function (res) { it.resolve = res; });
+    // start() is safe to call twice: the page-hide flush and the lane both call it, the send happens once.
+    it.start = function () {
+      if (it.started) return it.promise;
+      it.started = true;
+      const i = lane.waiting.indexOf(it); if (i >= 0) lane.waiting.splice(i, 1);
+      lane.flying++;
+      let body = '';
+      try { body = JSON.stringify(it.payload); }
+      catch (e) { lane.flying--; console.error('[qf-send] could not build the message: ' + e); it.resolve({ ok: false, stage: 'relay_unknown_answer', status: 0, http: 0, tries: 0, ms: 0, taps: it.n, detail: String(e) }); return it.promise; }
+      if (it.n > 1) console.log('[qf-send] ' + h + ': sending ' + it.n + ' ' + it.payload.action + ' taps as ONE message, step ' + it.payload.step + ' body=' + body.substring(0, 200));
+      const opt = { t0: it.tapMs };
+      if (it.o.keepalive === false) opt.keepalive = false;
+      if (it.o.tries) opt.tries = it.o.tries;
+      RL.send(h, body, opt).then(function (r) { lane.flying--; r.taps = it.n; it.resolve(r); },
+        function (e) { lane.flying--; console.error('[qf-send] RL.send threw (it never should): ' + e); it.resolve({ ok: false, stage: 'relay_unknown_answer', status: 0, http: 0, tries: 0, ms: Date.now() - it.tapMs, taps: it.n, detail: String(e) }); });
+      return it.promise;
+    };
+    const ahead = lane.waiting.length + lane.flying;
+    lane.waiting.push(it);
+    if (ahead) console.log('[qf-send] ' + h + ': ' + payload.action + ' waits its turn behind ' + ahead + ' earlier send(s) (taps go out in tap order)');
+    lane.tail = lane.tail.then(function () { return it.start(); }).then(function () {}, function () {});
+    return it.promise;
+  }
+  // QF_STAMP_V1: cmd_ts is the command's identity on the house computer, which also drops a message whose whole text
+  // equals one it saw in the last 360 s. Two taps in the same millisecond on the same button would be that: the second
+  // would vanish. So a stamp is never issued twice by this page: the second one reads 1 ms later.
+  let lastStampMs = 0;
+  function stamp() { let ms = Date.now(); if (ms <= lastStampMs) ms = lastStampMs + 1; lastStampMs = ms; return new Date(ms).toISOString(); }
+  function flush(why) {
+    for (const h in lanes) {
+      const w = lanes[h].waiting.slice();
+      if (!w.length) continue;
+      console.warn('[qf-send] ' + why + ': ' + w.length + ' waiting tap(s) to ' + h + ' sent NOW instead of in turn (a suspended page would never reach their turn)');
+      w.forEach(function (it) { it.start(); });
+    }
+  }
+  try {
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush('page hidden'); });
+    window.addEventListener('pagehide', function () { flush('page closing'); });
+  } catch (e) { console.log('[qf-send] hide listeners ERROR: ' + e); }
+
+  // ───────────────────────────────────────── C. the same button twice inside 0.6 s = one tap
+  const SAME_TAP_MS = 600;
+  const lastSent = {};   // funnel -> { key, at } of the last tap that was let through
+  function sameTap(funnel, key, now, within) {
+    const l = lastSent[funnel];
+    if (l && l.key === key && now - l.at < (within || SAME_TAP_MS)) {
+      console.log('[qf-tap] ' + funnel + ': the same button again after ' + (now - l.at) + 'ms: treated as one tap (not sent twice)');
+      return true;
+    }
+    lastSent[funnel] = { key: key, at: now };
+    return false;
+  }
+
+  // ───────────────────────────────────────── D. away from home: one at a time, volume from the level this page set
+  let roamTail = Promise.resolve(), roamMem = null;
+  function roam(fn) {
+    const run = roamTail.then(fn, fn);
+    roamTail = run.then(function () {}, function () {});
+    return run;
+  }
+  function roamLevel(dev) {
+    if (roamMem && dev && roamMem.id === (dev.id || '') && Date.now() - roamMem.at < 5000) {
+      console.log('[qf-roam] volume counts from ' + roamMem.level + '% (set by this page ' + (Date.now() - roamMem.at) + 'ms ago; Spotify still reports ' + dev.volume_percent + '%)');
+      return roamMem.level;
+    }
+    return dev ? dev.volume_percent : null;
+  }
+  function roamSet(dev, level) { roamMem = { id: (dev && dev.id) || '', level: level, at: Date.now() }; }
+  function roamForget() { roamMem = null; }
+
+  // ───────────────────────────────────────── E. webhook sends finish even if the app is left
+  async function hookFetch(what, url, init) {
+    const t0 = Date.now();
+    try { return await fetch(url, Object.assign({}, init, { keepalive: true })); }
+    catch (e) {
+      const ms = Date.now() - t0;
+      const aborted = !!(init && init.signal && init.signal.aborted);
+      if (ms > 300 || aborted) throw e;    // it may have arrived (or the caller gave up): never send it twice
+      console.warn('[qf-hook] ' + what + ': the keepalive send was turned away after ' + ms + 'ms (' + ((e && e.message) || e) + '); trying once as an ordinary send');
+      return await fetch(url, init);
+    }
+  }
+
+  // ───────────────────────────────────────── F. plain words for what the house computer reports
+  const VERB_WORDS = {
+    play_next: 'Play', play_spotify_uri: 'Play', play_album: 'Play album', play_uri: 'Play', play_track: 'Play', play_playlist: 'Play playlist',
+    search_and_play: 'Play', search_and_queue: 'Add to queue', add_to_queue: 'Add to queue', queue: 'Add to queue', queue_next: 'Play next',
+    replace_queue: 'Replace queue', clear_queue: 'Clear queue', truncate_queue: 'Clear after current track', play_radio: 'Radio',
+    sync_rooms: 'Group speakers', move_music: 'Move music', run_shortcut: 'Tile', pause: 'Pause', resume: 'Play', play_resume: 'Play',
+    next: 'Next', previous: 'Previous', stop: 'Stop', volume_up: 'Volume', volume_down: 'Volume', set_volume: 'Volume', volume: 'Volume',
+    toggle_mute: 'Mute', cycle_repeat: 'Repeat', set_shuffle: 'Shuffle'
+  };
+  // first match wins; anything not matched is shown as the house computer wrote it (some of its texts are already plain,
+  // e.g. the v2.76 lookup naming the closest result)
+  const PLAIN = [
+    [/queue untouched/i, 'the new music could not be loaded. Check the queue: it may already have been cleared.'],
+    [/UPnP Error 800\b/i, 'the speaker would not take that music.'],
+    [/UPnP Error 701\b/i, 'the speaker has nothing it can play or pause right now.'],
+    [/UPnP Error (714|716|804)\b/i, 'the speaker could not play that item.'],
+    [/UPnP Error 711\b/i, 'the speaker could not jump to that track.'],
+    [/UPnP Error (\d+)/i, function (m) { return 'the speaker refused it (Sonos error ' + m[1] + ').'; }],
+    [/Room\(s\) not usable|Room '[^']*' not found|no rooms matched|has no device/i, 'the house computer cannot find one of those speakers. It may be switched off.'],
+    [/No rooms specified/i, 'no speaker was named. Tap a speaker and try again.'],
+    [/timed out|timeout|Max retries exceeded|Connection (refused|reset|aborted)|unreachable|No route to host/i, 'a speaker did not answer in time.'],
+    [/No (URI|Spotify URI|URIs|query|album title) provided/i, 'this button sent an incomplete command. Nothing was changed.'],
+    [/Failed to queue any tracks/i, 'none of those tracks could be added.'],
+    [/shortcuts\.json unavailable/i, 'the house computer could not load the list of tiles.'],
+    [/but no URI|MusicService search failed/i, 'it was found, but the speaker has no way to play it.'],
+  ];
+  function plainText(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return 'the house computer gave no reason.';
+    for (const [re, out] of PLAIN) { const m = s.match(re); if (m) return typeof out === 'function' ? out(m) : out; }
+    // not one of the known technical texts: show it, without the "verb error:" prefix the house computer adds
+    return s.replace(/^[a-z_]+ (error|failed)( \([^)]*\))?:\s*/i, '').slice(0, 160);
+  }
+  function plain(action, raw) {
+    const verb = VERB_WORDS[action] || 'That';
+    return '\u2717 ' + verb + ' did not work: ' + plainText(raw);
+  }
+  // why a send to Tasklet (Like, playlist fetch) failed, in plain words; the raw text stays in the console
+  function hookWhy(e) {
+    const raw = String((e && e.message) || e || '');
+    const m = raw.match(/HTTP (\d+)/);
+    if (m) return 'Tasklet answered with an error (' + m[1] + '). Tap again.';
+    try { if (navigator.onLine === false) return "you're offline. Nothing was sent."; } catch (e2) {}
+    return 'this device could not reach Tasklet. Tap again.';
+  }
+  // a long message: wraps, stays 6 s (same treatment as the relay's failure messages)
+  function toastLong(msg, isError) {
+    showToast(msg, !!isError);
+    try {
+      const t = document.getElementById('toast');
+      if (t) {
+        t.className = 'toast wrap' + (isError ? ' error' : '');
+        _toastClearTimers();
+        showToast._tm = setTimeout(function () { t.style.opacity = '0'; showToast._tm2 = setTimeout(function () { t.style.display = 'none'; }, 400); }, 6000);
+      }
+    } catch (e) { console.log('[qf] toast ERROR: ' + e); }
+  }
+
+  // ───────────────────────────────────────── G. the queue line: 10-second looks at the file + the fast message
+  const POLL_MS = 10000, POLL_MAX = 30;
+  const fileTs = {};    // house -> Date.parse(last_updated) of the newest state FILE applied
+  const held = {};      // house -> { coordinator: { t: as_of_ms, e: fast entry } } shown instead of the file's entry
+  const lastQ = {};     // house -> { cmd_ts, at } of this page's last play / queue command (for contract rule 5)
+  const polls = {};     // house -> { n, since (page clock, ms: the tap the looks are for), started }
+  const answered = {};  // house -> the _qCmdTs stamp a fast entry has answered (contract rule 5), so the line never goes back to "updating" for that tap
+  let pollTimer = null, pollSrc = null, badFastLogged = 0;
+
+  function heldCount(h) { return held[h] ? Object.keys(held[h]).length : 0; }
+  function fileIsFresh(h, since) { return (fileTs[h] || 0) >= (since || 0) && !heldCount(h); }
+
+  // put what is held from fast messages on top of the queue summary the page renders from
+  function overlay(h) {
+    const st = _queueState[h]; if (!st) return;
+    const hh = held[h] || {};
+    for (const K in hh) {
+      const q = hh[K].e.queue;
+      if (q === null || q === undefined) continue;            // could not be read: keep what is shown
+      if (!q.stream && !q.track_count) delete st.qs[K];       // "this group has no queue" = no entry, as in the file
+      else st.qs[K] = q;
+    }
+  }
+
+  // a state file has just been applied by the page (_queueOnStateFiles): contract rule 2
+  function onFile(h, state) {
+    try {
+      const ft = state && state.last_updated ? Date.parse(state.last_updated) : 0;
+      if (ft && ft > (fileTs[h] || 0)) fileTs[h] = ft;
+      const hh = held[h] || {};
+      for (const K in hh) {
+        if (ft && ft + 999 >= hh[K].t) {
+          console.log('[qf-queue] ' + h + ' / ' + K + ': the state file (' + state.last_updated + ') is as new as the live message (' + new Date(hh[K].t).toISOString() + '): the file takes over');
+          delete hh[K];
+        }
+      }
+      overlay(h);
+      const src = pollSrc ? 'state file, 10-second look #' + pollSrc : 'state file, ordinary refresh';
+      lastSrc[h] = src;
+      // the page draws the queue line right after this call returns: the timing line is written once it has
+      setTimeout(function () { queueDone(h, src); cardCheck(h, src); }, 0);
+    } catch (e) { console.error('[qf-queue] onFile ERROR: ' + (e && e.stack || e)); }
+  }
+
+  // a live message has arrived (connectSSE): contract rules 1, 3, 4, 5. Called before the page handles its ordinary fields.
+  function onLive(msg, h, evtAge) {
+    let hasFast = false;
+    try {
+      if (h) lastSrc[h] = (msg && msg.fast) ? 'live message with fast' : 'live message, no fast';
+      const f = msg && msg.fast;
+      if (f !== undefined && f !== null && h && STATE_URLS[h]) {
+        if (typeof f !== 'object' || f.v !== 1 || !f.groups || typeof f.groups !== 'object') {
+          if (badFastLogged++ < 5) console.warn('[qf-queue] ' + h + ': a live message carries a `fast` this page does not understand (v=' + (f && f.v) + '): ignored, the state file is used');
+        } else {
+          const hh = held[h] || (held[h] = {});
+          let took = 0;
+          for (const K in f.groups) {
+            const e = f.groups[K];
+            if (!e || typeof e !== 'object' || typeof e.as_of_ms !== 'number' || !isFinite(e.as_of_ms)) { console.warn('[qf-queue] ' + h + ' / ' + K + ': fast entry without a usable as_of_ms: ignored'); continue; }
+            hasFast = true;
+            fastSeen(h, K, e, evtAge);
+            const heldT = hh[K] ? hh[K].t : 0;
+            if (e.as_of_ms <= heldT) continue;                                   // a repeat, a spare copy or a replay: nothing new
+            if (fileTs[h] && fileTs[h] + 999 >= e.as_of_ms) continue;            // the file already shown is as new: the file is the record
+            hh[K] = { t: e.as_of_ms, e: e };
+            took++;
+            const q = e.queue;
+            console.log('[qf-queue] ' + h + ' / ' + K + ': took the live message read at ' + (e.as_of || new Date(e.as_of_ms).toISOString()) + ' (seq ' + e.seq + ', follow-up ' + e.followup + ', ' + e.state +
+              (q === null || q === undefined ? ', queue not read: keeping what is shown' : q.stream ? ', stream ' + (q.stream_label || '') : ', ' + (q.track_count || 0) + ' tracks at ' + (q.current_pos || 0) + (q.may_grow ? ', still loading' : '')) + ')');
+          }
+          if (took) {
+            if (!_queueState[h]) _queueState[h] = { qs: {}, version: String(msg.version || ''), np: null, last_updated: '', fetched_at: Date.now() };
+            overlay(h);
+            fastAnswered(h);   // remembers that this tap has its answer (rule 5)
+            // drawn AFTER the page has applied this same message's speaker groups (the line is keyed by the live coordinator)
+            setTimeout(function () {
+              try { renderQueueLine(h); } catch (e2) { console.log('[qf-queue] render ERROR: ' + e2); }
+              queueDone(h, 'live message with fast');
+            }, 0);
+          }
+        }
+      }
+    } catch (e) { console.error('[qf-queue] onLive ERROR: ' + (e && e.stack || e)); }
+    try { groupResult(msg, h, evtAge); } catch (e) { console.error('[qf-group] ERROR: ' + (e && e.stack || e)); }
+    // the card is drawn by the page's own handling of this same message, after this call returns
+    if (h) setTimeout(function () { cardCheck(h, hasFast ? 'live message with fast' : 'live message, no fast'); }, 0);
+  }
+
+  // contract rule 5: "Queue: updating..." can end as soon as a fast entry answers this page's own command
+  // Once a tap has its answer it stays answered (answered[h] = that tap's stamp): when the state file later takes
+  // over from the fast entry the line must not fall back to "updating" because the two clocks differ by a second.
+  function fastAnswered(h) {
+    const cmd = _qCmdTs[h] || 0;
+    if (cmd && answered[h] === cmd) return true;
+    const hh = held[h]; if (!hh || !cmd) return false;
+    const lq = lastQ[h];
+    for (const K in hh) {
+      const e = hh[K].e;
+      const same = !!(lq && e.cmd_ts && e.cmd_ts === lq.cmd_ts && lq.stamp === cmd);   // the same cmd_ts: no clocks compared
+      if (same || hh[K].t >= cmd) {                                                    // or read after this page's command stamp (today's two-clock test)
+        answered[h] = cmd;
+        console.log('[qf-queue] ' + h + ': the live message for ' + K + ' answers this page\'s last queue command (' + (same ? 'same cmd_ts ' + e.cmd_ts : 'read after the tap') + '): "Queue: updating" ends');
+        return true;
+      }
+    }
+    return false;
+  }
+  // contract rule 6: the age shown under the queue rows is the entry's own time
+  function entryTime(h, K, fileLastUpdated) {
+    const hh = held[h];
+    if (hh && K && hh[K] && hh[K].e.queue) return hh[K].t;
+    return fileLastUpdated ? new Date(fileLastUpdated).getTime() : 0;
+  }
+
+  // After the file is newer than the tap, two more looks (30 s and 120 s later): the house computer can write the file
+  // again when a playlist finishes unpacking, and the old 100 s / 220 s looks used to catch that.
+  const SETTLE_AT_MS = [30000, 120000], POLL_GIVE_UP_MS = 10 * 60000;
+  function pollTick() {
+    let any = false, look = 0;
+    const now = Date.now(), due = [];
+    for (const h in polls) {
+      const p = polls[h];
+      if (!p.freshAt && fileIsFresh(h, p.since)) {
+        p.freshAt = now;
+        console.log('[qf-queue] ' + h + ': the state file is newer than the tap and nothing from a live message is still shown instead of it, after ' + p.n + ' look(s). Two more looks follow (30 s and 120 s from now) in case the house computer writes it again.');
+      }
+      if (p.freshAt && p.extra >= SETTLE_AT_MS.length) { console.log('[qf-queue] ' + h + ': 10-second looks finished (' + p.n + ' looks in ' + Math.round((now - p.started) / 1000) + 's)'); delete polls[h]; continue; }
+      if (!p.freshAt && (p.n >= POLL_MAX || now - p.started > POLL_GIVE_UP_MS)) { console.warn('[qf-queue] ' + h + ': no state file newer than the tap after ' + p.n + ' looks (' + Math.round((now - p.started) / 1000) + 's): giving up, the ordinary refreshes take over'); delete polls[h]; continue; }
+      if (p.freshAt && now - p.started > POLL_GIVE_UP_MS + SETTLE_AT_MS[SETTLE_AT_MS.length - 1]) { delete polls[h]; continue; }
+      any = true;
+      if (!p.freshAt) due.push(h);
+      else if (now - p.freshAt >= SETTLE_AT_MS[p.extra]) { p.extra++; due.push(h); }
+    }
+    if (!any) { clearInterval(pollTimer); pollTimer = null; return; }
+    if (!due.length) return;
+    if (document.hidden) return;   // nobody is looking: do not count it, do not fetch (the time limit above still runs)
+    for (const h of due) { polls[h].n++; look = Math.max(look, polls[h].n); }
+    fetchStateFiles().then(function (files) { pollSrc = String(look); try { _queueOnStateFiles(files); } finally { pollSrc = null; } })
+      .catch(function (e) { console.warn('[qf-queue] 10-second look failed: ' + ((e && e.message) || e)); });
+  }
+  // Called where the page used to schedule its 20 s / 100 s / 220 s looks (after a play or queue command was accepted),
+  // and after a play-class tile. since = the tap (page clock): the looks go on until a file at least that new is shown.
+  function catchup(h, since) {
+    if (!h || !STATE_URLS[h]) return;
+    polls[h] = { n: 0, since: since || Date.now(), started: Date.now(), freshAt: 0, extra: 0 };
+    if (pollTimer) clearInterval(pollTimer);       // the 10 s count starts at the newest tap
+    pollTimer = setInterval(pollTick, POLL_MS);
+    console.log('[qf-queue] ' + h + ': looking for the state file every ' + (POLL_MS / 1000) + 's until it is newer than this tap (at most ' + POLL_MAX + ' looks), then twice more');
+  }
+
+  // ───────────────────────────────────────── H. timing lines
+  const taps = {};   // house -> the newest play / queue tap from this page
+  const lastSrc = {};   // house -> what arrived last (live message with / without fast, state file): names what filled the card or the line
+  const watchers = {};  // house -> MutationObserver on the card and the queue line while a tap is being timed
+  // The card and the queue line are watched while a tap is being timed, so each timing line is written at the moment the
+  // page actually redraws (not when the data arrived). Watching stops with the SUMMARY line or after 10 minutes.
+  function watch(h) {
+    try {
+      if (watchers[h] || typeof MutationObserver !== 'function') return;
+      const np = document.getElementById('np-' + h), qt = document.getElementById('qtext-' + h);
+      const mo = new MutationObserver(function () {
+        const t = taps[h];
+        if (!t || (t.card && t.queue) || Date.now() - t.t0 > 600000) { unwatch(h); return; }
+        cardCheck(h, lastSrc[h] || 'a page redraw'); queueDone(h, lastSrc[h] || 'a page redraw');
+      });
+      if (np) mo.observe(np, { childList: true, subtree: true, characterData: true });
+      if (qt) mo.observe(qt, { childList: true, subtree: true, characterData: true });
+      watchers[h] = mo;
+    } catch (e) { console.log('[timing] watch ERROR: ' + e); }
+  }
+  function unwatch(h) { try { if (watchers[h]) watchers[h].disconnect(); } catch (e) {} delete watchers[h]; }
+  function ms(t, a) { return a ? '+' + (a - t.t0) + 'ms' : 'not seen'; }
+  function cardSig(h) {
+    try {
+      const el = document.getElementById('np-' + h); if (!el) return { label: '', sig: '' };
+      const g = function (c) { const x = el.querySelector(c); return x ? x.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      return { label: g('.np-label'), sig: g('.np-label') + ' | ' + g('.np-track') + ' | ' + g('.np-artist'), title: g('.np-track') };
+    } catch (e) { return { label: '', sig: '' }; }
+  }
+  function tapStart(h, payload, tapMs) {
+    try {
+      const a = payload.action;
+      if (!(_QUEUE_VERBS.has(a) || a === 'run_shortcut' || a === 'search_and_queue')) return;   // only play and queue taps are timed
+      const c = cardSig(h);
+      taps[h] = { h: h, action: a, cmd_ts: payload.cmd_ts, t0: tapMs, card0: c.sig, wasPlaying: /^Now Playing/i.test(c.label), acc: 0, fast: 0, card: 0, queue: 0, cardSrc: '', queueSrc: '' };
+      watch(h);
+      console.log('[timing] tap: ' + a + ' -> ' + h + ' (' + ((payload.rooms || []).join(', ') || payload.room || payload.shortcut_id || '') + ') cmd_ts=' + payload.cmd_ts + ' at ' + new Date(tapMs).toISOString() + ' (page clock; every +ms below counts from here)');
+    } catch (e) { console.log('[timing] tapStart ERROR: ' + e); }
+  }
+  function tapAccepted(h, payload, r) {
+    try {
+      const t = taps[h];
+      if (t && t.cmd_ts === payload.cmd_ts) {
+        t.acc = Date.now();
+        console.log('[timing] relay accepted ' + ms(t, t.acc) + ' (' + r.tries + (r.tries === 1 ? ' try' : ' tries') + ') cmd_ts=' + t.cmd_ts);
+      }
+    } catch (e) { console.log('[timing] tapAccepted ERROR: ' + e); }
+  }
+  // the page has just stamped _qCmdTs[h] for this accepted queue command: remember which cmd_ts that stamp belongs to (rule 5)
+  function queueCmd(h, payload) {
+    lastQ[h] = { cmd_ts: payload.cmd_ts, stamp: _qCmdTs[h] || 0 };
+    catchup(h, _qCmdTs[h]);
+    // QF_QUEUE_REDRAW_V1: draw the queue line NOW. Through p3.76 the page stamped the command and did not redraw, so the
+    // count from BEFORE the tap stayed on screen, reading as current, until the next live message or look happened to
+    // redraw it (seconds later; same class as the 2026-08-07 "37 left after Clear" incident the stamp was built for).
+    // With this the line says "Queue: updating" from the moment the send is accepted until something newer than the tap
+    // is shown (the fast message, or a state file newer than the tap). Rule 27: never show as current what this page
+    // knows is older than its own command.
+    try { renderQueueLine(h); } catch (e) { console.log('[qf-queue] redraw after the tap ERROR: ' + e); }
+  }
+
+  // ───────────────────────────────────────── I. "Speakers grouped" comes from the house computer
+  const groupsSent = {};   // cmd_ts -> { h, label, at }
+  function groupSent(h, cmd_ts, rooms) {
+    if (!cmd_ts) return;
+    const now = Date.now();
+    for (const k in groupsSent) if (now - groupsSent[k].at > 10 * 60000) delete groupsSent[k];
+    groupsSent[cmd_ts] = { h: h, at: now, label: (rooms || []).map(function (r) { return String(r).replace(/^Main /, ''); }).join(' + ') };
+  }
+  function groupResult(msg, h, evtAge) {
+    const ev = (msg && (msg.events || (msg.event ? [msg.event] : []))) || [];
+    if (ev.indexOf('sync_rooms_result') < 0 || !msg.cmd_ts) return;
+    const g = groupsSent[String(msg.cmd_ts)];
+    if (!g) return;
+    delete groupsSent[String(msg.cmd_ts)];
+    const secs = Math.round((Date.now() - g.at) / 100) / 10;
+    if (msg.success) {
+      console.log('[qf-group] the house computer reports the group formed, ' + secs + 's after the send: ' + g.label + ' :: ' + String(msg.message || '').slice(0, 200));
+      // an answer that is replayed minutes later (the page was hidden, the live channel caught up) is old news: console only
+      if ((evtAge || 0) < 60000) showToast('\u2713 Speakers grouped: ' + g.label);
+      else console.log('[qf-group] that answer is ' + Math.round((evtAge || 0) / 1000) + 's old (a replay): no message shown');
+    } else {
+      // the same message carries command_error, which the page shows in plain words: no second toast here
+      console.error('[qf-group] the house computer reports the regroup FAILED, ' + secs + 's after the send: ' + String(msg.message || 'no reason given'));
+    }
+  }
+  function tapFailed(h, payload, r) {
+    const t = taps[h];
+    if (t && t.cmd_ts === payload.cmd_ts) { console.log('[timing] NOT SENT ' + ms(t, Date.now()) + ' (' + r.stage + ') cmd_ts=' + t.cmd_ts); delete taps[h]; }
+  }
+  function fastSeen(h, K, e, evtAge) {
+    const t = taps[h];
+    if (!t || t.fast || !e.cmd_ts || e.cmd_ts !== t.cmd_ts) return;
+    t.fast = Date.now();
+    const q = e.queue;
+    // QF_IGNORES_TIMING_V1: e.timing (contract section 9, the house computer's own stopwatch) is NOT read here or anywhere
+    // in this page: the contract says a page must ignore it. Whoever times a proof play reads it from the message itself.
+    console.log('[timing] fast seen ' + ms(t, t.fast) + ' group=' + K + ' seq=' + e.seq + ' followup=' + e.followup + ' state=' + e.state + ' play_verified=' + e.play_verified + ' settling=' + e.settling +
+      ' queue=' + (q === null || q === undefined ? 'not read' : q.stream ? 'stream' : (q.track_count || 0) + ' tracks at ' + (q.current_pos || 0) + (q.may_grow ? ' (still loading)' : '')) +
+      ' message age on arrival=' + Math.round((evtAge || 0) / 100) / 10 + 's cmd_ts=' + t.cmd_ts);
+  }
+  function summary(t) {
+    console.log('[timing] SUMMARY ' + t.action + ' -> ' + t.h + ' cmd_ts=' + t.cmd_ts + ' | relay accepted ' + ms(t, t.acc) + ' | fast ' + ms(t, t.fast) +
+      ' | card "Now Playing" ' + ms(t, t.card) + (t.card ? ' (' + t.cardSrc + ')' : '') + ' | queue line ' + ms(t, t.queue) + (t.queue ? ' (' + t.queueSrc + ')' : ''));
+  }
+  function cardCheck(h, src) {
+    try {
+      const t = taps[h];
+      if (!t || t.card || !t.acc || Date.now() - t.t0 > 600000) return;
+      const c = cardSig(h);
+      if (!/^Now Playing/i.test(c.label)) return;
+      if (t.wasPlaying && c.sig === t.card0) return;   // it read exactly this before the tap: not the answer to it
+      t.card = Date.now(); t.cardSrc = src;
+      console.log('[timing] card reads "Now Playing" ' + ms(t, t.card) + ' ' + JSON.stringify(c.title || '') + ' filled by: ' + src + ' cmd_ts=' + t.cmd_ts);
+      if (t.queue) { summary(t); unwatch(h); }
+    } catch (e) { console.log('[timing] cardCheck ERROR: ' + e); }
+  }
+  function queueDone(h, src) {
+    try {
+      const t = taps[h];
+      if (!t || t.queue || !t.acc) return;
+      if (_qSnapshotPending(h)) return;
+      // the line must be showing something NEWER than the tap: the fast entry for this very command, or a file newer than the tap
+      if (!t.fast && (fileTs[h] || 0) < t.t0) return;
+      const qt = document.getElementById('qtext-' + h), txt = qt ? qt.textContent.replace(/\s+/g, ' ').trim() : '';
+      if (/updating/i.test(txt)) return;   // not drawn yet
+      t.queue = Date.now(); t.queueSrc = src;
+      console.log('[timing] queue line filled ' + ms(t, t.queue) + ' reads ' + JSON.stringify(txt.slice(0, 90)) + ' filled by: ' + src + ' cmd_ts=' + t.cmd_ts);
+      summary(t);
+      if (t.card) unwatch(h);
+    } catch (e) { console.log('[timing] queueDone ERROR: ' + e); }
+  }
+
+  console.log('[qf] ' + VER + ' ready: taps go out in tap order per house, waiting volume taps are counted into one message, the queue file is looked for every ' + (POLL_MS / 1000) + 's after a tap, fast.v=1 understood');
+  return { ver: VER, send: send, flush: flush, stamp: stamp, sameTap: sameTap, roam: roam, roamLevel: roamLevel, roamSet: roamSet, roamForget: roamForget,
+           hookFetch: hookFetch, hookWhy: hookWhy, plain: plain, plainText: plainText, toastLong: toastLong,
+           onFile: onFile, onLive: onLive, fastAnswered: fastAnswered, entryTime: entryTime, catchup: catchup, queueCmd: queueCmd,
+           groupSent: groupSent, tapStart: tapStart, tapAccepted: tapAccepted, tapFailed: tapFailed,
+           // read-only views for the self-tests and for a person at the console
+           debug: function () { return JSON.parse(JSON.stringify({ lanes: Object.keys(lanes).reduce(function (o, h) { o[h] = { waiting: lanes[h].waiting.length, flying: lanes[h].flying }; return o; }, {}),
+             held: held, fileTs: fileTs, lastQ: lastQ, answered: answered, polls: polls, taps: taps, groupsSent: groupsSent, lastSrc: lastSrc, watching: Object.keys(watchers) })); } };
+})();
+window.QF = QF;   // sr_search.js and tx_drawer.js are separate scripts
+
 // p3.57: a failed keepalive send is retried once as a plain send only this long after the tap.
 // Must stay well under the service's command dedup window (CMD_DEDUP_TTL_SECONDS = 360 s) so
 // the retry can never run a command twice, and short enough that music never starts "late".
 const _NTFY_KA_RETRY_MS = 120000;
-// p3.61 (p3.60 follow-up (d)): a play that still has to look something up IN THE PAGE (house
-// computer older than 2.76, or its version not known yet) must not go out long after the tap.
-// An iPhone that suspends the web app in the middle of the lookup resumes it on return, and
-// the play would then start minutes late. Past this age it is dropped with an honest toast.
-// A normal lookup answers in about a second.
-const _TAP_LOOKUP_MAX_MS = 20000;
-function _tapTooOld(t0, what) {
-  const age = Date.now() - t0;
-  if (age <= _TAP_LOOKUP_MAX_MS) return false;
-  console.warn('[' + what + '] the lookup returned ' + Math.round(age / 1000) + 's after the tap (the page was probably suspended) — NOT sent');
-  showToast('✗ That took too long — tap again', true);
-  return true;
-}
+// p3.77 QF_NO_OLD_PATHS_V1: _tapTooOld and its 20 s cut-off ("That took too long, tap again") are gone with the page-side
+// lookups they guarded. A tap that waits too long for its turn to be SENT is refused by the relay module (RL rule 8).
 
 async function postNtfy(payload, houseOverride, opts) {
   // p3.11: optional houseOverride lets Shortcuts target a specific house regardless of the
@@ -4838,13 +5386,13 @@ async function postNtfy(payload, houseOverride, opts) {
   // fresh window nothing is resent: a page waking up must not start music.
   const h = houseOverride || house;
   const topic = NTFY[h];
-  if (!topic) { showToast('No ntfy topic for ' + h, true); return false; }
-  // Global ntfy throttle: prevent any two POSTs within 300ms
-  const now = Date.now();
-  if (now - _lastNtfyTime < 300) { console.log('[postNtfy] global throttle, skipping:', payload.action); showToast('⚡ Too fast — try again', true); return false; }
-  _lastNtfyTime = now;
+  // p3.77: the red "No ntfy topic for X" message is gone: every house this page can show has a channel, so it could not
+  // happen. The check stays, in the console only, so a future house added without a channel is found at once.
+  if (!topic) { console.error('[postNtfy] no channel is configured for house "' + h + '": NOTHING SENT (' + payload.action + ')'); return false; }
+  // p3.77 QF_SEND_ORDER_V1: no throttle any more. Until p3.76 a second send inside 0.3 s was thrown away with a red
+  // "Too fast". Now every tap is sent; taps to one house go out one at a time, in tap order (QF.send below).
   if (!payload.t_requested) payload.t_requested = new Date().toISOString();
-  if (!payload.cmd_ts) payload.cmd_ts = new Date().toISOString(); // p2.46: Rule 22 — every command carries a fresh cmd_ts (fixes dedup + ledger reconciliation)
+  if (!payload.cmd_ts) payload.cmd_ts = QF.stamp(); // p3.77 QF_STAMP_V1: never the same stamp twice (see QF.stamp). p2.46: Rule 22 — every command carries a fresh cmd_ts (fixes dedup + ledger reconciliation)
   payload.source_house = house;
   const body = JSON.stringify(payload);
   console.log('[postNtfy] → ' + topic + ' house=' + h + ' body=' + body.substring(0, 200));
@@ -4856,23 +5404,28 @@ async function postNtfy(payload, houseOverride, opts) {
     // throws: it returns which step failed, and RL.fail says so in plain words.
     const _ka = !(opts && opts.keepalive === false);   // p3.61: on for every send
     const _t0 = Date.now();
-    const r = await RL.send(h, body, { keepalive: _ka });
+    QF.tapStart(h, payload, _t0);   // QF_TIMING_V1: console lines for a play or queue tap; sends nothing
+    // QF.send -> RL.send. The message is built from `payload` when its turn comes (a counted volume message then
+    // carries its final step); `body` above is only what the log line shows.
+    const r = await QF.send(h, payload, { keepalive: _ka });
     console.log('[postNtfy] relay ' + r.stage + ' ntfy=' + r.status + ' tries=' + r.tries + (_ka ? ' (keepalive first try, ' + (Date.now() - _t0) + 'ms)' : ''));
-    if (!r.ok) { RL.fail(h, r); return false; }
+    if (!r.ok) { QF.tapFailed(h, payload, r); RL.fail(h, r); return false; }
     RL.ok(h);
-    showToast('→ ' + h + ' [' + r.status + ']');
+    QF.tapAccepted(h, payload, r);
+    // p3.77: the technical "-> caphill [200]" flash is gone. It replaced the message that names what was sent and
+    // where ("Sent: Harvest Moon -> Living Room") after a fraction of a second. A failure still says so in red (RL.fail).
     if (_QUEUE_VERBS.has(payload.action)) { // p2.93 catch-up + p3.01 freshness stamp
       // p3.03 item 4: derive the insert kind from the payload — container URIs (album/
       // playlist) and album searches expand asynchronously on the speaker.
       const _u = String(payload.uri || '');
       const _kind = _u.includes(':album:') ? 'album' : _u.includes(':playlist:') ? 'playlist'
         : ((payload.search_type === 'albums' || (payload.resolve && payload.resolve.kind === 'album')) ? 'album' : 'track');  // p3.61: resolve.kind
-      _qMarkCmd(h, _kind); _queueScheduleCatchup();  // p3.11: h = actual target house
+      _qMarkCmd(h, _kind); QF.queueCmd(h, payload);  // p3.11: h = actual target house. p3.77: the state file is looked for every 10 s (QF_QUEUE_FAST_V1)
     }
     return true;
   } catch(e) {
     console.error('[postNtfy] FAILED:', e);
-    showToast('✗ Send failed: ' + e.message, true);
+    showToast('✗ Not sent: something went wrong in this page. Tap again.', true);   // p3.77: plain words; the cause is in the console line above
     return false;
   }
 }
@@ -4900,7 +5453,7 @@ async function _ensureDeviceAwake() {
 }
 
 async function spotifyCmd(action) {
-  if (!hasSpotifyAuth()) { showToast('Connect Spotify first', true); return; }
+  if (!hasSpotifyAuth()) { showToast('Connect Spotify first'); return; }
   await _ensureDeviceAwake();
   const dp = spotifySelectedDeviceId ? '?device_id=' + spotifySelectedDeviceId : '';
   try {
@@ -4915,9 +5468,12 @@ async function spotifyCmd(action) {
         const _vd = _roamVolDevice();
         if (!_vd || _vd.supports_volume !== true) { console.log('[roaming p3.58] volume refused: ' + (_vd ? _vd.name + ' supports_volume=' + _vd.supports_volume : 'no live device')); showToast('Volume is set on the device itself', true); return; }
         if (_vd.volume_percent == null) { console.log('[roaming p3.58] volume refused: ' + _vd.name + ' did not report a level'); showToast('Spotify did not report the current volume', true); return; }
-        const cur = _vd.volume_percent;
+        // p3.77: count from the level THIS PAGE last set (remembered 5 s), not the one Spotify last reported: the report
+        // lags by about a second, so three quick taps all started from the same number and landed as one step.
+        const cur = QF.roamLevel(_vd);
         const vol = Math.max(0, Math.min(100, cur + (action === 'volume_up' ? 5 : -5))); // p2.50: ±5 (was ±10)
         await spotifyApi('PUT', '/me/player/volume?volume_percent=' + vol + (spotifySelectedDeviceId ? '&device_id=' + spotifySelectedDeviceId : ''));
+        QF.roamSet(_vd, vol);
         showToast((action === 'volume_up' ? '🔊' : '🔉') + ' Volume ' + vol + '%');
         break;
       }
@@ -4927,14 +5483,16 @@ async function spotifyCmd(action) {
         const active = _roamVolDevice();
         if (!active || active.supports_volume !== true) { console.log('[roaming p3.58] mute refused: ' + (active ? active.name + ' supports_volume=' + active.supports_volume : 'no live device')); showToast('Volume is set on the device itself', true); return; }
         if (active.volume_percent == null) { console.log('[roaming p3.58] mute refused: ' + active.name + ' did not report a level'); showToast('Spotify did not report the current volume', true); return; }
-        const curVol = active.volume_percent;
+        const curVol = QF.roamLevel(active);   // p3.77: as volume above
         if (curVol > 0) {
           window._spotifyPreMuteVol = curVol;
           await spotifyApi('PUT', '/me/player/volume?volume_percent=0' + (spotifySelectedDeviceId ? '&device_id=' + spotifySelectedDeviceId : ''));
+          QF.roamSet(active, 0);
           showToast('🔇 Muted');
         } else {
           const restore = window._spotifyPreMuteVol || 50;
           await spotifyApi('PUT', '/me/player/volume?volume_percent=' + restore + (spotifySelectedDeviceId ? '&device_id=' + spotifySelectedDeviceId : ''));
+          QF.roamSet(active, restore);
           showToast('🔊 Volume ' + restore + '%');
         }
         break;
@@ -6322,9 +6880,13 @@ function _pageVersionChip() {
 // p2.60: ⚠️ error indicator — unresolved system_errors (24h) surfaced by the publishers
 // as data.recent_errors / data.errors_24h. Absent or zero → renders nothing.
 function errorIndicator() {
-  const n = (data && data.errors_24h) || (data && data.recent_errors && data.recent_errors.length) || 0;
+  let n = (data && data.errors_24h) || (data && data.recent_errors && data.recent_errors.length) || 0;
+  // p3.77 TX_ALERTS_V2: with the published list of ongoing problems (alerts.json) the header counts only what is NOT marked
+  // known, and a tap opens Alerts in the gear drawer. Without the list (TX.newCount() === null): the old count, the old list.
+  let _viaTx = false;
+  try { if (window.TX && TX.newCount) { const c = TX.newCount(); if (c !== null) { n = c; _viaTx = true; } } } catch (e) { console.log('[hdr] alert count ERROR: ' + e); }
   if (!n) return '';
-  return ` <span onclick="toggleErrorList()" style="white-space:nowrap;cursor:pointer;font-size:11px;color:#eab308;font-weight:600" title="Unresolved errors in the last 24h — tap for details">⚠️${n}</span>`;
+  return ` <span onclick="${_viaTx ? 'TX.toggle(true)' : 'toggleErrorList()'}" style="white-space:nowrap;cursor:pointer;font-size:11px;color:#eab308;font-weight:600" title="Unresolved errors in the last 24h — tap for details">⚠️${n}</span>`;
 }
 function toggleErrorList() {
   let box = document.getElementById('error-list-pop');
@@ -6808,7 +7370,7 @@ async function enrichRadioSession(sessionId) {
   const btn = document.getElementById('enrich-' + sessionId);
   if (btn) { btn.textContent = '⏳ Enriching…'; btn.disabled = true; btn.style.opacity = '0.6'; }
   try {
-    const rEnrich = await fetch(ENRICH_RADIO_WEBHOOK, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session_id: sessionId})});
+    const rEnrich = await QF.hookFetch('enrich-webhook', ENRICH_RADIO_WEBHOOK, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session_id: sessionId})});
     if (!rEnrich.ok) throw new Error('HTTP ' + rEnrich.status); // U-M5: 4xx/5xx must not show ✓
     if (btn) { btn.textContent = '✓ Enriching…'; }
     // Poll for enriched data — CDN cache may lag
@@ -7737,13 +8299,14 @@ function formatNarrative(text) {
 // ══════════════════════════════════════════════════════════════════════════════
 // DIRECT PLAY / QUEUE / EXPLORE
 // ══════════════════════════════════════════════════════════════════════════════
-let _lastDirectPlayTime = 0;
+// p3.77: _lastDirectPlayTime (the 0.6 s tap throttle) is gone, see QF.sameTap
 async function directPlay(action, encodedData, sheetOpts) {
   _geoPlaySent = true;  // p3.13: active session from this browser → geo degrades to hint
   const now = Date.now();
   if (!sheetOpts) { // sheet verb replays skip the tap throttle (sheet close is the guard, E9)
-    if (now - _lastDirectPlayTime < 600) { console.log('[directPlay] throttled'); return; }
-    _lastDirectPlayTime = now;
+    // p3.77 QF_SAME_TAP_V1: only the SAME button with the same row inside 0.6 s is one tap (it would start or queue the
+    // song twice). Any other tap goes: until p3.76 every second tap inside 0.6 s was dropped without a word.
+    if (QF.sameTap('directPlay', action + '|' + encodedData, now)) return;
   }
   const info = JSON.parse(decodeURIComponent(encodedData));
   // p2.94 F6: ＋ on a Sonos house opens the queue sheet; verbs replay this funnel
@@ -7787,7 +8350,7 @@ async function directPlay(action, encodedData, sheetOpts) {
     } else {
       // p2.62: content-start requires explicit selection — no inferred targeting (hijack fix)
       const selNow = selectedRooms[house] || [];
-      if (!selNow.length) { showToast('Tap a speaker first', true); return; }
+      if (!selNow.length) { showToast('Tap a speaker first'); return; }
       rooms = filterOfflineRooms(selNow);
       if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
       if (!_staleSelGate(house, rooms)) return; // p3.32 D2: stale-selection confirm-first
@@ -7807,67 +8370,34 @@ async function directPlay(action, encodedData, sheetOpts) {
     // with no uri and resolve = {kind, title, artist, album}. It plays only a result whose
     // title agrees AND, when the row names an artist, is by that artist (the same title by
     // somebody else is not played); otherwise the red toast names the closest result.
-    // Nothing is regrouped for music it cannot find. The old page-side lookup below remains
-    // only for a house computer that is older, or whose version is not known yet.
+    // Nothing is regrouped for music it cannot find. (p3.77: the old page-side lookup that used to
+    // follow, for a house computer that was older or not read yet, is REMOVED: _svcAtLeast is always true.)
     let resolveRef = null;
     if (!playUri && [info.artist, info.title].filter(Boolean).length && _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) {
       resolveRef = { kind: 'track', title: info.title || '', artist: info.artist || '', album: info.album || '' };
       console.log('[directPlay] no playable address — ONE send: the house computer looks up "' + [info.artist, info.title].filter(Boolean).join(' ') + '" and runs the verb itself (resolve)');
     }
-    if (!playUri && !resolveRef) {
-      // No Spotify URI or playable Sonos URI — resolve via client-side Spotify search first,
-      // then send play_next with the resolved URI. This bypasses Sonos's Spotify service auth
-      // (which can expire independently). Falls back to service-side search_and_play if no PKCE token.
-      const q = [info.artist, info.title].filter(Boolean).join(' ');
-      if (!q) { showToast('No track info to search', true); return; }
-      if (hasSpotifyAuth()) {
-        console.log('[directPlay] No playable URI — resolving via client-side Spotify search');
-        showToast('Searching...');
-        try {
-          const r = await spotifyApi('GET', '/search?type=track&limit=1&q=' + encodeURIComponent(q));
-          if (_tapTooOld(now, 'directPlay')) return;   // p3.61: `now` = the tap
-          const resolvedUri = r?.tracks?.items?.[0]?.uri;
-          if (resolvedUri) {
-            uri = resolvedUri;
-            // Fall through to play_next with the resolved URI below
-            console.log('[directPlay] Resolved URI:', resolvedUri);
-          } else {
-            showToast('Not found on Spotify', true); return;
-          }
-        } catch(e) {
-          console.log('[directPlay] Client search failed, falling back to service search');
-          if (sheetOpts && sheetOpts.mode === 'replace') { showToast('✗ Replace needs a resolvable URI', true); return; } // P0-F4: no service-search replace
-          const _qm = sheetOpts ? ({ next: 'next', end: 'end', now: 'play' })[sheetOpts.mode] : undefined;
-          const ok = await postNtfy(_gfStamp({ action: 'search_and_play', query: q, service: 'Spotify', search_type: 'tracks', rooms, target_client_id: commanderId, ...(_qm ? { queue_mode: _qm } : {}) }, sheetOpts));
-          if (ok) showToast('✓ Searching & ' + (_qm && _qm !== 'play' ? 'queueing' : 'playing') + ': ' + (info.title || '') + ' → ' + rooms.join(', '));
-          return;
-        }
-      } else {
-        console.log('[directPlay] No PKCE auth — falling back to search_and_play on service');
-        if (sheetOpts && sheetOpts.mode === 'replace') { showToast('✗ Replace needs a resolvable URI', true); return; }
-        const _qm2 = sheetOpts ? ({ next: 'next', end: 'end', now: 'play' })[sheetOpts.mode] : undefined;
-        const ok = await postNtfy(_gfStamp({ action: 'search_and_play', query: q, service: 'Spotify', search_type: 'tracks', rooms, target_client_id: commanderId, ...(_qm2 ? { queue_mode: _qm2 } : {}) }, sheetOpts));
-        if (ok) showToast('✓ Searching & ' + (_qm2 && _qm2 !== 'play' ? 'queueing' : 'playing') + ': ' + (info.title || '') + ' → ' + rooms.join(', '));
-        return;
-      }
-    }
+    // p3.77 QF_NO_OLD_PATHS_V1: the page-side lookup (search Spotify from the phone, then send: two steps, with a 20 s
+    // cut-off) and the search_and_play fallback are removed. A row with no address goes out once with resolve = {...}
+    // (above) and the house computer finds it. Only a row with neither title nor artist ends here.
+    if (!playUri && !resolveRef) { console.warn('[directPlay] nothing to send: the row has no address, no title and no artist'); showToast('✗ Nothing to look up: this row has no title or artist.', true); return; }
     const finalUri = playUri || uri;
     let payload, verbToast;
     if (sheetOpts) {
       // p2.94: explicit sheet verbs (P0-F2 closed — mode always explicit here)
       if (sheetOpts.mode === 'replace') {
         payload = { action: 'replace_queue', uri: finalUri, title: info.title || '', artist: info.artist || '', room: rooms[0], rooms };
-        verbToast = '♻ Replacing queue: ';
+        verbToast = '♻ Sent to replace the queue: ';
       } else if (sheetOpts.mode === 'now') {
         payload = { action: 'play_next', uri: finalUri, title: info.title || '', artist: info.artist || '', album: info.album || '', rooms };
-        verbToast = '▶ Playing now: ';
+        verbToast = '▶ Sent to play now: ';
       } else {
         payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri: finalUri, title: info.title || '', artist: info.artist || '', album: info.album || '', rooms };
-        verbToast = sheetOpts.mode === 'next' ? '⏭ Playing next: ' : '⧺ Added to end: ';
+        verbToast = sheetOpts.mode === 'next' ? '⏭ Sent to play next: ' : '⧺ Sent to the end of the queue: ';
       }
     } else {
       payload = { action: action === 'queue' ? 'add_to_queue' : 'play_next', uri: finalUri, title: info.title || '', artist: info.artist || '', album: info.album || '', rooms };
-      verbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
+      verbToast = action === 'queue' ? '＋ Sent to queue: ' : '▶ Sent: ';
     }
     payload.target_client_id = commanderId;
     if (resolveRef) { delete payload.uri; payload.resolve = resolveRef; }   // p3.61: no address — the house computer finds it, then runs this same verb
@@ -7904,11 +8434,11 @@ async function directPlay(action, encodedData, sheetOpts) {
   let _found = null;
   if (!uri) {
     const q = [info.artist, info.title].filter(Boolean).join(' ');
-    if (!q) { console.log('[roam-find] row has neither artist nor title - nothing to search'); showToast('No track info to search', true); return; }
+    if (!q) { console.log('[roam-find] row has neither artist nor title - nothing to search'); showToast('✗ Nothing to look up: this row has no title or artist.', true); return; }
     const token = await getSpotifyToken();
     if (!token) {
       console.log('[roam-find] this page is not signed in to Spotify → ' + (action === 'queue' ? 'queue needs sign-in' : 'offering a Spotify search link') + ' for: ' + q);
-      if (action === 'queue') { showToast('Connect Spotify first', true); return; }
+      if (action === 'queue') { showToast('Connect Spotify first'); return; }
       _showToastHtml('🔍 Not signed in to Spotify here, so I can\'t look this up.<br>' + _roamLinkHtml(_spotifySearchUrl(q), 'Search in Spotify ↗'), 12000, 'wrap');
       return;
     }
@@ -7942,7 +8472,7 @@ async function directPlay(action, encodedData, sheetOpts) {
   // the user just tapped is exactly what puts Spotify in the state where the
   // queue API works. Unresolvable URI → falls through to the legacy API path.
   if (action !== 'queue' && roamingDeepLink(uri, info.title || '')) return;
-  if (!hasSpotifyAuth()) { showToast('Connect Spotify first', true); return; }
+  if (!hasSpotifyAuth()) { showToast('Connect Spotify first'); return; }
   const dp = spotifySelectedDeviceId ? '&device_id=' + spotifySelectedDeviceId : '';
   try {
     if (action === 'queue') {
@@ -8256,7 +8786,7 @@ async function playContext(action, encodedData, sheetOpts) {
     } else {
       // p2.62: content-start requires explicit selection
       const selNow = selectedRooms[house] || [];
-      if (!selNow.length) { showToast('Tap a speaker first', true); return; }
+      if (!selNow.length) { showToast('Tap a speaker first'); return; }
       rooms = filterOfflineRooms(selNow);
       if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
       if (!_staleSelGate(house, rooms)) return; // p3.32 D2: stale-selection confirm-first
@@ -8273,14 +8803,14 @@ async function playContext(action, encodedData, sheetOpts) {
       rooms,
       target_client_id: commanderId
     };
-    let ctxToast = '✓ ' + (action === 'queue' ? 'Queuing' : 'Playing') + ' album: ';
+    let ctxToast = (action === 'queue' ? '＋ Sent to queue: album ' : '▶ Sent: album ');   // p3.77: the page only knows it was sent
     if (sheetOpts) {
       // p2.94 sheet verbs: next→queue_only (inserts after current), replace→replace:true,
       // now→plain play_album (rooms = full member list, _setup_rooms no-ops). 'end' is
       // greyed in the sheet for named albums (no end mode in play_album).
-      if (sheetOpts.mode === 'replace') { payload.replace = true; ctxToast = '♻ Replacing queue with album: '; }
-      else if (sheetOpts.mode === 'now') { ctxToast = '▶ Playing album: '; }
-      else { payload.queue_only = true; ctxToast = '⏭ Album next: '; }
+      if (sheetOpts.mode === 'replace') { payload.replace = true; ctxToast = '♻ Sent to replace the queue: album '; }
+      else if (sheetOpts.mode === 'now') { ctxToast = '▶ Sent to play now: album '; }
+      else { payload.queue_only = true; ctxToast = '⏭ Sent to play next: album '; }
     } else if (action === 'queue') payload.queue_only = true;
     const ok = await postNtfy(_gfStamp(payload, sheetOpts));
     if (ok) showToast(ctxToast + label + ' → ' + rooms.join(', '));
@@ -8291,7 +8821,8 @@ async function playContext(action, encodedData, sheetOpts) {
   // p3.61 ONE SEND (same reason as directPlay): on a Sonos house with a 2.76+ house computer
   // the album is looked up THERE — the verb goes out once with no uri and resolve =
   // {kind:'album', album, artist}; an album whose title does not agree is never played.
-  // Roaming, and a house computer that is older or not known yet, keep the page-side lookup.
+  // Roaming keeps the page-side lookup. (p3.77: a Sonos house never does any more: _svcAtLeast is always true,
+  // so "older or not known yet" no longer leads to the else-branch below.)
   let resolveRef = null;
   if (!contextUri && info.album && house !== 'roaming' && _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) {
     resolveRef = { kind: 'album', album: info.album, artist: info.artist || '' };
@@ -8305,40 +8836,20 @@ async function playContext(action, encodedData, sheetOpts) {
       // NOTE: search_and_queue preserves the current queue but starts playback of
       // the queued album — a true queue-only Spotify album path needs a play_album
       // Spotify branch service-side (v2.54 candidate, see backlog).
-      if (house !== 'roaming') {
-        let rooms;
-        if (sheetOpts) {
-          if (sheetOpts.mode === 'replace') { showToast('✗ Replace needs a resolvable URI', true); return; } // no service-search replace
-          rooms = _sheetRooms(sheetOpts);
-        } else {
-          const selNow = selectedRooms[house] || [];
-          if (!selNow.length) { showToast('Tap a speaker first', true); return; }
-          rooms = filterOfflineRooms(selNow);
-          if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
-          if (!_staleSelGate(house, rooms)) return; // p3.32 D2: stale-selection confirm-first
-        }
-        const q = [info.album, info.artist].filter(Boolean).join(' ');
-        const _cqm = sheetOpts ? ({ next: 'next', end: 'end', now: 'play' })[sheetOpts.mode] : undefined;
-        const ntfyAction = (sheetOpts || action !== 'queue') ? 'search_and_play' : 'search_and_queue';
-        console.log('[playContext] No PKCE auth — falling back to ' + ntfyAction + ' on service, q=' + q + (_cqm ? ' queue_mode=' + _cqm : ''));
-        const ok = await postNtfy(_gfStamp({ action: ntfyAction, query: q, service: 'Spotify', search_type: 'albums', rooms, target_client_id: commanderId, ...(_cqm ? { queue_mode: _cqm } : {}) }, sheetOpts));
-        if (ok) showToast('✓ Searching & ' + ((_cqm && _cqm !== 'play') || (!sheetOpts && action === 'queue') ? 'queueing' : 'playing') + ' album: ' + info.album + ' → ' + rooms.join(', '));
-        return;
-      }
-      showToast('Connect Spotify first', true); return;
+      // p3.77 QF_NO_OLD_PATHS_V1: the search_and_play / search_and_queue fallback for a Sonos house is removed: there the
+      // album is looked up by the house computer (resolveRef above). This branch is reached away from home only.
+      showToast('Connect Spotify first'); return;
     }
     showToast('Searching album…');
-    const _tTap = Date.now();   // p3.61: tap-age guard for the Sonos houses (see _tapTooOld)
     try {
       const q = 'album:' + info.album + (info.artist ? ' artist:' + info.artist : '');
       const r = await spotifyApi('GET', '/search?type=album&limit=1&q=' + encodeURIComponent(q));
-      if (house !== 'roaming' && _tapTooOld(_tTap, 'playContext')) return;
       contextUri = r?.albums?.items?.[0]?.uri;
       if (!contextUri) { showToast('Album not found on Spotify', true); return; }
     } catch(e) { showToast('Search failed', true); return; }
   }
 
-  if (!contextUri && !resolveRef) { showToast('No URI available', true); return; }
+  if (!contextUri && !resolveRef) { showToast('✗ This one has no link to play and no album name to look up.', true); return; }
 
   const label = info.playlist_name || info.album || 'context';
 
@@ -8347,18 +8858,18 @@ async function playContext(action, encodedData, sheetOpts) {
     let rooms, payload, ctxVerbToast;
     if (sheetOpts) {
       rooms = _sheetRooms(sheetOpts); // D6: never regroup
-      if (sheetOpts.mode === 'replace') { payload = { action: 'replace_queue', uri: contextUri, title: label, room: rooms[0], rooms }; ctxVerbToast = '♻ Replacing queue: '; }
-      else if (sheetOpts.mode === 'now') { payload = { action: 'play_next', uri: contextUri, title: label, rooms }; ctxVerbToast = '▶ Playing now: '; }
-      else { payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri: contextUri, title: label, rooms }; ctxVerbToast = sheetOpts.mode === 'next' ? '⏭ Playing next: ' : '⧺ Added to end: '; }
+      if (sheetOpts.mode === 'replace') { payload = { action: 'replace_queue', uri: contextUri, title: label, room: rooms[0], rooms }; ctxVerbToast = '♻ Sent to replace the queue: '; }
+      else if (sheetOpts.mode === 'now') { payload = { action: 'play_next', uri: contextUri, title: label, rooms }; ctxVerbToast = '▶ Sent to play now: '; }
+      else { payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri: contextUri, title: label, rooms }; ctxVerbToast = sheetOpts.mode === 'next' ? '⏭ Sent to play next: ' : '⧺ Sent to the end of the queue: '; }
     } else {
       // p2.62: content-start requires explicit selection
       const selNow = selectedRooms[house] || [];
-      if (!selNow.length) { showToast('Tap a speaker first', true); return; }
+      if (!selNow.length) { showToast('Tap a speaker first'); return; }
       rooms = filterOfflineRooms(selNow);
       if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
       if (!_staleSelGate(house, rooms)) return; // p3.32 D2: stale-selection confirm-first
       payload = { action: action === 'queue' ? 'add_to_queue' : 'play_next', uri: contextUri, title: label, rooms };
-      ctxVerbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
+      ctxVerbToast = action === 'queue' ? '＋ Sent to queue: ' : '▶ Sent: ';
     }
     payload.target_client_id = commanderId;
     if (resolveRef) { delete payload.uri; payload.resolve = resolveRef; }   // p3.61: the house computer finds the album, then runs this same verb
@@ -8375,7 +8886,7 @@ async function playContext(action, encodedData, sheetOpts) {
   // p3.59: this funnel deep-links for ▶ AND ＋ (review 3A item 2). Only ▶ may use the one-tap
   // link - it starts playback; ＋ keeps opening the page until decision 3 is made.
   if (roamingDeepLink(contextUri, label, { oneTap: action !== 'queue' })) return;
-  if (!hasSpotifyAuth()) { showToast('Connect Spotify first', true); return; }
+  if (!hasSpotifyAuth()) { showToast('Connect Spotify first'); return; }
   await _ensureDeviceAwake();
   const dpQ = spotifySelectedDeviceId ? '?device_id=' + spotifySelectedDeviceId : '';
   try {
@@ -8398,14 +8909,12 @@ async function playContext(action, encodedData, sheetOpts) {
   }
 }
 
-let _lastDiscoveryPlay = 0;
+// p3.77: _lastDiscoveryPlay (the 0.6 s tap throttle) is gone, see QF.sameTap
 async function playDiscovery(action, uri, label, sheetOpts) {
-  if (!uri) { showToast('No URI', true); return; }
+  if (!uri) { showToast('✗ This card has no link to play.', true); return; }
   if (!sheetOpts) { // sheet verb replays skip the tap throttle (E9: sheet close is the guard)
-    // Throttle: prevent rapid taps (600ms)
-    const now = Date.now();
-    if (now - _lastDiscoveryPlay < 600) { console.log('[playDiscovery] throttled'); return; }
-    _lastDiscoveryPlay = now;
+    // p3.77 QF_SAME_TAP_V1: as directPlay: only the same button with the same content inside 0.6 s is one tap
+    if (QF.sameTap('playDiscovery', action + '|' + uri, Date.now())) return;
   }
   // p2.94 F6: ＋ opens the queue sheet (Sonos only — F3). P0-F5: discovery URIs can be
   // containers through this funnel — kind derives from the URI, hints never assume track.
@@ -8424,7 +8933,7 @@ async function playDiscovery(action, uri, label, sheetOpts) {
     // (deep links need no token, so this path works on a fresh unauthed browser).
     // Queue verbs stay API-backed (D3). Unresolvable URI falls through to API.
     if (action !== 'queue' && roamingDeepLink(uri, label)) return;
-    if (!hasSpotifyAuth()) { showToast('Connect Spotify first', true); return; }
+    if (!hasSpotifyAuth()) { showToast('Connect Spotify first'); return; }
     await _ensureDeviceAwake();
     try {
       if (action === 'queue' && uri.includes(':track:')) {
@@ -8463,19 +8972,19 @@ async function playDiscovery(action, uri, label, sheetOpts) {
   let rooms, payload, dVerbToast;
   if (sheetOpts) {
     rooms = _sheetRooms(sheetOpts); // D6: never regroup
-    if (sheetOpts.mode === 'replace') { payload = { action: 'replace_queue', uri, title: label, room: rooms[0], rooms }; dVerbToast = '♻ Replacing queue: '; }
-    else if (sheetOpts.mode === 'now') { payload = { action: 'play_next', uri, title: label, rooms }; dVerbToast = '▶ Playing now: '; }
-    else { payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri, title: label, rooms }; dVerbToast = sheetOpts.mode === 'next' ? '⏭ Playing next: ' : '⧺ Added to end: '; }
+    if (sheetOpts.mode === 'replace') { payload = { action: 'replace_queue', uri, title: label, room: rooms[0], rooms }; dVerbToast = '♻ Sent to replace the queue: '; }
+    else if (sheetOpts.mode === 'now') { payload = { action: 'play_next', uri, title: label, rooms }; dVerbToast = '▶ Sent to play now: '; }
+    else { payload = { action: 'add_to_queue', mode: sheetOpts.mode, uri, title: label, rooms }; dVerbToast = sheetOpts.mode === 'next' ? '⏭ Sent to play next: ' : '⧺ Sent to the end of the queue: '; }
   } else {
     // p2.62: content-start requires explicit selection — no inferred targeting (hijack fix)
     const selNow = selectedRooms[house] || [];
-    if (!selNow.length) { showToast('Tap a speaker first', true); return; }
+    if (!selNow.length) { showToast('Tap a speaker first'); return; }
     rooms = filterOfflineRooms(selNow);
     if (!rooms.length) { showToast('All selected rooms are offline', true); return; }
     if (!_staleSelGate(house, rooms)) return; // p3.32 D2: stale-selection confirm-first
     // DESIGN NOTE: play_next is non-destructive (queue-safe). play_spotify_uri destroys queue.
     payload = { action: action === 'queue' ? 'add_to_queue' : 'play_next', uri, title: label, rooms };
-    dVerbToast = action === 'queue' ? '✓ Queued: ' : '✓ Playing: ';
+    dVerbToast = action === 'queue' ? '＋ Sent to queue: ' : '▶ Sent: ';
   }
   payload.target_client_id = commanderId;
   const ok = await postNtfy(_gfStamp(payload, sheetOpts));
@@ -8552,7 +9061,7 @@ async function exploreArtist(btn, encodedData) {
   btn.classList.add('exploring');
   btn.textContent = '⏳';
   try {
-    const r = await fetch(EXPLORE_WEBHOOK, {
+    const r = await QF.hookFetch('explore-webhook', EXPLORE_WEBHOOK, {   // p3.77: keepalive, finishes even if the app is left
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify(trackData)
     });
@@ -8692,6 +9201,11 @@ function connectSSE() {
 
       // v1.70 bundled SSE: messages have "events" array (new) or "event" string (old)
       const events = msg.events || (msg.event ? [msg.event] : []);
+      // p3.77 QF_QUEUE_FAST_V1: a house computer on 2.77+ puts `fast` (the group it just read: state, track, queue) on the
+      // message that follows a play or queue command. Taken here whenever it is present; a message without it, or with a
+      // `fast` this page does not understand, changes nothing. The card itself needs no new code: the same message's
+      // ordinary fields are corrected by the house computer and go through the handling below.
+      try { QF.onLive(msg, sseHouse, evtAge); } catch (e) { console.error('[qf-queue] onLive hook ERROR: ' + (e && e.stack || e)); }
 
       // p3.36: is this message's full-state snapshot OLDER than one we already applied
       // for this house? Strict < so same-second bundles (ntfy time = unix seconds)
@@ -8732,7 +9246,7 @@ function connectSSE() {
           _lastCmdErrKey = errKey;   // p3.57: already reported by the tile's own toast
         } else if (errKey !== _lastCmdErrKey) {
           _lastCmdErrKey = errKey;
-          showToast('✗ ' + (msg.cmd_action || 'command') + ' failed: ' + (msg.cmd_message || 'unknown error'), true);
+          QF.toastLong(QF.plain(msg.cmd_action, msg.cmd_message), true);   // p3.77: plain words; the house computer's own text is in the console line below
           console.error('[sse] command_error:', msg.cmd_action, msg.cmd_message);
         }
       }
@@ -9323,28 +9837,14 @@ async function geoStartHere(idx) {
     console.log('[geo] ═══ START HERE → ' + opt.rooms.join(', ') + ' ═══');
     geoSelectRooms(opt.rooms, 'start-here accept');
     showToast('📍 Staging ' + opt.rooms.join(' + ') + '…');
-    if (_svcAtLeast('vashon', SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === false) {
-      // House computer known to be older than 2.76: it would ignore stage_volumes — the old path.
-      console.log('[geo] start-here: house computer ' + ((_queueState.vashon || {}).version || '?') + ' is older than 2.76 — several sends (sync, 6 s, volumes)');
-      await syncRooms('vashon'); // sync_rooms with ONLY these rooms = the ungroup-first stage (Bach pattern)
-      await _scSleep(6000);      // proven Bach pacing: topology settles before volume
-      const vols = await _geoVolDefaults();
-      for (const room of opt.rooms) {
-        const vol = vols[room] || _scVolFallback;
-        console.log('[geo] set_volume ' + room + ' → ' + vol + ' (D8)');
-        await postNtfy({ action: 'set_volume', room, volume: vol, t_requested: new Date().toISOString() }, 'vashon');
-        await _scSleep(400);
-      }
-      showToast('📍 ' + opt.rooms.join(' + ') + ' staged — ready to play');
-      return;
-    }
+    // p3.77 QF_NO_OLD_PATHS_V1: the several-send path (sync, wait 6 s, one set_volume per room) for a house computer older than 2.76 is removed.
     const res = await syncRooms('vashon', { force: true, stageVolumes: true, quiet: true });
     if (!res) { console.warn('[geo] start-here: nothing sent (no usable rooms, or no house computer online)'); return; }
     if (!res.ok) { console.warn('[geo] start-here: the send FAILED — nothing staged'); showToast('✗ Start-here not sent — tap a speaker and try again', true); return; }
     _geoStartPending = { cmd_ts: res.cmd_ts, rooms: res.rooms.slice(), sentAt: Date.now(), done: false };
     console.log('[geo] start-here: ONE send (sync_rooms + stage_volumes), cmd_ts=' + res.cmd_ts + ' — waiting up to ' + (_GEO_START_CONFIRM_MS / 1000) + 's for the house computer\'s answer');
     setTimeout(_geoStartCheck, _GEO_START_CONFIRM_MS, res.cmd_ts);
-  } catch (e) { console.log('[geo] startHere ERROR: ' + e); showToast('✗ Start-here failed: ' + e.message, true); }
+  } catch (e) { console.log('[geo] startHere ERROR: ' + e); showToast('✗ Start here stopped on a fault in this page. Check the speakers.', true); }
 }
 
 function _geoStartCheck(ts) {
@@ -9370,8 +9870,10 @@ function _geoStartOnResult(msg, evtAge) {
   const sv = (msg.staged_volumes && typeof msg.staged_volumes === 'object') ? msg.staged_volumes : null;
   const names = p.rooms.map(_spShort).join(' + ');
   if (!sv) {
-    console.warn('[geo] ═══ START HERE grouped (' + _secs + ') but the answer names NO staged volumes — house computer older than 2.76? ═══');
-    showToast('📍 ' + names + ' grouped — volumes NOT set (house computer needs its update)', true);
+    // p3.77: the red "volumes NOT set (house computer needs its update)" message is gone: a 2.76+ house computer always names
+    // the staged volumes. If one ever does not, say what is known and nothing more.
+    console.warn('[geo] ═══ START HERE grouped (' + _secs + ') but the answer names NO staged volumes ═══');
+    showToast('📍 ' + names + ' grouped. Check the volume before you play.');
     return true;
   }
   const set = Object.keys(sv).map(r => _spShort(r) + ' ' + sv[r]).join(', ');
@@ -9399,20 +9901,11 @@ async function geoExtendHere(idx) {
     renderRooms('vashon');
     updateSyncButton('vashon');
     await syncRooms('vashon');
-  } catch (e) { console.log('[geo] extendHere ERROR: ' + e); showToast('✗ Extend failed: ' + e.message, true); }
+  } catch (e) { console.log('[geo] extendHere ERROR: ' + e); showToast('✗ Adding speakers stopped on a fault in this page. Check the speakers.', true); }
 }
 
-async function _geoJoinVols(newRooms) {
-  // p3.21 join-volume pattern: rooms about to JOIN the session get their D8 default
-  // BEFORE the topology change; rooms already in the group keep manual tweaks.
-  for (const room of newRooms) {
-    const vols = await _geoVolDefaults();
-    const vol = vols[room] || _scVolFallback;
-    console.log('[geo] join-volume ' + room + ' → ' + vol + ' (D8)');
-    await postNtfy({ action: 'set_volume', room, volume: vol }, 'vashon');
-    await _scSleep(400);
-  }
-}
+// p3.77 QF_NO_OLD_PATHS_V1: _geoJoinVols (one set_volume send per joining room, with pauses) is removed: move_music sets
+// the join volumes on the house computer.
 
 async function geoMoveHere(idx) {
   // Flavor B (p3.22, geo_suggest §4.2B): audio FOLLOWS via the v2.65 move_music verb —
@@ -9430,11 +9923,10 @@ async function geoMoveHere(idx) {
     // p3.60 (backlog 2026-11-23 sibling audit (c)): ONE send — move_music sets the default volume
     // of rooms that newly join on the house computer (v2.73+). The page's own set_volume sends ran
     // first with pauses between them; a hidden iPhone web app stalls there and the move lands late.
-    if (_svcAtLeast('vashon', 2, 73) === false) await _geoJoinVols(newRooms);
-    else console.log('[geo] one send: join volume for ' + (newRooms.join(', ') || '(no new rooms)') + ' is set by the house computer');
+    console.log('[geo] one send: join volume for ' + (newRooms.join(', ') || '(no new rooms)') + ' is set by the house computer');
     const ok = await postNtfy({ action: 'move_music', keep_rooms: opt.rooms, source_room: ctx.group.coordinator || cur[0] }, 'vashon');
     if (ok) geoSelectRooms(opt.rooms, 'move-here accept'); // D9: selection follows the music
-  } catch (e) { console.log('[geo] moveHere ERROR: ' + e); showToast('✗ Move failed: ' + e.message, true); }
+  } catch (e) { console.log('[geo] moveHere ERROR: ' + e); showToast('✗ Moving the music stopped on a fault in this page. Check the speakers.', true); }
 }
 
 async function geoNarrowHere(idx) {
@@ -9453,11 +9945,10 @@ async function geoNarrowHere(idx) {
     // p3.60 (backlog 2026-11-23 sibling audit (c)): ONE send — move_music sets the default volume
     // of rooms that newly join on the house computer (v2.73+). The page's own set_volume sends ran
     // first with pauses between them; a hidden iPhone web app stalls there and the move lands late.
-    if (_svcAtLeast('vashon', 2, 73) === false) await _geoJoinVols(newRooms);
-    else console.log('[geo] one send: join volume for ' + (newRooms.join(', ') || '(no new rooms)') + ' is set by the house computer');
+    console.log('[geo] one send: join volume for ' + (newRooms.join(', ') || '(no new rooms)') + ' is set by the house computer');
     const ok = await postNtfy({ action: 'move_music', keep_rooms: opt.rooms, source_room: ctx.group.coordinator || cur[0] }, 'vashon');
     if (ok) geoSelectRooms(opt.rooms, 'narrow-here accept'); // D9: selection follows the music
-  } catch (e) { console.log('[geo] narrowHere ERROR: ' + e); showToast('✗ Narrow failed: ' + e.message, true); }
+  } catch (e) { console.log('[geo] narrowHere ERROR: ' + e); showToast('✗ Narrowing stopped on a fault in this page. Check the speakers.', true); }
 }
 
 async function geoMaybeRun(trigger) {
@@ -10235,7 +10726,7 @@ function likeButton(itemType, uriOrId, title, artist, sourceContext, originServi
   if ((id && itemType === 'track' && _likedMain.has(id)) || (id && itemType === 'album' && _likedMainAlbums.has(id)) || _sessionLiked.has(key)) {
     cls += ' liked'; glyph = '♥'; tip = 'In your Spotify library';
   } else if (_localLiked.has(key)) {
-    cls += ' localliked'; glyph = '♥'; tip = 'Saved locally — will sync to Spotify later';
+    cls += ' localliked'; glyph = '♥'; tip = 'Saved in LifeLog (no Spotify link)';
   } else if (_pendingLikes[key]) {
     cls += ' pending'; glyph = '♥'; tip = 'Saving…';
   }
@@ -10270,7 +10761,7 @@ function _likeSetState(key, state) { // state: 'empty'|'pending'|'liked'|'local'
     b.classList.remove('pending', 'liked', 'localliked');
     if (state === 'pending') { b.classList.add('pending'); b.textContent = '♥'; }
     else if (state === 'liked') { b.classList.add('liked'); b.textContent = '♥'; b.title = 'In your Spotify library'; }
-    else if (state === 'local') { b.classList.add('localliked'); b.textContent = '♥'; b.title = 'Saved locally — will sync to Spotify later'; }
+    else if (state === 'local') { b.classList.add('localliked'); b.textContent = '♥'; b.title = 'Saved in LifeLog (no Spotify link)'; }
     else { b.textContent = '♡'; }
   });
 }
@@ -10278,17 +10769,17 @@ function _likeSetState(key, state) { // state: 'empty'|'pending'|'liked'|'local'
 async function likeTap(btn, encodedPayload) {
   let d;
   try { d = JSON.parse(decodeURIComponent(encodedPayload)); }
-  catch(e) { console.error('[like] bad payload:', e); showToast('✗ Like failed (bad data)', true); return; }
+  catch(e) { console.error('[like] bad payload:', e); showToast('✗ Not saved: this row is missing what a like needs.', true); return; }
   const key = _likeKey(d.item_type, d.spotify_id, d.title, d.artist);
   if (btn.classList.contains('liked')) { showToast('♥ Already in your library'); return; }
-  if (btn.classList.contains('localliked')) { showToast('♥ Saved locally — syncs later'); return; }
+  if (btn.classList.contains('localliked')) { showToast('♥ Saved in LifeLog (no Spotify link)'); return; }
   if (btn.classList.contains('pending') || _pendingLikes[key]) { showToast('♥ Still saving…'); return; }
   const cmd_ts = new Date().toISOString(); // Rule 22: fresh cmd_ts on every command
   _pendingLikes[key] = { cmd_ts, t: Date.now() };
   _likeSetState(key, 'pending');
   console.log('[like] tap:', key, 'cmd_ts=' + cmd_ts, d);
   try {
-    const r = await fetch(LIKE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const r = await QF.hookFetch('like-webhook', LIKE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' },   // p3.77: keepalive, finishes even if the app is left
       body: JSON.stringify({ action: 'like', item_type: d.item_type, spotify_id: d.spotify_id || null,
         uri: d.uri || '', title: d.title, artist: d.artist, origin_service: d.origin_service,
         source_context: d.source_context, house, cmd_ts, page_version: PAGE_VERSION }) });
@@ -10298,18 +10789,24 @@ async function likeTap(btn, encodedPayload) {
       delete _pendingLikes[key];
       _localLiked.add(key);
       _likeSetState(key, 'local');
-      showToast('♥ Saved locally — will sync to Spotify later');
+      QF.toastLong('♥ Saved in LifeLog. It has no Spotify link, so it is not in your Spotify library unless Tasklet finds a match.');   // p3.77: was "will sync to Spotify later"; nothing does that
     } else {
       showToast('♥ Saving to Spotify…');
       // Backstop: confirmation rides the agent queue (can lag behind an open session).
-      // After 4 min with no like_result, revert with an honest "unconfirmed" — the ledger
-      // is still the truth and the nightly retry pass will finish the job if it landed late.
+      // After 4 min with no like_result the heart goes back to empty and the page says what it knows.
+      // p3.77 QF_LIKE_WORDS_V1: Tasklet TOOK the like (HTTP 2xx above), so it is waiting in line and is saved when the
+      // like handler gets to it (that can be long after 4 minutes when the agent is busy); a late like_result still fills
+      // the heart (handleLikeResult), and so does the next page load (liked.json). If the save FAILS after these 4 minutes
+      // nobody says so (the failure message is only shown for a like that is still waiting) and nothing retries it: the
+      // nightly like-retry was dropped on 24 Oct 2026, so the old words "it may still land shortly" leaned on something
+      // nobody does. The new words promise only what is true: a filled heart = saved, an empty one later = tap again.
+      // Not red: nothing has failed. Tapping again is safe: the handler saves a like once.
       setTimeout(() => {
         const p = _pendingLikes[key];
         if (p && p.cmd_ts === cmd_ts) {
           delete _pendingLikes[key];
           _likeSetState(key, 'empty');
-          showToast('♥ Not confirmed yet — it may still land shortly', true);
+          QF.toastLong('♥ Sent, but no answer yet. The heart fills in when it is saved. Still empty later? Tap again.');
           console.warn('[like] no confirmation after 4 min:', key, cmd_ts);
         }
       }, 240000);
@@ -10318,7 +10815,7 @@ async function likeTap(btn, encodedPayload) {
     console.error('[like] send failed:', e);
     delete _pendingLikes[key];
     _likeSetState(key, 'empty');
-    showToast('✗ Like failed to send: ' + (e.message || e), true);
+    QF.toastLong('✗ Like not sent: ' + QF.hookWhy(e), true);   // p3.77: plain words; the raw error is in the console line above
   }
 }
 
@@ -10338,12 +10835,32 @@ function handleLikeResult(msg) {
   } else if (msg.status === 'local') {
     _localLiked.add(key);
     _likeSetState(key, 'local');
-    if (pend) { delete _pendingLikes[key]; showToast(msg.message || '♥ Saved locally'); }
+    // p3.77 QF_LIKE_RESULT_V1: the handler's text for this answer ("Saved locally — will sync to Spotify later") promises
+    // something nothing does, so the page says what is true; the handler's text goes to the console.
+    if (pend) { delete _pendingLikes[key]; console.log('[like] local answer; the handler said: ' + (msg.message || '(nothing)')); showToast('♥ Saved in LifeLog (no Spotify link)'); }
+  } else if (msg.status === 'partial') {
+    // p3.77 QF_LIKE_PARTIAL_V1: ONE of the two Spotify accounts took the like. Until p3.76 this fell into "failed" below:
+    // the heart was emptied and a red "✗ ♥ Saved (teenbloods pending)" was shown although something WAS saved. The
+    // handler names the account that did not take it as "(main pending)" or "(teenbloods pending)"; "pending" leaned on
+    // the nightly like-retry (dropped 24 Oct 2026), so nothing finishes it by itself. The heart is filled, the words say
+    // which account is missing, and it is not red (something was saved). A second tap does NOT retry it (the handler
+    // answers "Already in your library" for a like it holds as saved), so the words do not say "tap again".
+    // None of the 40 likes on record (16 Dec 2026) ended this way: not seen on a real answer.
+    const _mainMissing = /main pending/i.test(String(msg.message || ''));
+    if (!_mainMissing && msg.item_type === 'track' && msg.spotify_id) _likedMain.add(msg.spotify_id);
+    _sessionLiked.add(key);
+    _likeSetState(key, 'liked');
+    console.warn('[like] PARTIAL answer; the handler said: ' + (msg.message || '(nothing)'));
+    if (pend) { delete _pendingLikes[key]; QF.toastLong('♥ Saved to one of your two Spotify accounts. ' + (_mainMissing ? 'Your main account' : 'The second account') + ' did not take it. Nothing retries that by itself: ask Tasklet to.'); }
   } else { // failed
     if (pend) {
       delete _pendingLikes[key];
       _likeSetState(key, 'empty');
-      showToast('✗ ' + (msg.message || 'Like failed'), true);
+      // p3.77 QF_LIKE_RESULT_V1: plain words. The handler's text ("♥ failed — Spotify save error") keeps its reason and
+      // loses the symbols. "Tap the heart to try again" is true: the handler tries a failed like again on the next tap.
+      const _why = String(msg.message || '').replace(/^[^A-Za-z0-9]*(like\s+)?failed[^A-Za-z0-9]*/i, '').trim();
+      console.error('[like] FAILED answer; the handler said: ' + (msg.message || '(nothing)'));
+      QF.toastLong('✗ Like not saved' + (_why ? ': ' + _why : '') + '. Tap the heart to try again.', true);
     }
   }
 }
@@ -10373,7 +10890,7 @@ async function ghostFetchTap(id, encName, follow) {
   localStorage.setItem('po_fetch_' + id, JSON.stringify({ t: Date.now(), cmd_ts, action }));
   renderPlaylists(); // show spinner state immediately
   try {
-    const r = await fetch(LIKE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const r = await QF.hookFetch('like-webhook', LIKE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' },   // p3.77: keepalive, finishes even if the app is left
       body: JSON.stringify({ action, playlist_id: id, playlist_name: name, house, cmd_ts, page_version: PAGE_VERSION }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     showToast(follow ? '\uff0b Following + fetching \u201c' + name + '\u201d\u2026' : '\u27f3 Fetching \u201c' + name + '\u201d\u2026');
@@ -10381,7 +10898,7 @@ async function ghostFetchTap(id, encName, follow) {
     console.error('[ghost-fetch] send failed:', e);
     localStorage.removeItem('po_fetch_' + id);
     renderPlaylists();
-    showToast('\u2717 Fetch failed to send: ' + (e.message || e), true);
+    QF.toastLong('\u2717 Playlist request not sent: ' + QF.hookWhy(e), true);   // p3.77: plain words; the raw error is in the console line above
   }
 }
 // Called from the SSE path on type='fetch_result' pushes from the fetch-public-playlist handler.
@@ -10515,7 +11032,7 @@ async function loadShortcuts() {
     }
   } catch (e) {
     console.error('[shortcuts] load failed:', e);
-    showToast('✗ Shortcuts load failed: ' + e.message, true);
+    showToast('✗ The tiles could not be loaded. Tap 🔄 to try again.', true);
   }
   renderShortcuts();
 }
@@ -10703,7 +11220,7 @@ async function runShortcut(id) {
   // p3.26 (D6 + D9): selector is truth — in roaming, shortcut tiles are inert
   // (they'd command distant home speakers). Guard here, not pointer-events, so
   // the tap gets an honest explanation instead of dead silence.
-  if (house === 'roaming') { showToast('📱 Roaming — shortcuts drive home speakers. Pick a house first.', true); return; }
+  if (house === 'roaming') { showToast('📱 Roaming — shortcuts drive home speakers. Pick a house first.'); return; }
   const sc = _shortcuts.find(s => s.id === id);
   if (!sc) { console.error('[shortcuts] unknown id: ' + id); return; }
   // p3.61 last tap wins (see the block above _scPending).
@@ -10712,15 +11229,8 @@ async function runShortcut(id) {
     showToast('⏳ ' + sc.label + ' is already starting');
     return;
   }
-  if (_scBusy && _scPending && !_scPending.done) {
-    const _bh = _scPending.house;
-    const _th = sc.target === 'selection' ? house : sc.house;
-    if (_bh === _th && _svcAtLeast(_th, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === false) {
-      console.log('[shortcuts] tap on "' + sc.label + '" refused: "' + _scPending.label + '" is still starting and the ' + _th + ' house computer (' + ((_queueState[_th] || {}).version || '?') + ') is older than 2.76 — it cannot hold a second tile');
-      showToast('⏳ A shortcut is already running', true);
-      return;
-    }
-  }
+  // p3.77 QF_NO_OLD_PATHS_V1: the refusal "A shortcut is already running" (for a house computer older than 2.76, which could
+  // not hold a second tile) is removed. A second tile is always sent; the house computer runs it after the first.
   // p3.46: target:"selection" tiles have no house of their own — they aim at the chips of the
   // SELECTED house (D9: the selector always wins, no inference). Same two gates Playlists ▶ runs
   // before a play-class send: explicit selection (p2.62) and the stale-selection confirm (p3.32 D2).
@@ -10729,7 +11239,7 @@ async function runShortcut(id) {
   let selRooms = null;
   if (isSel) {
     const selNow = selectedRooms[h] || [];
-    if (!selNow.length) { showToast('Select speakers above first', true); return; }
+    if (!selNow.length) { showToast('Select speakers above first'); return; }
     if (!_staleSelGate(h, selNow)) return;
     // rooms[0] is the primary: the engine's play_uri plays on rooms[0]'s LIVE group and NEVER
     // regroups — a selection spanning two groups plays on the first room's group (B2, v1).
@@ -10790,7 +11300,7 @@ async function runShortcut(id) {
   if (ok && decl.playClass) {
     _geoPlaySent = true;
     if (typeof geoDismissHint === 'function') geoDismissHint('shortcut play');
-    try { _qMarkCmd(h, decl.kind); _queueScheduleCatchup(); } catch (e) { console.log('[shortcuts] queue catch-up ERROR: ' + e); }
+    try { _qMarkCmd(h, decl.kind); QF.queueCmd(h, payload); } catch (e) { console.log('[shortcuts] queue catch-up ERROR: ' + e); }   // p3.77: 10-second looks; the tile's cmd_ts is the one its fast messages carry
   }
   if (p.done) { console.log('[shortcuts] send returned after the answer was already applied (' + id + ', ok=' + ok + ', ' + took + 'ms)'); return; }
   if (!ok) {
@@ -10913,7 +11423,7 @@ function _scFail(p, message, via) {
   p.done = true;
   const newest = _scRelease(p);
   console.error('[shortcuts] ═══ FAILED "' + p.label + '" (' + p.id + ', via ' + via + ', ' + (Math.round((Date.now() - p.sentAt) / 100) / 10) + 's after the tap' + (newest ? '' : ', an EARLIER tap — a newer tile has been tapped since') + '): ' + String(message || 'unknown error') + ' ═══');
-  showToast('✗ ' + p.label + ': ' + _scShortErr(message), true);
+  QF.toastLong('✗ ' + p.label + ': ' + QF.plainText(_scShortErr(message)), true);   // p3.77: plain words; the raw text is in the console line above
 }
 
 // SSE `shortcut_result` (service _sc_worker, published AT COMPLETION): sc_id, sc_label,
@@ -12086,7 +12596,7 @@ const SH = (() => {
   // (uri/track_id/title/artist/album/service; track_id alone is enough: directPlay
   // resolves bare 22-char ids to spotify:track: URIs, and falls back to Spotify
   // search on artist+title for Apple Music / Qobuz / unresolved tracks).
-  function offBtns() { return `<button class="sh-pill sh-off" disabled title="No playable URI">▶</button><button class="sh-pill sh-off" disabled title="No playable URI">＋</button>`; }
+  function offBtns() { return `<button class="sh-pill sh-off" disabled title="This one has no link to play">▶</button><button class="sh-pill sh-off" disabled title="This one has no link to play">＋</button>`; }
   function trackPlayBtns(t) {
     const playable = !!(t.track_id || (t.artist && t.artist !== 'Unknown artist' && t.title && t.title !== 'Unknown track'));
     if (!playable) return offBtns();
@@ -15320,6 +15830,25 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 // while it is open -- hidden in a closed panel it would time out unseen and snooze itself for 30 minutes.
 // FAIL OPEN (TX_FAIL_OPEN_V1): any error while building -> .tx-on off, .tx-fail on, the gear gets its old job back, window.TX is
 // not set; the tx-watchdog script after this one does the same if this script never ran. Everything is then shown, nothing hidden.
+//
+// TX_ALERTS_V2 (p3.77, 16 Dec 2026; fix plan step 1 "Gear dot and Alerts"). WHY: the dot had a reason to be lit every day since
+// 10 Nov (one nightly error line), so it told Andrew nothing. RULES (read before changing the Alerts code below):
+//  1. ONE LINE PER ONGOING PROBLEM, in plain words, with its start date. The lines come from alerts.json, a small file built by
+//     scripts/publish_alerts.ts from the unresolved error records (grouped there; the plain words are chosen there too).
+//  2. KNOWN takes a line off the dot, never off the list. Two ways: published ("known": true in alerts.json, set by Tasklet once
+//     Andrew has been told) and on this device (the "Got it" button, kept in localStorage `txKnown1`). A "Got it" is tied to the
+//     problem's START (its `ref`): when the problem ends and starts again, or a silent house comes back and goes silent again,
+//     it is new again and lights the dot (standing rule 11: every guard needs a release).
+//  3. The dot is amber only for a line that is NOT known. Music playing elsewhere still gives the green dot.
+//  4. WITHOUT a usable alerts.json (not published, not loaded, made more than 48 h ago, or a version this page does not
+//     understand) errors are shown exactly as p3.76 shows them: "N errors in the last 24h", dot lit. Nothing is hidden.
+//  5. An error NEWER than the list that belongs to none of its problems is "new since the list was made": one line, lights the
+//     dot, a tap spells out what was recorded.
+//  6. A house computer on the WRONG VERSION is listed only once that has lasted a day (first seen on this device, localStorage
+//     `txVerSeen1`), and not while that computer is silent: its silence is the news, and a version read days ago says nothing
+//     about today (standing rule 1). Settings > Fleet still shows it red at once. "A newer page is live" is unchanged.
+//  7. "A house has gone silent" is the page's own line (Elsewhere writes it); it gains the same known state, id `silent:<house>`,
+//     tied to when the house was last heard from.
 (function () {
   'use strict';
   var VER = 'TX_DRAWER_V1', DOT = true;   // DOT = false -> no dot on the gear, the closed page never changes
@@ -15333,6 +15862,97 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
   var fmtTs = function (ts) { try { var d = new Date(ts); if (isNaN(d)) return String(ts || ''); return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(ts || ''); } };
   var open = false, errFull = false, last = {}, st = { house: null, warn: 0, play: 0, note: false, errs: 0, hint: null };
   var oldGear = {}, madeGear = [];
+
+  // ---- TX_ALERTS_V2: the published list of ongoing problems, and what is known ----
+  var AL_URL = 'https://shumania.github.io/lifelog/alerts.json';   // absolute, like the page's other data files
+  var AL_MAX_AGE_MS = 48 * 3600e3, AL_REFETCH_MS = 10 * 60e3, VER_HOLD_MS = 24 * 3600e3, REF_TOL_MS = 6 * 3600e3;
+  var KNOWN_KEY = 'txKnown1', VER_KEY = 'txVerSeen1';
+  var AL = { list: null, fetchedAt: 0, busy: false, why: 'not loaded yet', test: false };
+  var lsGet = function (k) { try { var v = JSON.parse(localStorage.getItem(k) || '{}'); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; } };
+  var lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.log('[tx-alerts] could not save ' + k + ': ' + e); } };
+  var safeId = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9:._-]+/g, '-').slice(0, 90); };   // goes into an onclick attribute: nothing but these characters
+  // "today 3:42 PM", "yesterday 11:00 PM", "Nov 10" (the year only when it is not this one)
+  var fmtDay = function (ms) {
+    try {
+      var d = new Date(ms), n = new Date(); if (isNaN(d)) return '';
+      var tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      var day0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+      if (ms >= day0) return 'today ' + tm;
+      if (ms >= day0 - 86400e3) return 'yesterday ' + tm;
+      return d.toLocaleDateString([], d.getFullYear() === n.getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (e) { return ''; }
+  };
+  var validList = function (j) { return !!(j && j.v === 1 && Array.isArray(j.problems) && isFinite(Date.parse(j.generated_at))); };
+  var usable = function () { return !!(AL.list && Date.now() - Date.parse(AL.list.generated_at) < AL_MAX_AGE_MS); };   // rule 4
+  function afterAlertsChange() {
+    try { refresh(); } catch (e) { console.log('[tx-alerts] refresh ERROR: ' + e); }
+    try { if (typeof renderStatusBar === 'function') renderStatusBar(); } catch (e2) { console.log('[tx-alerts] renderStatusBar ERROR: ' + e2); }   // the header's count follows (errorIndicator)
+  }
+  function loadAlerts(why) {
+    if (AL.busy || AL.test) return;
+    AL.busy = true; AL.fetchedAt = Date.now();
+    fetch(AL_URL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!validList(j)) throw new Error('not a list this page understands (v=' + (j && j.v) + ')');
+        AL.list = j; AL.why = 'loaded';
+        console.log('[tx-alerts] alerts.json loaded (' + why + '): made ' + j.generated_at + ', ' + j.problems.length + ' problem line(s), ' + ((j.known || []).length) + ' known page line(s)' +
+          (usable() ? '' : ' -- MADE MORE THAN 48 h AGO: not used, errors are shown the old way'));
+      })
+      .catch(function (e) {
+        AL.why = String((e && e.message) || e);
+        console.warn('[tx-alerts] alerts.json NOT loaded (' + why + '): ' + AL.why + (AL.list ? ' -- keeping the copy made ' + AL.list.generated_at : ' -- errors are shown the old way ("N errors in the last 24h")'));
+      })
+      .then(function () { AL.busy = false; afterAlertsChange(); });
+  }
+  // rule 2: known on this device. tol = how far the problem's start may have moved and still be the same problem.
+  function devKnown(id, ref, tol) { var k = lsGet(KNOWN_KEY)[id]; return !!(k && typeof k.ref === 'number' && Math.abs(k.ref - (Number(ref) || 0)) <= (tol === undefined ? REF_TOL_MS : tol)); }
+  // rule 2: known as published, for the page's own lines (silent house, wrong version): alerts.json "known": [{ id, since }].
+  // It holds while what the page sees began no later than a day after the published start.
+  function pubKnown(id, ref) {
+    if (!usable() || !Array.isArray(AL.list.known)) return false;
+    for (var i = 0; i < AL.list.known.length; i++) {
+      var k = AL.list.known[i];
+      if (k && k.id === id) { var s = Date.parse(k.since); return isFinite(s) && (Number(ref) || 0) <= s + 86400e3; }
+    }
+    return false;
+  }
+  function gotIt(id, ref) {
+    var all = lsGet(KNOWN_KEY), now = Date.now();
+    Object.keys(all).forEach(function (k) { if (!all[k] || now - (all[k].at || 0) > 200 * 86400e3) delete all[k]; });   // marks older than 200 days go
+    all[id] = { ref: Number(ref) || 0, at: now };
+    lsSet(KNOWN_KEY, all);
+    console.log('[tx-alerts] "Got it": ' + id + ' is known on this device (tied to its start ' + (ref ? new Date(Number(ref)).toISOString() : 'unknown') + '); it stays listed and leaves the dot');
+    afterAlertsChange();
+  }
+  var okBtn = function (id, ref) { return '<button type="button" class="tx-ok" onclick="event.stopPropagation();TX.gotIt(\'' + safeId(id) + '\',' + (Number(ref) || 0) + ')">Got it</button>'; };
+  var knTag = function (how) { return '<span class="tx-kn" title="' + (how === 'pub' ? 'Tasklet marked this as known' : 'You marked this as known on this device') + '">known</span>'; };
+  // One model for the Alerts lines and for the header's count: null = no usable list (rule 4).
+  function errModel(errs) {
+    if (!usable()) return null;
+    var gen = Date.parse(AL.list.generated_at), probs = [], fresh = [];
+    AL.list.problems.forEach(function (p) {
+      if (!p || !p.id || !p.text) return;
+      var id = 'p:' + safeId(p.id), ref = Date.parse(p.since) || 0;
+      probs.push({ id: id, ref: ref, p: p, kn: p.known === true ? 'pub' : devKnown(id, ref) ? 'dev' : '' });
+    });
+    var belongs = function (e) {   // does this error belong to a listed problem? (the list names what to look for)
+      var m = String((e && e.message) || '').toLowerCase(), src = String((e && e.source) || '');
+      return AL.list.problems.some(function (p) {
+        if (!p || !Array.isArray(p.match) || !p.match.length) return false;
+        if (p.source && p.source !== src) return false;
+        return p.match.some(function (x) { return x && m.indexOf(String(x).toLowerCase()) >= 0; });
+      });
+    };
+    (errs || []).forEach(function (e) { var t = Date.parse(e && e.ts); if (isFinite(t) && t > gen && !belongs(e)) fresh.push(e); });
+    var newest = fresh.reduce(function (a, e) { return Math.max(a, Date.parse(e.ts)); }, 0);
+    return { gen: gen, probs: probs, fresh: fresh, newest: newest, freshKn: fresh.length ? (devKnown('new-errors', newest, 0) ? 'dev' : '') : '' };
+  }
+  var houseOfRow = function (r) {   // which house a silent-house line is about (the Elsewhere block writes the house's name first)
+    var w = r.querySelector('.er-where'), t = w ? w.textContent : '', L = { caphill: 'Cap Hill', vashon: 'Vashon' };
+    try { L = { caphill: HOUSE_LABELS.caphill, vashon: HOUSE_LABELS.vashon }; } catch (e) {}
+    return t.indexOf(L.vashon) === 0 ? 'vashon' : t.indexOf(L.caphill) === 0 ? 'caphill' : '';
+  };
 
   // ---- build: one panel per house view, right under its buttons ----
   function build(h) {
@@ -15385,10 +16005,31 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     }
 
     var rows = [], warn = 0, play = 0;
-    // 1. errors in the last 24h (the header's yellow count)
+    var knownN = 0, now = Date.now();
+    if (!AL.test && !AL.busy && !document.hidden && now - AL.fetchedAt > AL_REFETCH_MS) loadAlerts(AL.fetchedAt ? 'older than 10 min' : 'first load');
+    // 1. errors. With the published list (TX_ALERTS_V2 rules 1, 2, 5): one line per ongoing problem. Without it (rule 4): the old count.
     var d = null; try { d = data; } catch (e) {}
     var errs = (d && d.recent_errors) || [], n = (d && d.errors_24h) || errs.length || 0;
-    if (n) {
+    var em = errModel(errs);
+    if (em) {
+      em.probs.forEach(function (x) {
+        var p = x.p;
+        if (x.kn) knownN++; else warn++;
+        var sub = (x.ref ? 'since ' + fmtDay(x.ref) : '') + (p.count > 1 ? ' \u00B7 ' + p.count + ' times' + (p.last ? ', last ' + fmtDay(Date.parse(p.last)) : '') : '');
+        rows.push('<div class="tx-alert tx-prob' + (x.kn ? ' tx-known' : '') + '" data-id="' + escH(x.id) + '"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + escH(p.text) + '</b>' +
+          (sub ? '<div class="tx-el">' + escH(sub) + '</div>' : '') + '</span>' + (x.kn ? knTag(x.kn) : okBtn(x.id, x.ref)) + '</div>');
+      });
+      if (em.fresh.length) {
+        if (em.freshKn) knownN++; else warn++;
+        var fn = em.fresh.length;
+        rows.push('<div class="tx-alert tx-errs tx-new' + (errFull ? ' tx-full' : '') + (em.freshKn ? ' tx-known' : '') + '" data-id="new-errors" onclick="TX.errs()"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' +
+          fn + ' new error' + (fn === 1 ? '' : 's') + ' since ' + escH(fmtDay(em.gen)) + '</b>' +
+          (errFull ? em.fresh.slice(0, 5).map(function (e) {
+            return '<div class="tx-el"><span class="tx-at">' + escH(fmtTs(e.ts)) + '</span> ' + escH(e.source || '') + ': ' + escH(String(e.message || '').replace(/\s+/g, ' ').slice(0, 300)) + '</div>';
+          }).join('') : '<div class="tx-el">Not one of the listed problems. Tap to read what was recorded.</div>') +
+          '</span>' + (em.freshKn ? knTag(em.freshKn) : okBtn('new-errors', em.newest)) + '<span class="tx-go">\u203A</span></div>');
+      }
+    } else if (n) {
       warn++;
       // one line per error; a tap on the row spells them out (TX_ERRS_COMPACT_V1)
       rows.push('<div class="tx-alert tx-errs' + (errFull ? ' tx-full' : '') + '" onclick="TX.errs()"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + n + ' error' + (n === 1 ? '' : 's') + ' in the last 24h</b>' +
@@ -15396,16 +16037,45 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
           return '<div class="tx-el"><span class="tx-at">' + escH(fmtTs(e.ts)) + '</span> ' + escH(e.source || '') + ': ' + escH(String(e.message || '').replace(/\s+/g, ' ').slice(0, 300)) + '</div>';
         }).join('') + '</span><span class="tx-go">\u203A</span></div>');
     }
-    // 2. version mismatches: a machine on the wrong build, or a newer page is live (the lines the Fleet block turns red)
-    var fd = $('fleet-detail-' + h);
+    // 2. version mismatches (the lines the Fleet block turns red). A newer page is live: unchanged, one tap fixes it.
+    //    A house computer on the wrong version (TX_ALERTS_V2 rule 6): only after a day, and not while it is silent.
+    var fd = $('fleet-detail-' + h), seen = lsGet(VER_KEY), seenChanged = false, present = {};
     if (fd) [].forEach.call(fd.querySelectorAll('.fd-row.hm-mismatch'), function (r) {
-      warn++;
-      rows.push('<div class="tx-alert tx-red"' + (r.hasAttribute('onclick') ? ' onclick="hardRefresh()"' : '') + '><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + escH(r.textContent) + '</b></span></div>');
+      var txt = r.textContent || '';
+      if (r.hasAttribute('onclick')) {
+        warn++;
+        rows.push('<div class="tx-alert tx-red" onclick="hardRefresh()"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + escH(txt) + '</b></span></div>');
+        return;
+      }
+      var who = txt.split(' \u00B7 ')[0].trim(), want = (txt.match(/expected (v[\w.]+)/) || [])[1] || '';
+      var id = 'version:' + safeId(who + '-expected-' + want);
+      present[id] = 1;
+      if (!seen[id]) { seen[id] = now; seenChanged = true; console.log('[tx-alerts] ' + who + ' is not on ' + want + ': first seen on this device now. It is listed under Alerts only if it is still so in a day (Settings > Fleet shows it red now).'); }
+      if (txt.indexOf('\uD83D\uDCA4') >= 0) return;         // that computer is silent: the silent-house line is the news
+      if (now - seen[id] < VER_HOLD_MS) return;             // not a day yet
+      var kn = pubKnown(id, seen[id]) ? 'pub' : devKnown(id, seen[id]) ? 'dev' : '';
+      if (kn) knownN++; else warn++;
+      rows.push('<div class="tx-alert tx-red tx-ver' + (kn ? ' tx-known' : '') + '" data-id="' + escH(id) + '"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' + escH(who) + ' is on the wrong version</b>' +
+        '<div class="tx-el">' + escH('expected ' + want + ' \u00B7 for more than a day (first seen here ' + fmtDay(seen[id]) + ')') + '</div></span>' + (kn ? knTag(kn) : okBtn(id, seen[id])) + '</div>');
     });
+    // forget a computer that is on the right version again, so a later mismatch starts a new day. Only once the page HAS read
+    // versions.json: before that nothing is marked wrong, and forgetting here would restart the day on every page load.
+    var vi = null; try { vi = _versionsInfo; } catch (e6) {}
+    if (fd && vi && vi.service_version && fd.querySelector('.fd-row')) Object.keys(seen).forEach(function (k) { if (!present[k]) { delete seen[k]; seenChanged = true; } });
+    if (seenChanged) lsSet(VER_KEY, seen);
     // 3. silent-house and asleep lines the Elsewhere block writes; rows that are music playing stay under Elsewhere
+    //    (TX_ALERTS_V2 rule 7: a silent-house line can be known; it is tied to when the house was last heard from)
     var exp = $('elw-exp');
     if (exp && wrap && !wrap.hidden) [].forEach.call(exp.children, function (r) {
-      if (r.classList.contains('er-warn')) { warn++; rows.push(r.outerHTML); }
+      if (r.classList.contains('er-warn')) {
+        var sh = houseOfRow(r), ref = 0, sid = sh ? 'silent:' + sh : '', skn = '', html = r.outerHTML;
+        try { if (sh && typeof _ewFreshest === 'function') ref = _ewFreshest(sh) || 0; } catch (e7) {}
+        if (sid && ref) skn = pubKnown(sid, ref) ? 'pub' : devKnown(sid, ref) ? 'dev' : '';
+        if (skn) knownN++; else warn++;
+        if (sid && ref) html = html.replace(/<\/div>\s*$/, (skn ? knTag(skn) : okBtn(sid, ref)) + '</div>');
+        if (skn) html = html.replace('er-warn', 'er-warn tx-known');
+        rows.push(html);
+      }
       else if (r.classList.contains('er-moon')) rows.push(r.outerHTML);
       else play++;
     });
@@ -15431,7 +16101,9 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
       if (el.className !== want) el.className = want;
       if (el.hidden !== !cls) el.hidden = !cls;
     });
-    st = { house: h, warn: warn, play: play, note: !!note, errs: n, hint: gh ? (gh.parentNode === hs ? 'under-buttons' : 'in-speakers') : null };
+    // warn = lines that light the dot (NOT known); known = lines listed but off the dot; list = when the published list in use was made
+    st = { house: h, warn: warn, play: play, note: !!note, errs: n, hint: gh ? (gh.parentNode === hs ? 'under-buttons' : 'in-speakers') : null,
+           known: knownN, list: em ? AL.list.generated_at : null, listWhy: em ? 'in use' : (AL.list ? 'made more than 48 h ago' : AL.why) };
   }
 
   function toggle(force) {
@@ -15459,7 +16131,19 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     });
     top.classList.add('tx-on');   // already in the markup; kept here so the module also works on a page without it
     window.TX = { ver: VER, toggle: toggle, refresh: refresh, isOpen: function () { return open; }, state: function () { return JSON.parse(JSON.stringify(st)); },
-      errs: function () { errFull = !errFull; refresh(); } };
+      errs: function () { errFull = !errFull; refresh(); },
+      // TX_ALERTS_V2
+      gotIt: gotIt,
+      // for the header's count (errorIndicator): how many error lines are NOT known; null = no usable list, count the old way
+      newCount: function () { var d = null; try { d = data; } catch (e) {} var m = errModel((d && d.recent_errors) || []); if (!m) return null;
+        return m.probs.filter(function (x) { return !x.kn; }).length + (m.fresh.length && !m.freshKn ? m.fresh.length : 0); },
+      alerts: function () { return JSON.parse(JSON.stringify({ usable: usable(), why: AL.why, test: AL.test, fetchedAt: AL.fetchedAt, list: AL.list, known: lsGet(KNOWN_KEY), verSeen: lsGet(VER_KEY) })); },
+      // FOR THE SELF-TESTS ONLY: pose a list (or none) without the network. TX._testAlerts(undefined) goes back to the published file.
+      _testAlerts: function (list) {
+        if (list === undefined) { AL.test = false; AL.list = null; AL.why = 'not loaded yet'; AL.fetchedAt = 0; loadAlerts('after a test'); return; }
+        AL.test = true; AL.list = (list && validList(list)) ? list : null; AL.why = list ? (AL.list ? 'posed by a test' : 'posed by a test: not a list this page understands') : 'posed by a test: no list';
+        afterAlertsChange();
+      } };
   } catch (e) {
     try {
       top.classList.remove('tx-on', 'tx-open'); top.classList.add('tx-fail');
@@ -15483,9 +16167,10 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     var ew = $('elw-wrap'); if (ew) mo.observe(ew, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });   // Elsewhere re-rendered
     var rv = $('rooms-vashon'); if (rv && rv.parentNode) mo.observe(rv.parentNode, { childList: true });   // TX_GEO_HINT_V1: the page drops the prompt after the Vashon chips
     var hsl = $('tx-hint-slot'); if (hsl) mo.observe(hsl, { childList: true });                 // ... and removes it from wherever it is
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });   // TX_ALERTS_V2: back on screen -> read alerts.json again if it is older than 10 min
   } catch (e) { console.log('[tx] observer ERROR: ' + e + ' -- the panel still refreshes on open'); }
   try { refresh(); } catch (e) { console.log('[tx] first refresh ERROR: ' + e); }
-  console.log('[tx] ' + VER + ' ready (TX_ORDER_V5, TX_GEO_HINT_V1), dot=' + DOT + ' house=' + curHouse());
+  console.log('[tx] ' + VER + ' ready (TX_ORDER_V5, TX_GEO_HINT_V1, TX_ALERTS_V2), dot=' + DOT + ' house=' + curHouse());
 })();
 </script>
 <script id="tx-watchdog">
@@ -16904,7 +17589,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SX;
     var t0 = Date.now(), again = 'Trying again is safe: a question that did arrive is answered once.';
     lg('ask: sending ' + text.length + ' characters, id ' + ASK.id + ', source ' + body.source + ' (send ' + ASK.sends + ' since this page opened)');
     render();
-    fetch(ASK_HOOK + ASK_HOOK_ID + '?token=' + encodeURIComponent(key), opts).then(function (r) {
+    // p3.77: keepalive (finishes even if the app is left). A second try carries the SAME id (see above), so it is answered once.
+    (window.QF && window.QF.hookFetch ? window.QF.hookFetch('ask-webhook', ASK_HOOK + ASK_HOOK_ID + '?token=' + encodeURIComponent(key), opts) : fetch(ASK_HOOK + ASK_HOOK_ID + '?token=' + encodeURIComponent(key), opts)).then(function (r) {
       clearTimeout(timer);
       var ms = Date.now() - t0;
       if (r.ok) {
