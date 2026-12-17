@@ -4684,6 +4684,11 @@ function _qsTruncVerb() {
 //     5 s window of rule 4 is then measured from the TAP, not from when its turn came: a tap whose turn
 //     comes later than that is NOT sent at all (stage "tap_too_old", plain words, no alert line: it is a
 //     consequence of the send in front of it, which has already said why). Without o.t0 nothing changes.
+//  9. RL_CLEAR_NOT_SENT_V1 (p3.77): an ACCEPTED send takes down the red "nothing was sent" message of an EARLIER
+//     tap if it is still on screen (it stays 6 s). Through p3.76 the "-> caphill [200]" flash replaced it; that
+//     flash is gone (qf stage), and a verb with no message of its own (pause, next, previous) would otherwise
+//     leave "Nothing was sent" showing over a tap that WAS sent. Only this module's own failure text is taken
+//     down, and only while it is exactly what is on screen: any other message is left alone.
 const RL = (() => {
   const VER = 'RL_RELAY_V1';
   // A second address here = a standby relay: tries alternate between them (design stage 4).
@@ -4711,6 +4716,7 @@ const RL = (() => {
     tap_too_old: "That tap waited too long behind another one. Nothing was sent. Tap again.",   // rule 8
   };
   let prob = null;   // { stage, text, since, last, count } while sending is failing, else null
+  let failToast = null;   // rule 9: the exact text of the failure message this module last put on screen
 
   // One try. Never throws: always returns { ok, stage, status (ntfy's), http (the relay's), ... }.
   async function attempt(url, body, keepalive) {
@@ -4781,6 +4787,7 @@ const RL = (() => {
       (res && res.status ? ' ntfy=' + res.status : '') + (res && res.reason ? ' reason=' + res.reason : '') + (res && res.error ? ' error=' + res.error : '') +
       (res && res.detail ? ' (' + res.detail + ')' : ''));
     showToast('\u2717 ' + text, true);
+    failToast = '\u2717 ' + text;   // rule 9
     try {
       const t = document.getElementById('toast');
       if (t) {
@@ -4796,8 +4803,24 @@ const RL = (() => {
     redraw();
   }
 
-  // An accepted tap: sending works, so the alert line goes.
+  // rule 9: take down this module's own "not sent" message from an earlier tap, if that is what is still showing
+  function clearFailToast() {
+    if (!failToast) return;
+    const want = failToast;
+    failToast = null;
+    try {
+      const t = document.getElementById('toast');
+      if (!t || !t.style || t.style.display === 'none' || t.textContent !== want) return;   // nothing showing, or something else: leave it
+      _toastClearTimers();
+      t.style.opacity = '0';
+      showToast._tm2 = setTimeout(() => { t.style.display = 'none'; }, 400);   // the page's own timer slot: a new message cancels it
+      console.log('[relay] the earlier "not sent" message is taken down: this send was accepted');
+    } catch (e) { console.log('[relay] clear toast ERROR: ' + e); }
+  }
+
+  // An accepted tap: sending works, so the alert line goes (and an earlier tap's "not sent" message, rule 9).
   function ok(h) {
+    clearFailToast();
     if (!prob) return;
     console.log('[relay] sending works again (' + h + '); it was failing (' + prob.stage + ') since ' + new Date(prob.since).toISOString() + ', ' + prob.count + ' failed taps');
     prob = null;
