@@ -61,7 +61,7 @@ import requests
 # The VERSION file is the SINGLE SOURCE OF TRUTH for the service version number.
 # The same file on GitHub is fetched during update checks — no versions.json needed.
 # On update, both lifelog_service.py AND VERSION are downloaded together.
-_FALLBACK_VERSION = "2.78.0"  # Only used if VERSION file is missing (bootstrap)
+_FALLBACK_VERSION = "2.79.0"  # Only used if VERSION file is missing (bootstrap)
 
 def _read_version():
     """Read version from VERSION file next to this script."""
@@ -1741,14 +1741,15 @@ def self_update_check():
         # room_state tracks -- guaranteed data loss on every self-update.
         try:
             _now = datetime.now(timezone.utc)
+            _h7_close_all(_now)   # [honest v2.78 H7] from here on every record is written at once, as in v2.77
             for _room, _st in list(room_state.items()):
                 try:
                     if _st and _st.get("track_key") and _st.get("started_at"):
                         log(f"[update] retiring in-flight track on {_room}: {_st['track_key'][:80]}")
-                        post_history(_st["track_info"], _room, _st["started_at"], _now,
-                                     prov_snapshot=_st.get("prov_at_start", _PROV_UNSET))
+                        _h7_post(_st, _room, _now)   # [honest v2.78 H7] with the rooms that left this song earlier
                 except Exception as _rerr:
                     log(f"[update] WARNING: retire failed for {_room}: {_rerr}")
+            _h7_sweep(everything=True)   # [honest v2.78 H7] nothing remembered may stay behind in memory
             flush_buffer("pre-update")
             log("[update] pre-update history flush complete")
         except Exception as _ferr:
@@ -4556,8 +4557,9 @@ def get_track_info(device):
 # =====================================================================================
 # [honest v2.78] SEVEN SMALL HONESTY FIXES (fix plan of 16 Dec 2026, Step 4).
 # Each fix is marked H1..H7 where it lives and does not depend on the others
-# (service_builds/build_v2780.py --skip H3,H7 leaves fixes out; the start-up line
-# "[honest v2.78] ready:" names the ones that are in). This block holds the helpers; a
+# (service_builds/build_v2780.py --skip and, from v2.79, build_v2790.py --skip leave fixes
+# out; the start-up line names the ones that are in: "[honest v2.79] ready:" from v2.79,
+# "[honest v2.78] ready:" in v2.78.0). This block holds the helpers; a
 # helper whose fix was left out is simply never called. H2's helper sits above log().
 #   H1  a replace that goes wrong says what the queue holds NOW (it said "queue untouched"
 #       after the queue had been cleared)
@@ -4572,7 +4574,15 @@ def get_track_info(device):
 # Everything here is ASCII. Lines logged here avoid the alarm words in _ERROR_KEYWORDS
 # unless they describe a real problem.
 _HONEST_MARKER = "[honest v2.78]"
-_HONEST_FIXES = "H1 H2 H5 H6"
+_HONEST_FIXES = "H1 H2 H4 H5 H6 H7"
+# v2.79: H3, H4 and H7 were written for v2.78 and went out in v2.78.0 as helpers that nothing
+# called. v2.79.0 switches on the ones named in _HONEST_NEW_V279 (their call sites are added;
+# the helpers are unchanged). Their log lines and comments KEEP the tag "[honest v2.78]" on
+# purpose -- it is the text that was tested -- so in a log "[honest v2.78] H7 ..." is a v2.79
+# line. Only the start-up line carries the v2.79 tag below: it is what tells a v2.79 log
+# from a v2.78.0 one (Rule 24).
+_HONEST_BOOT = "[honest v2.79]"
+_HONEST_NEW_V279 = "H4 H7"
 
 # ---- H1 ------------------------------------------------------------------------------
 def _h1_after_failed_clear(coordinator, old_len, stage, label):
@@ -5383,7 +5393,9 @@ def _h7_merge_spans(item, room, spans):
 # ---- end of the [honest v2.78] helper block ------------------------------------------
 
 # --- SONOS: POST HISTORY (buffered) -----------------------------------------
-def post_history(track, room, started_at, ended_at, prov_snapshot=_PROV_UNSET):
+def post_history(track, room, started_at, ended_at, prov_snapshot=_PROV_UNSET, spans=None):
+    # [honest v2.78 H7] `spans` = {room: {"left_at": ISO}}: rooms that left this song while it
+    # played on (see the H7 block). They are added to this ONE record. None = exactly as before.
     global last_sonos_activity_ts, last_track_added_ts
     duration_played = int((ended_at - started_at).total_seconds())
     if duration_played < 15: return
@@ -5426,6 +5438,8 @@ def post_history(track, room, started_at, ended_at, prov_snapshot=_PROV_UNSET):
                     and abs(_it.get("_ended_epoch", 0) - ended_epoch) <= 5):
                 if room not in _it["rooms"]:
                     _it["rooms"].append(room)
+                if spans:
+                    _h7_merge_spans(_it, room, spans)   # [honest v2.78 H7]
                 _matched_rooms = list(_it["rooms"])
                 _buf_n = len(pending_buffer)
                 try:
@@ -5522,6 +5536,9 @@ def post_history(track, room, started_at, ended_at, prov_snapshot=_PROV_UNSET):
             item["context_source"] = "queue_provenance"  # honesty marker for archaeology
             if _prov["uri"].startswith("spotify:"):
                 item["spotify_context"] = _prov["uri"]
+    if spans and _h7_merge_spans(item, room, spans):
+        # [honest v2.78 H7] the rooms that left earlier are on this record: keep the state ring's row in step
+        _update_state_ring_rooms(track, started_str, list(item["rooms"]))
     item["_buffered_at"] = time.time()  # for max-age relay flush
     _persist_err = None
     with pending_buffer_lock:
@@ -9548,8 +9565,7 @@ def execute_command(cmd, source="unknown"):
                                 # v2.63: retire with the provenance the dying track STARTED
                                 # under -- the live pointer was just replaced by this very
                                 # command (retire-race fix; Cheek To Cheek incident).
-                                post_history(_prev["track_info"], coord_name, _prev["started_at"], datetime.now(timezone.utc),
-                                             prov_snapshot=_prev.get("prov_at_start", _PROV_UNSET))
+                                _h7_post(_prev, coord_name, datetime.now(timezone.utc))   # [honest v2.78 H7] same call + the rooms that left this song earlier
                         except Exception as _re_err:
                             log(f"[history] WARNING: play_next retire failed: {_re_err}")
                         # Also inject into room_state so status_update SSE has correct data
@@ -10653,14 +10669,16 @@ def sonos_main_loop():
         f"{len(_FAST_PLAY_ACTIONS)} play and {len(_FAST_QUEUE_ACTIONS)} queue verbs (fast.v={_FAST_V}; at most "
         f"{_FAST_MAX_MSGS_PER_TAP} messages a tap; follow-ups at +{_FAST_FOLLOWUP_DELAYS_S[0]}s and "
         f"+{_FAST_FOLLOWUP_DELAYS_S[1]}s only while a read is not final; body <= {_FAST_BODY_MAX} B; nothing from the poll)")  # unique v2.77 boot marker (Rule 24)
-    log(f"{_HONEST_MARKER} ready: honesty fixes in this build: {_HONEST_FIXES} "
-        "(H1 a replace that goes wrong says what the queue holds; H2 song names kept out of the problem list; H5 skips need a room; H6 volume reset once a day)")  # unique v2.78 boot marker (Rule 24)
+    log(f"{_HONEST_BOOT} ready: honesty fixes in this build: {_HONEST_FIXES} "
+        "(H1 a replace that goes wrong says what the queue holds; H2 song names kept out of the problem list; H4 unsent plays at start no longer blamed on a stop that may not have happened; H5 skips need a room; H6 volume reset once a day; H7 one record per song when a room leaves); "
+        f"switched on in v2.79: {_HONEST_NEW_V279}")  # unique v2.79 boot marker (Rule 24); replaces the v2.78 line "[honest v2.78] ready:"
     log("Scanning for Sonos speakers...")
 
     first_run   = True
 
     while True:
         try:
+            _h7_flush_noted("the previous pass was cut short")   # [honest v2.78 H7] no-op unless a pass ended before its own settle
             # v2.24: Single discovery per cycle — get_coordinators() also builds current_devices_by_name
             coordinators = get_coordinators()
 
@@ -10748,8 +10766,7 @@ def sonos_main_loop():
                         track_key = f"{info['title']}|{info['artist']}|{info['uri']}"
                         if prev is None or prev.get("track_key") != track_key:
                             if prev and prev.get("track_key") and prev.get("started_at"):
-                                post_history(prev["track_info"], room, prev["started_at"], now,
-                                             prov_snapshot=prev.get("prov_at_start", _PROV_UNSET))
+                                _h7_end(room, prev, now, rooms_in_group)   # [honest v2.78 H7] the v2.77 call, unless the song plays on in a room outside this group
                             # v2.63: snapshot the CURRENT provenance onto the starting
                             # track (Rule 27 -- state travels with the track; retire
                             # reads this snapshot, never the future live pointer).
@@ -10771,8 +10788,7 @@ def sonos_main_loop():
                     else:
                         was_playing = prev and prev.get("track_key")
                         if was_playing and prev.get("started_at"):
-                            post_history(prev["track_info"], room, prev["started_at"], now,
-                                         prov_snapshot=prev.get("prov_at_start", _PROV_UNSET))
+                            _h7_end(room, prev, now, rooms_in_group)   # [honest v2.78 H7]
                         room_state[room] = None
                         if was_playing:
                             schedule_state_push()  # push on playing->stopped transition only
@@ -10782,9 +10798,13 @@ def sonos_main_loop():
                 if room not in seen_rooms:
                     prev = room_state.get(room)
                     if prev and prev.get("track_key") and prev.get("started_at"):
-                        post_history(prev["track_info"], room, prev["started_at"], now,
-                                     prov_snapshot=prev.get("prov_at_start", _PROV_UNSET))
+                        _h7_end(room, prev, now)           # [honest v2.78 H7]
                     room_state[room] = None
+
+            # [honest v2.78 H7] every room has been read: decide the records _h7_end noted in
+            # this pass (a room that left a song which plays on elsewhere is remembered, not
+            # written), and write any remembered room whose song no room holds any more.
+            _h7_settle()
 
             # Clean up _last_ui_track for coordinators that vanished from network
             # Without this, stopped event never fires if coordinator disappears
@@ -10992,14 +11012,24 @@ def main():
         try:
             saved = json.loads(PENDING_PATH.read_text(encoding="utf-8"))
             if saved:
-                log(f"Recovering {len(saved)} buffered track(s) from crash...")
+                # [honest v2.78 H4] this ran on ANY start that found unsent plays on disk and
+                # said they came "from crash" -- a restart for an update, a Windows restart or a
+                # webhook that was down leaves them here too. The line now says only what is
+                # known. THE AGENT'S RESTART NOTE READS THESE TWO TEXTS (handle_sonos_event.ts:
+                # the count from this line, the proof from the "[start-recovery]" flush line):
+                # change them only together with that script.
+                log(f"Sending {len(saved)} play(s) the previous run left unsent (kept on disk across the restart)...")
                 with pending_buffer_lock:
                     pending_buffer.extend(saved)
                 try: PENDING_PATH.unlink(missing_ok=True)
                 except: pass
-                flush_buffer(reason="crash-recovery")
+                flush_buffer(reason="start-recovery")
         except Exception as e:
             log(f"Warning: couldn't load crash buffer: {e}")
+
+    # [honest v2.78 H7] AFTER the block above (see _h7_recover: post_history rewrites
+    # pending_history.json from the buffer, so the plays waiting on disk must be in first)
+    _h7_recover()
 
     # v2.71 [net-fp]: seed the WAN fingerprint from disk BEFORE threads start, so the
     # boot state push (heartbeat thread, first cycle) carries the last-known value.
