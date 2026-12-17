@@ -61,7 +61,7 @@ import requests
 # The VERSION file is the SINGLE SOURCE OF TRUTH for the service version number.
 # The same file on GitHub is fetched during update checks — no versions.json needed.
 # On update, both lifelog_service.py AND VERSION are downloaded together.
-_FALLBACK_VERSION = "2.77.0"  # Only used if VERSION file is missing (bootstrap)
+_FALLBACK_VERSION = "2.78.0"  # Only used if VERSION file is missing (bootstrap)
 
 def _read_version():
     """Read version from VERSION file next to this script."""
@@ -1469,6 +1469,58 @@ def _rotate_log_if_needed():
     except Exception:
         pass
 
+# [honest v2.78 H2] SONG TEXT IS NOT AN ALARM. log() copies every line that holds an alarm
+# word (_ERROR_KEYWORDS: error, fail, crash, ...) into the list of problems that rides in
+# every check-in. A song called "Even to Win is to Fail" (25 Sept 2026) put ten ordinary
+# lines there: the room line, the status block, the state push, "+ Buffered", "+ Coalesced".
+# _h2_alarm_text() returns the part of a line the alarm-word test should look at. It knows
+# the FEW FIXED SHAPES in which this program prints a song, album or playlist name, and
+# takes the name out of the text under test; everything else on the line is still tested
+# (a "+ Coalesced" line that ends "(persist FAILED: ...)" is still a problem).
+# WHY BY SHAPE AND NOT BY VALUE: hiding "whatever the current title is" anywhere on a line
+# would hide a real problem line whenever a song called "Error" or "Crash" is playing.
+# A line that does not match its shape EXACTLY is tested whole, as before v2.78 -- so the
+# worst this can do is what v2.77 did. Lines NOT covered (they still test the whole line):
+# tile labels in [run_shortcut] lines, play_album / search lines, the Bach / Garage pick.
+# ASCII only, and it never raises: log() is called by the self-update path.
+_H2_ROOM = r"[^|\"\n]{1,80}"
+_H2_SHAPES = (
+    # (what the line starts with, the exact shape, the groups that are NOT a name)
+    ("> ", re.compile(r"^> " + _H2_ROOM + r": \".*\" - .* \[[^\[\]\n]*\]$", re.S), ()),
+    ("+ Buffered: \"", re.compile(r"^\+ Buffered: \".*\" - .* \| " + _H2_ROOM + r" \(\d+s\) \[buffer: \d+\]$", re.S), ()),
+    # non-greedy on purpose: when in doubt MORE of the line is tested, never less
+    ("+ Coalesced: \"", re.compile(r"^\+ Coalesced: \".*?\" - .*? \| \+" + _H2_ROOM + r"? \(rooms: \d+\) \[buffer: \d+\](.*)$", re.S), (1,)),
+    ("[state] Pushed state-", re.compile(r"^(\[state\] Pushed state-[\w.-]+ \(#\d+, )np=.*(, ring=\d+\))$", re.S), (1, 2)),
+    ("[queue-prov] ", re.compile(r"^(\[queue-prov\] " + _H2_ROOM + r": queue loaded from \w+ )'.*'( \(\S*\))$", re.S), (1, 2)),
+    ("[queue-sources] ", re.compile(r"^(\[queue-sources\] " + _H2_ROOM + r": range \[\d+,\d+\] recorded for )'.*'( \(\w+\))$", re.S), (1, 2)),
+    ("[queue-sources] ", re.compile(r"^(\[queue-sources\] " + _H2_ROOM + r": \+\w+ )'.*'( \(\d+ entry\(ies\)\))$", re.S), (1, 2)),
+    ("[update] retiring in-flight track on ", re.compile(r"^(\[update\] retiring in-flight track on " + _H2_ROOM + r": ).*$", re.S), (1,)),
+    ("[history] play_next retiring previous track on ", re.compile(r"^(\[history\] play_next retiring previous track on " + _H2_ROOM + r": ).*$", re.S), (1,)),
+)
+_H2_STATUS_HEAD = "\n--- Sonos Status ("
+_H2_STATUS_SONG = re.compile(r"^  " + _H2_ROOM + r": [A-Z_]+ \| \"")
+
+def _h2_alarm_text(msg, mlow):
+    """[honest v2.78 H2] The lower-cased text log() tests for alarm words: `mlow` (the
+    whole line) unless the line has one of the fixed shapes that carry a song, album or
+    playlist name -- then the line without that name. Never raises (returns `mlow`)."""
+    try:
+        if msg.startswith(_H2_STATUS_HEAD):
+            # the status block is ONE log call of many lines: drop its song lines
+            # ('  Room: PLAYING | "title" - artist - album [service]') and the detail
+            # line under each ('    -> From: <playlist> | ...'); test all the others
+            keep = [ln for ln in msg.split("\n")
+                    if not (_H2_STATUS_SONG.match(ln) or ln.startswith("    -> "))]
+            return "\n".join(keep).lower()
+        for head, shape, groups in _H2_SHAPES:
+            if msg.startswith(head):
+                m = shape.match(msg)
+                if m:
+                    return " ".join((m.group(g) or "") for g in groups).lower()
+        return mlow
+    except Exception:
+        return mlow
+
 def log(msg):
     global _log_write_count, _log_total, _err_total
     line = f"[{now_iso()}] {msg}"
@@ -1485,7 +1537,11 @@ def log(msg):
     # matched the case-insensitive "upnp" keyword and flooded the error ring with
     # metadata dumps that aren't errors.
     _mlow = msg.lower()
-    if (not _mlow.startswith("[didl-")) and any(kw in _mlow for kw in _ERROR_KEYWORDS) and not any(b in _mlow for b in _ERROR_BENIGN):
+    # [honest v2.78 H2] the alarm words are looked for in the line WITHOUT the song / album /
+    # playlist name it carries (see _h2_alarm_text): "Even to Win is to Fail" is a song.
+    # The benign list still sees the whole line, as before.
+    _alarm_text = _h2_alarm_text(msg, _mlow)
+    if (not _mlow.startswith("[didl-")) and any(kw in _alarm_text for kw in _ERROR_KEYWORDS) and not any(b in _mlow for b in _ERROR_BENIGN):
         with _error_ring_lock:
             _error_ring.append(line)
         # v2.49 delta delivery: count every error-ring append
@@ -1941,8 +1997,10 @@ def get_rooms_playing():
 # sessions, "default" actually means something again: yesterday's cranked room
 # doesn't ambush today's first play.
 # Design is level-triggered (Rule 27): the enforced STATE is "idle rooms sit at
-# their defaults today". A mid-day service restart may re-run the sweep once —
-# idempotent and harmless. Fetch failure = quiet retry next poll cycle (the day
+# their defaults today". [honest v2.78 H6] A mid-day restart used to re-run the sweep
+# (the day flag lived in memory only) and that was NOT harmless: it put back every idle
+# room's volume that had been changed since 4 AM. The completed day is now also kept in
+# vol_reset_done.json and read once after a start. Fetch failure = quiet retry next poll cycle (the day
 # flag is only stamped after a completed sweep). Rooms in a PLAYING/TRANSITIONING
 # group are never touched (no mid-listen volume yanks); they get caught the next
 # day if idle then.
@@ -1983,6 +2041,9 @@ def maybe_daily_volume_reset():
         if now_local.hour < _VOL_RESET_HOUR:
             return
         today = now_local.strftime("%Y-%m-%d")
+        if _vol_reset_done_date is None:
+            # [honest v2.78 H6] first look after a start: did today's sweep run before the restart?
+            _vol_reset_done_date = _h6_load_done_date(today)
         if _vol_reset_done_date == today:
             return
         vbr, fb = _fetch_volume_defaults()
@@ -2011,6 +2072,7 @@ def maybe_daily_volume_reset():
                 errors += 1
                 log(f"[vol-reset] {room}: ERROR {e}")
         _vol_reset_done_date = today  # stamp only after a completed sweep
+        _h6_save_done_date(today)     # [honest v2.78 H6] ...and on disk, so a restart later today does not run it again
         log(f"[vol-reset] daily sweep done ({today}): {len(changed)} reset"
             + (f" [{'; '.join(changed)}]" if changed else "")
             + f" | {already} already at default"
@@ -4490,6 +4552,835 @@ def get_track_info(device):
         elif failures < OFFLINE_THRESHOLD:
             log(f"Error from {name} (attempt {failures}): {e}")
         return None
+
+# =====================================================================================
+# [honest v2.78] SEVEN SMALL HONESTY FIXES (fix plan of 16 Dec 2026, Step 4).
+# Each fix is marked H1..H7 where it lives and does not depend on the others
+# (service_builds/build_v2780.py --skip H3,H7 leaves fixes out; the start-up line
+# "[honest v2.78] ready:" names the ones that are in). This block holds the helpers; a
+# helper whose fix was left out is simply never called. H2's helper sits above log().
+#   H1  a replace that goes wrong says what the queue holds NOW (it said "queue untouched"
+#       after the queue had been cleared)
+#   H2  song, album and playlist names are kept out of the alarm-word test in log()
+#   H3  a join that the speaker took but that is not visible in the group yet (a battery
+#       speaker waking up) is looked at again for two minutes before it is called a
+#       problem; a join whose answer was lost but which shows in the group is no problem
+#   H4  plays found on disk at start are no longer described as left by a crash
+#   H5  next / previous: no room named, or no such room, is not a success
+#   H6  the daily volume reset remembers on disk that today's ran (a restart ran it again)
+#   H7  a song keeps ONE record when a room leaves its group while the song plays on
+# Everything here is ASCII. Lines logged here avoid the alarm words in _ERROR_KEYWORDS
+# unless they describe a real problem.
+_HONEST_MARKER = "[honest v2.78]"
+_HONEST_FIXES = "H1 H2 H5 H6"
+
+# ---- H1 ------------------------------------------------------------------------------
+def _h1_after_failed_clear(coordinator, old_len, stage, label):
+    """[honest v2.78 H1] A replace went wrong AFTER its clear_queue call was made.
+    `stage`: "sent" = the clear call itself raised; "done" = the clear returned and the
+    load that followed raised; "loaded" = the new music is in the queue and a later step
+    (start playing, labels) raised. Since v2.62.3 a replace clears FIRST, so here the old
+    queue is normally gone and the music has stopped -- the old message still said
+    "queue untouched" (Vashon, 1 Dec 2026). This reads the speaker for what the queue
+    holds NOW (Rule 27: say what IS), drops the old content's label when the old rows are
+    gone (it would describe rows that no longer exist), and asks for a state push so the
+    page's file and live channel agree with the speaker. Returns
+    {"cleared": True|False|None, "after": int|None, "coordinator": str, "words": str}.
+    Never raises."""
+    out = {"cleared": None, "after": None, "coordinator": "?", "words": ""}
+    try:
+        out["coordinator"] = str(coordinator.player_name)
+    except Exception:
+        pass
+    try:
+        out["after"] = int(coordinator.queue_size)
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H1{label}: the queue could not be read after the replace went wrong: {e}")
+    n_old = old_len if isinstance(old_len, int) else None
+    was = f"the old queue of {n_old} rows" if n_old is not None else "the old queue"
+    after = out["after"]
+    if stage == "loaded":
+        out["cleared"] = True
+        out["words"] = (f"{was} was cleared and the new music was loaded"
+                        + (f" ({after} rows)" if after is not None else "")
+                        + ", but a later step did not complete -- it may not be playing")
+    elif stage == "done":
+        out["cleared"] = True
+        if after == 0:
+            out["words"] = f"{was} was cleared and the new music did not load -- the queue is now empty"
+        elif after is None:
+            out["words"] = f"{was} was cleared and the new music did not load (the queue could not be read afterwards)"
+        else:
+            out["words"] = f"{was} was cleared and the new music did not load cleanly -- the queue now holds {after} rows"
+    else:
+        # the clear call itself raised: only the speaker knows whether it took
+        if after is None:
+            out["words"] = f"{was} may have been cleared -- the queue could not be read"
+        elif n_old and after == n_old:
+            out["cleared"] = False
+            out["words"] = f"the clear did not go through -- the queue still holds its {after} rows"
+        elif after == 0:
+            out["cleared"] = True
+            out["words"] = f"{was} was cleared and nothing was loaded -- the queue is now empty"
+        else:
+            out["words"] = f"the clear did not answer -- the queue now holds {after} rows (it held {n_old if n_old is not None else '?'})"
+    if out["cleared"]:
+        name = out["coordinator"]
+        why = "replace did not complete after its clear"
+        for _step, _fn in (("label", lambda: _clear_queue_provenance(name, why)),
+                           ("sources", lambda: _reset_queue_sources(name, [], why)),
+                           ("touch", lambda: _touch_queue(name, why)),
+                           ("state push", schedule_state_push),
+                           ("live message", lambda: publish_ui_event("status_update", {}))):
+            try:
+                _fn()
+            except Exception as e:
+                log(f"{_HONEST_MARKER} H1{label}: follow-up step '{_step}' did not complete (benign): {e}")
+    log(f"{_HONEST_MARKER} H1{label}: {out['words']} (coordinator {out['coordinator']}, stage {stage})")
+    return out
+
+# ---- H3 ------------------------------------------------------------------------------
+# WHY: reconcile() verifies a new group on cache-cleared reads for 5 s. A battery speaker
+# that is waking up, or that has to leave another group first (Roam, Move), TAKES the
+# join at once and shows up in the household's group list later (Vashon 22 Nov 2026:
+# absent at 5 s, present in the next group list 110 s later; also 27 Sept, where the
+# join's answer timed out and the speakers were grouped all the same). Before v2.78 both
+# were written down as a speaker change that went wrong (a problem row, an alert line).
+# NOW:
+#   * ANSWER LOST, ROOM IN THE GROUP: a join call that raised but whose room IS in the
+#     verified group is marked ok/late, exactly as v2.73.1 does for a lost delegation
+#     answer. The group list is the truth, not the reply.
+#   * STILL JOINING: when the ONLY thing missing after 5 s is one or more rooms whose own
+#     join call was taken (or whose answer timed out), and nothing unexpected is in the
+#     group, the result carries pending_join=[rooms] and ok=True, and nobody calls it a
+#     problem yet. The poll (which reads every group anyway -- no extra speaker reads, no
+#     timer, no thread) looks for the rooms on each pass for _H3_JOIN_GRACE_S:
+#       seen in the group            -> one log line, one ordinary live message; done
+#       someone else changed the group meanwhile -> dropped unsaid (nothing to judge)
+#       still missing after the grace -> THEN it is reported (ring row, post_error, a
+#                                        red message on the page)
+#   * `converged` stays False for a pending join: this program has NOT seen the group
+#     complete, and it does not say it has. So the + menu's verb (group_first) still
+#     does NOT run while a room is joining (the v2.75 rule "the verb runs only if the
+#     group formed"); its message now says the room is still joining and to tap again.
+# A newer speaker change that names any room of a watched group replaces the watch
+# (Rule 11: the newer command reports for itself).
+_H3_JOIN_GRACE_S = 120.0
+_h3_lock = threading.Lock()
+_h3_watches = {}     # coordinator -> {"pending", "rooms", "cause", "cmd_ts", "t_asked"}
+
+def _h3_reply_lost(op):
+    """A join call whose reply timed out: the speaker may well have done it."""
+    try:
+        e = str(op.get("err") or "").lower()
+        return op.get("ok") is False and ("timed out" in e or "timeout" in e)
+    except Exception:
+        return False
+
+def _h3_review(res, ops, last, C, want_set, converged, cmd_ts):
+    """[honest v2.78 H3] reconcile(), after its 5 s verify: (1) mark joins that raised
+    but whose room is in the group as ok/late; (2) when the group is not complete, decide
+    whether the shortfall is "taken, still joining" -- then set res["pending_join"], add
+    a warning line and start the watch. Returns (late, pending): two lists of rooms, both
+    empty when nothing here applies (then reconcile reports exactly as before v2.78).
+    `last` = the last household read {coordinator: [members]}. Never raises."""
+    late, pending = [], []
+    try:
+        seen = set((last or {}).get(C) or [])
+        joins = {}
+        for o in ops:
+            if o.get("type") != "join" or o.get("target") != C:
+                continue
+            joins[o.get("room")] = o
+            if o.get("ok") is False and o.get("room") in seen:
+                o["err"] = f"{str(o.get('err'))[:80]} -- but the room is in the group (seen on the verify read)"
+                o["ok"] = True
+                o["late"] = True
+                late.append(o.get("room"))
+        if late:
+            res["warnings"].append(f"join reply lost for {', '.join(late)} but the room(s) are in the group (seen on the verify read)")
+            log(f"{_HONEST_MARKER} H3 join reply lost for {late} -- the group list shows them in {C}'s group; not a problem")
+        if converged or not last or C not in last:
+            return late, pending
+        want = set(want_set)
+        short = want - seen
+        if not short or (seen - want):
+            return late, pending                      # nothing missing, or a room that should not be there: as before
+        for r in short:
+            o = joins.get(r)
+            if o is None or not (o.get("ok") is True or _h3_reply_lost(o)):
+                return late, pending                  # a missing room that never took a join: as before
+        for o in ops:
+            if o.get("type") == "set_volume" or (o.get("type") == "join" and o.get("target") == C and o.get("room") in short):
+                continue
+            if not o.get("ok"):
+                return late, pending                  # some other step went wrong: as before
+        pending = sorted(short)
+        for r in pending:
+            joins[r]["h3_pending"] = True
+        res["pending_join"] = list(pending)
+        res["warnings"].append(f"still joining: {', '.join(pending)} took the join and {'is' if len(pending) == 1 else 'are'} "
+                               f"not in the group yet; looked at again for {_H3_JOIN_GRACE_S:.0f}s")
+        with _h3_lock:
+            _h3_watches[C] = {"pending": list(pending), "rooms": set(want) | {C}, "cause": res.get("cause") or "?",
+                              "cmd_ts": cmd_ts, "t_asked": time.time()}
+        log(f"{_HONEST_MARKER} H3 {pending} took the join to {C} and {'is' if len(pending) == 1 else 'are'} not in its group after the verify "
+            f"-- not called a problem yet; the poll looks again for {_H3_JOIN_GRACE_S:.0f}s (a battery speaker can take a while)")
+        return late, pending
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H3 review of the speaker change did not complete (reported as before v2.78): {e}")
+        return late, []
+
+def _h3_supersede(rooms):
+    """reconcile() start: a new speaker change that names any room of a watched group
+    replaces that watch. Never raises."""
+    try:
+        rs = set([rooms] if isinstance(rooms, str) else (rooms or []))
+        with _h3_lock:
+            gone = [c for c, w in _h3_watches.items() if rs & w["rooms"]]
+            for c in gone:
+                _h3_watches.pop(c, None)
+        if gone:
+            log(f"{_HONEST_MARKER} H3 slow-join watch on {gone} dropped: a newer speaker change names its rooms and reports for itself")
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H3 could not drop an older watch (benign): {e}")
+
+def _h3_poll_check(pass_t0):
+    """Poll, once per pass, right after the pass has read every group: has a room that
+    was still joining arrived? `pass_t0` = when this pass began reading the speakers; a
+    watch started after that is left for the next pass (this pass's reads may be older
+    than the speaker change). Reads nothing itself. Never raises."""
+    try:
+        with _h3_lock:
+            if not _h3_watches:
+                return
+            items = [(c, w) for c, w in _h3_watches.items() if w["t_asked"] < pass_t0]
+        if not items:
+            return
+        by_coord = {}
+        for g in (_poll_snapshot.get("groups") or []):
+            c = g.get("coordinator")
+            if c:
+                by_coord[c] = set(g.get("members") or []) | {c}
+        now_t = time.time()
+        if not by_coord:
+            # This pass found no group at all (the speakers did not answer the scan): an empty
+            # list says nothing about who has joined. Look again on the next pass. A watch is
+            # not kept past three times the grace (Rule 11): it then ends unsaid, because a
+            # house that cannot be read for six minutes is reported by other means.
+            with _h3_lock:
+                old = [c for c, w in _h3_watches.items() if now_t - w["t_asked"] > 3 * _H3_JOIN_GRACE_S]
+                for c in old:
+                    _h3_watches.pop(c, None)
+            if old:
+                log(f"{_HONEST_MARKER} H3 slow-join watch on {old} ended unsaid: no group list could be read for "
+                    f"{3 * _H3_JOIN_GRACE_S:.0f}s, so nothing can be said about the join")
+            return
+        for C, w in items:
+            grp = by_coord.get(C)
+            waited = now_t - w["t_asked"]
+            if grp is None:
+                verdict = "moved"                   # C leads no group any more
+            else:
+                still = [r for r in w["pending"] if r not in grp]
+                others = [r for r in w["rooms"] if r not in grp and r not in w["pending"]]
+                if not still:
+                    verdict = "joined"
+                elif others:
+                    verdict = "moved"               # a room that WAS in the group has gone: not ours to judge
+                elif waited >= _H3_JOIN_GRACE_S:
+                    verdict = "late"
+                else:
+                    continue
+            with _h3_lock:
+                if _h3_watches.get(C) is not w:
+                    continue                        # replaced by a newer speaker change meanwhile
+                _h3_watches.pop(C, None)
+            if verdict == "joined":
+                log(f"{_HONEST_MARKER} H3 slow join completed: {w['pending']} seen in {C}'s group {waited:.0f}s after being asked "
+                    f"({w['cause']}) -- nothing to report")
+                try:
+                    publish_ui_event("status_update", {})
+                    schedule_state_push()
+                except Exception as e:
+                    log(f"{_HONEST_MARKER} H3 live message not queued after the slow join (the next change sends one): {e}")
+            elif verdict == "moved":
+                log(f"{_HONEST_MARKER} H3 slow-join watch on {C} ended unsaid after {waited:.0f}s: the group was changed by someone else "
+                    f"before {w['pending']} appeared ({w['cause']})")
+            else:
+                msg = (f"{', '.join(still)} took the join to {C} and {'is' if len(still) == 1 else 'are'} "
+                       f"still not in its group {waited:.0f}s later ({w['cause']})")
+                log(f"{_HONEST_MARKER} H3 slow join FAILED: {msg}")
+                try:
+                    record_command_result(action="reconcile", success=False, message=("slow join not completed: " + msg)[:600],
+                                          cmd_ts=w["cmd_ts"], detail=w["cause"])
+                except Exception as e:
+                    log(f"{_HONEST_MARKER} H3 ring entry not written (benign): {e}")
+                try:
+                    post_error(f"reconcile {w['cause']}: {msg}", context=f"pending_join={still}", module="sonos")
+                except Exception:
+                    pass
+                try:
+                    publish_ui_event("command_error", {"cmd_action": "sync_rooms", "cmd_message": msg[:200],
+                                                       "cmd_err_ts": w["cmd_ts"] or now_iso()})
+                except Exception as e:
+                    log(f"{_HONEST_MARKER} H3 live message not queued (benign): {e}")
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H3 poll look did not complete (tried again on the next pass): {e}")
+
+# ---- H5 ------------------------------------------------------------------------------
+# _H5_ONE_SKIP_PER_GROUP: v2.77 sends ONE SKIP PER NAMED ROOM, so two named rooms of one
+# group are sent two skips (pause / resume send one per group). That is LEFT AS IT IS here
+# (False): changing how many skips a speaker gets is more than an honesty fix and has not
+# been tried on a real group. build_v2780.py --h5-per-group sets it True (one skip per
+# group); both settings are tested offline (tests/test_v2780_h1_h6.py, section H5).
+_H5_ONE_SKIP_PER_GROUP = False
+_H5_DECLINED_IS_FAILURE = False   # True = a speaker that declines a skip (UPnP 701 / 711) is a red message
+
+def _h5_declined(e):
+    """UPnP 701 "transition not available" / 711 "illegal seek target": the speaker had
+    nothing to skip to (end of the queue, first song, a radio station, nothing loaded)."""
+    try:
+        if str(getattr(e, "error_code", "") or "") in ("701", "711"):
+            return True
+        return bool(re.search(r"UPnP Error (701|711)\b", str(e)))
+    except Exception:
+        return False
+
+def _h5_skip(cmd, devices, which):
+    """[honest v2.78 H5] `next` / `previous` for the rooms a command names. Returns
+    (success, message, data). Before v2.78 these two verbs set success=True whatever
+    happened: with no room named ("Next track: "), with a room that does not exist, and
+    when the speaker raised (a bare `except: pass`). They also read only `rooms`, so the
+    singular `room` every other verb accepts skipped nothing and still said ok.
+    Now:
+      * no room named, or none of the named rooms exists -> NOT a success, nothing sent;
+      * `room` (singular) is accepted, as pause / resume / stop accept it (v2.45);
+      * HOW MANY SKIPS IS NOT CHANGED: one per named room, as v2.77 (two named rooms of
+        one group get two skips). _H5_ONE_SKIP_PER_GROUP = True sends one per group;
+      * the speaker declining (UPnP 701 / 711) is "nothing skipped", said in the message.
+        It stays a quiet ok like pausing an idle room (v2.48.1) unless
+        _H5_DECLINED_IS_FAILURE -- the user sees nothing change either way;
+      * any other exception (speaker not answering, another UPnP code) is NOT a success
+        when no group was skipped, and is named in the message when some were."""
+    rooms = cmd.get("rooms") or ([cmd.get("room")] if cmd.get("room") else [])
+    if isinstance(rooms, str):
+        rooms = [rooms]
+    rooms = [r for r in rooms if isinstance(r, str) and r]
+    word = "Next track" if which == "next" else "Previous track"
+    if not rooms:
+        # "No rooms specified" is the wording sync_rooms uses, and the one the page already
+        # turns into plain words ("no speaker was named. Tap a speaker and try again.")
+        return False, f"{which}: No rooms specified -- nothing skipped", None
+    done, declined, failed, outcome = [], [], [], {}
+    unknown = [r for r in rooms if devices.get(r) is None]
+    for r in rooms:
+        dev = devices.get(r)
+        if dev is None:
+            continue
+        try:
+            coord = dev.group.coordinator if dev.group and dev.group.coordinator else dev
+            cname = coord.player_name
+        except Exception as e:
+            failed.append(f"{r}: {str(e)[:80]}")
+            log(f"{which}: could not find the lead speaker for {r}: {e}")
+            continue
+        if _H5_ONE_SKIP_PER_GROUP and cname in outcome:   # same group as a room already handled: no second skip
+            if outcome[cname] == "done":
+                done.append(r)
+            elif outcome[cname] == "declined":
+                declined.append(r)
+            continue
+        try:
+            if which == "next":
+                coord.next()
+            else:
+                coord.previous()
+            outcome[cname] = "done"
+            done.append(r)
+        except Exception as e:
+            es = str(e)
+            if _h5_declined(e):
+                outcome[cname] = "declined"
+                declined.append(r)
+                log(f"{which}: {cname} had nothing to skip to (benign no-op): {es[:120]}")
+            else:
+                outcome[cname] = "failed"
+                failed.append(f"{r}: {es[:80]}")
+                log(f"{which}: {cname} did not take the skip: {es[:160]}")
+    data = {"rooms_skipped": list(done), "rooms_declined": list(declined), "rooms_unknown": list(unknown),
+            "groups": sorted(outcome.keys())}
+    notes = []
+    if declined:
+        notes.append(f"nothing to skip to in {', '.join(declined)}")
+    if failed:
+        notes.append(f"not skipped: {'; '.join(failed)}")
+    if unknown:
+        notes.append(f"no such room: {', '.join(unknown)}")
+    if done:
+        return True, f"{word}: {', '.join(done)}" + (f" ({'; '.join(notes)})" if notes else ""), data
+    if declined and not failed and not _H5_DECLINED_IS_FAILURE:
+        return True, (f"{which}: nothing skipped -- {', '.join(declined)} had nothing to skip to "
+                      f"(end of the queue, a radio station, or nothing loaded) (benign no-op)"
+                      + (f" (no such room: {', '.join(unknown)})" if unknown else "")), data
+    if not outcome and not failed:
+        return False, f"{which}: no rooms matched (requested {rooms}, known: {sorted(devices.keys())})", data
+    return False, f"{which}: nothing skipped ({'; '.join(notes)})", data
+
+# ---- H6 ------------------------------------------------------------------------------
+def _h6_path():
+    return INSTALL_DIR / "vol_reset_done.json"
+
+def _h6_load_done_date(today):
+    """[honest v2.78 H6] First look after a start: did today's volume reset already run
+    before this start? Returns `today` when the file on disk says so, else "" (run as
+    usual; "" and not None so the file is read once per start, not once per poll). A
+    missing, unreadable or odd file means "not run": the reset then runs exactly as it
+    did before v2.78. The guard releases by itself (Rule 11): it holds one Seattle date
+    and only an exact match with today's date stops a run. Never raises."""
+    try:
+        p = _h6_path()
+        if not p.exists():
+            log(f"{_HONEST_MARKER} H6 no volume-reset record on disk yet -- today's reset ({today}) runs as usual")
+            return ""
+        d = json.loads(p.read_text(encoding="utf-8"))
+        done = str((d or {}).get("done_date") or "")
+        if done == today:
+            log(f"{_HONEST_MARKER} H6 today's volume reset ({today}) already ran at {d.get('at')} before this start -- not run again")
+            return today
+        log(f"{_HONEST_MARKER} H6 last volume reset on record is {done or 'none'} -- today's ({today}) runs as usual")
+        return ""
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H6 volume-reset record not readable ({e}) -- today's reset runs as it did before v2.78")
+        return ""
+
+def _h6_save_done_date(today):
+    """[honest v2.78 H6] Remember on disk that today's sweep completed (written to a
+    side file, then renamed over the old one). Never raises: if this write does not land,
+    a restart later today runs the sweep again, exactly as before v2.78."""
+    try:
+        p = _h6_path()
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps({"done_date": today, "at": now_iso(), "version": SERVICE_VERSION}), encoding="utf-8")
+        os.replace(str(tmp), str(p))
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H6 volume-reset record not written ({e}) -- a restart later today would run the reset again")
+
+# ---- H7 ------------------------------------------------------------------------------
+# WHAT WAS WRONG: the poller keeps one record per ROOM (room_state) and wrote it the
+# moment that room stopped hearing the song. When a room LEFT its group in the middle of
+# a song while the rest played on, its piece (start .. leave) was buffered at once and
+# the rest's full record later. Both carry the same song and the same start time, and
+# the records' store keeps ONE row for that pair -- the first to arrive, the SHORT one
+# (Vashon 24 Sept 2026: a 15 s piece kept, the 324 s listen dropped; Cap Hill 18 Oct:
+# 263 s kept of a 371 s listen). So one regroup made the song's record end early.
+# NOW: ONLY THIS CASE CHANGES. When a room's record ends at least _H7_MIN_PART_S after
+# the song began, AND a room outside its group still holds that same song with that same
+# start time, no piece is written. The room is remembered with the time it left and is
+# added to the song's ONE record when the song really ends: full duration, the room that
+# closes the record first, then the rooms that left, and
+# "room_spans": {room: {"left_at": ...}} so what each room really heard stays on file
+# (the records' store keeps the whole item, so the note is kept without any change there).
+# HOW, AND WHY SO CAREFULLY: in a pass where no room outside the ending room's group
+# holds the same song and start (every solo room, every ordinary song change of a whole
+# group) _h7_end makes EXACTLY the v2.77 call at the v2.77 moment -- same order, same
+# exception path. Only when such a room exists is the ended record NOTED instead, and
+# decided at the END of the pass (_h7_settle), when every room has been read: either the
+# song plays on elsewhere (remember the room, write nothing yet) or it does not (write
+# it, as before). Once one record of a pass is noted, the later ones of that pass are
+# noted too, so the order of the writes never changes.
+# NOTHING IS HELD WITHOUT A LIVE RECORD TO CARRY IT: a remembered room whose song is no
+# longer held by any room is written at once as the piece v2.77 would have written
+# (_h7_sweep, every pass). The update path closes everything before it restarts.
+# NOT changed: a room that JOINS mid-song still starts a record of its own at the join;
+# a pause still ends a record; a room that left less than _H7_MIN_PART_S into the song
+# is not counted (post_history's floor, as before). PARTLY COVERED: a song started by
+# play_next in a group of several rooms -- that verb starts the lead room's record a few
+# seconds before the poll starts the others', so the lead room's start time differs from
+# theirs. A room leaving such a song is added to the record of the rooms that share ITS
+# start time; when no room does, its piece is written as before.
+# IF THE PROGRAM STOPS BEFORE THE SONG ENDS: the remembered rooms are also kept in a small
+# file (h7_left_rooms.json, rewritten whenever the list changes, removed when it is
+# empty). After any stop that is not an update (killed, power cut, a restart command)
+# the next start finds the file and writes each room's piece exactly as v2.77 would have
+# written it when the room left (_h7_recover) -- so no stop can cost a play that v2.77
+# would have kept.
+# IF A RECORD CANNOT BE WRITTEN (post_history raised): nothing is dropped on the first
+# refusal. A record that ended is kept in memory and tried again at the top of the next
+# pass (_h7_requeue); a remembered room's piece goes back with the others (_h7_put_back);
+# each at most _H7_MAX_TRIES times (Rule 11), then it is given up with a loud
+# "[history] WARNING ... FAILED" line. (v2.77 tried again on every pass without end,
+# because the room's state had not moved on; where the state HAS moved on, the record
+# itself is what is kept.) At start, a list holding rows that cannot be written is set
+# aside whole as h7_left_rooms.<time>.bad.json and never read again by the program.
+# _H7_ENABLED = False gives the v2.77 records back.
+_H7_ENABLED = True
+_H7_MIN_PART_S = 15
+_H7_MAX_TRIES = 3
+_h7_lock = threading.Lock()
+_h7_save_lock = threading.Lock() # one writer of h7_left_rooms.json at a time (the poll and a command can both change the list)
+_h7_ended = []                   # [(room, record, ended_at, tries)] noted by the poll, settled at the end of the pass
+_h7_carried = {}                 # (track_key, start ISO) -> {room: {"prev": record, "left_at": datetime, "tries": int}}
+_h7_closing = False              # True once the update path has begun closing records: nothing is noted or remembered any more
+
+def _h7_iso(dt):
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+def _h7_pid(st):
+    """One play = the song and the second it began: the same pair post_history uses to
+    put grouped rooms on one buffered record (its fingerprint + started_at string)."""
+    return (st.get("track_key"), _h7_iso(st["started_at"]))
+
+def _h7_holds(st, pid):
+    try:
+        return bool(st and st.get("track_key") and st.get("started_at") and _h7_pid(st) == pid)
+    except Exception:
+        return False
+
+def _h7_file():
+    return INSTALL_DIR / "h7_left_rooms.json"
+
+def _h7_save():
+    """Keep the remembered rooms on disk as well as in memory (see IF THE PROGRAM STOPS
+    above). Called after every change to the list; an empty list removes the file. The
+    list is read and written as ONE step under _h7_save_lock, so when the poll and a
+    command both change it, an older list can never land on top of a newer one.
+    Never raises: if the file cannot be written the list is still in memory, and only a
+    sudden stop before the song ends would then drop that room's piece."""
+    try:
+        with _h7_save_lock:
+            rows = []
+            with _h7_lock:
+                for _pid, ent in _h7_carried.items():
+                    for room, v in ent.items():
+                        p = v["prev"]
+                        row = {"room": room, "track_info": p["track_info"],
+                               "started_at": p["started_at"].isoformat(), "left_at": v["left_at"].isoformat()}
+                        if "prov_at_start" in p:
+                            row["prov_at_start"] = p.get("prov_at_start")
+                        rows.append(row)
+            path = _h7_file()
+            if rows:
+                tmp = path.with_name(path.name + ".tmp")
+                tmp.write_text(json.dumps(rows, default=str), encoding="utf-8")
+                os.replace(str(tmp), str(path))
+            else:
+                try:
+                    path.unlink()
+                except FileNotFoundError:
+                    pass
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 the list of rooms that left could not be kept on disk ({e}) -- it is still in memory; "
+            f"only a sudden stop before the song ends would drop it")
+
+def _h7_set_aside(path, why):
+    """Start-up: move a list that cannot be used out of the way, whole, under a name the
+    program never reads (Rule 11: it must not be tried again at every start). A rename,
+    not a new write, so it works on a full disk too. Returns True when the list is out
+    of the way. Never raises."""
+    try:
+        dst = path.with_name("h7_left_rooms." + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ".bad.json")
+        os.replace(str(path), str(dst))
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 the list of rooms that left is set aside as {dst.name} ({why}); "
+            f"the program does not read it again")
+        return True
+    except Exception as e:
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to set the list of rooms that left aside ({e}; {why}) -- "
+            f"it is read again at the next start; a piece written twice is kept once by the records' store")
+        return False
+
+def _h7_recover():
+    """Start-up, once, AFTER the unsent plays on disk have been taken back into the buffer
+    (post_history rewrites pending_history.json from the buffer: called before that, it
+    would overwrite the plays waiting there). Rooms that had left a song which was still
+    playing when the program last stopped (not through an update) each get the piece
+    v2.77 would have written when they left. The list is removed only when every row was
+    written; otherwise it is set aside whole (_h7_set_aside) for a person to read.
+    Never raises."""
+    try:
+        path = _h7_file()
+        if not path.exists():
+            return
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 could not look for the list of rooms that left at start ({e}) -- nothing written from it")
+        return
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(rows, list):
+            raise ValueError("not a list")
+    except Exception as e:
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 the list of rooms that left could not be read at start ({e}) -- nothing written from it")
+        _h7_set_aside(path, "not readable")
+        return
+    n, bad = 0, 0
+    for row in rows:
+        try:
+            prev = {"track_info": row["track_info"], "started_at": datetime.fromisoformat(row["started_at"])}
+            if "prov_at_start" in row:
+                prev["prov_at_start"] = row.get("prov_at_start")
+            _h7_plain_post(prev, row["room"], datetime.fromisoformat(row["left_at"]))
+            n += 1
+        except Exception as e:
+            bad += 1
+            log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to write a remembered piece at start ({e}): {str(row)[:160]}")
+    if bad:
+        _h7_set_aside(path, f"{bad} of {len(rows)} row(s) could not be written")
+    else:
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        except Exception as e:
+            log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to remove the list of rooms that left after writing it ({e}) -- "
+                f"it is read again at the next start; a piece written twice is kept once by the records' store")
+    log(f"{_HONEST_MARKER} H7 start: {n} of {len(rows)} room piece(s) written for rooms that had left a song "
+        f"which was still playing when the previous run stopped")
+
+def _h7_plain_post(prev, room, ended_at):
+    """The v2.77 call, word for word."""
+    post_history(prev["track_info"], room, prev["started_at"], ended_at,
+                 prov_snapshot=prev.get("prov_at_start", _PROV_UNSET))
+
+def _h7_end(room, prev, ended_at, same_group=None):
+    """Poll: `room`'s record `prev` has just ended. `same_group` = the rooms of the group
+    being read right now (they all share this outcome, so none of them can be the room
+    that plays on). Three ways out:
+      * nothing can be playing this song on elsewhere, and no room left it earlier
+        -> the v2.77 call, here and now (and it raises as v2.77's did: the poll's own
+        handler logs it, the room's state has not moved on, the next pass tries again);
+      * rooms left this song earlier -> _h7_post writes the ONE record, here and now
+        (raises to the poll in the same way if it cannot be written at all);
+      * a room outside this group still holds the same song and start (or an earlier
+        record of this pass already waits) -> NOTED; _h7_settle decides at the end of the
+        pass, when every room has been read.
+    With _H7_ENABLED False, or once the update path is closing, this is v2.77 exactly."""
+    if not _H7_ENABLED or _h7_closing:
+        _h7_plain_post(prev, room, ended_at)
+        return
+    wait, carried = False, False
+    try:
+        pid = _h7_pid(prev)
+        wait = bool(_h7_ended)
+        if not wait:
+            grp = set(same_group or ())
+            grp.add(room)
+            for r, st in list(room_state.items()):
+                if r not in grp and _h7_holds(st, pid):
+                    wait = True
+                    break
+        if not wait:
+            with _h7_lock:
+                carried = pid in _h7_carried
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 could not look at the other rooms for {room} ({e}) -- writing its record now, as before v2.78")
+        wait, carried = False, False
+    if wait:
+        with _h7_lock:
+            _h7_ended.append((room, prev, ended_at, 0))
+        return
+    if carried:
+        _h7_post(prev, room, ended_at)
+        return
+    _h7_plain_post(prev, room, ended_at)
+
+def _h7_put_back(pid, room, v, why):
+    """A remembered room's piece could not be written: keep it for another try, at most
+    _H7_MAX_TRIES times (Rule 11), then give it up with a loud line."""
+    try:
+        v["tries"] = int(v.get("tries") or 0) + 1
+        if v["tries"] >= _H7_MAX_TRIES:
+            log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED {v['tries']} times to buffer the piece for {room} "
+                f"(song started {pid[1]}, left {_h7_iso(v['left_at'])}): given up -- {why}")
+            return
+        with _h7_lock:
+            _h7_carried.setdefault(pid, {})[room] = v
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to buffer the piece for {room} (try {v['tries']} of {_H7_MAX_TRIES}, kept): {why}")
+    except Exception as e:
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to keep the piece for {room} for another try: {e}")
+
+def _h7_requeue(room, prev, ended_at, tries, why, last_chance=False):
+    """A record that ENDED (its room's state has already moved on) could not be written:
+    keep it for the top of the next pass, at most _H7_MAX_TRIES times (Rule 11), then
+    give it up with a loud line. `last_chance` = the program is about to restart, there
+    is no next pass. Never raises."""
+    try:
+        tries = int(tries or 0) + 1
+        if last_chance or tries >= _H7_MAX_TRIES:
+            log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED {tries} time(s) to buffer the play that ended on {room} "
+                f"(started {_h7_iso(prev['started_at'])}): given up -- {why}")
+            return
+        with _h7_lock:
+            _h7_ended.append((room, prev, ended_at, tries))
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to buffer the play that ended on {room} "
+            f"(try {tries} of {_H7_MAX_TRIES}, kept for the next pass): {why}")
+    except Exception as e:
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to keep the play that ended on {room} for another try: {e}")
+
+def _h7_post(prev, room, ended_at):
+    """Hand ONE finished record to post_history, together with the rooms that left the
+    song earlier. Used by the poll and by the two places outside it that close a record
+    (the update path, play_next). When no room left earlier this is the v2.77 call and
+    nothing else. If the ONE record cannot be written, each room's own piece is written
+    instead (what v2.77 wrote; a piece that cannot be written either goes back to the
+    remembered list, _h7_put_back), and this room's own record last -- which raises to
+    the caller if it cannot be written either, exactly as the v2.77 call did there."""
+    ent, pid = None, None
+    try:
+        if _H7_ENABLED and (ended_at - prev["started_at"]).total_seconds() >= _H7_MIN_PART_S:
+            pid = _h7_pid(prev)
+            with _h7_lock:
+                ent = _h7_carried.pop(pid, None)
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 could not look up the rooms that left earlier for {room} ({e}) -- writing the plain record")
+        ent = None
+    if not ent:
+        _h7_plain_post(prev, room, ended_at)
+        return
+    spans = {r: {"left_at": _h7_iso(v["left_at"])} for r, v in ent.items() if r != room}
+    try:
+        if spans:
+            post_history(prev["track_info"], room, prev["started_at"], ended_at,
+                         prov_snapshot=prev.get("prov_at_start", _PROV_UNSET), spans=spans)
+            log(f"{_HONEST_MARKER} H7 {room}: record closed together with {len(spans)} room(s) that left earlier: {', '.join(sorted(spans))}")
+        else:
+            _h7_plain_post(prev, room, ended_at)
+        _h7_save()   # AFTER the play is buffered: a stop in between writes the piece twice (harmless), never zero times
+        return
+    except Exception as e:
+        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to buffer the one record that ended on {room} ({e}) -- "
+            f"writing each room's own piece instead, as v2.77 did")
+    for r, v in sorted(ent.items(), key=lambda kv: kv[1]["left_at"]):
+        if r == room:
+            continue
+        try:
+            _h7_plain_post(v["prev"], r, v["left_at"])
+        except Exception as e2:
+            _h7_put_back(pid, r, v, str(e2)[:120])
+    _h7_save()
+    _h7_plain_post(prev, room, ended_at)
+
+def _h7_flush_noted(why, last_chance=False):
+    """Write every record that is noted and not yet settled, in order, each as the plain
+    v2.77 record (together with any rooms already remembered for it). Used at the top of
+    a pass (the previous pass was cut short before its own settle, or a record could not
+    be written then: v2.77 would have written these during that pass) and by the update
+    path (`last_chance`). A record that cannot be written is kept for the next pass
+    (_h7_requeue). Never raises."""
+    try:
+        with _h7_lock:
+            batch = list(_h7_ended)
+            del _h7_ended[:]
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 could not read the list of ended records ({e}) -- tried again on the next pass")
+        return
+    if batch:
+        log(f"{_HONEST_MARKER} H7 {len(batch)} ended record(s) written plainly ({why})")
+    for room, prev, ended_at, tries in batch:
+        try:
+            _h7_post(prev, room, ended_at)
+        except Exception as e:
+            _h7_requeue(room, prev, ended_at, tries, str(e)[:120], last_chance=last_chance)
+
+def _h7_settle():
+    """Poll, once every group has been read in this pass: for each record NOTED by
+    _h7_end, either the song plays on elsewhere with the same start (remember the room,
+    write nothing yet) or it is over (write it, as before). A record that cannot be
+    written is kept for the top of the next pass (_h7_requeue). Then _h7_sweep. Never
+    raises."""
+    try:
+        with _h7_lock:
+            batch = list(_h7_ended)
+            del _h7_ended[:]
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 could not read the list of ended records ({e}) -- tried again on the next pass")
+        return
+    for room, prev, ended_at, tries in batch:
+        keeper = None
+        try:
+            secs = int((ended_at - prev["started_at"]).total_seconds())
+            if _H7_ENABLED and not _h7_closing and secs >= _H7_MIN_PART_S:
+                pid = _h7_pid(prev)
+                for r, st in list(room_state.items()):
+                    if r != room and _h7_holds(st, pid):
+                        keeper = r
+                        break
+            if keeper is not None:
+                with _h7_lock:
+                    _h7_carried.setdefault(pid, {})[room] = {"prev": prev, "left_at": ended_at, "tries": 0}
+                _h7_save()
+                log(f"{_HONEST_MARKER} H7 {room} left after {secs}s of a song that plays on in {keeper}: "
+                    f"no separate piece written; {room} is added to the song's record when the song ends")
+                continue
+        except Exception as e:
+            log(f"[history] WARNING: {_HONEST_MARKER} H7 settle step FAILED for {room} ({e}) -- writing its record now, as before v2.78")
+        try:
+            _h7_post(prev, room, ended_at)
+        except Exception as e:
+            _h7_requeue(room, prev, ended_at, tries, str(e)[:120])
+    _h7_sweep()
+
+def _h7_sweep(everything=False):
+    """Write, as the piece v2.77 would have written, every remembered room whose song is
+    no longer held by any room (`everything` = all of them: the program is about to
+    restart). This is the guard's release (Rule 11): nothing waits on a record that no
+    longer exists. Never raises."""
+    try:
+        with _h7_lock:
+            if not _h7_carried:
+                return
+            loose = []
+            for pid in list(_h7_carried):
+                if everything or not any(_h7_holds(st, pid) for st in list(room_state.values())):
+                    loose.append((pid, _h7_carried.pop(pid)))
+        for pid, ent in loose:
+            for room, v in sorted(ent.items()):
+                # (the song is not named here: a title must never reach the alarm-word test, see H2)
+                log(f"{_HONEST_MARKER} H7 {room}: the song it left (started {pid[1]}) is no longer held by any room -- "
+                    f"writing {room}'s own piece now, as v2.77 would have when it left")
+                try:
+                    _h7_plain_post(v["prev"], room, v["left_at"])
+                except Exception as e:
+                    if everything:
+                        log(f"[history] WARNING: {_HONEST_MARKER} H7 FAILED to buffer the piece for {room} before the restart: {e}")
+                    else:
+                        _h7_put_back(pid, room, v, str(e)[:120])
+        if loose:
+            _h7_save()   # after the pieces are buffered (see _h7_post)
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 sweep did not complete ({e}) -- tried again on the next pass")
+
+def _h7_close_all(now):
+    """Update path, just before the restart: from here on nothing is noted or remembered
+    (_h7_closing), what is noted is written (no next pass: a record that cannot be
+    written now is given up loudly), and the caller then closes every live record with
+    _h7_post and calls _h7_sweep(everything=True)."""
+    global _h7_closing
+    _h7_closing = True
+    _h7_flush_noted("the program is about to restart for an update", last_chance=True)
+
+def _h7_merge_spans(item, room, spans):
+    """post_history: add the rooms that left earlier to a buffered play and note when
+    each left. Returns True when a room was added. Never raises (the play itself is
+    already safe in `item`)."""
+    added = False
+    try:
+        if not spans:
+            return False
+        for r in sorted(spans):
+            sp = spans[r] or {}
+            if r != room and sp.get("left_at") and r not in item["rooms"]:
+                item["rooms"].append(r)
+                added = True
+        rs = item.setdefault("room_spans", {})
+        for r, sp in spans.items():
+            if sp and r != room:
+                rs[r] = {k: v for k, v in sp.items() if v}
+        if not rs:
+            item.pop("room_spans", None)
+    except Exception as e:
+        log(f"{_HONEST_MARKER} H7 room notes not added to a play (the play itself is kept): {e}")
+    return added
+# ---- end of the [honest v2.78] helper block ------------------------------------------
 
 # --- SONOS: POST HISTORY (buffered) -----------------------------------------
 def post_history(track, room, started_at, ended_at, prov_snapshot=_PROV_UNSET):
@@ -8834,32 +9725,13 @@ def execute_command(cmd, source="unknown"):
                 result["message"] = f"resume: no rooms matched (requested {rooms}, known: {sorted(devices.keys())})"
 
         elif action == "next":
-            rooms = cmd.get("rooms", [])
-            if isinstance(rooms, str): rooms = [rooms]
-            skipped = []
-            for r in rooms:
-                dev = devices.get(r)
-                if dev:
-                    try:
-                        coord = dev.group.coordinator if dev.group else dev
-                        coord.next(); skipped.append(r)
-                    except: pass
-            result["success"] = True
-            result["message"] = f"Next track: {', '.join(skipped)}"
+            # [honest v2.78 H5] was: success=True whatever happened (no room named, unknown
+            # room, speaker raised). See _h5_skip for what is and is not a success now.
+            result["success"], result["message"], result["data"] = _h5_skip(cmd, devices, "next")
 
         elif action == "previous":
-            rooms = cmd.get("rooms", [])
-            if isinstance(rooms, str): rooms = [rooms]
-            backed = []
-            for r in rooms:
-                dev = devices.get(r)
-                if dev:
-                    try:
-                        coord = dev.group.coordinator if dev.group else dev
-                        coord.previous(); backed.append(r)
-                    except: pass
-            result["success"] = True
-            result["message"] = f"Previous track: {', '.join(backed)}"
+            # [honest v2.78 H5] as `next` above
+            result["success"], result["message"], result["data"] = _h5_skip(cmd, devices, "previous")
 
         elif action == "get_volume":
             vols = {}
@@ -9177,6 +10049,10 @@ def execute_command(cmd, source="unknown"):
                     share_url = f"https://open.spotify.com/{uri_type}/{track_uri.split(':')[-1]}"
                 else:
                     uri_type, share_url = "track", None
+                # [honest v2.78 H1] how far the replace got: None = nothing destructive sent yet,
+                # "sent" = clear_queue called, "done" = it returned, "loaded" = new music is in.
+                # The except below words its message from this instead of always saying "untouched".
+                _h1_stage = None
                 try:
                     coordinator = dev.group.coordinator if dev.group and dev.group.coordinator else dev
                     coordinator = _recheck_coordinator(coordinator, " replace_queue")  # v2.65
@@ -9199,10 +10075,13 @@ def execute_command(cmd, source="unknown"):
                                 '<res protocolInfo="*:*:*:*">' + _rq_xml_escape(track_uri) + '</res>'
                                 '</item></DIDL-Lite>')
                         return coordinator.add_uri_to_queue(uri=track_uri, didl_resource_meta_data=meta)
+                    _h1_stage = "sent"      # [honest v2.78 H1] from here on the old queue may be gone
                     coordinator.clear_queue()
+                    _h1_stage = "done"
                     log(f"replace_queue: cleared {old_len} old rows on {coordinator.player_name}; adding new content")
                     with _queue_mutation_timeout():
                         _rq_pos, _rq_plc = _verified_queue_add(coordinator, _rq_add, None, label=" replace_queue")
+                    _h1_stage = "loaded"
                     first_new = _rq_pos or 1
                     _rq_trim_failed = False  # v2.62.3: no trim step; kept for result-shape compatibility
                     coordinator.play_from_queue(first_new - 1)
@@ -9240,9 +10119,39 @@ def execute_command(cmd, source="unknown"):
                     except Exception as _rq_sse:
                         log(f"replace_queue: SSE/state push failed: {_rq_sse}")
                 except Exception as e:
-                    # E1: add failed (or queue unreadable) — old queue untouched,
-                    # old music keeps playing. Honest error, no partial state.
-                    result["message"] = f"replace_queue error (queue untouched): {e}"
+                    # E1: something raised BEFORE the clear (queue unreadable, shuffle not
+                    # cleared) -- old queue untouched, old music keeps playing.
+                    # [honest v2.78 H1] v2.62.3 made the replace clear FIRST, and this message
+                    # went on saying "queue untouched" for a failure AFTER the clear (Vashon,
+                    # 1 Dec 2026: queue gone, music stopped, message said untouched). Now the
+                    # speaker is asked what the queue holds and the message says that.
+                    if _h1_stage is None:
+                        result["message"] = f"replace_queue error (queue untouched): {e}"
+                        # the page's own words for this case (see data.ui_message at the tail of
+                        # execute_command): true here -- clear_queue was never called
+                        result["data"] = {"ui_message": "replace_queue error: the queue was not changed "
+                                                        "(nothing was cleared, nothing was added)"}
+                    elif result.get("success"):
+                        # the replace itself completed (flag already set); only a follow-up
+                        # step (result fields, live message) raised: do not call it a failure
+                        result["message"] = (f"{result.get('message') or 'Replaced queue'} "
+                                             f"(a follow-up step did not complete: {str(e)[:120]})")
+                        log(f"{_HONEST_MARKER} H1 replace_queue: replaced and playing; a follow-up step raised: {e}")
+                    else:
+                        _h1 = _h1_after_failed_clear(coordinator, old_len, _h1_stage, " replace_queue")
+                        # what the queue holds comes FIRST and outside brackets, the raw cause last
+                        # (this full text is what the ring and the log keep).
+                        # The PAGE gets the same words WITHOUT the cause (data.ui_message, used by
+                        # the command_error step at the tail of execute_command): the page looks
+                        # for known technical texts anywhere in what it is sent and shows a stock
+                        # sentence for the first one it finds, so "... Cause: UPnP Error 800" would
+                        # be shown as "the speaker would not take that music" and the part about
+                        # the queue would be lost (page p3.77, QF.plain).
+                        result["message"] = f"replace_queue error: {_h1['words']}. Cause: {e}"
+                        result["data"] = {"queue_cleared": _h1["cleared"], "queue_after": _h1["after"],
+                                          "coordinator": _h1["coordinator"],
+                                          "old_len": old_len if isinstance(old_len, int) else None,
+                                          "ui_message": f"replace_queue error: {_h1['words']}"}
 
         elif action == "truncate_queue":
             # v2.57 queue management (§3.2): remove everything AFTER the current
@@ -9515,9 +10424,17 @@ def execute_command(cmd, source="unknown"):
     _ERR_TOAST_EXCLUDE = ("update_check", "get_logs", "get_state", "flush", "get_volume", "get_queue")
     if not result.get("success") and action not in _ERR_TOAST_EXCLUDE:
         try:
+            # [honest v2.78 H1] a verb may give the page its own short words in data.ui_message
+            # (only replace_queue does today): the ring and the log keep result["message"] with
+            # the raw cause; the page is sent the part a person can act on. Anything that is not
+            # a non-empty string there is ignored and the message is sent as before.
+            _ce_text = result.get("message") or "unknown error"
+            if isinstance(result.get("data"), dict) and isinstance(result["data"].get("ui_message"), str) \
+                    and result["data"]["ui_message"].strip():
+                _ce_text = result["data"]["ui_message"]
             publish_ui_event("command_error", {
                 "cmd_action": action,
-                "cmd_message": (result.get("message") or "unknown error")[:200],
+                "cmd_message": _ce_text[:200],
                 "cmd_err_ts": cmd.get("cmd_ts") or now_iso(),
             }, urgent=True)   # v2.76: a failure is the answer to a tap -- the red toast must not wait out the 15 s floor
         except Exception as _ce_err:
@@ -9736,6 +10653,8 @@ def sonos_main_loop():
         f"{len(_FAST_PLAY_ACTIONS)} play and {len(_FAST_QUEUE_ACTIONS)} queue verbs (fast.v={_FAST_V}; at most "
         f"{_FAST_MAX_MSGS_PER_TAP} messages a tap; follow-ups at +{_FAST_FOLLOWUP_DELAYS_S[0]}s and "
         f"+{_FAST_FOLLOWUP_DELAYS_S[1]}s only while a read is not final; body <= {_FAST_BODY_MAX} B; nothing from the poll)")  # unique v2.77 boot marker (Rule 24)
+    log(f"{_HONEST_MARKER} ready: honesty fixes in this build: {_HONEST_FIXES} "
+        "(H1 a replace that goes wrong says what the queue holds; H2 song names kept out of the problem list; H5 skips need a room; H6 volume reset once a day)")  # unique v2.78 boot marker (Rule 24)
     log("Scanning for Sonos speakers...")
 
     first_run   = True
