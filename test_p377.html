@@ -3865,7 +3865,10 @@ function _qsMembers(h, coord) {
 // p2.98 C1: membership-aware — coord may be a prior-epoch entry key (see _qsEntryKey).
 function _qsPlaying(h, coord) { const g = (_groupsByHouse[h] || []).find(g => g.coordinator === coord || (g.members || []).includes(coord)); return g ? String(g.state || '').indexOf('PLAYING') === 0 : null; }
 // F4 version-skew gate: replace/truncate need service ≥ 2.57
-function _qsVerOk(h) { const st = _queueState[h]; const m = String((st && st.version) || '').match(/^(\d+)\.(\d+)/); return !!m && (+m[1] > 2 || (+m[1] === 2 && +m[2] >= 57)); }
+// p3.77 QF_NO_OLD_PATHS_V1 (QF_VEROK_V1): "version not read yet" = current, as everywhere else on this page (_svcAtLeast).
+// Was: true only once the version had been read and was 2.57+, so right after the page opened the + menu greyed out
+// "Replace queue" ("needs speaker update") and "Clear after current track".
+function _qsVerOk(h) { return _svcAtLeast(h, 2, 57) === true; }
 
 // Target resolution (§2.3 MG5-safe + E4). Returns {coord} | {choices:[..]} | {}
 // p2.98 C1: qs-membership tests go through _qsEntryKey so a group whose queue is keyed
@@ -4522,7 +4525,7 @@ function _renderQueueSheet() {
     '<div class="qs-verb' + dis(offNext) + '" data-qv="next" onclick="_qsVerb(\'next\')"><span class="v-icon">⏭</span><span class="v-label">Play next ' + hintOr(nextHint, offNext) + '</span></div>' +
     '<div class="qs-verb' + dis(offEnd) + '" data-qv="end" onclick="_qsVerb(\'end\')"><span class="v-icon">⧺</span><span class="v-label">Add to end of queue ' + hintOr(c.canEnd === false ? '· inserts next only for this service' : endHint, offEnd) + '</span></div>' +
     '<div class="qs-verb' + dis(offNow) + '" data-qv="now" onclick="_qsVerb(\'now\')"><span class="v-icon">▶</span><span class="v-label">Play now ' + hintOr(nowHint, offNow) + '</span></div>' +
-    '<div class="qs-verb' + dis(offRep) + '" data-qv="replace" onclick="_qsVerb(\'replace\')"><span class="v-icon">♻</span><span class="v-label">Replace queue ' + hintOr(c.canReplace === false ? '· needs a resolvable URI' : repHint, offRep) + '</span>' + (verOk ? chip : '') + '</div>' +
+    '<div class="qs-verb' + dis(offRep) + '" data-qv="replace" onclick="_qsVerb(\'replace\')"><span class="v-icon">♻</span><span class="v-label">Replace queue ' + hintOr(c.canReplace === false ? '· needs a link to play' : repHint, offRep) + '</span></div>' + // p3.77 QF_NO_CONFIRMS_CHIP_V1: no "confirms" badge here any more (Replace is not asked twice); plain words for the hint
     '<div class="qs-verb v-danger' + dis(lock || stream || !e || gf) + '" data-qv="clear" onclick="_qsClearVerb()"><span class="v-icon">🗑</span><span class="v-label">Clear queue…</span><span class="v-confirm-chip">confirms</span></div>' + // p3.60: off while a speaker change is pending (nothing to clear on a group that is not formed)
     _qsDeepLinkRow(c) +
     '</div><div class="qs-divider"></div>';
@@ -4835,6 +4838,8 @@ window.RL = RL;   // tx_drawer.js (a separate script) reads RL.problem()
 //     the speaker's level when the message runs, and clamp at 0 / 100 exactly as N single steps would. Only
 //     the LAST waiting tap is ever added to, so nothing changes places (up-up-down at 98 ends where three
 //     single taps would). If the counted message cannot be sent, every tap in it gets the same red message.
+//     (A send starts one microtask after its tap, so calls made inside ONE tick, which a finger cannot do,
+//     are all counted into the first message: still exact. Proven in test_qf_offline.ts, cases 2 to 7.)
 //  C. THE SAME BUTTON TWICE (QF_SAME_TAP_V1). The play and + buttons used to ignore ANY second tap inside 0.6 s.
 //     Now only the SAME button with the same content inside 0.6 s is treated as one tap (a double-tap would
 //     start the song twice or queue it twice); a different row or verb always goes. This is what tiles do:
@@ -4852,7 +4857,11 @@ window.RL = RL;   // tx_drawer.js (a separate script) reads RL.problem()
 //     ("UPnP Error 800 received ..."). The toast says it in plain words; the raw text stays in the console.
 //  G. THE QUEUE LINE (QF_QUEUE_FAST_V1). After a play or queue tap:
 //       - the state file is looked for EVERY 10 SECONDS (was: at 20, 100 and 220 s) until it is newer than the
-//         tap and has replaced anything taken from a live message; at most 30 looks (5 minutes);
+//         tap and has replaced anything taken from a live message. BOUNDED (QF_POLL_BOUND_V1): it gives up after
+//         30 looks or 10 minutes, whichever comes first (a look is not made, and not counted, while the page is
+//         hidden; the 10 minutes still run). Once the file is fresh, two more looks follow, 30 s and 120 s
+//         later (a long playlist can make the house computer write the file again), then the looks stop.
+//         A newer tap restarts the count for its house;
 //       - with a house computer on v2.77.0+ the live message carries `fast` (contract:
 //         work/fixplan_20261216/fastplay/CONTRACT.md, fast.v = 1). The line is filled from it at once.
 //     WHICH IS NEWER (contract section 6, standing rule 27): both carry the house computer's own clock.
@@ -12536,7 +12545,7 @@ const SH = (() => {
   // (uri/track_id/title/artist/album/service; track_id alone is enough: directPlay
   // resolves bare 22-char ids to spotify:track: URIs, and falls back to Spotify
   // search on artist+title for Apple Music / Qobuz / unresolved tracks).
-  function offBtns() { return `<button class="sh-pill sh-off" disabled title="No playable URI">▶</button><button class="sh-pill sh-off" disabled title="No playable URI">＋</button>`; }
+  function offBtns() { return `<button class="sh-pill sh-off" disabled title="This one has no link to play">▶</button><button class="sh-pill sh-off" disabled title="This one has no link to play">＋</button>`; }
   function trackPlayBtns(t) {
     const playable = !!(t.track_id || (t.artist && t.artist !== 'Unknown artist' && t.title && t.title !== 'Unknown track'));
     if (!playable) return offBtns();
