@@ -5249,6 +5249,13 @@ const QF = (() => {
   function queueCmd(h, payload) {
     lastQ[h] = { cmd_ts: payload.cmd_ts, stamp: _qCmdTs[h] || 0 };
     catchup(h, _qCmdTs[h]);
+    // QF_QUEUE_REDRAW_V1: draw the queue line NOW. Through p3.76 the page stamped the command and did not redraw, so the
+    // count from BEFORE the tap stayed on screen, reading as current, until the next live message or look happened to
+    // redraw it (seconds later; same class as the 2026-08-07 "37 left after Clear" incident the stamp was built for).
+    // With this the line says "Queue: updating" from the moment the send is accepted until something newer than the tap
+    // is shown (the fast message, or a state file newer than the tap). Rule 27: never show as current what this page
+    // knows is older than its own command.
+    try { renderQueueLine(h); } catch (e) { console.log('[qf-queue] redraw after the tap ERROR: ' + e); }
   }
 
   // ───────────────────────────────────────── I. "Speakers grouped" comes from the house computer
