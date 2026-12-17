@@ -1,0 +1,36 @@
+[
+ {
+  "position": 0,
+  "track_id": "0vdnKpZzzfoahqNSewOEem",
+  "track_name": "Greenback Dollar - Live",
+  "track_uri": "spotify:track:0vdnKpZzzfoahqNSewOEem",
+  "duration_ms": 194195,
+  "artists": [
+   {
+    "name": "Hoyt Axton",
+    "id": "4Qfv2sYwJcGqdqF7UaMZgQ"
+   }
+  ],
+  "album_name": "Greenback Dollar: Recorded Live At The Troubadour",
+  "album_id": "0FFf0XeStxQSUdsykfYIsV",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736f38c9bf671c6e7fa9e9e283",
+  "added_at": "2026-10-20T17:28:18Z"
+ },
+ {
+  "position": 1,
+  "track_id": "0zVduthKvT1FEsUGFWT9Xo",
+  "track_name": "900 Miles",
+  "track_uri": "spotify:track:0zVduthKvT1FEsUGFWT9Xo",
+  "duration_ms": 307880,
+  "artists": [
+   {
+    "name": "Terry Callier",
+    "id": "5cHmjJA9Lo0ga8s8QdxEzs"
+   }
+  ],
+  "album_name": "The New Folk Sound Of Terry Callier (Deluxe Edition)",
+  "album_id": "2cX2VDaXtAvTgZbSOZe2T7",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b998febae33992b01da631d5",
+  "added_at": "2026-10-20T17:28:43Z"
+ }
+]

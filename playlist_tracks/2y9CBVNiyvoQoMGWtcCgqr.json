@@ -1,0 +1,396 @@
+[
+ {
+  "position": 0,
+  "track_id": "6SYSu569pfYdkDT9A5lZqi",
+  "track_name": "CUIDAO POR AHÍ",
+  "track_uri": "spotify:track:6SYSu569pfYdkDT9A5lZqi",
+  "duration_ms": 198320,
+  "artists": [
+   {
+    "name": "J Balvin",
+    "id": "1vyhD5VmyZ7KMfW5gqLgo5"
+   },
+   {
+    "name": "Bad Bunny",
+    "id": "4q3ewBCX7sLwd24euuV69X"
+   }
+  ],
+  "album_name": "OASIS",
+  "album_id": "6ylFfzx32ICw4L1A7YWNLN",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734891d9b25d8919448388f3bb",
+  "added_at": "2019-06-28T21:22:11Z"
+ },
+ {
+  "position": 1,
+  "track_id": "6Ype94Pq1fdg0zogE05AfQ",
+  "track_name": "Dawn Chorus",
+  "track_uri": "spotify:track:6Ype94Pq1fdg0zogE05AfQ",
+  "duration_ms": 323080,
+  "artists": [
+   {
+    "name": "Thom Yorke",
+    "id": "4CvTDPKA6W06DRfBnZKrau"
+   }
+  ],
+  "album_name": "ANIMA",
+  "album_id": "1g4vEVvVVFvFju0gS0DMbh",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a1fd2fef30236c8efe0efc86",
+  "added_at": "2019-06-28T21:29:31Z"
+ },
+ {
+  "position": 2,
+  "track_id": "1wkwQW4Q014vkwRpFocJng",
+  "track_name": "History Repeats",
+  "track_uri": "spotify:track:1wkwQW4Q014vkwRpFocJng",
+  "duration_ms": 184826,
+  "artists": [
+   {
+    "name": "Brittany Howard",
+    "id": "4XquDVA8pkg5Lx91No1JxB"
+   }
+  ],
+  "album_name": "History Repeats",
+  "album_id": "306v7MMgEupUcu9WUZvl4h",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27311b6586ab0cc580ce3c32a6c",
+  "added_at": "2019-06-28T21:30:01Z"
+ },
+ {
+  "position": 3,
+  "track_id": "2BGGjpEl1nkIE2AQCIxVWQ",
+  "track_name": "Sun Poisoning",
+  "track_uri": "spotify:track:2BGGjpEl1nkIE2AQCIxVWQ",
+  "duration_ms": 173825,
+  "artists": [
+   {
+    "name": "Chastity",
+    "id": "1Pb13vLDNqpaXI88U9t6JG"
+   }
+  ],
+  "album_name": "Sun Poisoning",
+  "album_id": "0p3bw74TTsUaBlppmpxIqi",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dd337ea23f19c4237428ef02",
+  "added_at": "2019-06-28T21:30:24Z"
+ },
+ {
+  "position": 4,
+  "track_id": "0qTBo7ExHHGI7RLCk3CwDS",
+  "track_name": "Who",
+  "track_uri": "spotify:track:0qTBo7ExHHGI7RLCk3CwDS",
+  "duration_ms": 188403,
+  "artists": [
+   {
+    "name": "MUNA",
+    "id": "6xdRb2GypJ7DqnWAI2mHGn"
+   }
+  ],
+  "album_name": "Who",
+  "album_id": "4d1xo2PYAhvn7Udjo1rBxs",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734fdee19c0b50b48f1abb5f51",
+  "added_at": "2019-06-28T21:30:51Z"
+ },
+ {
+  "position": 5,
+  "track_id": "3yAg2gIwcElgEyypgG0YVZ",
+  "track_name": "Forever Half Mast",
+  "track_uri": "spotify:track:3yAg2gIwcElgEyypgG0YVZ",
+  "duration_ms": 242488,
+  "artists": [
+   {
+    "name": "Lucy Dacus",
+    "id": "07D1Bjaof0NFlU32KXiqUP"
+   }
+  ],
+  "album_name": "Forever Half Mast",
+  "album_id": "2jV9k0kdnMxl1yXiHjGA82",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273485c6792d16c962cb90c8365",
+  "added_at": "2019-06-28T21:31:11Z"
+ },
+ {
+  "position": 6,
+  "track_id": "3zrRUlIUzvSnPNFfJiYk3Q",
+  "track_name": "Backseat",
+  "track_uri": "spotify:track:3zrRUlIUzvSnPNFfJiYk3Q",
+  "duration_ms": 193522,
+  "artists": [
+   {
+    "name": "Ali Barter",
+    "id": "1nqY30Z4Bj4NNqZITdGqpX"
+   }
+  ],
+  "album_name": "Backseat",
+  "album_id": "1kQH8Er97v1YeQlQ83Wn2e",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739dac63fa072b6018670ce63a",
+  "added_at": "2019-06-28T21:31:31Z"
+ },
+ {
+  "position": 7,
+  "track_id": "5ry2OE6R2zPQFDO85XkgRb",
+  "track_name": "Money In The Grave (Drake ft. Rick Ross)",
+  "track_uri": "spotify:track:5ry2OE6R2zPQFDO85XkgRb",
+  "duration_ms": 205426,
+  "artists": [
+   {
+    "name": "Drake",
+    "id": "3TVXtAsR1Inumwj472S9r4"
+   },
+   {
+    "name": "Rick Ross",
+    "id": "1sBkRIssrMs1AbVkOJbc7a"
+   }
+  ],
+  "album_name": "The Best In The World Pack",
+  "album_id": "00HZxSA1sOS9T3nA950sg4",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733f3b653b0a7b9e889a712c3d",
+  "added_at": "2019-06-28T21:32:12Z"
+ },
+ {
+  "position": 8,
+  "track_id": "5tvXgGBnWfXiFtABIkD7dO",
+  "track_name": "Time Is A Dark Feeling",
+  "track_uri": "spotify:track:5tvXgGBnWfXiFtABIkD7dO",
+  "duration_ms": 156358,
+  "artists": [
+   {
+    "name": "Florist",
+    "id": "0VIiIxTNLeJOPoMLabwNtr"
+   }
+  ],
+  "album_name": "Time Is A Dark Feeling",
+  "album_id": "4HcgbQkk28DjP2AFevNzqm",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273164042354a2ce8f0d363b474",
+  "added_at": "2019-06-28T21:32:28Z"
+ },
+ {
+  "position": 9,
+  "track_id": "0hRmC4JBdFPFhU2j3oXvfd",
+  "track_name": "Margaritas at the Mall",
+  "track_uri": "spotify:track:0hRmC4JBdFPFhU2j3oXvfd",
+  "duration_ms": 234133,
+  "artists": [
+   {
+    "name": "Purple Mountains",
+    "id": "1ll45mCZIveI9KHNZx2DdS"
+   }
+  ],
+  "album_name": "Margaritas at the Mall",
+  "album_id": "7BwVQX5352IYGX6UhkcfI0",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27394638549384be9d8498ec274",
+  "added_at": "2019-06-28T21:32:44Z"
+ },
+ {
+  "position": 10,
+  "track_id": "3CTBO7cZM8tM3jIZmAWiFr",
+  "track_name": "Typical Story",
+  "track_uri": "spotify:track:3CTBO7cZM8tM3jIZmAWiFr",
+  "duration_ms": 191068,
+  "artists": [
+   {
+    "name": "Hobo Johnson",
+    "id": "05SdqPzK4m3k1ljK2wrTSP"
+   }
+  ],
+  "album_name": "Typical Story",
+  "album_id": "1I7OXajBucy6Mlkf0NfrsE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d5f76b9a40242af35cf8ef15",
+  "added_at": "2019-06-28T21:33:00Z"
+ },
+ {
+  "position": 11,
+  "track_id": "7gSf2Zd2rMk1NZH41TC4yv",
+  "track_name": "Denver Haircut",
+  "track_uri": "spotify:track:7gSf2Zd2rMk1NZH41TC4yv",
+  "duration_ms": 181973,
+  "artists": [
+   {
+    "name": "The Hold Steady",
+    "id": "3qkZBMz5JgmRN9u5wwhRC6"
+   }
+  ],
+  "album_name": "Denver Haircut",
+  "album_id": "7vnCCkYU41vXmIaS27WYIP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27343adf8dabfdf7d941f160201",
+  "added_at": "2019-06-28T21:33:18Z"
+ },
+ {
+  "position": 12,
+  "track_id": "4iALA6dAUWWjONe6pPPSGs",
+  "track_name": "True Blue (feat. Angel Olsen)",
+  "track_uri": "spotify:track:4iALA6dAUWWjONe6pPPSGs",
+  "duration_ms": 348488,
+  "artists": [
+   {
+    "name": "Mark Ronson",
+    "id": "3hv9jJF3adDNsBSIQDqcjp"
+   },
+   {
+    "name": "Angel Olsen",
+    "id": "6mKqFxGMS5TGDZI3XkT5Rt"
+   }
+  ],
+  "album_name": "Late Night Feelings",
+  "album_id": "6vdLdzihSWxV8FgWU2GSvA",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273de087ae2924d2c1654f60d74",
+  "added_at": "2019-06-28T21:33:41Z"
+ },
+ {
+  "position": 13,
+  "track_id": "01LTzmitkMqLmmrEEyUkqx",
+  "track_name": "Just When",
+  "track_uri": "spotify:track:01LTzmitkMqLmmrEEyUkqx",
+  "duration_ms": 210213,
+  "artists": [
+   {
+    "name": "Yellow Days",
+    "id": "3dv4Q4q3LWOnbLJnC6GgTY"
+   }
+  ],
+  "album_name": "Just When",
+  "album_id": "4UJtK2bKAAJfaowBva1tPF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d6240136d70e9b44bac45765",
+  "added_at": "2019-06-28T21:34:01Z"
+ },
+ {
+  "position": 14,
+  "track_id": "6hp2rRmK0Z4ufTs1LCQAgY",
+  "track_name": "LesAlpx",
+  "track_uri": "spotify:track:6hp2rRmK0Z4ufTs1LCQAgY",
+  "duration_ms": 282026,
+  "artists": [
+   {
+    "name": "Floating Points",
+    "id": "2AR42Ur9PcchQDtEdwkv4L"
+   }
+  ],
+  "album_name": "LesAlpx",
+  "album_id": "6t7VThOwM3RcJ7QE4iKU4m",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273360410c1944ea5d2eaf932ce",
+  "added_at": "2019-06-28T21:34:40Z"
+ },
+ {
+  "position": 15,
+  "track_id": "2LUTN2pDXUplYlc7WjE1Mm",
+  "track_name": "Money (with Tom Misch)",
+  "track_uri": "spotify:track:2LUTN2pDXUplYlc7WjE1Mm",
+  "duration_ms": 291568,
+  "artists": [
+   {
+    "name": "Michael Kiwanuka",
+    "id": "0bzfPKdbXL5ezYW2z3UGQj"
+   },
+   {
+    "name": "Tom Misch",
+    "id": "1uiEZYehlNivdK3iQyAbye"
+   }
+  ],
+  "album_name": "Money",
+  "album_id": "5qmEF78Uq9CjwIgvKQe7WG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27313df1883a40a27f8f0d41d0a",
+  "added_at": "2019-06-28T21:35:26Z"
+ },
+ {
+  "position": 16,
+  "track_id": "0HCdc7of8JVMioMtqUW2nT",
+  "track_name": "Salted Caramel Ice Cream",
+  "track_uri": "spotify:track:0HCdc7of8JVMioMtqUW2nT",
+  "duration_ms": 210293,
+  "artists": [
+   {
+    "name": "Metronomy",
+    "id": "54QMjE4toDfiCryzYWCpXX"
+   }
+  ],
+  "album_name": "Salted Caramel Ice Cream",
+  "album_id": "3Nl5hDdnq1vI0WmJ5k2w9W",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27342d7758e062f1e4e0982d8bf",
+  "added_at": "2019-06-28T21:36:02Z"
+ },
+ {
+  "position": 17,
+  "track_id": "0x82ZV6zf2o5tOXIbN0aCF",
+  "track_name": "Door",
+  "track_uri": "spotify:track:0x82ZV6zf2o5tOXIbN0aCF",
+  "duration_ms": 322573,
+  "artists": [
+   {
+    "name": "Caroline Polachek",
+    "id": "4Ge8xMJNwt6EEXOzVXju9a"
+   }
+  ],
+  "album_name": "Door",
+  "album_id": "26gPb1EQQFK1Y0ij5E5rAE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c19b9f3a4805ac98c2aba377",
+  "added_at": "2019-06-28T21:36:28Z"
+ },
+ {
+  "position": 18,
+  "track_id": "7iSEz0IIVF5H4KLXIm99Vk",
+  "track_name": "Angel",
+  "track_uri": "spotify:track:7iSEz0IIVF5H4KLXIm99Vk",
+  "duration_ms": 311152,
+  "artists": [
+   {
+    "name": "FINNEAS",
+    "id": "37M5pPGs6V1fchFJSgCguX"
+   }
+  ],
+  "album_name": "Angel",
+  "album_id": "7eKRCGyK7MTlG21wEwaCBE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dcddfb703807a540eea1459e",
+  "added_at": "2019-06-28T21:37:10Z"
+ },
+ {
+  "position": 19,
+  "track_id": "4C53QSWyP8MIpUx0vxzBvU",
+  "track_name": "Flood",
+  "track_uri": "spotify:track:4C53QSWyP8MIpUx0vxzBvU",
+  "duration_ms": 224769,
+  "artists": [
+   {
+    "name": "Vagabon",
+    "id": "17mwzDXKn4ra9cuxXaptwp"
+   }
+  ],
+  "album_name": "Flood",
+  "album_id": "4HtQ28bkKG4ajHDRsUQlCF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273211986926b90fbdb7885d1b3",
+  "added_at": "2019-06-28T21:37:52Z"
+ },
+ {
+  "position": 20,
+  "track_id": "7uw5Izi23XZCHQNSaG7j1N",
+  "track_name": "Look What You're Doing To Me",
+  "track_uri": "spotify:track:7uw5Izi23XZCHQNSaG7j1N",
+  "duration_ms": 240200,
+  "artists": [
+   {
+    "name": "BANKS",
+    "id": "2xe8IXgCTpwHE3eA9hTs4n"
+   },
+   {
+    "name": "Francis and the Lights",
+    "id": "23EA28263XvtIrXuySX6oI"
+   }
+  ],
+  "album_name": "Look What You're Doing To Me",
+  "album_id": "2CxMufKgOiS3e8PdwOWVJt",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734a87a5e5a73fda2591a4faff",
+  "added_at": "2019-06-28T21:38:24Z"
+ },
+ {
+  "position": 21,
+  "track_id": "2ZA5I1sb4VptWe7lDhaAcq",
+  "track_name": "Moon River",
+  "track_uri": "spotify:track:2ZA5I1sb4VptWe7lDhaAcq",
+  "duration_ms": 497093,
+  "artists": [
+   {
+    "name": "Jacob Collier",
+    "id": "0QWrMNukfcVOmgEU0FEDyD"
+   }
+  ],
+  "album_name": "Moon River",
+  "album_id": "3xnxP6prpCbwY8rF6aQOpM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732ad52a8d9f66af63d3b0ce15",
+  "added_at": "2019-06-28T21:39:11Z"
+ }
+]

@@ -1,0 +1,704 @@
+[
+ {
+  "position": 0,
+  "track_id": "2ZoSiPSkWqz36Qqtl940zr",
+  "track_name": "Lieder ohne Worte, Op. 19, No. 1",
+  "track_uri": "spotify:track:2ZoSiPSkWqz36Qqtl940zr",
+  "duration_ms": 194000,
+  "artists": [
+   {
+    "name": "Felix Mendelssohn",
+    "id": "6MF58APd3YV72Ln2eVg710"
+   },
+   {
+    "name": "Murray Perahia",
+    "id": "4EEQIAJoeN1V30MqFFtXxB"
+   }
+  ],
+  "album_name": "Bach/Busoni; Mendelssohn; Schubert/Liszt - Songs Without Words",
+  "album_id": "0su0yxTZDCOxbdHNyfTKLt",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273de4a18b75fb1964a9a1bcf4b",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 1,
+  "track_id": "7njx5T2HRoNlgVOEJ6RAIs",
+  "track_name": "Peer Gynt Suite No. 2, Op. 55: IV. Solveig's Song (Arr. for Piano)",
+  "track_uri": "spotify:track:7njx5T2HRoNlgVOEJ6RAIs",
+  "duration_ms": 277133,
+  "artists": [
+   {
+    "name": "Edvard Grieg",
+    "id": "5ihY290YPGc3aY2xTyx7Gy"
+   },
+   {
+    "name": "Alice Sara Ott",
+    "id": "0d6alfZHUx3xoRnPjkTL7Q"
+   }
+  ],
+  "album_name": "Wonderland - Edvard Grieg: Piano Concerto, Lyric Pieces",
+  "album_id": "2UuimI3vh1uOLs1WemYk1m",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e14b25ba60316607d33980c7",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 2,
+  "track_id": "310cvHgWmzfF79VTMoYt6V",
+  "track_name": "Keyboard Sonata in E Major, Kk. 380",
+  "track_uri": "spotify:track:310cvHgWmzfF79VTMoYt6V",
+  "duration_ms": 299000,
+  "artists": [
+   {
+    "name": "Domenico Scarlatti",
+    "id": "0mFblCBw0GcoY7zY1P8tzE"
+   },
+   {
+    "name": "Ivo Pogorelich",
+    "id": "1UvH0q6XRNl02Pfw80ib7r"
+   }
+  ],
+  "album_name": "Scarlatti, D.: Sonatas",
+  "album_id": "7FOA2fqAs4VlZKGxLtuYKo",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c10aac65cc391570e0d96097",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 3,
+  "track_id": "1hQ6islKOavGoic51UqZez",
+  "track_name": "Bach, JS: Concerto for Two Violins in D Minor, BWV 1043: II. Largo ma non tanto",
+  "track_uri": "spotify:track:1hQ6islKOavGoic51UqZez",
+  "duration_ms": 453906,
+  "artists": [
+   {
+    "name": "Johann Sebastian Bach",
+    "id": "5aIqB5nVVvmFsvSdExz408"
+   },
+   {
+    "name": "Itzhak Perlman",
+    "id": "0hIG9FXgjQxT8fKaYceFbA"
+   },
+   {
+    "name": "Pinchas Zukerman",
+    "id": "57J4DccKLul7z7kqfRPiER"
+   },
+   {
+    "name": "English Chamber Orchestra",
+    "id": "2DO4p3CPDnInsJfg0jFfaF"
+   },
+   {
+    "name": "Daniel Barenboim",
+    "id": "78sEozQOEJxzXegUuqRSgH"
+   }
+  ],
+  "album_name": "Bach: Violin Concertos & Double Concerto",
+  "album_id": "4r6CvvGGuDI4ecr8hBDwxR",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27309d7a739b8622b939a0585d3",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 4,
+  "track_id": "1Q9JMojxHHF6JbEJAKJLgj",
+  "track_name": "Pièces de Clavecin, Livre II, 6e ordre: V. Les Baricades Mistérieuses",
+  "track_uri": "spotify:track:1Q9JMojxHHF6JbEJAKJLgj",
+  "duration_ms": 100346,
+  "artists": [
+   {
+    "name": "François Couperin",
+    "id": "4kVLtXuKJTE7SgYd2sQtaL"
+   },
+   {
+    "name": "Alexandre Tharaud",
+    "id": "5HG9Eg7Ik8ZuNtMyGYTxLG"
+   }
+  ],
+  "album_name": "Francois Couperin: Tic toc choc",
+  "album_id": "557m98187ESDk10gWNyTMr",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273defe2407ad3096bac10d01b2",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 5,
+  "track_id": "3G98iZXs933j4EkqACWfka",
+  "track_name": "Nocturne No. 8 In D Flat, Op. 27 No. 2 - 2005 Recording",
+  "track_uri": "spotify:track:3G98iZXs933j4EkqACWfka",
+  "duration_ms": 294600,
+  "artists": [
+   {
+    "name": "Frédéric Chopin",
+    "id": "7y97mc3bZRFXzT2szRM4L4"
+   },
+   {
+    "name": "Maurizio Pollini",
+    "id": "2VIdKQmRHnWofsR4odfFOh"
+   }
+  ],
+  "album_name": "Chopin: Nocturnes",
+  "album_id": "2aoSpTAjFaMvaZeruqnCVv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731ac7945379c88fb7f5844b59",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 6,
+  "track_id": "0EKPj41uhOc0r0UjkKbjsm",
+  "track_name": "Cello Sonata No. 4 in C Major, Op. 102 No. 1: I. Andante –",
+  "track_uri": "spotify:track:0EKPj41uhOc0r0UjkKbjsm",
+  "duration_ms": 179133,
+  "artists": [
+   {
+    "name": "Ludwig van Beethoven",
+    "id": "2wOqMjp9TyABvtHdOSOTUS"
+   },
+   {
+    "name": "Mischa Maisky",
+    "id": "6rlVhQqS15yJMO4DZqrq6I"
+   },
+   {
+    "name": "Martha Argerich",
+    "id": "66MvLAvLznk5UOvASVGjk4"
+   }
+  ],
+  "album_name": "Beethoven: Cello Sonatas Op.69 & 102; Variations",
+  "album_id": "78ZbLKWcIAkdgY50qDRMIA",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cf25f75d96521fdb6565c5ae",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 7,
+  "track_id": "3N7GpFlh7BkEftNaEmJjnU",
+  "track_name": "Keyboard Sonata in D Minor, Kk. 9",
+  "track_uri": "spotify:track:3N7GpFlh7BkEftNaEmJjnU",
+  "duration_ms": 254000,
+  "artists": [
+   {
+    "name": "Domenico Scarlatti",
+    "id": "0mFblCBw0GcoY7zY1P8tzE"
+   },
+   {
+    "name": "Ivo Pogorelich",
+    "id": "1UvH0q6XRNl02Pfw80ib7r"
+   }
+  ],
+  "album_name": "Scarlatti, D.: Sonatas",
+  "album_id": "7FOA2fqAs4VlZKGxLtuYKo",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c10aac65cc391570e0d96097",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 8,
+  "track_id": "7i9iPvA0LHECf45M9LRffj",
+  "track_name": "Concerto for three violins BWV 1064R in D Major: Concerto for three violins BWV 1064R in D Major: I.",
+  "track_uri": "spotify:track:7i9iPvA0LHECf45M9LRffj",
+  "duration_ms": 365360,
+  "artists": [
+   {
+    "name": "Johann Sebastian Bach",
+    "id": "5aIqB5nVVvmFsvSdExz408"
+   },
+   {
+    "name": "Freiburger Barockorchester",
+    "id": "2fJKxKjBxD1X1NkkG78qai"
+   },
+   {
+    "name": "Gottfried Von Der Goltz",
+    "id": "4Jq1SP0L2atkSMv5wNOU66"
+   },
+   {
+    "name": "Anne-Katharina Schreiber",
+    "id": "6EIwQjGHbMF52ktfBUWiCG"
+   },
+   {
+    "name": "Petra Mullejans",
+    "id": "0JGI98ag3YDbM9SCHcnKXg"
+   }
+  ],
+  "album_name": "Bach: Violin Concertos",
+  "album_id": "3S6qaM2ijmVtz68R6QMlPs",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27305b07925fb1e64214c63d455",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 9,
+  "track_id": "1FZMnc0Ui0NWnTqBkQvjmb",
+  "track_name": "Violin Concerto No. 4 in D Minor, Op. 31: II. Adagio religioso",
+  "track_uri": "spotify:track:1FZMnc0Ui0NWnTqBkQvjmb",
+  "duration_ms": 376920,
+  "artists": [
+   {
+    "name": "Henri Vieuxtemps",
+    "id": "4ceZFtLs8nvyVMyvcNlxJh"
+   },
+   {
+    "name": "Hilary Hahn",
+    "id": "5JdT0LYJdlPbTC58p60WTX"
+   },
+   {
+    "name": "The Deutsche Kammerphilharmonie Bremen",
+    "id": "2g3N0oxbmn5Q95mYNNdIo4"
+   },
+   {
+    "name": "Paavo Järvi",
+    "id": "3V9McxlPI0G2RmkU0DhYGO"
+   }
+  ],
+  "album_name": "Mozart: Violin Concerto No.5 In A, K.219 / Vieuxtemps: Violin Concerto No.4 In D Minor, Op.31",
+  "album_id": "5GDrGfzGDod15dudivfFV5",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734a438293f3c343afe0b12cc5",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 10,
+  "track_id": "29G6mkQzXucIgRbpwnsH0b",
+  "track_name": "Sonata No. 16 in B Flat Major, II. Adagio",
+  "track_uri": "spotify:track:29G6mkQzXucIgRbpwnsH0b",
+  "duration_ms": 377373,
+  "artists": [
+   {
+    "name": "Maria João Pires",
+    "id": "1hRLlo7ZGxEmc0ztMOKurs"
+   }
+  ],
+  "album_name": "Mozart: Piano Sonata Selection",
+  "album_id": "77u3Ei2Zi3vcBJosw9sV8E",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732cc1d212cd4d0216fa05e3c9",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 11,
+  "track_id": "1fWeZQfdmAoi3HWpHcn4tM",
+  "track_name": "Souvenir d'un lieu cher, Op. 42 (Arr. Lascae for Violin & String Orchestra): III. Mélodie",
+  "track_uri": "spotify:track:1fWeZQfdmAoi3HWpHcn4tM",
+  "duration_ms": 232680,
+  "artists": [
+   {
+    "name": "Pyotr Ilyich Tchaikovsky",
+    "id": "3MKCzCnpzw3TjUYs2v7vDA"
+   },
+   {
+    "name": "Janine Jansen",
+    "id": "00hfOKuZEhvKKNXmVdb1We"
+   },
+   {
+    "name": "Mahler Chamber Orchestra",
+    "id": "5g44FyRrB0AUEdQbqW4jAo"
+   },
+   {
+    "name": "Daniel Harding",
+    "id": "3sjupE75AphhTX12fgkQv6"
+   }
+  ],
+  "album_name": "Tchaikovsky: Violin Concerto & Souvenir, Op. 42",
+  "album_id": "1E7V8YSMBzpyuGVHrXT7ZW",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b82f01d5e00e2581f3252b86",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 12,
+  "track_id": "1Tob5MyX5fZ3ngpBiyWbkq",
+  "track_name": "Haydn: Cello Concerto No. 1 in C Major, Hob. VIIb:1: II. Adagio (Cadenza by Britten)",
+  "track_uri": "spotify:track:1Tob5MyX5fZ3ngpBiyWbkq",
+  "duration_ms": 511946,
+  "artists": [
+   {
+    "name": "Joseph Haydn",
+    "id": "656RXuyw7CE0dtjdPgjJV6"
+   },
+   {
+    "name": "Mstislav Rostropovich",
+    "id": "50hiYMhi0g77BOkkQ4zebB"
+   },
+   {
+    "name": "Academy of St. Martin in the Fields",
+    "id": "77CaCn32H4mOMQA7UElzfF"
+   }
+  ],
+  "album_name": "Haydn: Cello Concertos Nos 1 & 2",
+  "album_id": "7CGSB0LAToUr8S7in0BCpF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f9618c173c1f41ede8c73109",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 13,
+  "track_id": "4vi9pBR7yJhBzGaNu0k1gj",
+  "track_name": "Kinderszenen, Op. 15: No. 1, Von fremden Ländern und Menschen",
+  "track_uri": "spotify:track:4vi9pBR7yJhBzGaNu0k1gj",
+  "duration_ms": 93386,
+  "artists": [
+   {
+    "name": "Robert Schumann",
+    "id": "2UqjDAXnDxejEyE0CzfUrZ"
+   },
+   {
+    "name": "Vladimir Horowitz",
+    "id": "4Ws5hSoABAwvGJ4LhHwHgq"
+   }
+  ],
+  "album_name": "Schumann: Kinderszenen; Arabesque; Fantasie; Träumerei",
+  "album_id": "5OmHBy2Gm6zSt7sihzbEW2",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739e3919cb60a7cda87c5be0a0",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 14,
+  "track_id": "4hbvrHgfZ8lqFrPx1Ztd6j",
+  "track_name": "Chopin: Nocturne No. 8 in D-Flat Major, Op. 27 No. 2",
+  "track_uri": "spotify:track:4hbvrHgfZ8lqFrPx1Ztd6j",
+  "duration_ms": 338253,
+  "artists": [
+   {
+    "name": "Frédéric Chopin",
+    "id": "7y97mc3bZRFXzT2szRM4L4"
+   },
+   {
+    "name": "Gabriela Montero",
+    "id": "0zn66Km3MeK24VuWUZydgr"
+   }
+  ],
+  "album_name": "Gabriela Montero: Piano Recital",
+  "album_id": "2Kvlzm7PyfuF30L3HIBrWw",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273fb1b5065aa7176e356aea4c0",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 15,
+  "track_id": "7uszjHFvYNxWfpuT4PiiJ5",
+  "track_name": "Lieder ohne Worte I, Op. 19b: VI. Andante sostenuto \"Venetian Gondola Song\", MWV U78",
+  "track_uri": "spotify:track:7uszjHFvYNxWfpuT4PiiJ5",
+  "duration_ms": 112000,
+  "artists": [
+   {
+    "name": "Felix Mendelssohn",
+    "id": "6MF58APd3YV72Ln2eVg710"
+   },
+   {
+    "name": "Daniel Barenboim",
+    "id": "78sEozQOEJxzXegUuqRSgH"
+   }
+  ],
+  "album_name": "Mendelssohn: Songs without Words",
+  "album_id": "6kTJByn4wdXsUtdswvpxUq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f360120282aaf58af8393d9a",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 16,
+  "track_id": "6XVc8PNCLS67PN0fVjQsQx",
+  "track_name": "Bruch: Violin Concerto No. 1 in G Minor, Op. 26: I. Prelude. Allegro moderato",
+  "track_uri": "spotify:track:6XVc8PNCLS67PN0fVjQsQx",
+  "duration_ms": 489533,
+  "artists": [
+   {
+    "name": "Max Bruch",
+    "id": "0521x50ZcNqqT1fKMJg5c5"
+   },
+   {
+    "name": "Maxim Vengerov",
+    "id": "2AL02x65Azh5v7Drur4KNp"
+   },
+   {
+    "name": "Kurt Masur",
+    "id": "37Lr1lIJy824MQIENRUnZn"
+   },
+   {
+    "name": "Gewandhausorchester",
+    "id": "0SlNRZ8zBLAgyB1lsoYxAa"
+   }
+  ],
+  "album_name": "Bruch: Violin Concerto No. 1, Op. 26",
+  "album_id": "0qVXQcxHzXAeUk1c0TFy4o",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f10057ca50b3ac3fca58f593",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 17,
+  "track_id": "4fxQhCiJRdiiMQWP7Mdtr1",
+  "track_name": "Minuet in G Major, BWV Anh. 114 (Notebook for Anna Magdalena Bach, 1725)",
+  "track_uri": "spotify:track:4fxQhCiJRdiiMQWP7Mdtr1",
+  "duration_ms": 105853,
+  "artists": [
+   {
+    "name": "Christian Petzold",
+    "id": "0ulKqNZLNE7dg6eqG60Lzj"
+   },
+   {
+    "name": "Daniil Trifonov",
+    "id": "1fUhTALoWXPL6PZSkKImY9"
+   }
+  ],
+  "album_name": "BACH: The Art of Life (Encore Edition)",
+  "album_id": "5RpRjfoq9SEwWavohhEEMF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b3311fc138c6ae00ddac6cae",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 18,
+  "track_id": "1xA0NGkr3dO9gbA3c4fIGY",
+  "track_name": "Carnaval, Op. 9: XII. Chopin",
+  "track_uri": "spotify:track:1xA0NGkr3dO9gbA3c4fIGY",
+  "duration_ms": 90413,
+  "artists": [
+   {
+    "name": "Robert Schumann",
+    "id": "2UqjDAXnDxejEyE0CzfUrZ"
+   },
+   {
+    "name": "Daniil Trifonov",
+    "id": "1fUhTALoWXPL6PZSkKImY9"
+   }
+  ],
+  "album_name": "Schumann - Great Recordings",
+  "album_id": "3cJJIw6UF33nIpKFxFPJwB",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c18876f5a4ca340597701d82",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 19,
+  "track_id": "6gOeElI0PyrUfOySH62vmN",
+  "track_name": "Bist du bei mir (Formerly Attrib. J.S. Bach as BWV 508, Notebook for Anna Magdalena Bach, 1725)",
+  "track_uri": "spotify:track:6gOeElI0PyrUfOySH62vmN",
+  "duration_ms": 209440,
+  "artists": [
+   {
+    "name": "Gottfried Heinrich Stölzel",
+    "id": "1Wx4iiPR6d1bFxxAujNLTL"
+   },
+   {
+    "name": "Daniil Trifonov",
+    "id": "1fUhTALoWXPL6PZSkKImY9"
+   }
+  ],
+  "album_name": "BACH: The Art of Life (Encore Edition)",
+  "album_id": "5RpRjfoq9SEwWavohhEEMF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b3311fc138c6ae00ddac6cae",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 20,
+  "track_id": "58xaK6IIy8eFKPuPRmFR53",
+  "track_name": "Concerto pour Violoncelle et Orchestre en Ut Majeur, Hob. VIIb:1: II. Adagio",
+  "track_uri": "spotify:track:58xaK6IIy8eFKPuPRmFR53",
+  "duration_ms": 492266,
+  "artists": [
+   {
+    "name": "Joseph Haydn",
+    "id": "656RXuyw7CE0dtjdPgjJV6"
+   },
+   {
+    "name": "Jean-Guihen Queyras",
+    "id": "2vXeB7c78tU2l7Mad2sjx8"
+   },
+   {
+    "name": "Freiburger Barockorchester",
+    "id": "2fJKxKjBxD1X1NkkG78qai"
+   },
+   {
+    "name": "Petra Mullejans",
+    "id": "0JGI98ag3YDbM9SCHcnKXg"
+   }
+  ],
+  "album_name": "Haydn: Cello Concertos Nos. 1 & 2 / Monn: Cello Concerto",
+  "album_id": "6k2nvVrO4VG6D9m06uMYWH",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731350c8f53dfc7f4d0bb160b2",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 21,
+  "track_id": "72Ab3Qrgm8GJngNyzQ0Fx9",
+  "track_name": "Bach, JS : Well-Tempered Clavier Book 1 : Fugue No.2 in C minor BWV847",
+  "track_uri": "spotify:track:72Ab3Qrgm8GJngNyzQ0Fx9",
+  "duration_ms": 127893,
+  "artists": [
+   {
+    "name": "Daniel Barenboim",
+    "id": "78sEozQOEJxzXegUuqRSgH"
+   }
+  ],
+  "album_name": "Bach, JS : Well-Tempered Clavier Books 1 & 2",
+  "album_id": "66zilH1HJzRLEorco0u6bS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27333173321aabf16f0bf6f0d31",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 22,
+  "track_id": "1BIErb2Vkyllmjjrz651oC",
+  "track_name": "Die schöne Müllerin, D. 795: No. 19, Der Müller und der Bach - Performed on Cello & Piano",
+  "track_uri": "spotify:track:1BIErb2Vkyllmjjrz651oC",
+  "duration_ms": 262000,
+  "artists": [
+   {
+    "name": "Franz Schubert",
+    "id": "2p0UyoPfYfI76PCStuXfOP"
+   },
+   {
+    "name": "Mischa Maisky",
+    "id": "6rlVhQqS15yJMO4DZqrq6I"
+   },
+   {
+    "name": "Daria Hovora",
+    "id": "6ulWeJt8KSzeGBlrzEDELv"
+   }
+  ],
+  "album_name": "Schubert: Songs without Words",
+  "album_id": "0z8Lnbz84Irq0iBQcTS4es",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734c565d6613ad5c7382b3274e",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 23,
+  "track_id": "19Ltkp5bHfTVdbotyPnp8s",
+  "track_name": "Concerto In The Italian Style, BWV 971, \"Italian Concerto\": III. Presto",
+  "track_uri": "spotify:track:19Ltkp5bHfTVdbotyPnp8s",
+  "duration_ms": 230413,
+  "artists": [
+   {
+    "name": "Janos Sebestyen",
+    "id": "3XqsvVsJuMXQsfVwpYZLFZ"
+   },
+   {
+    "name": "Johann Sebastian Bach",
+    "id": "5aIqB5nVVvmFsvSdExz408"
+   }
+  ],
+  "album_name": "J. S. Bach: Italian Concerto / Chromatic Fantasia And Fugue / 12 Little Preludes",
+  "album_id": "1T61gHDk7P2LloxbCcjf6U",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27312a821c351fd7c5d66b93a9f",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 24,
+  "track_id": "2buQqAGeQDkkUySsKyoDQJ",
+  "track_name": "Preghiera (Arr. by Fritz Kreisler from Piano Concerto No. 2 in C Minor, Op. 18, 2nd Movement)",
+  "track_uri": "spotify:track:2buQqAGeQDkkUySsKyoDQJ",
+  "duration_ms": 329653,
+  "artists": [
+   {
+    "name": "Sergei Rachmaninoff",
+    "id": "0Kekt6CKSo0m5mivKcoH51"
+   },
+   {
+    "name": "Gidon Kremer",
+    "id": "24ibCRKLtfIZcfrixiBAsm"
+   },
+   {
+    "name": "Daniil Trifonov",
+    "id": "1fUhTALoWXPL6PZSkKImY9"
+   }
+  ],
+  "album_name": "Preghiera - Rachmaninov Piano Trios",
+  "album_id": "29YM2ruwADBJbCGpy0ILMD",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739e4e2f26cf1219a7cda9d0cc",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 25,
+  "track_id": "6JqIq0V9xm4yH2B8vDgJPn",
+  "track_name": "Orfeo ed Euridice, Wq. 30: Dance of the Blessed Spirits. Andante (Arr. Kempff for Piano)",
+  "track_uri": "spotify:track:6JqIq0V9xm4yH2B8vDgJPn",
+  "duration_ms": 97800,
+  "artists": [
+   {
+    "name": "Christoph Willibald Gluck",
+    "id": "7vfydQ0nVBVgJ0ajs8EtRM"
+   },
+   {
+    "name": "Wilhelm Kempff",
+    "id": "4F0h097DbL1XBqIbDw2xOj"
+   }
+  ],
+  "album_name": "Wilhelm Kempff Plays Bach. Transcriptions For Piano",
+  "album_id": "0mhNW1bVHB8PQwlUBxUIoE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273418c27cb12b66f7d44f463e4",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 26,
+  "track_id": "5zLGC2geWLycN13rpIuvMR",
+  "track_name": "Nocturne No. 5 in B-Flat Major, H. 37",
+  "track_uri": "spotify:track:5zLGC2geWLycN13rpIuvMR",
+  "duration_ms": 196506,
+  "artists": [
+   {
+    "name": "John Field",
+    "id": "7vDYlejWEU6Yuw4MxTiv56"
+   },
+   {
+    "name": "Elizabeth Joy Roe",
+    "id": "5vJAuQf7YI4bRYev7UfZDs"
+   }
+  ],
+  "album_name": "Field: Complete Nocturnes",
+  "album_id": "0I3BvDSNoPQnI8Fsr60Cub",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27323ccf23ab9994d65a39c8b32",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 27,
+  "track_id": "0BHfePcMkm1adhUeO3PLrI",
+  "track_name": "2 Pieces, Op. Posth., B. 188: No. 1, Lullaby in G Major",
+  "track_uri": "spotify:track:0BHfePcMkm1adhUeO3PLrI",
+  "duration_ms": 191760,
+  "artists": [
+   {
+    "name": "Antonín Dvořák",
+    "id": "6n7nd5iceYpXVwcx8VPpxF"
+   },
+   {
+    "name": "Stefan Veselka",
+    "id": "3sk4ZOpOgKARZ6zl0cSWYX"
+   }
+  ],
+  "album_name": "Dvorak: Suite in A Major, Op. 98 / Scottish Dances, Op. 41",
+  "album_id": "6QQ9Dby1nPOK4KcnOLFgR8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ee5261b9b8062b9eaec19629",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 28,
+  "track_id": "6Ntsj2X8cjYHoG9ykImLsT",
+  "track_name": "Solomon, HWV 67, Act III: The Arrival of the Queen of Sheba",
+  "track_uri": "spotify:track:6Ntsj2X8cjYHoG9ykImLsT",
+  "duration_ms": 188000,
+  "artists": [
+   {
+    "name": "The English Concert",
+    "id": "2Oz3z7PPQUMU2KNYgcO1sA"
+   },
+   {
+    "name": "Trevor Pinnock",
+    "id": "25mbgceDJKxXGP8c5FmC83"
+   },
+   {
+    "name": "George Frideric Handel",
+    "id": "1QL7yTHrdahRMpvNtn6rI2"
+   }
+  ],
+  "album_name": "Handel: Music for the Royal Fireworks",
+  "album_id": "38naNRfq8cXqZeRGjY7cOR",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273fcf10d492bc4474ae075af01",
+  "added_at": "2024-10-13T15:14:39Z"
+ },
+ {
+  "position": 29,
+  "track_id": "0xX7kREWmOGBWzYNcpZwRN",
+  "track_name": "Violin Sonata in A major, FWV 8: IV. Allegretto poco mosso",
+  "track_uri": "spotify:track:0xX7kREWmOGBWzYNcpZwRN",
+  "duration_ms": 364093,
+  "artists": [
+   {
+    "name": "César Franck",
+    "id": "1C3sffOOvQNUwg4YIsvKqy"
+   },
+   {
+    "name": "Joshua Bell",
+    "id": "3Ka1nDpDzxDveEqUPzIeom"
+   },
+   {
+    "name": "Jeremy Denk",
+    "id": "6aMKh0D0j5K7z1ECYRHvJP"
+   }
+  ],
+  "album_name": "French Impressions",
+  "album_id": "5FUPAG4ZjlOSJf0t3uITB7",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734ca0434b0ecaebcfd9cd8ed9",
+  "added_at": "2024-10-13T15:14:39Z"
+ }
+]

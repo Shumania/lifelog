@@ -1,0 +1,1159 @@
+[
+ {
+  "position": 0,
+  "track_id": "5QUdiAuOrZfk52hdHzoa4q",
+  "track_name": "Raining In My Heart",
+  "track_uri": "spotify:track:5QUdiAuOrZfk52hdHzoa4q",
+  "duration_ms": 170386,
+  "artists": [
+   {
+    "name": "Buddy Holly",
+    "id": "3wYyutjgII8LJVVOLrGI0D"
+   },
+   {
+    "name": "Gregory Porter",
+    "id": "06nevPmNVfWUXyZkccahL8"
+   },
+   {
+    "name": "Royal Philharmonic Orchestra",
+    "id": "0MvSBMGRQJY3mRwIbJsqF1"
+   }
+  ],
+  "album_name": "Raining In My Heart",
+  "album_id": "3lFTJuKnYwMSomsmQLzH7R",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ef12cb81e500a1aa12c90597",
+  "added_at": "2018-11-10T02:21:46Z"
+ },
+ {
+  "position": 1,
+  "track_id": "4bolxTmMaAYaCfGGbknpnn",
+  "track_name": "Stolen Moments",
+  "track_uri": "spotify:track:4bolxTmMaAYaCfGGbknpnn",
+  "duration_ms": 519100,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   },
+   {
+    "name": "Oliver Nelson",
+    "id": "2nQKUeZeleLGNsJj6WLUXN"
+   }
+  ],
+  "album_name": "All That Jazz, Vol. 108: Cascades – Freddie Hubbard & Friends",
+  "album_id": "0Q5vNf5omoPicNnleAFYLd",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b5e2e81439e7c210d46b247",
+  "added_at": "2018-11-10T02:22:06Z"
+ },
+ {
+  "position": 2,
+  "track_id": "5N3rW3s7zDsbSxLV3ERubK",
+  "track_name": "Visions",
+  "track_uri": "spotify:track:5N3rW3s7zDsbSxLV3ERubK",
+  "duration_ms": 311002,
+  "artists": [
+   {
+    "name": "Cécile McLorin Salvant",
+    "id": "6PkSULcbxFKkxdgrmPGAvn"
+   }
+  ],
+  "album_name": "The Window",
+  "album_id": "2XClSOjimwtkeWYPo53mHG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27342eb0ff317f21a864eac5d58",
+  "added_at": "2018-11-10T02:22:30Z"
+ },
+ {
+  "position": 3,
+  "track_id": "0UdRGHCSRvn85nN0IfHFmq",
+  "track_name": "Rolling In the Deep (The Aretha Version)",
+  "track_uri": "spotify:track:0UdRGHCSRvn85nN0IfHFmq",
+  "duration_ms": 240305,
+  "artists": [
+   {
+    "name": "Aretha Franklin",
+    "id": "7nwUJBm0HE4ZxD3f5cy5ok"
+   }
+  ],
+  "album_name": "Aretha Franklin Sings The Great Diva Classics",
+  "album_id": "6GDaEPN935WkElYXTR6Ejd",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a51fcd481aabdf79cb6de787",
+  "added_at": "2018-11-10T02:22:55Z"
+ },
+ {
+  "position": 4,
+  "track_id": "12TAfwmQSufwlerS9UJaQB",
+  "track_name": "Body And Soul",
+  "track_uri": "spotify:track:12TAfwmQSufwlerS9UJaQB",
+  "duration_ms": 203546,
+  "artists": [
+   {
+    "name": "Tony Bennett",
+    "id": "2lolQgalUvZDfp5vvVtTYV"
+   },
+   {
+    "name": "Amy Winehouse",
+    "id": "6Q192DXotxtaysaqNPy5yR"
+   }
+  ],
+  "album_name": "AMY (Original Motion Picture Soundtrack)",
+  "album_id": "5Fb59VtYjJNTXPcNGpoDU3",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bd8d74b33f8be9a6fef39e54",
+  "added_at": "2018-11-10T02:23:39Z"
+ },
+ {
+  "position": 5,
+  "track_id": "31nnwNrrE9xvU9UOpgWC7t",
+  "track_name": "Wanderer",
+  "track_uri": "spotify:track:31nnwNrrE9xvU9UOpgWC7t",
+  "duration_ms": 74224,
+  "artists": [
+   {
+    "name": "Cat Power",
+    "id": "6G7OerKc3eBO9sVkRNopFC"
+   }
+  ],
+  "album_name": "Wanderer",
+  "album_id": "28SMXZ4p2uQGJZJpFXw8em",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a810f382c1340d6c958eb15b",
+  "added_at": "2018-11-10T02:23:55Z"
+ },
+ {
+  "position": 6,
+  "track_id": "1x3fLKboTW9udvNUeSBwYL",
+  "track_name": "Appalachia Waltz",
+  "track_uri": "spotify:track:1x3fLKboTW9udvNUeSBwYL",
+  "duration_ms": 345533,
+  "artists": [
+   {
+    "name": "Mark O'Connor",
+    "id": "5zfaMrd5q4szVTxVYWuoDV"
+   },
+   {
+    "name": "Yo-Yo Ma",
+    "id": "5Dl3HXZjG6ZOWT5cV375lk"
+   },
+   {
+    "name": "Edgar Meyer",
+    "id": "7jkhwa4XMe9XSt1r0AWNqD"
+   }
+  ],
+  "album_name": "Appalachia Waltz (Remastered)",
+  "album_id": "4HF14QBetZRiAStlub9Mbz",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27389681f79a53b19352f14d604",
+  "added_at": "2018-11-10T02:24:35Z"
+ },
+ {
+  "position": 7,
+  "track_id": "5QscdfzRdSy0oT1FcJICDn",
+  "track_name": "Dancers In Love",
+  "track_uri": "spotify:track:5QscdfzRdSy0oT1FcJICDn",
+  "duration_ms": 116800,
+  "artists": [
+   {
+    "name": "Duke Ellington",
+    "id": "4F7Q5NV6h5TSwCainz8S5A"
+   }
+  ],
+  "album_name": "Piano Reflections",
+  "album_id": "4fRxNElUcNCq9rUADhX1rY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273297386a7eb422f72936ff351",
+  "added_at": "2018-11-10T02:24:53Z"
+ },
+ {
+  "position": 8,
+  "track_id": "26q6YTrXt9l8qshIveiTX9",
+  "track_name": "Rebirth Of Slick (Cool Like Dat)",
+  "track_uri": "spotify:track:26q6YTrXt9l8qshIveiTX9",
+  "duration_ms": 261265,
+  "artists": [
+   {
+    "name": "Digable Planets",
+    "id": "0gqIrDRL7CEPBWMmkuZPdQ"
+   }
+  ],
+  "album_name": "Reachin' (A New Refutation Of Time And Space)",
+  "album_id": "5snUbps5KleLIP0cVI72lP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c9f6a742f2337f938e89f599",
+  "added_at": "2018-11-10T02:25:32Z"
+ },
+ {
+  "position": 9,
+  "track_id": "2zyTP97uGsIc1C4KNNEkyn",
+  "track_name": "Across 110th Street",
+  "track_uri": "spotify:track:2zyTP97uGsIc1C4KNNEkyn",
+  "duration_ms": 230506,
+  "artists": [
+   {
+    "name": "Bobby Womack",
+    "id": "0vqkz1b2qBkoYrGMj2CUWq"
+   }
+  ],
+  "album_name": "Midnight Mover: The Bobby Womack Story",
+  "album_id": "7eVKCG0KD8FCvIlx8E1pBG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a70b89929f67316f0fa4426b",
+  "added_at": "2018-11-10T02:25:43Z"
+ },
+ {
+  "position": 10,
+  "track_id": "4qcGDkZ85loiEMzYiy2fVr",
+  "track_name": "Sódade",
+  "track_uri": "spotify:track:4qcGDkZ85loiEMzYiy2fVr",
+  "duration_ms": 294000,
+  "artists": [
+   {
+    "name": "Cesária Evora",
+    "id": "0Nks3cFWU2a7rooAlFQYgn"
+   },
+   {
+    "name": "Bonga",
+    "id": "0I6bdBR4Q7uoc3HI1OgI8C"
+   }
+  ],
+  "album_name": "Cesaria Evora &...",
+  "album_id": "465DTu20b6QFSOmMRDcyhP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732ba8c6492ff4db617a77eb98",
+  "added_at": "2018-11-10T02:25:49Z"
+ },
+ {
+  "position": 11,
+  "track_id": "2ww6vlXkh2Ntw3pZwtqnHj",
+  "track_name": "Let's Dance",
+  "track_uri": "spotify:track:2ww6vlXkh2Ntw3pZwtqnHj",
+  "duration_ms": 300186,
+  "artists": [
+   {
+    "name": "M. Ward",
+    "id": "6nXSnNEdLuKTzAQozRtqiI"
+   }
+  ],
+  "album_name": "Transfiguration of Vincent",
+  "album_id": "3I1zi5eB3rHCYye20JoG2U",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273700da369f248b44a548e1900",
+  "added_at": "2018-11-10T02:25:54Z"
+ },
+ {
+  "position": 12,
+  "track_id": "7q4MJZSiqPC16dbhQWxugv",
+  "track_name": "Cape Cod Kwassa Kwassa",
+  "track_uri": "spotify:track:7q4MJZSiqPC16dbhQWxugv",
+  "duration_ms": 214706,
+  "artists": [
+   {
+    "name": "Vampire Weekend",
+    "id": "5BvJzeQpmsdsFp4HGUYUEx"
+   }
+  ],
+  "album_name": "Vampire Weekend",
+  "album_id": "7JcfNKXoHSaog85a1hd4lx",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739cca0d695187fbeed4ee301b",
+  "added_at": "2018-11-10T02:26:02Z"
+ },
+ {
+  "position": 13,
+  "track_id": "0O9c9mXva0LUUDnwLxMEak",
+  "track_name": "Red Clay",
+  "track_uri": "spotify:track:0O9c9mXva0LUUDnwLxMEak",
+  "duration_ms": 728733,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   }
+  ],
+  "album_name": "Red Clay",
+  "album_id": "2jWaNubVicbGt8kf4NiSqT",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e7972ee0d67c82382b523e2f",
+  "added_at": "2018-11-10T02:26:10Z"
+ },
+ {
+  "position": 14,
+  "track_id": "7hmiDaBxoyLW094H8vup2S",
+  "track_name": "Them Changes (feat. Flying Lotus & Kamasi Washington)",
+  "track_uri": "spotify:track:7hmiDaBxoyLW094H8vup2S",
+  "duration_ms": 187210,
+  "artists": [
+   {
+    "name": "Thundercat",
+    "id": "4frXpPxQQZwbCu3eTGnZEw"
+   },
+   {
+    "name": "Flying Lotus",
+    "id": "29XOeO6KIWxGthejQqn793"
+   },
+   {
+    "name": "Kamasi Washington",
+    "id": "6HQYnRM4OzToCYPpVBInuU"
+   }
+  ],
+  "album_name": "The Beyond / Where the Giants Roam",
+  "album_id": "7vgnnPWflv8g0vQYOberLn",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732d77c2e1ab421ca445f33747",
+  "added_at": "2018-11-10T02:26:19Z"
+ },
+ {
+  "position": 15,
+  "track_id": "0Gt8mgcdF43agCW65E03LG",
+  "track_name": "Je Pense A Toi, Mon Amour, Ma Cherie - DJ Alix Remix",
+  "track_uri": "spotify:track:0Gt8mgcdF43agCW65E03LG",
+  "duration_ms": 264440,
+  "artists": [
+   {
+    "name": "Amadou & Mariam",
+    "id": "3KH7WsR2JZQ94Ik8SyabU6"
+   }
+  ],
+  "album_name": "Remixes",
+  "album_id": "0n1iISnZYCzAnrpOTHZIrF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27344ee52b0ac8fb74fa441223c",
+  "added_at": "2018-11-10T02:26:36Z"
+ },
+ {
+  "position": 16,
+  "track_id": "5v98XLkj6tkKy0D06umqDe",
+  "track_name": "Oscillate Wildly - 2011 Remaster",
+  "track_uri": "spotify:track:5v98XLkj6tkKy0D06umqDe",
+  "duration_ms": 208200,
+  "artists": [
+   {
+    "name": "The Smiths",
+    "id": "3yY2gUcIsjMr8hjo51PoJ8"
+   }
+  ],
+  "album_name": "Louder Than Bombs",
+  "album_id": "45StnugV9WQMQwk4rRoTy8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c9b31b01e4d81f8289e49574",
+  "added_at": "2018-11-10T02:26:45Z"
+ },
+ {
+  "position": 17,
+  "track_id": "0ajzk3iVHB2sqhcR77AyQc",
+  "track_name": "Cry Me a River",
+  "track_uri": "spotify:track:0ajzk3iVHB2sqhcR77AyQc",
+  "duration_ms": 207466,
+  "artists": [
+   {
+    "name": "Shirley Bassey",
+    "id": "090VebphoycdEyH165iMqc"
+   }
+  ],
+  "album_name": "Sings the Standards",
+  "album_id": "7BMve22XZM8NTetyWbZ9hK",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27326d276c19721f3bd2093fdb0",
+  "added_at": "2018-11-10T02:26:53Z"
+ },
+ {
+  "position": 18,
+  "track_id": "5UDqWOgDdixYMAgAyNbpgh",
+  "track_name": "Merry Go 'Round",
+  "track_uri": "spotify:track:5UDqWOgDdixYMAgAyNbpgh",
+  "duration_ms": 206893,
+  "artists": [
+   {
+    "name": "Kacey Musgraves",
+    "id": "70kkdajctXSbqSMJbQO424"
+   }
+  ],
+  "album_name": "Same Trailer Different Park",
+  "album_id": "6IGpQUt0KNi5rBUXZZOFI6",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27327276e651476643cd5c10e71",
+  "added_at": "2018-11-10T02:27:00Z"
+ },
+ {
+  "position": 19,
+  "track_id": "6j45JCxQiGuGuRWdzbYpQ5",
+  "track_name": "Master And Servant",
+  "track_uri": "spotify:track:6j45JCxQiGuGuRWdzbYpQ5",
+  "duration_ms": 199200,
+  "artists": [
+   {
+    "name": "Nouvelle Vague",
+    "id": "4h7NLIlg1oYdEtfQJfyto0"
+   },
+   {
+    "name": "Mélanie Pain",
+    "id": "2Sk0H4rS0QuQESESHELFy0"
+   }
+  ],
+  "album_name": "3",
+  "album_id": "1hrw1wSPW6BYqJhG2MsRtO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732096bc7c879c60a19ca0d98f",
+  "added_at": "2018-11-10T02:27:11Z"
+ },
+ {
+  "position": 20,
+  "track_id": "1R8etuv3qj7U25OscBUYY6",
+  "track_name": "Unstoppable",
+  "track_uri": "spotify:track:1R8etuv3qj7U25OscBUYY6",
+  "duration_ms": 212640,
+  "artists": [
+   {
+    "name": "Santigold",
+    "id": "6Jrxnp0JgqmeUX1veU591p"
+   }
+  ],
+  "album_name": "Santigold",
+  "album_id": "4yATru0hY3VgRHSreswbGj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27383272a60f67c2ef65f5c2c5b",
+  "added_at": "2018-11-10T02:27:16Z"
+ },
+ {
+  "position": 21,
+  "track_id": "35U4PXL3W3XIkAjEUdhr36",
+  "track_name": "Harvest Moon",
+  "track_uri": "spotify:track:35U4PXL3W3XIkAjEUdhr36",
+  "duration_ms": 368773,
+  "artists": [
+   {
+    "name": "Poolside",
+    "id": "5szdY7KaSi7epwyffrbV8c"
+   }
+  ],
+  "album_name": "Pacific Standard Time",
+  "album_id": "0H8umic35SHzLg26lL1ld9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738cee2552556239686dc58a1a",
+  "added_at": "2018-11-10T02:27:27Z"
+ },
+ {
+  "position": 22,
+  "track_id": "6IE47jpPeatF2Iay7GZtEc",
+  "track_name": "Feel It All Around",
+  "track_uri": "spotify:track:6IE47jpPeatF2Iay7GZtEc",
+  "duration_ms": 192080,
+  "artists": [
+   {
+    "name": "Washed Out",
+    "id": "5juOkIIy18sFw9L30syt1Z"
+   }
+  ],
+  "album_name": "Life Of Leisure",
+  "album_id": "3MwrwbxsAhFCNWfjYN3YKN",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730f2e0c616a2eb4e00d4c51c3",
+  "added_at": "2018-11-10T02:27:37Z"
+ },
+ {
+  "position": 23,
+  "track_id": "41osd5ueK4Z4KWldcluCWW",
+  "track_name": "If I Ain't Got You (feat. Usher)",
+  "track_uri": "spotify:track:41osd5ueK4Z4KWldcluCWW",
+  "duration_ms": 230706,
+  "artists": [
+   {
+    "name": "Alicia Keys",
+    "id": "3DiDSECUqqY1AuBP8qtaIa"
+   },
+   {
+    "name": "USHER",
+    "id": "23zg3TcAtWQy7J6upgbUnj"
+   }
+  ],
+  "album_name": "Love Songs",
+  "album_id": "74RK3gsxjigff01cRt7pLL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273560ad11ec0217ab0655f05ed",
+  "added_at": "2018-11-10T02:28:35Z"
+ },
+ {
+  "position": 24,
+  "track_id": "1QQRBPMzXbL4z26mnIvgZD",
+  "track_name": "Lovely Day",
+  "track_uri": "spotify:track:1QQRBPMzXbL4z26mnIvgZD",
+  "duration_ms": 254893,
+  "artists": [
+   {
+    "name": "Bill Withers",
+    "id": "1ThoqLcyIYvZn7iWbj8fsj"
+   }
+  ],
+  "album_name": "The Essential Bill Withers",
+  "album_id": "36qxAJDnXvbjD2UVAkawwZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273351dac819b0fdd6066d3832b",
+  "added_at": "2018-11-10T02:28:44Z"
+ },
+ {
+  "position": 25,
+  "track_id": "1jyddn36UN4tVsJGtaJfem",
+  "track_name": "You Are the Best Thing",
+  "track_uri": "spotify:track:1jyddn36UN4tVsJGtaJfem",
+  "duration_ms": 231840,
+  "artists": [
+   {
+    "name": "Ray LaMontagne",
+    "id": "6DoH7ywD5BcQvjloe9OcIj"
+   }
+  ],
+  "album_name": "Gossip In The Grain",
+  "album_id": "2CbLBSlkvh2vR4JRLDRQso",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b73283373bf715a7e8adb87a",
+  "added_at": "2018-11-10T02:29:20Z"
+ },
+ {
+  "position": 26,
+  "track_id": "48tRsnnCxKXTTJ7uPDCAX6",
+  "track_name": "A Little Less Conversation",
+  "track_uri": "spotify:track:48tRsnnCxKXTTJ7uPDCAX6",
+  "duration_ms": 99320,
+  "artists": [
+   {
+    "name": "Elvis Presley",
+    "id": "43ZHCT0cAZBISjO8DG9PnE"
+   }
+  ],
+  "album_name": "A Little Less Conversation: Elvis vs JXL",
+  "album_id": "3nZRriUOOM8Gvv3ox8ybn1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ff186ce2c8d8cdfe4e65d710",
+  "added_at": "2018-11-10T02:29:24Z"
+ },
+ {
+  "position": 27,
+  "track_id": "6YJu6gyCuMGWTLj2fEUnAK",
+  "track_name": "Heart Shaped Box",
+  "track_uri": "spotify:track:6YJu6gyCuMGWTLj2fEUnAK",
+  "duration_ms": 375080,
+  "artists": [
+   {
+    "name": "Brad Barr",
+    "id": "6FHxCoGlbKV6cvqO2AMaKv"
+   }
+  ],
+  "album_name": "The Fall Apartment : Instrumental Guitar",
+  "album_id": "6aWKzTWP1isb3z5iUfCGsn",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735b005407226d62aaddc1b2c1",
+  "added_at": "2018-11-10T02:29:35Z"
+ },
+ {
+  "position": 28,
+  "track_id": "40sgH6vqGWvURnG61V39Sv",
+  "track_name": "Root Down",
+  "track_uri": "spotify:track:40sgH6vqGWvURnG61V39Sv",
+  "duration_ms": 218080,
+  "artists": [
+   {
+    "name": "Beastie Boys",
+    "id": "03r4iKL2g2442PT9n2UKsx"
+   }
+  ],
+  "album_name": "Root Down (Free Zone Mix - Prunes)",
+  "album_id": "2vmjRfAgNyYIiFsHuUU8u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737c641660b38b862ca146aec3",
+  "added_at": "2018-11-10T02:29:38Z"
+ },
+ {
+  "position": 29,
+  "track_id": "2GAHoWstIEV23fV873guzJ",
+  "track_name": "Jump Into the Fire - Single Version",
+  "track_uri": "spotify:track:2GAHoWstIEV23fV873guzJ",
+  "duration_ms": 213733,
+  "artists": [
+   {
+    "name": "Harry Nilsson",
+    "id": "3RTzAwFprBqiskp550eSJX"
+   }
+  ],
+  "album_name": "Everybody's Talkin': The Very Best of Harry Nilsson",
+  "album_id": "1tRXz3Sc9Er8uM6ZUHkiJj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a72fe2059e992a92f157afc2",
+  "added_at": "2018-11-10T02:30:12Z"
+ },
+ {
+  "position": 30,
+  "track_id": "36Nv5hSkmCMgjA24FsIaJs",
+  "track_name": "Peace Train",
+  "track_uri": "spotify:track:36Nv5hSkmCMgjA24FsIaJs",
+  "duration_ms": 265760,
+  "artists": [
+   {
+    "name": "Leem Lubany",
+    "id": "2zlSp7p4Mbpmu4Co4ApsD5"
+   }
+  ],
+  "album_name": "Rock The Kasbah (Original Motion Picture Soundtrack)",
+  "album_id": "1u87ZcSHAUdjrH6Oh4Is4J",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27372701d7404a9681897a941d2",
+  "added_at": "2018-11-10T02:30:17Z"
+ },
+ {
+  "position": 31,
+  "track_id": "60oaeSfoQqe3pioApNZ0gy",
+  "track_name": "Fatigué",
+  "track_uri": "spotify:track:60oaeSfoQqe3pioApNZ0gy",
+  "duration_ms": 266544,
+  "artists": [
+   {
+    "name": "Francky Dicaprio",
+    "id": "59Ed7cPZOAfnO5opHhTktP"
+   }
+  ],
+  "album_name": "Fatigué fatigué",
+  "album_id": "6G3ddN44FUy27WqiT8N4qH",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27341d62e5d4530a0d5baa4d52b",
+  "added_at": "2018-11-10T02:31:50Z"
+ },
+ {
+  "position": 32,
+  "track_id": "18ycL9Q5zLDeY9M2Lr3Ozw",
+  "track_name": "Mykonos",
+  "track_uri": "spotify:track:18ycL9Q5zLDeY9M2Lr3Ozw",
+  "duration_ms": 275306,
+  "artists": [
+   {
+    "name": "Fleet Foxes",
+    "id": "4EVpmkEwrLYEg6jIsiPMIb"
+   }
+  ],
+  "album_name": "Sun Giant",
+  "album_id": "2CBfjDdstyhyfOaNqLPOwg",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739edb6b22a77d3c83cab0abdf",
+  "added_at": "2018-11-10T02:32:08Z"
+ },
+ {
+  "position": 33,
+  "track_id": "3JvrhDOgAt6p7K8mDyZwRd",
+  "track_name": "Riptide",
+  "track_uri": "spotify:track:3JvrhDOgAt6p7K8mDyZwRd",
+  "duration_ms": 204280,
+  "artists": [
+   {
+    "name": "Vance Joy",
+    "id": "10exVja0key0uqUkk6LJRT"
+   }
+  ],
+  "album_name": "Dream Your Life Away (Special Edition)",
+  "album_id": "5S9b8euumqMhQbMk0zzQdH",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a9929deb093a6617d2493b03",
+  "added_at": "2018-11-10T02:32:35Z"
+ },
+ {
+  "position": 34,
+  "track_id": "5RWzKLxXVzkJQ702yWfp1w",
+  "track_name": "Fables of Faubus",
+  "track_uri": "spotify:track:5RWzKLxXVzkJQ702yWfp1w",
+  "duration_ms": 493866,
+  "artists": [
+   {
+    "name": "Charles Mingus",
+    "id": "1W8TbFzNS15VwsempfY12H"
+   }
+  ],
+  "album_name": "Mingus Ah Um",
+  "album_id": "7pojWP7x9uEFSJgw765khA",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27346ae4364de12380a77ebfd20",
+  "added_at": "2018-11-10T02:33:31Z"
+ },
+ {
+  "position": 35,
+  "track_id": "66olzBxCgKlpFRB1LKH5pO",
+  "track_name": "Mushaboom",
+  "track_uri": "spotify:track:66olzBxCgKlpFRB1LKH5pO",
+  "duration_ms": 224506,
+  "artists": [
+   {
+    "name": "Feist",
+    "id": "6CWTBjOJK75cTE8Xv8u1kj"
+   }
+  ],
+  "album_name": "Let It Die",
+  "album_id": "1dukVxiix2ckr6CMs1T1zI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737eed089be836e66ce2c2b65d",
+  "added_at": "2018-11-10T02:34:09Z"
+ },
+ {
+  "position": 36,
+  "track_id": "53hXLQsByJC4B3UCNcmh0E",
+  "track_name": "We Will Become Silhouettes",
+  "track_uri": "spotify:track:53hXLQsByJC4B3UCNcmh0E",
+  "duration_ms": 300546,
+  "artists": [
+   {
+    "name": "The Postal Service",
+    "id": "5yV1qdnmxyIYiSFB02wpDj"
+   }
+  ],
+  "album_name": "Give Up",
+  "album_id": "19AxGebIDoa4PrkvuZ2ACZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738ef6c8ce9a3449b0d8cc1f81",
+  "added_at": "2018-11-10T02:34:12Z"
+ },
+ {
+  "position": 37,
+  "track_id": "5dIGWhOYRiCAIMoDjimCAn",
+  "track_name": "Carried Away",
+  "track_uri": "spotify:track:5dIGWhOYRiCAIMoDjimCAn",
+  "duration_ms": 243973,
+  "artists": [
+   {
+    "name": "Carl Broemel",
+    "id": "2kWhbqyjKw16929nBXzSWR"
+   }
+  ],
+  "album_name": "All Birds Say",
+  "album_id": "51SYEfyMLPjq9OOERNYQx0",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735a8a260053658888af43fee7",
+  "added_at": "2018-11-10T02:34:16Z"
+ },
+ {
+  "position": 38,
+  "track_id": "4ouHnqx22lzTZHr2hEt5aH",
+  "track_name": "Our Love",
+  "track_uri": "spotify:track:4ouHnqx22lzTZHr2hEt5aH",
+  "duration_ms": 232760,
+  "artists": [
+   {
+    "name": "Sharon Van Etten",
+    "id": "2wJ4vsxWd7df7dRU4KcoDe"
+   }
+  ],
+  "album_name": "Are We There",
+  "album_id": "0F1pMhF8Vy74nKkQeLBfrd",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a4d8939bb810d1527d14398d",
+  "added_at": "2018-11-10T02:34:22Z"
+ },
+ {
+  "position": 39,
+  "track_id": "6CAG3rBGPTAinoqgVD7fBJ",
+  "track_name": "The Greatest",
+  "track_uri": "spotify:track:6CAG3rBGPTAinoqgVD7fBJ",
+  "duration_ms": 202560,
+  "artists": [
+   {
+    "name": "Cat Power",
+    "id": "6G7OerKc3eBO9sVkRNopFC"
+   }
+  ],
+  "album_name": "The Greatest",
+  "album_id": "2ErZHHnKWGdpUWCwYLjHxU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b12d8519e4b3523756cdd20a",
+  "added_at": "2018-11-10T02:34:29Z"
+ },
+ {
+  "position": 40,
+  "track_id": "4fbvXwMTXPWaFyaMWUm9CR",
+  "track_name": "Holocene",
+  "track_uri": "spotify:track:4fbvXwMTXPWaFyaMWUm9CR",
+  "duration_ms": 336613,
+  "artists": [
+   {
+    "name": "Bon Iver",
+    "id": "4LEiUm1SRbFMgfqnQTwUbQ"
+   }
+  ],
+  "album_name": "Bon Iver",
+  "album_id": "1JlvIsP2f6ckoa62aN7kLn",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273567b0a6defc057bcbfaedadb",
+  "added_at": "2018-11-10T02:34:36Z"
+ },
+ {
+  "position": 41,
+  "track_id": "65tH2GPMFCt8JtM2PM3MiX",
+  "track_name": "Morning",
+  "track_uri": "spotify:track:65tH2GPMFCt8JtM2PM3MiX",
+  "duration_ms": 319786,
+  "artists": [
+   {
+    "name": "Beck",
+    "id": "3vbKDsSS70ZX9D2OcvbZmS"
+   }
+  ],
+  "album_name": "Morning Phase",
+  "album_id": "2Qx7dgA5VjX8JDQaXVxzHu",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f585024d184f024efbd5d3a1",
+  "added_at": "2018-11-10T02:34:41Z"
+ },
+ {
+  "position": 42,
+  "track_id": "4fpEuKIzTLmMJnYwFU0oqr",
+  "track_name": "Death with Dignity",
+  "track_uri": "spotify:track:4fpEuKIzTLmMJnYwFU0oqr",
+  "duration_ms": 239508,
+  "artists": [
+   {
+    "name": "Sufjan Stevens",
+    "id": "4MXUO7sVCaFgFjoTI5ox5c"
+   }
+  ],
+  "album_name": "Carrie & Lowell",
+  "album_id": "0U8DeqqKDgIhIiWOdqiQXE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734dfbe36486a0e8655b119660",
+  "added_at": "2018-11-10T02:34:48Z"
+ },
+ {
+  "position": 43,
+  "track_id": "4JgqbL6hsmhM1PdOFxrH1S",
+  "track_name": "Uncle ACE",
+  "track_uri": "spotify:track:4JgqbL6hsmhM1PdOFxrH1S",
+  "duration_ms": 256693,
+  "artists": [
+   {
+    "name": "Blood Orange",
+    "id": "6LEeAFiJF8OuPx747e1wxR"
+   }
+  ],
+  "album_name": "Cupid Deluxe",
+  "album_id": "3KIRi1cU8yt3w7xhmiyehM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730508ff7f4b3221d3114a0755",
+  "added_at": "2018-11-10T02:35:00Z"
+ },
+ {
+  "position": 44,
+  "track_id": "4jacsL77ZYnpInmTtUBaJW",
+  "track_name": "Move Your Feet",
+  "track_uri": "spotify:track:4jacsL77ZYnpInmTtUBaJW",
+  "duration_ms": 181906,
+  "artists": [
+   {
+    "name": "Junior Senior",
+    "id": "7xNPROyVfkH4mcIxxCxySm"
+   }
+  ],
+  "album_name": "d-d-don't don't stop the beat (Explicit Content U.S. Version)",
+  "album_id": "7xJ6am4jsZw1Bg0S0g0hmI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731385f5151617aa5e0e9977f0",
+  "added_at": "2018-11-10T02:35:07Z"
+ },
+ {
+  "position": 45,
+  "track_id": "6qH6xP8tzxvZlCcmHit4AL",
+  "track_name": "Inspiration Information",
+  "track_uri": "spotify:track:6qH6xP8tzxvZlCcmHit4AL",
+  "duration_ms": 252293,
+  "artists": [
+   {
+    "name": "Shuggie Otis",
+    "id": "4YHtIE7FI8ITfekzzN5Jpl"
+   }
+  ],
+  "album_name": "INSPIRATION INFORMATION",
+  "album_id": "5EvsfavFbWpzcg3VNLQEOF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273786dd6a3cfcdd09a5e8eafc8",
+  "added_at": "2018-11-10T02:35:27Z"
+ },
+ {
+  "position": 46,
+  "track_id": "2qEqMx1n0dnCBzWT9l3nGL",
+  "track_name": "Real Love Baby",
+  "track_uri": "spotify:track:2qEqMx1n0dnCBzWT9l3nGL",
+  "duration_ms": 189293,
+  "artists": [
+   {
+    "name": "Father John Misty",
+    "id": "2kGBy2WHvF0VdZyqiVCkDT"
+   }
+  ],
+  "album_name": "Real Love Baby",
+  "album_id": "0IpNqqkTlVMm54WIZTn6Pk",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736664d0ac517e1eeffd1e639c",
+  "added_at": "2018-11-10T02:35:39Z"
+ },
+ {
+  "position": 47,
+  "track_id": "6Hu6dzwlvoyg3zBUC8k4BK",
+  "track_name": "Sailing",
+  "track_uri": "spotify:track:6Hu6dzwlvoyg3zBUC8k4BK",
+  "duration_ms": 256146,
+  "artists": [
+   {
+    "name": "Christopher Cross",
+    "id": "695W5F2Ih8dYahLdjVOIoH"
+   }
+  ],
+  "album_name": "Christopher Cross",
+  "album_id": "2m2nl8cBT7bEgIA6LLmgah",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27330b2be1b59f27ee3527fe643",
+  "added_at": "2018-11-10T02:35:54Z"
+ },
+ {
+  "position": 48,
+  "track_id": "5VlSyIcC0XQIX6nmY9zCDz",
+  "track_name": "Blue Monk",
+  "track_uri": "spotify:track:5VlSyIcC0XQIX6nmY9zCDz",
+  "duration_ms": 271733,
+  "artists": [
+   {
+    "name": "J.J. Johnson",
+    "id": "3hZ5sdhYTvgrmXIwtVwqmS"
+   },
+   {
+    "name": "Kai Winding",
+    "id": "1kYYk4lJ7ZWbyy3zDYOl6h"
+   }
+  ],
+  "album_name": "The Great Kai And J.J.",
+  "album_id": "54pNIxay0DGd4nPCcCIrmz",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b3b250326bc175f4bab70fb0",
+  "added_at": "2018-11-10T02:36:16Z"
+ },
+ {
+  "position": 49,
+  "track_id": "0FUlrhKwmozbn8xxLOGfHf",
+  "track_name": "Here Comes The Meter Man",
+  "track_uri": "spotify:track:0FUlrhKwmozbn8xxLOGfHf",
+  "duration_ms": 174866,
+  "artists": [
+   {
+    "name": "The Meters",
+    "id": "2JRvXPGWiINrnJljNJhG5s"
+   }
+  ],
+  "album_name": "Funkify Your Life: The Meters Anthology",
+  "album_id": "40VWlphQtyDSj3ldPNhDvz",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738d268dd59763553a5f89b67c",
+  "added_at": "2018-11-10T02:37:18Z"
+ },
+ {
+  "position": 50,
+  "track_id": "7KHH2DjYWfr8edjUQ4FbYr",
+  "track_name": "Runnin' Wild",
+  "track_uri": "spotify:track:7KHH2DjYWfr8edjUQ4FbYr",
+  "duration_ms": 99394,
+  "artists": [
+   {
+    "name": "Cécile McLorin Salvant",
+    "id": "6PkSULcbxFKkxdgrmPGAvn"
+   }
+  ],
+  "album_name": "Dreams and Daggers",
+  "album_id": "2c9Oa8uygtwLDMpWcklVay",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c7442ff3287c9af576940e0c",
+  "added_at": "2018-11-10T02:37:40Z"
+ },
+ {
+  "position": 51,
+  "track_id": "5MHYDfkIB8pJ2GmXMkOsY3",
+  "track_name": "Moussogbe",
+  "track_uri": "spotify:track:5MHYDfkIB8pJ2GmXMkOsY3",
+  "duration_ms": 432213,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 52,
+  "track_id": "7eBIxwuW8chfFoy11NPSQp",
+  "track_name": "Beni barale",
+  "track_uri": "spotify:track:7eBIxwuW8chfFoy11NPSQp",
+  "duration_ms": 233613,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 53,
+  "track_id": "2vjjcKtZTl59XP8d7U1V9K",
+  "track_name": "La Guinée",
+  "track_uri": "spotify:track:2vjjcKtZTl59XP8d7U1V9K",
+  "duration_ms": 248786,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 54,
+  "track_id": "7GRnOwg2zzyabdA6uBjUk2",
+  "track_name": "Dagna",
+  "track_uri": "spotify:track:7GRnOwg2zzyabdA6uBjUk2",
+  "duration_ms": 247933,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 55,
+  "track_id": "5OHNeLdwsZNQnSBDbv9ZbW",
+  "track_name": "Fatoumata",
+  "track_uri": "spotify:track:5OHNeLdwsZNQnSBDbv9ZbW",
+  "duration_ms": 231813,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 56,
+  "track_id": "4QJ3vm83mFEpwZLuZ6h8I1",
+  "track_name": "Armée guinéenne",
+  "track_uri": "spotify:track:4QJ3vm83mFEpwZLuZ6h8I1",
+  "duration_ms": 236600,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 57,
+  "track_id": "0nXTA6GmVzXLjL63xwGPUf",
+  "track_name": "Balake",
+  "track_uri": "spotify:track:0nXTA6GmVzXLjL63xwGPUf",
+  "duration_ms": 489893,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 58,
+  "track_id": "1uYfFFBN2u0SPisqjwGJ7P",
+  "track_name": "Alalaké",
+  "track_uri": "spotify:track:1uYfFFBN2u0SPisqjwGJ7P",
+  "duration_ms": 246226,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 59,
+  "track_id": "6vWgCBLIFH1QcBnCu0zHze",
+  "track_name": "Waraba",
+  "track_uri": "spotify:track:6vWgCBLIFH1QcBnCu0zHze",
+  "duration_ms": 387173,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   },
+   {
+    "name": "Demba Camara",
+    "id": "4kJFYlLUI7vts6anbGUsJr"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 60,
+  "track_id": "3vtlgruddffpMkZSVoAnIY",
+  "track_name": "N'borin",
+  "track_uri": "spotify:track:3vtlgruddffpMkZSVoAnIY",
+  "duration_ms": 213320,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 61,
+  "track_id": "45iE3b7JcGN5yPbgGIkIEk",
+  "track_name": "N'wato m'barale",
+  "track_uri": "spotify:track:45iE3b7JcGN5yPbgGIkIEk",
+  "duration_ms": 271440,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 62,
+  "track_id": "03osoRQzzehbNdxXaCYKJZ",
+  "track_name": "Mami Wata",
+  "track_uri": "spotify:track:03osoRQzzehbNdxXaCYKJZ",
+  "duration_ms": 450386,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 63,
+  "track_id": "5bX0HbIqUVIAwGG0QZvz9M",
+  "track_name": "Festival national",
+  "track_uri": "spotify:track:5bX0HbIqUVIAwGG0QZvz9M",
+  "duration_ms": 269773,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ },
+ {
+  "position": 64,
+  "track_id": "37g2BTJJFHfCPwEfaEiWpT",
+  "track_name": "Whisky soda",
+  "track_uri": "spotify:track:37g2BTJJFHfCPwEfaEiWpT",
+  "duration_ms": 331720,
+  "artists": [
+   {
+    "name": "Bembeya Jazz National",
+    "id": "1OGuNbASgvINcHfDtrDnj3"
+   }
+  ],
+  "album_name": "Hommage à Demba Camara",
+  "album_id": "4e0CMvL9An9mBg209But5B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273168637755e70db9d9b9e1e6f",
+  "added_at": "2018-12-08T19:57:00Z"
+ }
+]

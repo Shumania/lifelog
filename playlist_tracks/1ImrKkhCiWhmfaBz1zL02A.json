@@ -1,0 +1,312 @@
+[
+ {
+  "position": 0,
+  "track_id": "7EvJrRy4JmQnwaB5e3RuiE",
+  "track_name": "Elvis is Everywhere - Remastered",
+  "track_uri": "spotify:track:7EvJrRy4JmQnwaB5e3RuiE",
+  "duration_ms": 292280,
+  "artists": [
+   {
+    "name": "Mojo Nixon",
+    "id": "3FT2gnR0oxBirr2rD3OmwQ"
+   },
+   {
+    "name": "Skid Roper",
+    "id": "4fERaV0NFdUzwuUcv1NH7R"
+   }
+  ],
+  "album_name": "The Mojo Manifesto",
+  "album_id": "7GdDsycg3xULmWx3OS1zV9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273443087dad54a0dec6d726400",
+  "added_at": "2024-02-08T17:06:10Z"
+ },
+ {
+  "position": 1,
+  "track_id": "7GM4pXdPHflQqnV7s7VIKb",
+  "track_name": "Punk Rock Girl",
+  "track_uri": "spotify:track:7GM4pXdPHflQqnV7s7VIKb",
+  "duration_ms": 158333,
+  "artists": [
+   {
+    "name": "The Dead Milkmen",
+    "id": "2fhngmJMaaKcdhXHCa4cPK"
+   }
+  ],
+  "album_name": "Beelzebubba",
+  "album_id": "5dh7gE83BxORzm7WCQLe5k",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27372fda02d2e76e5fdaabafb9c",
+  "added_at": "2024-02-08T17:06:31Z"
+ },
+ {
+  "position": 2,
+  "track_id": "2oSpQ7QtIKTNFfA08Cy0ku",
+  "track_name": "It's The End Of The World As We Know It (And I Feel Fine)",
+  "track_uri": "spotify:track:2oSpQ7QtIKTNFfA08Cy0ku",
+  "duration_ms": 246933,
+  "artists": [
+   {
+    "name": "R.E.M.",
+    "id": "4KWTAlx2RvbpseOGMEmROg"
+   }
+  ],
+  "album_name": "Document (R.E.M. No. 5)",
+  "album_id": "6gMv3MgFlieOM6Uz5GZBzy",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a7c7f94cfccd5ab6de233916",
+  "added_at": "2024-02-08T17:06:46Z"
+ },
+ {
+  "position": 3,
+  "track_id": "5x5mOPCNYpaBvTdPpYtDLP",
+  "track_name": "Thursday",
+  "track_uri": "spotify:track:5x5mOPCNYpaBvTdPpYtDLP",
+  "duration_ms": 206200,
+  "artists": [
+   {
+    "name": "Morphine",
+    "id": "3QgSmABpItIdj908ek80n5"
+   }
+  ],
+  "album_name": "Cure for Pain",
+  "album_id": "0FocpOyE7RnaNsiaEhSbp6",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c52a14dd96e9cf009d04f75e",
+  "added_at": "2024-02-08T17:07:19Z"
+ },
+ {
+  "position": 4,
+  "track_id": "7mVoBnU3mxV5Q6n4DmOv6K",
+  "track_name": "Gone Daddy Gone",
+  "track_uri": "spotify:track:7mVoBnU3mxV5Q6n4DmOv6K",
+  "duration_ms": 186066,
+  "artists": [
+   {
+    "name": "Violent Femmes",
+    "id": "0rpMdBzQXf7aYRnu5fDBJy"
+   }
+  ],
+  "album_name": "Violent Femmes",
+  "album_id": "0Ojio25IPzIrw1rUmgrhrG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27354096a7f898de0233d76f626",
+  "added_at": "2024-02-08T17:07:54Z"
+ },
+ {
+  "position": 5,
+  "track_id": "4KJKj7GZLzxq1bXRu0XP6l",
+  "track_name": "Dracula From Houston",
+  "track_uri": "spotify:track:4KJKj7GZLzxq1bXRu0XP6l",
+  "duration_ms": 222706,
+  "artists": [
+   {
+    "name": "Butthole Surfers",
+    "id": "62BcWP4fzR8axESibNQEhs"
+   }
+  ],
+  "album_name": "Weird Revolution",
+  "album_id": "1nrZ789CcB2NWW3xn8MBfe",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734288c2f0d8ce4a998fb80f98",
+  "added_at": "2024-02-08T17:08:04Z"
+ },
+ {
+  "position": 6,
+  "track_id": "1RG1Pz45nlYNHka7JioyOT",
+  "track_name": "Uncontrollable Urge",
+  "track_uri": "spotify:track:1RG1Pz45nlYNHka7JioyOT",
+  "duration_ms": 191266,
+  "artists": [
+   {
+    "name": "DEVO",
+    "id": "0UKfenbZb15sqhfPC6zbt3"
+   }
+  ],
+  "album_name": "Q: Are We Not Men? A: We Are Devo!",
+  "album_id": "1u2Qni8cVRptDTaA00fmBC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273934f2515d6a4079ec4de04d2",
+  "added_at": "2024-02-08T17:08:10Z"
+ },
+ {
+  "position": 7,
+  "track_id": "5mcaY65WhtzFk1TFRGY6kY",
+  "track_name": "People Who Died",
+  "track_uri": "spotify:track:5mcaY65WhtzFk1TFRGY6kY",
+  "duration_ms": 299640,
+  "artists": [
+   {
+    "name": "The Jim Carroll Band",
+    "id": "7jrNr1OwKCfNDfHkwOTJnc"
+   }
+  ],
+  "album_name": "Catholic Boy",
+  "album_id": "4wAWa84e356LRGEPA741Fv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c1b135cb4788c2ff7b529f93",
+  "added_at": "2024-02-08T17:08:17Z"
+ },
+ {
+  "position": 8,
+  "track_id": "4W9zZsQKsqikYbKM9vcN5Q",
+  "track_name": "Rudie Can't Fail - Remastered",
+  "track_uri": "spotify:track:4W9zZsQKsqikYbKM9vcN5Q",
+  "duration_ms": 208890,
+  "artists": [
+   {
+    "name": "The Clash",
+    "id": "3RGLhK1IP9jnYFH4BRFJBS"
+   }
+  ],
+  "album_name": "London Calling (Remastered)",
+  "album_id": "6FCzvataOZh68j8OKzOt9a",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273628103d0e62602f00408345d",
+  "added_at": "2024-02-08T17:08:25Z"
+ },
+ {
+  "position": 9,
+  "track_id": "7CqleiaEqHVazV19P532X9",
+  "track_name": "Life During Wartime - 2005 Remaster",
+  "track_uri": "spotify:track:7CqleiaEqHVazV19P532X9",
+  "duration_ms": 221320,
+  "artists": [
+   {
+    "name": "Talking Heads",
+    "id": "2x9SpqnPi8rlE9pjHBwmSC"
+   }
+  ],
+  "album_name": "Fear of Music (Deluxe Version)",
+  "album_id": "5dVZpNJraoqCo3BssinMoo",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738365f74aa622b1b86962c8dd",
+  "added_at": "2024-02-08T17:08:37Z"
+ },
+ {
+  "position": 10,
+  "track_id": "0qRSrdDK4xj1doRViNPYwM",
+  "track_name": "Roadrunner (Alternative Version)",
+  "track_uri": "spotify:track:0qRSrdDK4xj1doRViNPYwM",
+  "duration_ms": 295013,
+  "artists": [
+   {
+    "name": "The Modern Lovers",
+    "id": "2eRdPaLHWAL4d1WcNUO9Vz"
+   }
+  ],
+  "album_name": "The Modern Lovers (Expanded Version)",
+  "album_id": "7ro1W6lc4tuTaRyA8rnVm1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b44ebe6e50148bca8bce584d",
+  "added_at": "2024-02-08T17:08:49Z"
+ },
+ {
+  "position": 11,
+  "track_id": "51Z2IzJvLCnZaIpBV0IYRr",
+  "track_name": "Wave of Mutilation",
+  "track_uri": "spotify:track:51Z2IzJvLCnZaIpBV0IYRr",
+  "duration_ms": 123906,
+  "artists": [
+   {
+    "name": "Pixies",
+    "id": "6zvul52xwTWzilBZl6BUbT"
+   }
+  ],
+  "album_name": "Doolittle",
+  "album_id": "0DQyTVcDhK9wm0f6RaErWO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e1b208a8d3229b61263899d1",
+  "added_at": "2024-02-08T17:08:59Z"
+ },
+ {
+  "position": 12,
+  "track_id": "1cLfXnBwTFuRngRZfQeLof",
+  "track_name": "Kick Out the Jams",
+  "track_uri": "spotify:track:1cLfXnBwTFuRngRZfQeLof",
+  "duration_ms": 160533,
+  "artists": [
+   {
+    "name": "MC5",
+    "id": "4WquJweZPIK9qcfVFhTKvf"
+   }
+  ],
+  "album_name": "Kick Out The Jams (Live)",
+  "album_id": "0kT4F2mSpvTk3stwiaEStp",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27336f68306b0c5babcd4235e45",
+  "added_at": "2024-02-08T17:09:04Z"
+ },
+ {
+  "position": 13,
+  "track_id": "4AwKXevZmsTNa3KZVj3rzl",
+  "track_name": "Personality Crisis",
+  "track_uri": "spotify:track:4AwKXevZmsTNa3KZVj3rzl",
+  "duration_ms": 221506,
+  "artists": [
+   {
+    "name": "New York Dolls",
+    "id": "0WhGV9lzljq2QKJ8ipw6jx"
+   }
+  ],
+  "album_name": "New York Dolls",
+  "album_id": "2xbTV0Awe4Qm5caUVuPbMr",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273802255bd535533c0e2ba5ad2",
+  "added_at": "2024-02-08T17:09:08Z"
+ },
+ {
+  "position": 14,
+  "track_id": "6LCw7eVCjDq7568JhgFgZI",
+  "track_name": "Search and Destroy [2023 Remaster] - Iggy Mix",
+  "track_uri": "spotify:track:6LCw7eVCjDq7568JhgFgZI",
+  "duration_ms": 210056,
+  "artists": [
+   {
+    "name": "The Stooges",
+    "id": "4BFMTELQyWJU1SwqcXMBm3"
+   }
+  ],
+  "album_name": "Raw Power (50th Anniversary Legacy Edition)",
+  "album_id": "6rD578ymApHN2XU7wvjeew",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e104d8b88560f7c3c84eb129",
+  "added_at": "2024-02-08T17:09:11Z"
+ },
+ {
+  "position": 15,
+  "track_id": "2RDXq7AwoEpvrjsXe4zlUc",
+  "track_name": "Queen Bitch - 2015 Remaster",
+  "track_uri": "spotify:track:2RDXq7AwoEpvrjsXe4zlUc",
+  "duration_ms": 200506,
+  "artists": [
+   {
+    "name": "David Bowie",
+    "id": "0oSGxfWSnnOXhD2fKuz2Gy"
+   }
+  ],
+  "album_name": "Hunky Dory (2015 Remaster)",
+  "album_id": "6fQElzBNTiEMGdIeY0hy5l",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e464904cc3fed2b40fc55120",
+  "added_at": "2024-02-08T17:09:14Z"
+ },
+ {
+  "position": 16,
+  "track_id": "2OaXmeYBJ0hcTmS3kxjJOx",
+  "track_name": "See No Evil",
+  "track_uri": "spotify:track:2OaXmeYBJ0hcTmS3kxjJOx",
+  "duration_ms": 232960,
+  "artists": [
+   {
+    "name": "Television",
+    "id": "0S7Zur2g8YhqlzqtlYStli"
+   }
+  ],
+  "album_name": "Marquee Moon",
+  "album_id": "630o1rKTDsLeIPreOY1jqP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27318b36d985b0ae01163ca9cf6",
+  "added_at": "2024-02-08T17:09:26Z"
+ },
+ {
+  "position": 17,
+  "track_id": "0vGCxnTwYZFtOAW3oz28kd",
+  "track_name": "Judy Is a Punk - 2016 Remaster",
+  "track_uri": "spotify:track:0vGCxnTwYZFtOAW3oz28kd",
+  "duration_ms": 92480,
+  "artists": [
+   {
+    "name": "Ramones",
+    "id": "1co4F2pPNH8JjTutZkmgSm"
+   }
+  ],
+  "album_name": "Ramones (40th Anniversary Deluxe Edition; 2016 Remaster)",
+  "album_id": "5uYDAwW0SZgcfOFkxrST64",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273db687db0afb257abdee10816",
+  "added_at": "2024-02-08T17:09:36Z"
+ }
+]

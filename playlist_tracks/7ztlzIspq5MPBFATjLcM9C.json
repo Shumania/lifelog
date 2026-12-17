@@ -1,0 +1,180 @@
+[
+ {
+  "position": 0,
+  "track_id": "2eMCnRxz0pvyDfT1obyP2W",
+  "track_name": "Satisfaction",
+  "track_uri": "spotify:track:2eMCnRxz0pvyDfT1obyP2W",
+  "duration_ms": 285453,
+  "artists": [
+   {
+    "name": "John Legend",
+    "id": "5y2Xq6xcjJb2jVM54GHK3t"
+   }
+  ],
+  "album_name": "Evolver",
+  "album_id": "11sKu4dBGvmEZTuVw9EC9A",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d70bbffa859a9f9ca6f10496",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 1,
+  "track_id": "5xNUIReo5O6W1LRp2OKJty",
+  "track_name": "Just a Thought",
+  "track_uri": "spotify:track:5xNUIReo5O6W1LRp2OKJty",
+  "duration_ms": 222760,
+  "artists": [
+   {
+    "name": "Gnarls Barkley",
+    "id": "5SbkVQYYzlw1kte75QIabH"
+   }
+  ],
+  "album_name": "St. Elsewhere",
+  "album_id": "7p2aWivr9OLXocSTTKtG9B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27361a13426a99fd3500e2fff54",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 2,
+  "track_id": "5e5MKPtJuFb8NaeSEyV5gD",
+  "track_name": "Say You Will",
+  "track_uri": "spotify:track:5e5MKPtJuFb8NaeSEyV5gD",
+  "duration_ms": 377600,
+  "artists": [
+   {
+    "name": "Kanye West",
+    "id": "5K4W6rqBFWDnAN6FQUkS6x"
+   }
+  ],
+  "album_name": "808s & Heartbreak",
+  "album_id": "3WFTGIO6E3Xh4paEOBY9OU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273346d77e155d854735410ed18",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 3,
+  "track_id": "5kxtLhkEA0aktRHODNxMZk",
+  "track_name": "Dance For Me",
+  "track_uri": "spotify:track:5kxtLhkEA0aktRHODNxMZk",
+  "duration_ms": 204733,
+  "artists": [
+   {
+    "name": "Mary J. Blige",
+    "id": "1XkoF8ryArs86LZvFOkbyr"
+   },
+   {
+    "name": "Common",
+    "id": "2GHclqNVjqGuiE5mA7BEoc"
+   }
+  ],
+  "album_name": "No More Drama (Version 2)",
+  "album_id": "1wwKmn4MpJjtPRyjYqpvB5",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e83a6c80f53cb74cdfc7f4a8",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 4,
+  "track_id": "767PVupkn44LW4Mt9ZpKAV",
+  "track_name": "Take Me Away",
+  "track_uri": "spotify:track:767PVupkn44LW4Mt9ZpKAV",
+  "duration_ms": 183173,
+  "artists": [
+   {
+    "name": "John Legend",
+    "id": "5y2Xq6xcjJb2jVM54GHK3t"
+   }
+  ],
+  "album_name": "Evolver",
+  "album_id": "11sKu4dBGvmEZTuVw9EC9A",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d70bbffa859a9f9ca6f10496",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 5,
+  "track_id": "6Gth28s3RFaz7JBeQwznZi",
+  "track_name": "The Boogie Monster",
+  "track_uri": "spotify:track:6Gth28s3RFaz7JBeQwznZi",
+  "duration_ms": 170453,
+  "artists": [
+   {
+    "name": "Gnarls Barkley",
+    "id": "5SbkVQYYzlw1kte75QIabH"
+   }
+  ],
+  "album_name": "St. Elsewhere",
+  "album_id": "7p2aWivr9OLXocSTTKtG9B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27361a13426a99fd3500e2fff54",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 6,
+  "track_id": "74HYrIbnpc2xKCTenv5qKM",
+  "track_name": "Window Seat",
+  "track_uri": "spotify:track:74HYrIbnpc2xKCTenv5qKM",
+  "duration_ms": 289720,
+  "artists": [
+   {
+    "name": "Erykah Badu",
+    "id": "7IfculRW2WXyzNQ8djX8WX"
+   }
+  ],
+  "album_name": "New Amerykah Part Two: Return Of The Ankh",
+  "album_id": "1MOub955Uer957RVqqkF2a",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732c1b088d399087bd3a1de30b",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 7,
+  "track_id": "1ljzHUgt2SU2ADkhfa9eBC",
+  "track_name": "Tightrope (feat. Big Boi) - Big Boi Vocal Edit",
+  "track_uri": "spotify:track:1ljzHUgt2SU2ADkhfa9eBC",
+  "duration_ms": 262586,
+  "artists": [
+   {
+    "name": "Janelle Monáe",
+    "id": "6ueGR6SWhUJfvEhqkvMsVs"
+   },
+   {
+    "name": "Big Boi",
+    "id": "2ht3wxeT69CzyKFChNnNAB"
+   }
+  ],
+  "album_name": "The ArchAndroid",
+  "album_id": "7MvSB0JTdtl1pSwZcgvYQX",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273120a1366324c2ae1728e17e5",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 8,
+  "track_id": "2RRFTLIglxHgAYQzsSLI4Y",
+  "track_name": "Coldest Winter",
+  "track_uri": "spotify:track:2RRFTLIglxHgAYQzsSLI4Y",
+  "duration_ms": 164333,
+  "artists": [
+   {
+    "name": "Kanye West",
+    "id": "5K4W6rqBFWDnAN6FQUkS6x"
+   }
+  ],
+  "album_name": "808s & Heartbreak",
+  "album_id": "3WFTGIO6E3Xh4paEOBY9OU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273346d77e155d854735410ed18",
+  "added_at": "2017-12-09T00:24:21Z"
+ },
+ {
+  "position": 9,
+  "track_id": "6X1pKpYQKWZD8XAA4bY9ZT",
+  "track_name": "Spechol-Analog",
+  "track_uri": "spotify:track:6X1pKpYQKWZD8XAA4bY9ZT",
+  "duration_ms": 122506,
+  "artists": [
+   {
+    "name": "Shabazz Palaces & Dougie",
+    "id": "2myM0e9XNnQGxmz2YcDlj4"
+   }
+  ],
+  "album_name": "Of Light",
+  "album_id": "54TkuWdMdAVp3d7rO9epY5",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cbcff3421aff2297cc536bfc",
+  "added_at": "2017-12-09T00:24:21Z"
+ }
+]

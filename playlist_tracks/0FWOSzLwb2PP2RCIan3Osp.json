@@ -1,0 +1,95 @@
+[
+ {
+  "position": 0,
+  "track_id": "2ndnVdR8si7CW9T8vJRHyW",
+  "track_name": "Move Ya Body",
+  "track_uri": "spotify:track:2ndnVdR8si7CW9T8vJRHyW",
+  "duration_ms": 232000,
+  "artists": [
+   {
+    "name": "Nina Sky",
+    "id": "6eBYLQONaYZhZNAVK061t6"
+   },
+   {
+    "name": "Jabba",
+    "id": "3cbRMYnjXAwJYNzxy291JY"
+   }
+  ],
+  "album_name": "Nina Sky",
+  "album_id": "15Zjx7K5ifTVmXa3Nk5B88",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e0c595c1a9a2f98535072fdd",
+  "added_at": "2022-07-21T23:00:29Z"
+ },
+ {
+  "position": 1,
+  "track_id": "0pGC7cwCOakpvCFYiawNhM",
+  "track_name": "FEEL THE BEAT",
+  "track_uri": "spotify:track:0pGC7cwCOakpvCFYiawNhM",
+  "duration_ms": 237714,
+  "artists": [
+   {
+    "name": "Black Eyed Peas",
+    "id": "1yxSLGMDHlW21z4YXirZDS"
+   },
+   {
+    "name": "Maluma",
+    "id": "1r4hJ1h58CWwUQe3MxPuau"
+   }
+  ],
+  "album_name": "TRANSLATION",
+  "album_id": "0uxvuY8Ek2ojzHrWTg2PDc",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737a7bb3f6985052cd97c15279",
+  "added_at": "2022-07-21T23:00:47Z"
+ },
+ {
+  "position": 2,
+  "track_id": "6wBMTv8yTiNh50fqTkT0JC",
+  "track_name": "Everybody Everybody",
+  "track_uri": "spotify:track:6wBMTv8yTiNh50fqTkT0JC",
+  "duration_ms": 247001,
+  "artists": [
+   {
+    "name": "Black Box",
+    "id": "6tsRo8ErXzpHk3tQeH6GBW"
+   }
+  ],
+  "album_name": "Dreamland",
+  "album_id": "6r4vIr4aUsK00mGHDiQkrl",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ae03a889dd876866982b309a",
+  "added_at": "2022-07-21T23:01:15Z"
+ },
+ {
+  "position": 3,
+  "track_id": "3qWbao6YVObRFxeF6bybF4",
+  "track_name": "I Feel It",
+  "track_uri": "spotify:track:3qWbao6YVObRFxeF6bybF4",
+  "duration_ms": 368013,
+  "artists": [
+   {
+    "name": "Kerri Chandler",
+    "id": "7nqpEU6DCHkNtK1bYsyS3W"
+   }
+  ],
+  "album_name": "Finger Printz EP",
+  "album_id": "1Oshvwp9KrsrwnaNshGRFS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c08d9e48070cf45b8e33bd85",
+  "added_at": "2022-07-21T23:02:23Z"
+ },
+ {
+  "position": 4,
+  "track_id": "3ibAzRj9JnowdoLkyllk3n",
+  "track_name": "Holiday",
+  "track_uri": "spotify:track:3ibAzRj9JnowdoLkyllk3n",
+  "duration_ms": 370426,
+  "artists": [
+   {
+    "name": "Madonna",
+    "id": "6tbjWDEIzxoDsBA1FuhfPW"
+   }
+  ],
+  "album_name": "Madonna",
+  "album_id": "5lrlWKjNY0eTDXp9Bd3LpW",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bb45399c6250c0c7ce59849d",
+  "added_at": "2022-07-21T23:02:40Z"
+ }
+]

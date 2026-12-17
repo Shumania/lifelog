@@ -1,0 +1,383 @@
+[
+ {
+  "position": 0,
+  "track_id": "5bum4HbCDFoB9wpsc0sQky",
+  "track_name": "Space Cowboy",
+  "track_uri": "spotify:track:5bum4HbCDFoB9wpsc0sQky",
+  "duration_ms": 216280,
+  "artists": [
+   {
+    "name": "Kacey Musgraves",
+    "id": "70kkdajctXSbqSMJbQO424"
+   }
+  ],
+  "album_name": "Golden Hour",
+  "album_id": "7f6xPqyaolTiziKf5R5Z0c",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732e35d25eb7288830d5540484",
+  "added_at": "2019-01-20T21:48:23Z"
+ },
+ {
+  "position": 1,
+  "track_id": "2wF5p2dfUbEiqAnCRVNwmK",
+  "track_name": "Tenderness",
+  "track_uri": "spotify:track:2wF5p2dfUbEiqAnCRVNwmK",
+  "duration_ms": 186106,
+  "artists": [
+   {
+    "name": "Parquet Courts",
+    "id": "23NIwARd4vPbxt3wwNnJ6k"
+   }
+  ],
+  "album_name": "Wide Awake!",
+  "album_id": "5uTI2HcpAywDP8Vo1DpJta",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731317be574cc7f4cad6eb4f27",
+  "added_at": "2019-01-20T21:48:35Z"
+ },
+ {
+  "position": 2,
+  "track_id": "7FxzgizJRGTQ3fxUqfvljg",
+  "track_name": "Bad Bad News",
+  "track_uri": "spotify:track:7FxzgizJRGTQ3fxUqfvljg",
+  "duration_ms": 207309,
+  "artists": [
+   {
+    "name": "Leon Bridges",
+    "id": "3qnGvpP8Yth1AqSBMqON5x"
+   }
+  ],
+  "album_name": "Good Thing",
+  "album_id": "7J9fifadXb0PPSBWXctbi8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d8ba7edac14684336ba0f507",
+  "added_at": "2019-01-20T21:48:42Z"
+ },
+ {
+  "position": 3,
+  "track_id": "52nxKZY1nWQoBQxuO9uISM",
+  "track_name": "Curse of the I-5 Corridor",
+  "track_uri": "spotify:track:52nxKZY1nWQoBQxuO9uISM",
+  "duration_ms": 421243,
+  "artists": [
+   {
+    "name": "Neko Case",
+    "id": "4Cedjq5BQL3MhapRvDpFED"
+   }
+  ],
+  "album_name": "Hell-On",
+  "album_id": "7I141P48NQw206up7jBezG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273768b62b3a41a9fef037cb2c6",
+  "added_at": "2019-01-20T21:48:47Z"
+ },
+ {
+  "position": 4,
+  "track_id": "1qeGGca6wirIuLrNQ0jUx2",
+  "track_name": "Mad As Hell",
+  "track_uri": "spotify:track:1qeGGca6wirIuLrNQ0jUx2",
+  "duration_ms": 174240,
+  "artists": [
+   {
+    "name": "U.S. Girls",
+    "id": "3AHFDfqhSqPBecjQDIOIJA"
+   }
+  ],
+  "album_name": "In A Poem Unlimited",
+  "album_id": "3NaBTnzFcmFsjEfluKhJ1Y",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27340b4a15ebe92ca2e35c40ea3",
+  "added_at": "2019-01-20T21:48:55Z"
+ },
+ {
+  "position": 5,
+  "track_id": "1zuKjpp4t7BS8JPKi6mkQr",
+  "track_name": "Angels",
+  "track_uri": "spotify:track:1zuKjpp4t7BS8JPKi6mkQr",
+  "duration_ms": 171653,
+  "artists": [
+   {
+    "name": "The xx",
+    "id": "3iOvXCl6edW5Um0fXEBRXy"
+   }
+  ],
+  "album_name": "Coexist",
+  "album_id": "2cRMVS71c49Pf5SnIlJX3U",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27372770e0507fc3a46e47daf95",
+  "added_at": "2019-01-20T21:49:25Z"
+ },
+ {
+  "position": 6,
+  "track_id": "31RmqTwS22xUwITllZ6EHV",
+  "track_name": "Motion Picture Soundtrack",
+  "track_uri": "spotify:track:31RmqTwS22xUwITllZ6EHV",
+  "duration_ms": 288840,
+  "artists": [
+   {
+    "name": "Christopher O'Riley",
+    "id": "70sTS2TfD7x40e01or0h2I"
+   }
+  ],
+  "album_name": "True Love Waits (Christopher O'Riley Plays Radiohead)",
+  "album_id": "3weiYbaSqJtuIBEyqLKNgm",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731642b1ced38992d25cf178f2",
+  "added_at": "2019-01-20T21:49:30Z"
+ },
+ {
+  "position": 7,
+  "track_id": "0O9c9mXva0LUUDnwLxMEak",
+  "track_name": "Red Clay",
+  "track_uri": "spotify:track:0O9c9mXva0LUUDnwLxMEak",
+  "duration_ms": 728733,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   }
+  ],
+  "album_name": "Red Clay",
+  "album_id": "2jWaNubVicbGt8kf4NiSqT",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e7972ee0d67c82382b523e2f",
+  "added_at": "2019-01-20T21:49:33Z"
+ },
+ {
+  "position": 8,
+  "track_id": "67Hna13dNDkZvBpTXRIaOJ",
+  "track_name": "Teardrop",
+  "track_uri": "spotify:track:67Hna13dNDkZvBpTXRIaOJ",
+  "duration_ms": 330773,
+  "artists": [
+   {
+    "name": "Massive Attack",
+    "id": "6FXMGgJwohJLUSr5nVlf9X"
+   },
+   {
+    "name": "Elizabeth Fraser",
+    "id": "791Z3924aa619hZ3xsOJEx"
+   }
+  ],
+  "album_name": "Mezzanine",
+  "album_id": "49MNmJhZQewjt06rpwp6QR",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732fcb0a3c7a66e516b11cd26e",
+  "added_at": "2019-01-20T21:49:38Z"
+ },
+ {
+  "position": 9,
+  "track_id": "7q4MJZSiqPC16dbhQWxugv",
+  "track_name": "Cape Cod Kwassa Kwassa",
+  "track_uri": "spotify:track:7q4MJZSiqPC16dbhQWxugv",
+  "duration_ms": 214706,
+  "artists": [
+   {
+    "name": "Vampire Weekend",
+    "id": "5BvJzeQpmsdsFp4HGUYUEx"
+   }
+  ],
+  "album_name": "Vampire Weekend",
+  "album_id": "7JcfNKXoHSaog85a1hd4lx",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739cca0d695187fbeed4ee301b",
+  "added_at": "2019-01-20T21:49:42Z"
+ },
+ {
+  "position": 10,
+  "track_id": "3E0dHzJ1WIkm58RhJAe13n",
+  "track_name": "Across 110th Street",
+  "track_uri": "spotify:track:3E0dHzJ1WIkm58RhJAe13n",
+  "duration_ms": 224546,
+  "artists": [
+   {
+    "name": "Bobby Womack",
+    "id": "0vqkz1b2qBkoYrGMj2CUWq"
+   }
+  ],
+  "album_name": "The Best Of Bobby Womack - The Soul Years",
+  "album_id": "6aBN9OWwAcB49LWlI95ekd",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730005beaf2189c4687ca1e060",
+  "added_at": "2019-01-20T21:49:45Z"
+ },
+ {
+  "position": 11,
+  "track_id": "5TO4lNA9j8avS9YfP24eA0",
+  "track_name": "Blue Bayou",
+  "track_uri": "spotify:track:5TO4lNA9j8avS9YfP24eA0",
+  "duration_ms": 228809,
+  "artists": [
+   {
+    "name": "Emmy Lou Harris, Linda Ronstadt",
+    "id": "0cB1b3DNLFUSELcfp0AE6x"
+   }
+  ],
+  "album_name": "On the Road",
+  "album_id": "2iL4UTSQfd5BfDGWGI7zhU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732d77a939426046478e1d7bf0",
+  "added_at": "2019-01-20T21:49:52Z"
+ },
+ {
+  "position": 12,
+  "track_id": "7hmiDaBxoyLW094H8vup2S",
+  "track_name": "Them Changes (feat. Flying Lotus & Kamasi Washington)",
+  "track_uri": "spotify:track:7hmiDaBxoyLW094H8vup2S",
+  "duration_ms": 187210,
+  "artists": [
+   {
+    "name": "Thundercat",
+    "id": "4frXpPxQQZwbCu3eTGnZEw"
+   },
+   {
+    "name": "Flying Lotus",
+    "id": "29XOeO6KIWxGthejQqn793"
+   },
+   {
+    "name": "Kamasi Washington",
+    "id": "6HQYnRM4OzToCYPpVBInuU"
+   }
+  ],
+  "album_name": "The Beyond / Where the Giants Roam",
+  "album_id": "7vgnnPWflv8g0vQYOberLn",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732d77c2e1ab421ca445f33747",
+  "added_at": "2019-01-20T21:50:04Z"
+ },
+ {
+  "position": 13,
+  "track_id": "26q6YTrXt9l8qshIveiTX9",
+  "track_name": "Rebirth Of Slick (Cool Like Dat)",
+  "track_uri": "spotify:track:26q6YTrXt9l8qshIveiTX9",
+  "duration_ms": 261265,
+  "artists": [
+   {
+    "name": "Digable Planets",
+    "id": "0gqIrDRL7CEPBWMmkuZPdQ"
+   }
+  ],
+  "album_name": "Reachin' (A New Refutation Of Time And Space)",
+  "album_id": "5snUbps5KleLIP0cVI72lP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c9f6a742f2337f938e89f599",
+  "added_at": "2019-01-20T21:50:31Z"
+ },
+ {
+  "position": 14,
+  "track_id": "6dGnYIeXmHdcikdzNNDMm2",
+  "track_name": "Here Comes The Sun - Remastered 2009",
+  "track_uri": "spotify:track:6dGnYIeXmHdcikdzNNDMm2",
+  "duration_ms": 185733,
+  "artists": [
+   {
+    "name": "The Beatles",
+    "id": "3WrFJ7ztbogyGnTHbHJFl2"
+   }
+  ],
+  "album_name": "Abbey Road (Remastered 2009)",
+  "album_id": "0ETFjACtuP2ADo6LFhL6HN",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25",
+  "added_at": "2019-01-20T21:50:36Z"
+ },
+ {
+  "position": 15,
+  "track_id": "3Ti0GdlrotgwsAVBBugv0I",
+  "track_name": "Can I Kick It?",
+  "track_uri": "spotify:track:3Ti0GdlrotgwsAVBBugv0I",
+  "duration_ms": 251573,
+  "artists": [
+   {
+    "name": "A Tribe Called Quest",
+    "id": "09hVIj6vWgoCDtT03h8ZCa"
+   }
+  ],
+  "album_name": "People's Instinctive Travels and the Paths of Rhythm (25th Anniversary Edition)",
+  "album_id": "3kV0i1qqudjf0PGawJ4jck",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734ba1fe238a517021ebcc2ace",
+  "added_at": "2019-01-20T21:50:39Z"
+ },
+ {
+  "position": 16,
+  "track_id": "2ww6vlXkh2Ntw3pZwtqnHj",
+  "track_name": "Let's Dance",
+  "track_uri": "spotify:track:2ww6vlXkh2Ntw3pZwtqnHj",
+  "duration_ms": 300186,
+  "artists": [
+   {
+    "name": "M. Ward",
+    "id": "6nXSnNEdLuKTzAQozRtqiI"
+   }
+  ],
+  "album_name": "Transfiguration of Vincent",
+  "album_id": "3I1zi5eB3rHCYye20JoG2U",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273700da369f248b44a548e1900",
+  "added_at": "2019-01-20T21:50:45Z"
+ },
+ {
+  "position": 17,
+  "track_id": "6rPO02ozF3bM7NnOV4h6s2",
+  "track_name": "Despacito - Remix",
+  "track_uri": "spotify:track:6rPO02ozF3bM7NnOV4h6s2",
+  "duration_ms": 228826,
+  "artists": [
+   {
+    "name": "Luis Fonsi",
+    "id": "4V8Sr092TqfHkfAA5fXXqG"
+   },
+   {
+    "name": "Daddy Yankee",
+    "id": "4VMYDCV2IEDYJArk749S6m"
+   },
+   {
+    "name": "Justin Bieber",
+    "id": "1uNFoZAHBGtllmzznpCI3s"
+   }
+  ],
+  "album_name": "Despacito Feat. Justin Bieber (Remix)",
+  "album_id": "3Gq2Dme9nesdgoqNNlcN8O",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a6a335d613d151c626895a83",
+  "added_at": "2019-01-20T21:50:50Z"
+ },
+ {
+  "position": 18,
+  "track_id": "5OA2EQqiP7r7Zcl6nw8ICW",
+  "track_name": "I Need A Dollar",
+  "track_uri": "spotify:track:5OA2EQqiP7r7Zcl6nw8ICW",
+  "duration_ms": 244386,
+  "artists": [
+   {
+    "name": "Aloe Blacc",
+    "id": "0id62QV2SZZfvBn9xpmuCl"
+   }
+  ],
+  "album_name": "Good Things",
+  "album_id": "0fLkfeej5toC9uVtrOH8uS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273483a275462963307e5772d60",
+  "added_at": "2019-01-20T21:51:03Z"
+ },
+ {
+  "position": 19,
+  "track_id": "2U2Z1IXnmJIvlknWizFykZ",
+  "track_name": "High Horse",
+  "track_uri": "spotify:track:2U2Z1IXnmJIvlknWizFykZ",
+  "duration_ms": 213693,
+  "artists": [
+   {
+    "name": "Kacey Musgraves",
+    "id": "70kkdajctXSbqSMJbQO424"
+   }
+  ],
+  "album_name": "Golden Hour",
+  "album_id": "7f6xPqyaolTiziKf5R5Z0c",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732e35d25eb7288830d5540484",
+  "added_at": "2019-01-20T21:51:08Z"
+ },
+ {
+  "position": 20,
+  "track_id": "6j45JCxQiGuGuRWdzbYpQ5",
+  "track_name": "Master And Servant",
+  "track_uri": "spotify:track:6j45JCxQiGuGuRWdzbYpQ5",
+  "duration_ms": 199200,
+  "artists": [
+   {
+    "name": "Nouvelle Vague",
+    "id": "4h7NLIlg1oYdEtfQJfyto0"
+   },
+   {
+    "name": "Mélanie Pain",
+    "id": "2Sk0H4rS0QuQESESHELFy0"
+   }
+  ],
+  "album_name": "3",
+  "album_id": "1hrw1wSPW6BYqJhG2MsRtO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732096bc7c879c60a19ca0d98f",
+  "added_at": "2019-01-20T21:51:18Z"
+ }
+]

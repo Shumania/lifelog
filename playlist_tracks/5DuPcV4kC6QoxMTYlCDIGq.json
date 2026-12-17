@@ -1,0 +1,401 @@
+[
+ {
+  "position": 0,
+  "track_id": "7nWsh14AHpnTzq1Xejz90U",
+  "track_name": "No More Drama",
+  "track_uri": "spotify:track:7nWsh14AHpnTzq1Xejz90U",
+  "duration_ms": 326240,
+  "artists": [
+   {
+    "name": "Mary J. Blige",
+    "id": "1XkoF8ryArs86LZvFOkbyr"
+   }
+  ],
+  "album_name": "No More Drama",
+  "album_id": "5QJmKwPveBV4IwLlo4OcG4",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273096a7fc9668305db9d3175fc",
+  "added_at": "2022-05-06T01:50:30Z"
+ },
+ {
+  "position": 1,
+  "track_id": "71DxDMPiElIeGgvJvtITXR",
+  "track_name": "New Attitude",
+  "track_uri": "spotify:track:71DxDMPiElIeGgvJvtITXR",
+  "duration_ms": 251160,
+  "artists": [
+   {
+    "name": "Patti LaBelle",
+    "id": "0ty0xha1dbprYIUAQufkFn"
+   }
+  ],
+  "album_name": "Patti LaBelle's Greatest Hits",
+  "album_id": "12ENRe4Pw9qXVXz10nng3R",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dc3c2672f99ed0acf9a66ce4",
+  "added_at": "2022-05-06T01:50:42Z"
+ },
+ {
+  "position": 2,
+  "track_id": "3NfxSdJnVdon1axzloJgba",
+  "track_name": "I Say a Little Prayer",
+  "track_uri": "spotify:track:3NfxSdJnVdon1axzloJgba",
+  "duration_ms": 216773,
+  "artists": [
+   {
+    "name": "Aretha Franklin",
+    "id": "7nwUJBm0HE4ZxD3f5cy5ok"
+   }
+  ],
+  "album_name": "Aretha Now",
+  "album_id": "55HZ2ectg1mMTEKDqIq3kC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27346c31f64babcbfca6e061b6b",
+  "added_at": "2022-05-06T01:50:52Z"
+ },
+ {
+  "position": 3,
+  "track_id": "1BWsOxeMx83OrKGCV4gxly",
+  "track_name": "I Feel the Earth Move",
+  "track_uri": "spotify:track:1BWsOxeMx83OrKGCV4gxly",
+  "duration_ms": 178849,
+  "artists": [
+   {
+    "name": "Carole King",
+    "id": "319yZVtYM9MBGqmSQnMyY6"
+   }
+  ],
+  "album_name": "Tapestry",
+  "album_id": "12n11cgnpjXKLeqrnIERoS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27308fe0c9b647742b06d3b9f87",
+  "added_at": "2022-05-06T01:51:05Z"
+ },
+ {
+  "position": 4,
+  "track_id": "1YLJVmuzeM2YSUkCCaTNUB",
+  "track_name": "Dog Days Are Over",
+  "track_uri": "spotify:track:1YLJVmuzeM2YSUkCCaTNUB",
+  "duration_ms": 251840,
+  "artists": [
+   {
+    "name": "Florence + The Machine",
+    "id": "1moxjboGR7GNWYIMWsRjgG"
+   }
+  ],
+  "album_name": "Lungs (Deluxe Edition)",
+  "album_id": "2FgknX5e7fJlriQtxvpLhZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730672b0f8756ae2af86e8a5ce",
+  "added_at": "2022-05-06T01:51:30Z"
+ },
+ {
+  "position": 5,
+  "track_id": "7uPmQttafLiJyju14JREY4",
+  "track_name": "Young Americans - 2016 Remaster",
+  "track_uri": "spotify:track:7uPmQttafLiJyju14JREY4",
+  "duration_ms": 313706,
+  "artists": [
+   {
+    "name": "David Bowie",
+    "id": "0oSGxfWSnnOXhD2fKuz2Gy"
+   }
+  ],
+  "album_name": "Young Americans (2016 Remaster)",
+  "album_id": "0lITGovWgaQGi42EfqcE5P",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b3bd6493ad6e29dcd2ad5a37",
+  "added_at": "2022-05-06T01:51:45Z"
+ },
+ {
+  "position": 6,
+  "track_id": "2tUBqZG2AbRi7Q0BIrVrEj",
+  "track_name": "I Wanna Dance with Somebody (Who Loves Me)",
+  "track_uri": "spotify:track:2tUBqZG2AbRi7Q0BIrVrEj",
+  "duration_ms": 292875,
+  "artists": [
+   {
+    "name": "Whitney Houston",
+    "id": "6XpaIBNiVzIetEPCWDvAFP"
+   }
+  ],
+  "album_name": "Whitney",
+  "album_id": "5Vdzprr5cOqXQo44eHeV7t",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a520a167a62d5548cdb53101",
+  "added_at": "2022-05-06T01:52:03Z"
+ },
+ {
+  "position": 7,
+  "track_id": "7lL2lMWNtzOcf5HnEudNgn",
+  "track_name": "Everyday People",
+  "track_uri": "spotify:track:7lL2lMWNtzOcf5HnEudNgn",
+  "duration_ms": 139506,
+  "artists": [
+   {
+    "name": "Sly & The Family Stone",
+    "id": "5m8H6zSadhu1j9Yi04VLqD"
+   }
+  ],
+  "album_name": "R&B: From Doo-Wop To Hip-Hop",
+  "album_id": "4he7R24eqd1EbF9kegiAK8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273980caf4dd525a15f08f8cb87",
+  "added_at": "2022-05-06T01:52:35Z"
+ },
+ {
+  "position": 8,
+  "track_id": "7lL2lMWNtzOcf5HnEudNgn",
+  "track_name": "Everyday People",
+  "track_uri": "spotify:track:7lL2lMWNtzOcf5HnEudNgn",
+  "duration_ms": 139506,
+  "artists": [
+   {
+    "name": "Sly & The Family Stone",
+    "id": "5m8H6zSadhu1j9Yi04VLqD"
+   }
+  ],
+  "album_name": "R&B: From Doo-Wop To Hip-Hop",
+  "album_id": "4he7R24eqd1EbF9kegiAK8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273980caf4dd525a15f08f8cb87",
+  "added_at": "2022-05-06T01:52:40Z"
+ },
+ {
+  "position": 9,
+  "track_id": "0WVTQp3SOCuMr08jh1jweV",
+  "track_name": "Bring It On Home to Me",
+  "track_uri": "spotify:track:0WVTQp3SOCuMr08jh1jweV",
+  "duration_ms": 162533,
+  "artists": [
+   {
+    "name": "Sam Cooke",
+    "id": "6hnWRPzGGKiapVX1UCdEAC"
+   }
+  ],
+  "album_name": "The Man Who Invented Soul",
+  "album_id": "3Seie4YIVLWtPw2hQrouNY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cdea00c6905f588e1f72ccad",
+  "added_at": "2022-05-06T01:53:03Z"
+ },
+ {
+  "position": 10,
+  "track_id": "2eF8pWbiivYsYRpbntYsnc",
+  "track_name": "Signed, Sealed, Delivered (I'm Yours)",
+  "track_uri": "spotify:track:2eF8pWbiivYsYRpbntYsnc",
+  "duration_ms": 161160,
+  "artists": [
+   {
+    "name": "Stevie Wonder",
+    "id": "7guDJrEfX3qb6FEbdPA5qi"
+   }
+  ],
+  "album_name": "Signed, Sealed And Delivered",
+  "album_id": "54ootLtDyMZFr9obtWQvvO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c5e9e847ca9c0982b4c91d4b",
+  "added_at": "2022-05-06T01:53:15Z"
+ },
+ {
+  "position": 11,
+  "track_id": "4pbZcKtuu2GuX5hbrxkSUc",
+  "track_name": "People Get Ready",
+  "track_uri": "spotify:track:4pbZcKtuu2GuX5hbrxkSUc",
+  "duration_ms": 158075,
+  "artists": [
+   {
+    "name": "Curtis Mayfield",
+    "id": "2AV6XDIs32ofIJhkkDevjm"
+   }
+  ],
+  "album_name": "The Berlin Sessions",
+  "album_id": "0g5ZpQW89bXervflcAmCA9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e2a3df32f10fdf5546ff15c2",
+  "added_at": "2022-05-06T01:53:31Z"
+ },
+ {
+  "position": 12,
+  "track_id": "6uQKuonTU8VKBz5SHZuQXD",
+  "track_name": "This Is How We Do It",
+  "track_uri": "spotify:track:6uQKuonTU8VKBz5SHZuQXD",
+  "duration_ms": 238800,
+  "artists": [
+   {
+    "name": "Montell Jordan",
+    "id": "0iVrCROxeyon7MZUW3MfzT"
+   },
+   {
+    "name": "Wino",
+    "id": "2UEm3mXEPGyxeWQJYc8WSx"
+   }
+  ],
+  "album_name": "This Is How We Do It",
+  "album_id": "4GZFWGyRE8SfRw8wEu3WoL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730aba996870017b7e8cb5d8f1",
+  "added_at": "2022-05-06T01:53:48Z"
+ },
+ {
+  "position": 13,
+  "track_id": "2EqlS6tkEnglzr7tkKAAYD",
+  "track_name": "Come Together - Remastered 2009",
+  "track_uri": "spotify:track:2EqlS6tkEnglzr7tkKAAYD",
+  "duration_ms": 259946,
+  "artists": [
+   {
+    "name": "The Beatles",
+    "id": "3WrFJ7ztbogyGnTHbHJFl2"
+   }
+  ],
+  "album_name": "Abbey Road (Remastered 2009)",
+  "album_id": "0ETFjACtuP2ADo6LFhL6HN",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25",
+  "added_at": "2022-05-06T01:54:01Z"
+ },
+ {
+  "position": 14,
+  "track_id": "5Yu8xJwe9SPpFY2s3jDnvj",
+  "track_name": "African Giant",
+  "track_uri": "spotify:track:5Yu8xJwe9SPpFY2s3jDnvj",
+  "duration_ms": 184761,
+  "artists": [
+   {
+    "name": "Burna Boy",
+    "id": "3wcj11K77LjEY1PkEazffa"
+   }
+  ],
+  "album_name": "African Giant",
+  "album_id": "34vlTd4355ddD4q9pPsoqF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27367d03f6be4462873bb395f06",
+  "added_at": "2022-05-06T01:54:30Z"
+ },
+ {
+  "position": 15,
+  "track_id": "1WeyEbCQgbh2YZkDKx6Uud",
+  "track_name": "Descarga Fania - Live",
+  "track_uri": "spotify:track:1WeyEbCQgbh2YZkDKx6Uud",
+  "duration_ms": 557626,
+  "artists": [
+   {
+    "name": "Fania All Stars",
+    "id": "1OdyhpUABf8avaZ9r8nI1u"
+   },
+   {
+    "name": "Adalberto Santiago",
+    "id": "6tZxUxheS7w3953cQFOXkd"
+   }
+  ],
+  "album_name": "Live At The Cheetah, Vol. 1",
+  "album_id": "1XfrZU7zjQT9obvRbk1x0e",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27389cea18c04f4aa6b58cf101c",
+  "added_at": "2022-05-06T01:55:20Z"
+ },
+ {
+  "position": 16,
+  "track_id": "4Fpsa3pYc3gozrxHRRPvR6",
+  "track_name": "Ray of Light",
+  "track_uri": "spotify:track:4Fpsa3pYc3gozrxHRRPvR6",
+  "duration_ms": 322000,
+  "artists": [
+   {
+    "name": "Madonna",
+    "id": "6tbjWDEIzxoDsBA1FuhfPW"
+   }
+  ],
+  "album_name": "Ray of Light",
+  "album_id": "6cuNyrSmRjBeekioLdLkvI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27391d080c66f2425c23c6eadf8",
+  "added_at": "2022-05-06T01:55:45Z"
+ },
+ {
+  "position": 17,
+  "track_id": "4Hhv2vrOTy89HFRcjU3QOx",
+  "track_name": "At Last",
+  "track_uri": "spotify:track:4Hhv2vrOTy89HFRcjU3QOx",
+  "duration_ms": 179693,
+  "artists": [
+   {
+    "name": "Etta James",
+    "id": "0iOVhN3tnSvgDbcg25JoJb"
+   }
+  ],
+  "album_name": "At Last!",
+  "album_id": "7rd4PorIOPjPTy7qdUeeCt",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b2229a8fdf377abaf3652624",
+  "added_at": "2022-05-06T01:56:01Z"
+ },
+ {
+  "position": 18,
+  "track_id": "7pdCDKs0i05N8ag4tAC5u5",
+  "track_name": "Taj Mahal",
+  "track_uri": "spotify:track:7pdCDKs0i05N8ag4tAC5u5",
+  "duration_ms": 186933,
+  "artists": [
+   {
+    "name": "Jorge Ben Jor",
+    "id": "5JYtpnUKxAzXfHEYpOeeit"
+   }
+  ],
+  "album_name": "Africa Brasil",
+  "album_id": "0esHQqYklDPje00NUNq6py",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3e351bbab659d55a2fadec",
+  "added_at": "2022-05-06T01:56:27Z"
+ },
+ {
+  "position": 19,
+  "track_id": "4OxXBAN51tjVBEjSwuWWbv",
+  "track_name": "U.N.I.T.Y.",
+  "track_uri": "spotify:track:4OxXBAN51tjVBEjSwuWWbv",
+  "duration_ms": 250840,
+  "artists": [
+   {
+    "name": "Queen Latifah",
+    "id": "5m7wCUhYhBh7A3A3YMxrbt"
+   }
+  ],
+  "album_name": "Black Reign",
+  "album_id": "7fSY44jcjgt6jGzSQdZZjJ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d6834622fdef95dc4ff1594f",
+  "added_at": "2022-05-06T02:57:38Z"
+ },
+ {
+  "position": 20,
+  "track_id": "3R97rNX7JnmshCWBwOSFet",
+  "track_name": "My Lovin' (You're Never Gonna Get It)",
+  "track_uri": "spotify:track:3R97rNX7JnmshCWBwOSFet",
+  "duration_ms": 281613,
+  "artists": [
+   {
+    "name": "En Vogue",
+    "id": "5fikk4h5qbEebqK2Fc6e48"
+   }
+  ],
+  "album_name": "Funky Divas",
+  "album_id": "7d2qNq4zap02SoWdvr0caA",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735a10dfac1d622b4a34632b99",
+  "added_at": "2022-05-06T02:57:52Z"
+ },
+ {
+  "position": 21,
+  "track_id": "2grjqo0Frpf2okIBiifQKs",
+  "track_name": "September",
+  "track_uri": "spotify:track:2grjqo0Frpf2okIBiifQKs",
+  "duration_ms": 215005,
+  "artists": [
+   {
+    "name": "Earth, Wind & Fire",
+    "id": "4QQgXkCYTt3BlENzhyNETg"
+   }
+  ],
+  "album_name": "The Best Of Earth, Wind & Fire Vol. 1",
+  "album_id": "2FW0uQ4WL25umm5p2VrZO7",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732e7558daae7a80e1f5819aa1",
+  "added_at": "2022-05-06T14:05:33Z"
+ },
+ {
+  "position": 22,
+  "track_id": "0QEebnjzgRsHR0lO6gHsn0",
+  "track_name": "Before I Let Go",
+  "track_uri": "spotify:track:0QEebnjzgRsHR0lO6gHsn0",
+  "duration_ms": 307266,
+  "artists": [
+   {
+    "name": "Maze & Frankie Beverly",
+    "id": "3MDqYWedx5LR5f0jtPqT4g"
+   }
+  ],
+  "album_name": "Welcome Home Rosce Jenkins (Soundtrack)",
+  "album_id": "3g3LAZo2acXrN5Fz9JXbLl",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c92a395adaa58a477c1f035",
+  "added_at": "2022-05-06T14:05:50Z"
+ }
+]

@@ -1,0 +1,390 @@
+[
+ {
+  "position": 0,
+  "track_id": "2CGNAOSuO1MEFCbBRgUzjd",
+  "track_name": "luther (with sza)",
+  "track_uri": "spotify:track:2CGNAOSuO1MEFCbBRgUzjd",
+  "duration_ms": 177598,
+  "artists": [
+   {
+    "name": "Kendrick Lamar",
+    "id": "2YZyLoL8N0Wb9xBt1NhZWg"
+   },
+   {
+    "name": "SZA",
+    "id": "7tYKF4w9nC0nq9CsPZTHyP"
+   }
+  ],
+  "album_name": "GNX",
+  "album_id": "1Ss0ArMRr91m83mOgRBjSZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737e5e269471fe4a43a42e2f15",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 1,
+  "track_id": "1UNEuG9DYOWiikf00ayr52",
+  "track_name": "Love Me Not",
+  "track_uri": "spotify:track:1UNEuG9DYOWiikf00ayr52",
+  "duration_ms": 213466,
+  "artists": [
+   {
+    "name": "Ravyn Lenae",
+    "id": "5RTLRtXjbXI2lSXc6jxlAz"
+   }
+  ],
+  "album_name": "Love Me Not / Love Is Blind",
+  "album_id": "6YHaDmwYvX8vREotCZTV6g",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27333b05d358247bbe9971370f2",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 2,
+  "track_id": "1T38okUZknebljidMNSvfJ",
+  "track_name": "Leave Me Alone",
+  "track_uri": "spotify:track:1T38okUZknebljidMNSvfJ",
+  "duration_ms": 141738,
+  "artists": [
+   {
+    "name": "Reneé Rapp",
+    "id": "2hUYKu1x0UZQXvzCmggvSn"
+   }
+  ],
+  "album_name": "Leave Me Alone",
+  "album_id": "3BKy2tD6GZCsfYkmgWkdbq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733591ffb2d3dc8637dcd6430a",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 3,
+  "track_id": "2jNyiavSywmA472t2m6ZBz",
+  "track_name": "What Was That",
+  "track_uri": "spotify:track:2jNyiavSywmA472t2m6ZBz",
+  "duration_ms": 209286,
+  "artists": [
+   {
+    "name": "Lorde",
+    "id": "163tK9Wjr9P9DmM0AVK7lm"
+   }
+  ],
+  "album_name": "What Was That",
+  "album_id": "4lvgj3m6vTtpRYdVNEqu2o",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bffc95a2df3dd4505f9ddd4f",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 4,
+  "track_id": "2chbuybiy6aDDBC985tJcP",
+  "track_name": "ZEN",
+  "track_uri": "spotify:track:2chbuybiy6aDDBC985tJcP",
+  "duration_ms": 201446,
+  "artists": [
+   {
+    "name": "JENNIE",
+    "id": "250b0Wlc5Vk0CoUsaCY84M"
+   }
+  ],
+  "album_name": "Ruby",
+  "album_id": "1vWMw6pu3err6qqZzI3RhH",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dcf27dec5e479b2e39c4c993",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 5,
+  "track_id": "2RdEC8Ff83WkX7kDVCHseE",
+  "track_name": "party 4 u",
+  "track_uri": "spotify:track:2RdEC8Ff83WkX7kDVCHseE",
+  "duration_ms": 296653,
+  "artists": [
+   {
+    "name": "Charli xcx",
+    "id": "25uiPmTg16RbhZWAqwLBy5"
+   }
+  ],
+  "album_name": "how i'm feeling now",
+  "album_id": "3a9qH2VEsSiOZvMrjaS0Nu",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735b8ef3c9b30d307df5245bfa",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 6,
+  "track_id": "6qqrTXSdwiJaq8SO0X2lSe",
+  "track_name": "Ordinary",
+  "track_uri": "spotify:track:6qqrTXSdwiJaq8SO0X2lSe",
+  "duration_ms": 186964,
+  "artists": [
+   {
+    "name": "Alex Warren",
+    "id": "0fTSzq9jAh4c36UVb4V7CB"
+   }
+  ],
+  "album_name": "Ordinary",
+  "album_id": "6xomx5ekO7qHDvDh57rZ5S",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273457cfd5a54720ab3b0820064",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 7,
+  "track_id": "4AajxCEwGEsmHmT4H1TwjY",
+  "track_name": "undressed",
+  "track_uri": "spotify:track:4AajxCEwGEsmHmT4H1TwjY",
+  "duration_ms": 182088,
+  "artists": [
+   {
+    "name": "sombr",
+    "id": "4G9NDjRyZFDlJKMRL8hx3S"
+   }
+  ],
+  "album_name": "undressed",
+  "album_id": "19m6pwPmwNFSPV7wtHtg7D",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273de8eea4082c20ec1a5d91914",
+  "added_at": "2025-06-05T15:59:33Z"
+ },
+ {
+  "position": 8,
+  "track_id": "78nx0HDJIFD5xDq2L5420Z",
+  "track_name": "Blessings",
+  "track_uri": "spotify:track:78nx0HDJIFD5xDq2L5420Z",
+  "duration_ms": 219650,
+  "artists": [
+   {
+    "name": "Calvin Harris",
+    "id": "7CajNmpbOovFoOoasH2HaY"
+   },
+   {
+    "name": "Clementine Douglas",
+    "id": "4DWuml4Jf6K81b5rAPwMb6"
+   }
+  ],
+  "album_name": "Blessings",
+  "album_id": "5awEnPUdqgYwqsc33hPk52",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ff86507cb1a9c7645a330314",
+  "added_at": "2025-06-05T16:00:35Z"
+ },
+ {
+  "position": 9,
+  "track_id": "48l6xps5kWSsxtYdXHgz0Y",
+  "track_name": "YA BABA",
+  "track_uri": "spotify:track:48l6xps5kWSsxtYdXHgz0Y",
+  "duration_ms": 168894,
+  "artists": [
+   {
+    "name": "DYSTINCT",
+    "id": "1cKyknhftNKXCjMBd2hDrG"
+   },
+   {
+    "name": "French Montana",
+    "id": "6vXTefBL93Dj5IqAWq6OTv"
+   }
+  ],
+  "album_name": "YA BABA",
+  "album_id": "1HGvr8M7zmT4qZlKf1lKZK",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732fea534dad422ff4c03d7d14",
+  "added_at": "2025-06-05T16:01:00Z"
+ },
+ {
+  "position": 10,
+  "track_id": "1OdvKyTexzm8ZEmdCxhGsX",
+  "track_name": "Call Me When You Break Up (with Gracie Abrams)",
+  "track_uri": "spotify:track:1OdvKyTexzm8ZEmdCxhGsX",
+  "duration_ms": 126831,
+  "artists": [
+   {
+    "name": "Selena Gomez",
+    "id": "0C8ZW7ezQVs4URX5aX7Kqx"
+   },
+   {
+    "name": "benny blanco",
+    "id": "5CiGnKThu5ctn9pBxv7DGa"
+   },
+   {
+    "name": "Gracie Abrams",
+    "id": "4tuJ0bMpJh08umKkEXKUI5"
+   }
+  ],
+  "album_name": "I Said I Love You First",
+  "album_id": "6NKinHXUZJNCmVejJfYJKC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27302479f0a8f30875dce4a35be",
+  "added_at": "2025-06-05T16:01:26Z"
+ },
+ {
+  "position": 11,
+  "track_id": "1efXUbx5gsLd2sqjszBtx1",
+  "track_name": "Headphones On",
+  "track_uri": "spotify:track:1efXUbx5gsLd2sqjszBtx1",
+  "duration_ms": 240308,
+  "artists": [
+   {
+    "name": "Addison Rae",
+    "id": "4gvjmrtzydbMpyJaXUtwvP"
+   }
+  ],
+  "album_name": "Headphones On",
+  "album_id": "7f72kJL3HyP6q6wW7Zvayn",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273af57b16a39b355cb80008e73",
+  "added_at": "2025-06-05T16:01:31Z"
+ },
+ {
+  "position": 12,
+  "track_id": "7KNmIjcmGJIBrhP2s5Vioe",
+  "track_name": "Born Again (feat. Doja Cat & RAYE)",
+  "track_uri": "spotify:track:7KNmIjcmGJIBrhP2s5Vioe",
+  "duration_ms": 231174,
+  "artists": [
+   {
+    "name": "LISA",
+    "id": "5L1lO4eRHmJ7a0Q6csE5cT"
+   },
+   {
+    "name": "Doja Cat",
+    "id": "5cj0lLjcoR7YOSnhnX0Po5"
+   },
+   {
+    "name": "RAYE",
+    "id": "5KKpBU5eC2tJDzf0wmlRp2"
+   }
+  ],
+  "album_name": "Alter Ego",
+  "album_id": "5eoWRkeplmcCL97afSMJVm",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27395ce3d848f4e452489d4a12c",
+  "added_at": "2025-06-05T16:01:37Z"
+ },
+ {
+  "position": 13,
+  "track_id": "2rDMtmPctM67hICAZTKAjx",
+  "track_name": "End of the World",
+  "track_uri": "spotify:track:2rDMtmPctM67hICAZTKAjx",
+  "duration_ms": 250483,
+  "artists": [
+   {
+    "name": "Miley Cyrus",
+    "id": "5YGY8feqx7naU7z4HrwZM6"
+   }
+  ],
+  "album_name": "Something Beautiful",
+  "album_id": "7h7smPzBYx8LOLI3ncM3vQ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730ae6f06706ab3a955844e9a0",
+  "added_at": "2025-06-05T16:02:02Z"
+ },
+ {
+  "position": 14,
+  "track_id": "3G7agPwWfcORnWCAGMDOpm",
+  "track_name": "LA MuDANZA",
+  "track_uri": "spotify:track:3G7agPwWfcORnWCAGMDOpm",
+  "duration_ms": 213010,
+  "artists": [
+   {
+    "name": "Bad Bunny",
+    "id": "4q3ewBCX7sLwd24euuV69X"
+   }
+  ],
+  "album_name": "DeBÍ TiRAR MáS FOToS",
+  "album_id": "5K79FLRUCSysQnVESLcTdb",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bbd45c8d36e0e045ef640411",
+  "added_at": "2025-06-08T19:52:41Z"
+ },
+ {
+  "position": 15,
+  "track_id": "22YkP95GjCfXkWKyU5k1zZ",
+  "track_name": "Show Me Love (with Tyla)",
+  "track_uri": "spotify:track:22YkP95GjCfXkWKyU5k1zZ",
+  "duration_ms": 176957,
+  "artists": [
+   {
+    "name": "WizTheMc",
+    "id": "3ebS2RuCq8QeLyndUDmgB5"
+   },
+   {
+    "name": "bees & honey",
+    "id": "2OFij1ppCwYFCOTq7vzafi"
+   },
+   {
+    "name": "Tyla",
+    "id": "3SozjO3Lat463tQICI9LcE"
+   }
+  ],
+  "album_name": "Show Me Love (with Tyla)",
+  "album_id": "2JJn1NNlaGZ0iWtjVep9Ti",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730f0047bf025ef4edab5bf6c6",
+  "added_at": "2025-06-24T02:46:39Z"
+ },
+ {
+  "position": 16,
+  "track_id": "1j15Ar0qGDzIR0v3CQv3JL",
+  "track_name": "Gnarly",
+  "track_uri": "spotify:track:1j15Ar0qGDzIR0v3CQv3JL",
+  "duration_ms": 137316,
+  "artists": [
+   {
+    "name": "KATSEYE",
+    "id": "3c0gDdb9lhnHGFtP4prQpn"
+   }
+  ],
+  "album_name": "Gnarly",
+  "album_id": "25oD4E4cwmG7SCQIoF3ez5",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732ca769bb73374b00d09a1c82",
+  "added_at": "2025-06-24T02:47:02Z"
+ },
+ {
+  "position": 17,
+  "track_id": "1SVhTS4l0sLFsP2Abme05l",
+  "track_name": "Just Us (feat. Doja Cat)",
+  "track_uri": "spotify:track:1SVhTS4l0sLFsP2Abme05l",
+  "duration_ms": 172877,
+  "artists": [
+   {
+    "name": "Jack Harlow",
+    "id": "2LIk90788K0zvyj2JJVwkJ"
+   },
+   {
+    "name": "Doja Cat",
+    "id": "5cj0lLjcoR7YOSnhnX0Po5"
+   }
+  ],
+  "album_name": "Just Us (feat. Doja Cat)",
+  "album_id": "6EIo8YVBZEHJFvX6xh9bMy",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27378bf2de64a126dc53381c908",
+  "added_at": "2025-06-24T02:47:45Z"
+ },
+ {
+  "position": 18,
+  "track_id": "6HjYE79OOCGEhkIRfXLqrz",
+  "track_name": "Damn Right (feat. Childish Gambino & Kali Uchis)",
+  "track_uri": "spotify:track:6HjYE79OOCGEhkIRfXLqrz",
+  "duration_ms": 230895,
+  "artists": [
+   {
+    "name": "JENNIE",
+    "id": "250b0Wlc5Vk0CoUsaCY84M"
+   },
+   {
+    "name": "Childish Gambino",
+    "id": "73sIBHcqh3Z3NyqHKZ7FOL"
+   },
+   {
+    "name": "Kali Uchis",
+    "id": "1U1el3k54VvEUzo3ybLPlM"
+   }
+  ],
+  "album_name": "Ruby",
+  "album_id": "1vWMw6pu3err6qqZzI3RhH",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273dcf27dec5e479b2e39c4c993",
+  "added_at": "2025-06-24T02:48:10Z"
+ },
+ {
+  "position": 19,
+  "track_id": "37RNy61lMUr4NoYmSOroHJ",
+  "track_name": "BABY BABY",
+  "track_uri": "spotify:track:37RNy61lMUr4NoYmSOroHJ",
+  "duration_ms": 197760,
+  "artists": [
+   {
+    "name": "Nourished by Time",
+    "id": "7zNkqI6qRr0OJ4XO1Pw29g"
+   }
+  ],
+  "album_name": "BABY BABY",
+  "album_id": "0JxcpQDSe6M0TLo5N0l9P1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735ad4341bf1df7ece0ba08782",
+  "added_at": "2025-08-23T19:04:24Z"
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "position": 0,
+  "track_id": "27vIlNeeUQe7D4Mkiu5aWG",
+  "track_name": "Aeroplane Bathroom",
+  "track_uri": "spotify:track:27vIlNeeUQe7D4Mkiu5aWG",
+  "duration_ms": 344224,
+  "artists": [
+   {
+    "name": "Gordi",
+    "id": "6UBMFaCTZnL1Hr1nTOEblM"
+   }
+  ],
+  "album_name": "Our Two Skins",
+  "album_id": "5h81iCjTwueeh5ZbDGhU9V",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734829b35e1fdc6e51808e2a0e",
+  "added_at": "2020-06-29T02:45:25Z"
+ },
+ {
+  "position": 1,
+  "track_id": "0ljwz3VX00o2aUdIkFclXO",
+  "track_name": "Jesu, meine Freude, BWV 227",
+  "track_uri": "spotify:track:0ljwz3VX00o2aUdIkFclXO",
+  "duration_ms": 1275120,
+  "artists": [
+   {
+    "name": "Johann Sebastian Bach",
+    "id": "5aIqB5nVVvmFsvSdExz408"
+   },
+   {
+    "name": "Peter Kooij",
+    "id": "5Ac7rBwAF2MX98ku1isuhy"
+   },
+   {
+    "name": "Sette Voci",
+    "id": "6yu3rbZ26na12dL2eVcgVQ"
+   }
+  ],
+  "album_name": "Bach: Jesu, meine Freude (Motets)",
+  "album_id": "0nFPgqKebUcL93JN4aVza8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d8c3d1ee9928fc47404aacb7",
+  "added_at": "2020-06-29T02:48:39Z"
+ }
+]

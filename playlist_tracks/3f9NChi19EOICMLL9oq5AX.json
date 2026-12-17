@@ -1,0 +1,3600 @@
+[
+ {
+  "position": 0,
+  "track_id": "3IdphYtjWRvJCaNsnyGqKP",
+  "track_name": "おまえも",
+  "track_uri": "spotify:track:3IdphYtjWRvJCaNsnyGqKP",
+  "duration_ms": 266033,
+  "artists": [
+   {
+    "name": "Yuma Abe",
+    "id": "576rDSci8FAVAq5dIKZc7z"
+   }
+  ],
+  "album_name": "ファンタジア",
+  "album_id": "1GHSCT2NBD3Lcc6dFvv19x",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736ea90a04e9be243b25651048",
+  "added_at": "2022-01-13T01:36:05Z"
+ },
+ {
+  "position": 1,
+  "track_id": "7pnNEBG2Wfc9ESVzI3f9im",
+  "track_name": "Wish You Were Gay (feat. Sean O'Hagan)",
+  "track_uri": "spotify:track:7pnNEBG2Wfc9ESVzI3f9im",
+  "duration_ms": 234706,
+  "artists": [
+   {
+    "name": "Bill Callahan",
+    "id": "7gqsi6aBSkRMJoL9psKqMr"
+   },
+   {
+    "name": "Bonnie Prince Billy",
+    "id": "2zAvisjImPICTNsRgagqlV"
+   },
+   {
+    "name": "Sean O'Hagan",
+    "id": "4dMtztditoMOlTzkFdqWRk"
+   }
+  ],
+  "album_name": "Blind Date Party",
+  "album_id": "561g6g50IxDAHeS2LRMsp8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bd26df63f1a87daa0900e8d0",
+  "added_at": "2022-01-16T20:37:22Z"
+ },
+ {
+  "position": 2,
+  "track_id": "6v3wihX7hSonQaBVSYTBgW",
+  "track_name": "91",
+  "track_uri": "spotify:track:6v3wihX7hSonQaBVSYTBgW",
+  "duration_ms": 179755,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 3,
+  "track_id": "1AA3ZjLo9tD2iSZAs2svyj",
+  "track_name": "Chinatown (feat. Bruce Springsteen)",
+  "track_uri": "spotify:track:1AA3ZjLo9tD2iSZAs2svyj",
+  "duration_ms": 244189,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   },
+   {
+    "name": "Bruce Springsteen",
+    "id": "3eqjTLE0HfPfh78zjh6TqT"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 4,
+  "track_id": "4lKg94fHZZ3pozsNFTew2x",
+  "track_name": "How Dare You Want More",
+  "track_uri": "spotify:track:4lKg94fHZZ3pozsNFTew2x",
+  "duration_ms": 240193,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 5,
+  "track_id": "4M3Uqqw3L6oGEMk69SYIKE",
+  "track_name": "Big Life",
+  "track_uri": "spotify:track:4M3Uqqw3L6oGEMk69SYIKE",
+  "duration_ms": 150485,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 6,
+  "track_id": "0dagxop90zpA32LDwjAGVk",
+  "track_name": "Secret Life (feat. Lana Del Rey)",
+  "track_uri": "spotify:track:0dagxop90zpA32LDwjAGVk",
+  "duration_ms": 186602,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   },
+   {
+    "name": "Lana Del Rey",
+    "id": "00FQb4jTyendYWaN8pK0wa"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 7,
+  "track_id": "7fRCD4vVNpCy91Y3zxNMUl",
+  "track_name": "Stop Making This Hurt",
+  "track_uri": "spotify:track:7fRCD4vVNpCy91Y3zxNMUl",
+  "duration_ms": 199626,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 8,
+  "track_id": "6ZpkPahiQA2u63Jx9TnYNw",
+  "track_name": "Don't Go Dark",
+  "track_uri": "spotify:track:6ZpkPahiQA2u63Jx9TnYNw",
+  "duration_ms": 243957,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 9,
+  "track_id": "6GXxOycOvD7pp0F4ee6X5R",
+  "track_name": "45",
+  "track_uri": "spotify:track:6GXxOycOvD7pp0F4ee6X5R",
+  "duration_ms": 203529,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 10,
+  "track_id": "6beGj0daOi7LDVSRm4bPFW",
+  "track_name": "Strange Behavior",
+  "track_uri": "spotify:track:6beGj0daOi7LDVSRm4bPFW",
+  "duration_ms": 185654,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 11,
+  "track_id": "3fSH0czOBg0XYjkviSL6ey",
+  "track_name": "What'd I Do With All This Faith?",
+  "track_uri": "spotify:track:3fSH0czOBg0XYjkviSL6ey",
+  "duration_ms": 198245,
+  "artists": [
+   {
+    "name": "Bleachers",
+    "id": "2eam0iDomRHGBypaDQLwWI"
+   }
+  ],
+  "album_name": "Take the Sadness Out of Saturday Night",
+  "album_id": "6SPUtbeCQiPGej0t5RBasE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738c2ea0e2d9fc70ff2002cf80",
+  "added_at": "2022-01-17T17:39:20Z"
+ },
+ {
+  "position": 12,
+  "track_id": "0JL9dXZ2tjMabWjVjeutKH",
+  "track_name": "Polyghost",
+  "track_uri": "spotify:track:0JL9dXZ2tjMabWjVjeutKH",
+  "duration_ms": 108800,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   },
+   {
+    "name": "Miguel Atwood-Ferguson",
+    "id": "6SlLXvZvYEGnurxBUpUdri"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 13,
+  "track_id": "7aLYQgzGLy8duSSdTJa1ik",
+  "track_name": "Shadows",
+  "track_uri": "spotify:track:7aLYQgzGLy8duSSdTJa1ik",
+  "duration_ms": 285093,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   },
+   {
+    "name": "Jordan Rakei",
+    "id": "24icoQNJSEWNu3XvqKBR68"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 14,
+  "track_id": "2ZaL63zLMDr6H18El2EIt9",
+  "track_name": "Rosewood",
+  "track_uri": "spotify:track:2ZaL63zLMDr6H18El2EIt9",
+  "duration_ms": 242773,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 15,
+  "track_id": "59QNyVtGhYoDnpO6T1e4yR",
+  "track_name": "Otomo",
+  "track_uri": "spotify:track:59QNyVtGhYoDnpO6T1e4yR",
+  "duration_ms": 371520,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   },
+   {
+    "name": "O'Flynn",
+    "id": "7LTSTQkL7iK7zndjFQgHQo"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 16,
+  "track_id": "622fSIVOm6SPcLPNOoYeJn",
+  "track_name": "Tides",
+  "track_uri": "spotify:track:622fSIVOm6SPcLPNOoYeJn",
+  "duration_ms": 226146,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   },
+   {
+    "name": "Jamila Woods",
+    "id": "4UodukR17NIQfNu5uaqm9B"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 17,
+  "track_id": "0PYMIPuZk9AjcmkscMeC3D",
+  "track_name": "Elysian",
+  "track_uri": "spotify:track:0PYMIPuZk9AjcmkscMeC3D",
+  "duration_ms": 182293,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 18,
+  "track_id": "7mq6753542WZViD1wJ64Eo",
+  "track_name": "Closer",
+  "track_uri": "spotify:track:7mq6753542WZViD1wJ64Eo",
+  "duration_ms": 311866,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 19,
+  "track_id": "0xIo8d1CLxARzQhaZwJ1RM",
+  "track_name": "Age of Phase",
+  "track_uri": "spotify:track:0xIo8d1CLxARzQhaZwJ1RM",
+  "duration_ms": 342053,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 20,
+  "track_id": "6t2gHlvw7kTK6M7M5f7S6K",
+  "track_name": "From You",
+  "track_uri": "spotify:track:6t2gHlvw7kTK6M7M5f7S6K",
+  "duration_ms": 210280,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   },
+   {
+    "name": "Joji",
+    "id": "3MZsBdqDrRTJihTHQrO6Dq"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 21,
+  "track_id": "3jVU4LpHVHClU0YDJ8VBqz",
+  "track_name": "Counterpart",
+  "track_uri": "spotify:track:3jVU4LpHVHClU0YDJ8VBqz",
+  "duration_ms": 332733,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 22,
+  "track_id": "3O9cDue7Dz2gkBPbfTEeHu",
+  "track_name": "Sapien",
+  "track_uri": "spotify:track:3O9cDue7Dz2gkBPbfTEeHu",
+  "duration_ms": 243320,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 23,
+  "track_id": "7nnFdyYsVwFvUXB4heKZe4",
+  "track_name": "Day by Day",
+  "track_uri": "spotify:track:7nnFdyYsVwFvUXB4heKZe4",
+  "duration_ms": 224933,
+  "artists": [
+   {
+    "name": "Bonobo",
+    "id": "0cmWgDlu9CwTgxPhf403hb"
+   },
+   {
+    "name": "Kadhja Bonet",
+    "id": "6sqZoZxe9BQwk7Zxh6STfF"
+   }
+  ],
+  "album_name": "Fragments",
+  "album_id": "4KjbNbnTnJ97kZgQkOHr6v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273226e702d1878d4a44b273980",
+  "added_at": "2022-01-21T00:25:49Z"
+ },
+ {
+  "position": 24,
+  "track_id": "15TXFTdwGEEL4jH9erTRnK",
+  "track_name": "ride the dragon",
+  "track_uri": "spotify:track:15TXFTdwGEEL4jH9erTRnK",
+  "duration_ms": 188773,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 25,
+  "track_id": "6kZsTttxl7h4BLGSRWQnTp",
+  "track_name": "honda (feat. pa salieu)",
+  "track_uri": "spotify:track:6kZsTttxl7h4BLGSRWQnTp",
+  "duration_ms": 201520,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Pa Salieu",
+    "id": "290nCNEce1y6rfoJiO2rK7"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 26,
+  "track_id": "6EeuY84I1Q3UJvpPN6iSzw",
+  "track_name": "meta angel",
+  "track_uri": "spotify:track:6EeuY84I1Q3UJvpPN6iSzw",
+  "duration_ms": 259466,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 27,
+  "track_id": "1GsSM1Fju5J1Fsu51jEsTg",
+  "track_name": "tears in the club (feat. the weeknd)",
+  "track_uri": "spotify:track:1GsSM1Fju5J1Fsu51jEsTg",
+  "duration_ms": 196760,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "The Weeknd",
+    "id": "1Xyo4u8uXC1ZmMpatF05PJ"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 28,
+  "track_id": "5dEJc0rHuTVxtl1xljDbRv",
+  "track_name": "oh my love",
+  "track_uri": "spotify:track:5dEJc0rHuTVxtl1xljDbRv",
+  "duration_ms": 225653,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 29,
+  "track_id": "51DyRlPy8pLq98H2f2g3pa",
+  "track_name": "pamplemousse",
+  "track_uri": "spotify:track:51DyRlPy8pLq98H2f2g3pa",
+  "duration_ms": 98146,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 30,
+  "track_id": "1xLQL0HgtfPnT3UpZr4mWC",
+  "track_name": "caprisongs interlude (feat. solo)",
+  "track_uri": "spotify:track:1xLQL0HgtfPnT3UpZr4mWC",
+  "duration_ms": 25733,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Solo",
+    "id": "2KkVm5WCoY09gPbVmNwNbJ"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 31,
+  "track_id": "4c9ygoZeMOjvu3uoLpIsl6",
+  "track_name": "lightbeamers",
+  "track_uri": "spotify:track:4c9ygoZeMOjvu3uoLpIsl6",
+  "duration_ms": 211880,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 32,
+  "track_id": "5W2s4S60GoNsUthU51aUb8",
+  "track_name": "papi bones (feat. shygirl)",
+  "track_uri": "spotify:track:5W2s4S60GoNsUthU51aUb8",
+  "duration_ms": 220040,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Shygirl",
+    "id": "3M3wTTCDwicRubwMyHyEDy"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 33,
+  "track_id": "4EgGFRir6rg8sUSZewSrSg",
+  "track_name": "which way (feat. dystopia)",
+  "track_uri": "spotify:track:4EgGFRir6rg8sUSZewSrSg",
+  "duration_ms": 122146,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Dystopia",
+    "id": "4kCYlflaZON1aLxLhlQ7t8"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 34,
+  "track_id": "66fCNfMdIKsXOnSphorrwg",
+  "track_name": "jealousy (feat. rema)",
+  "track_uri": "spotify:track:66fCNfMdIKsXOnSphorrwg",
+  "duration_ms": 159666,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Rema",
+    "id": "46pWGuE3dSwY3bMMXGBvVS"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 35,
+  "track_id": "3xqtvSfofDvSMVwwSbuvKi",
+  "track_name": "careless (feat. daniel caesar)",
+  "track_uri": "spotify:track:3xqtvSfofDvSMVwwSbuvKi",
+  "duration_ms": 216760,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Daniel Caesar",
+    "id": "20wkVLutqVOYrc0kxFs7rA"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 36,
+  "track_id": "6rjnUkLj645A70RfJnCnPI",
+  "track_name": "minds of men",
+  "track_uri": "spotify:track:6rjnUkLj645A70RfJnCnPI",
+  "duration_ms": 204533,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 37,
+  "track_id": "2lMKT1E1BmYcRYSmglviRb",
+  "track_name": "track girl interlude",
+  "track_uri": "spotify:track:2lMKT1E1BmYcRYSmglviRb",
+  "duration_ms": 102866,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 38,
+  "track_id": "1utTJXz5WzG0tONsJYKywl",
+  "track_name": "darjeeling (feat jorja smith & unknown t)",
+  "track_uri": "spotify:track:1utTJXz5WzG0tONsJYKywl",
+  "duration_ms": 183666,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   },
+   {
+    "name": "Jorja Smith",
+    "id": "1CoZyIx7UvdxT5c8UkMzHd"
+   },
+   {
+    "name": "Unknown T",
+    "id": "3iAhNz3e31lBuXYOsqGsf3"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 39,
+  "track_id": "7smsrHWCFPoXKkuVfCTqvm",
+  "track_name": "christi interlude",
+  "track_uri": "spotify:track:7smsrHWCFPoXKkuVfCTqvm",
+  "duration_ms": 64026,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 40,
+  "track_id": "6gkqX8E8lPuDIGqH5Fjm5J",
+  "track_name": "thank you song",
+  "track_uri": "spotify:track:6gkqX8E8lPuDIGqH5Fjm5J",
+  "duration_ms": 208800,
+  "artists": [
+   {
+    "name": "FKA twigs",
+    "id": "6nB0iY1cjSY1KyhYyuIIKH"
+   }
+  ],
+  "album_name": "CAPRISONGS",
+  "album_id": "3G77BQuJy3jahjdkKQNNNM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da500ca98cc1971375daab32",
+  "added_at": "2022-01-21T00:26:12Z"
+ },
+ {
+  "position": 41,
+  "track_id": "55yQgka1wuEeSmrpW8NeG2",
+  "track_name": "BRIGHTSIDE",
+  "track_uri": "spotify:track:55yQgka1wuEeSmrpW8NeG2",
+  "duration_ms": 229773,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 42,
+  "track_id": "0Hu1ylV8WuaLcLclixNgTV",
+  "track_name": "A.M. RADIO",
+  "track_uri": "spotify:track:0Hu1ylV8WuaLcLclixNgTV",
+  "duration_ms": 237320,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 43,
+  "track_id": "7l987hjMH9FBNXBE93Hrs7",
+  "track_name": "WHERE WE ARE",
+  "track_uri": "spotify:track:7l987hjMH9FBNXBE93Hrs7",
+  "duration_ms": 172800,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 44,
+  "track_id": "6B4wq5B6e0ocQWZ7GnqIqd",
+  "track_name": "BIRTHDAY",
+  "track_uri": "spotify:track:6B4wq5B6e0ocQWZ7GnqIqd",
+  "duration_ms": 254160,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 45,
+  "track_id": "3UHNRo52Jrra0NfaIlYbk4",
+  "track_name": "BIG SHOT",
+  "track_uri": "spotify:track:3UHNRo52Jrra0NfaIlYbk4",
+  "duration_ms": 181040,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 46,
+  "track_id": "1lCsGCB3bPWKlCbrIFVsnn",
+  "track_name": "NEVER REALLY MINE",
+  "track_uri": "spotify:track:1lCsGCB3bPWKlCbrIFVsnn",
+  "duration_ms": 181666,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 47,
+  "track_id": "6rEHgFrezCmpYhkckeXw10",
+  "track_name": "ROLLERCOASTER",
+  "track_uri": "spotify:track:6rEHgFrezCmpYhkckeXw10",
+  "duration_ms": 228960,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 48,
+  "track_id": "55ERG6MH2HdUCfUgI1aqVi",
+  "track_name": "REMINGTON",
+  "track_uri": "spotify:track:55ERG6MH2HdUCfUgI1aqVi",
+  "duration_ms": 112226,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 49,
+  "track_id": "5d0itpPelP5VFSNtpF4Dgd",
+  "track_name": "REPRISE",
+  "track_uri": "spotify:track:5d0itpPelP5VFSNtpF4Dgd",
+  "duration_ms": 208413,
+  "artists": [
+   {
+    "name": "The Lumineers",
+    "id": "16oZKvXb6WkQlVAjwo2Wbg"
+   }
+  ],
+  "album_name": "BRIGHTSIDE",
+  "album_id": "3K8XmeN3jQvl6reRJcfakL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f532cebafa84754078322a21",
+  "added_at": "2022-01-21T00:26:34Z"
+ },
+ {
+  "position": 50,
+  "track_id": "6WGHsdKXiE3SFtG1JTNg7j",
+  "track_name": "This Time, Tomorrow",
+  "track_uri": "spotify:track:6WGHsdKXiE3SFtG1JTNg7j",
+  "duration_ms": 190247,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 51,
+  "track_id": "6g7kgg32hZMag3INwRsZXT",
+  "track_name": "Lovers Stay Right for Each Other",
+  "track_uri": "spotify:track:6g7kgg32hZMag3INwRsZXT",
+  "duration_ms": 236974,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 52,
+  "track_id": "1pVslheqE12Dm3Wof434z4",
+  "track_name": "Faith",
+  "track_uri": "spotify:track:1pVslheqE12Dm3Wof434z4",
+  "duration_ms": 188817,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 53,
+  "track_id": "4cZIKM5wIVf2rdpmzoFGsO",
+  "track_name": "Springtime",
+  "track_uri": "spotify:track:4cZIKM5wIVf2rdpmzoFGsO",
+  "duration_ms": 232997,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 54,
+  "track_id": "7x79KLFZrhDup12Lx67sgz",
+  "track_name": "Shhh (feat. MILCK)",
+  "track_uri": "spotify:track:7x79KLFZrhDup12Lx67sgz",
+  "duration_ms": 205410,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   },
+   {
+    "name": "MILCK",
+    "id": "62lirbb6qJs4VOGpdCNHK8"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 55,
+  "track_id": "2clePV5g4xr31RyKALazYY",
+  "track_name": "Good Behaviour",
+  "track_uri": "spotify:track:2clePV5g4xr31RyKALazYY",
+  "duration_ms": 243038,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 56,
+  "track_id": "5bfyjNExssW27wfoOjKupe",
+  "track_name": "3 Hours On",
+  "track_uri": "spotify:track:5bfyjNExssW27wfoOjKupe",
+  "duration_ms": 211206,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 57,
+  "track_id": "4prYRkE32RiJtJpbb1xUxn",
+  "track_name": "Daylight Blows into One Door",
+  "track_uri": "spotify:track:4prYRkE32RiJtJpbb1xUxn",
+  "duration_ms": 208470,
+  "artists": [
+   {
+    "name": "Linying",
+    "id": "5IIP34JBy1d8kBYlAGnRaW"
+   }
+  ],
+  "album_name": "There Could Be Wreckage Here",
+  "album_id": "716XHpW50tOOkELJmjS8Df",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c6bbe3c106b51ee7bd487b06",
+  "added_at": "2022-01-21T00:33:23Z"
+ },
+ {
+  "position": 58,
+  "track_id": "2Itnx6zp6Ztkex5JnRcy3U",
+  "track_name": "Bodies - Intro",
+  "track_uri": "spotify:track:2Itnx6zp6Ztkex5JnRcy3U",
+  "duration_ms": 121652,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 59,
+  "track_id": "7tqIKNBfS2sKSd013aOFBE",
+  "track_name": "Antoinette's Tale",
+  "track_uri": "spotify:track:7tqIKNBfS2sKSd013aOFBE",
+  "duration_ms": 37104,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 60,
+  "track_id": "4k2cAUUPp3VZdK4gwG9pxy",
+  "track_name": "Pick Up Your Feelings",
+  "track_uri": "spotify:track:4k2cAUUPp3VZdK4gwG9pxy",
+  "duration_ms": 229412,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 61,
+  "track_id": "13IgO5G6ZBk7mXAhEWBwyO",
+  "track_name": "Ari's Tale",
+  "track_uri": "spotify:track:13IgO5G6ZBk7mXAhEWBwyO",
+  "duration_ms": 49869,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   },
+   {
+    "name": "Ari Lennox",
+    "id": "1vaQ6v3pOFxAIrFoPrAcom"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 62,
+  "track_id": "5LOlmXECWrB4LJjHjQJPS5",
+  "track_name": "Put It Down",
+  "track_uri": "spotify:track:5LOlmXECWrB4LJjHjQJPS5",
+  "duration_ms": 201163,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 63,
+  "track_id": "4Xr6BbSSu5HhImp8vfxMbg",
+  "track_name": "On It",
+  "track_uri": "spotify:track:4Xr6BbSSu5HhImp8vfxMbg",
+  "duration_ms": 204999,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   },
+   {
+    "name": "Ari Lennox",
+    "id": "1vaQ6v3pOFxAIrFoPrAcom"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 64,
+  "track_id": "2qfIsd0DTlrqSskYrxMX4y",
+  "track_name": "Donna's Tale",
+  "track_uri": "spotify:track:2qfIsd0DTlrqSskYrxMX4y",
+  "duration_ms": 70191,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 65,
+  "track_id": "3ci2NK0t5iNzLw2u3F4MbM",
+  "track_name": "Price Tags (feat. Anderson .Paak)",
+  "track_uri": "spotify:track:3ci2NK0t5iNzLw2u3F4MbM",
+  "duration_ms": 263676,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   },
+   {
+    "name": "Anderson .Paak",
+    "id": "3jK9MiCrA42lLAdMGUZpwa"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 66,
+  "track_id": "5d4Qhq6PfU30fooeIpAZjp",
+  "track_name": "Rashida's Tale",
+  "track_uri": "spotify:track:5d4Qhq6PfU30fooeIpAZjp",
+  "duration_ms": 60342,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 67,
+  "track_id": "75pQBGZxBe4bDm8spb2OG6",
+  "track_name": "Lost One",
+  "track_uri": "spotify:track:75pQBGZxBe4bDm8spb2OG6",
+  "duration_ms": 178974,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 68,
+  "track_id": "0fJ1caLzidzTlIL3pPX1eU",
+  "track_name": "Precious' Tale",
+  "track_uri": "spotify:track:0fJ1caLzidzTlIL3pPX1eU",
+  "duration_ms": 43318,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 69,
+  "track_id": "4L5IkQpsDTx5Ug7hvMrsx1",
+  "track_name": "The Other Side",
+  "track_uri": "spotify:track:4L5IkQpsDTx5Ug7hvMrsx1",
+  "duration_ms": 217712,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 70,
+  "track_id": "7I7UgTSFDr7Ya5pBtXQ7OB",
+  "track_name": "Amanda's Tale",
+  "track_uri": "spotify:track:7I7UgTSFDr7Ya5pBtXQ7OB",
+  "duration_ms": 37954,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 71,
+  "track_id": "2sXydP9vPEYUH4uAWotuGu",
+  "track_name": "Girl Like Me (feat. H.E.R.)",
+  "track_uri": "spotify:track:2sXydP9vPEYUH4uAWotuGu",
+  "duration_ms": 224867,
+  "artists": [
+   {
+    "name": "Jazmine Sullivan",
+    "id": "7gSjFKpVmDgC2MMsnN8CYq"
+   },
+   {
+    "name": "H.E.R.",
+    "id": "3Y7RZ31TRPVadSFVy1o8os"
+   }
+  ],
+  "album_name": "Heaux Tales",
+  "album_id": "5g9YhHW8tE7Tcslgxsk5u9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ec72c21593b04013cb2b65ab",
+  "added_at": "2022-01-21T00:35:14Z"
+ },
+ {
+  "position": 72,
+  "track_id": "1W7uNmfQd2xHK2hSKo6Tdr",
+  "track_name": "Love",
+  "track_uri": "spotify:track:1W7uNmfQd2xHK2hSKo6Tdr",
+  "duration_ms": 210000,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 73,
+  "track_id": "1UpIu9EggkeaTse1WQWSN9",
+  "track_name": "The People That You Never Get To Love",
+  "track_uri": "spotify:track:1UpIu9EggkeaTse1WQWSN9",
+  "duration_ms": 283333,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 74,
+  "track_id": "56FhuUKshUnGNBGdOfPZkS",
+  "track_name": "Thief In The Night",
+  "track_uri": "spotify:track:56FhuUKshUnGNBGdOfPZkS",
+  "duration_ms": 225693,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 75,
+  "track_id": "2HDdFE3LzgZ2ZWVXS0jEQF",
+  "track_name": "The Waters Of March",
+  "track_uri": "spotify:track:2HDdFE3LzgZ2ZWVXS0jEQF",
+  "duration_ms": 237093,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 76,
+  "track_id": "7DXqPvACs27W4ZqDvkkzjc",
+  "track_name": "Ac-cent-tchu-ate The Positive",
+  "track_uri": "spotify:track:7DXqPvACs27W4ZqDvkkzjc",
+  "duration_ms": 241733,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 77,
+  "track_id": "6kbzAmi5eyWE6I2obIeer8",
+  "track_name": "How Deep Is The Ocean?",
+  "track_uri": "spotify:track:6kbzAmi5eyWE6I2obIeer8",
+  "duration_ms": 244466,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 78,
+  "track_id": "7qI9rBX4NGyEt6z6nwnwhi",
+  "track_name": "The Lady Is A Tramp",
+  "track_uri": "spotify:track:7qI9rBX4NGyEt6z6nwnwhi",
+  "duration_ms": 292666,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 79,
+  "track_id": "0FFhNPJBMWTYHUZogoyevP",
+  "track_name": "Quality Time",
+  "track_uri": "spotify:track:0FFhNPJBMWTYHUZogoyevP",
+  "duration_ms": 261333,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 80,
+  "track_id": "4SHHf4ZYAHSias6PrTePtR",
+  "track_name": "My Sweetie Went Away",
+  "track_uri": "spotify:track:4SHHf4ZYAHSias6PrTePtR",
+  "duration_ms": 196026,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 81,
+  "track_id": "2bTDHvLkiLLtSy3OfbBjHo",
+  "track_name": "Still Crazy After All These Years",
+  "track_uri": "spotify:track:2bTDHvLkiLLtSy3OfbBjHo",
+  "duration_ms": 253466,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 82,
+  "track_id": "5ADYFnkUkeIqtkx3KfJwTb",
+  "track_name": "Adeus America",
+  "track_uri": "spotify:track:5ADYFnkUkeIqtkx3KfJwTb",
+  "duration_ms": 370840,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 83,
+  "track_id": "462m6yIi1CVd48jySwFII8",
+  "track_name": "That Ole Devil Called Love",
+  "track_uri": "spotify:track:462m6yIi1CVd48jySwFII8",
+  "duration_ms": 153893,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 84,
+  "track_id": "1ncPk5L2KC1hTaWpl4MXq7",
+  "track_name": "Hit The Road To Dreamland",
+  "track_uri": "spotify:track:1ncPk5L2KC1hTaWpl4MXq7",
+  "duration_ms": 316000,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 85,
+  "track_id": "2P6Phi5zCiCnQKyFyjz7Kj",
+  "track_name": "You Go To My Head",
+  "track_uri": "spotify:track:2P6Phi5zCiCnQKyFyjz7Kj",
+  "duration_ms": 249173,
+  "artists": [
+   {
+    "name": "Susannah McCorkle",
+    "id": "0YmFjtGsr6KUo2XJOR9RSu"
+   }
+  ],
+  "album_name": "From Bessie To Brazil",
+  "album_id": "7qUvlbKeYnFEfQqlosrm7L",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273601906b4db829b31021297d3",
+  "added_at": "2022-01-22T18:49:34Z"
+ },
+ {
+  "position": 86,
+  "track_id": "0bRXwKfigvpKZUurwqAlEh",
+  "track_name": "Lovely Day",
+  "track_uri": "spotify:track:0bRXwKfigvpKZUurwqAlEh",
+  "duration_ms": 257157,
+  "artists": [
+   {
+    "name": "Bill Withers",
+    "id": "1ThoqLcyIYvZn7iWbj8fsj"
+   }
+  ],
+  "album_name": "Menagerie",
+  "album_id": "3QjPTUI6UcPr5m9RujkO3c",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27367c1113f55ab816ef61d3993",
+  "added_at": "2022-01-27T16:21:54Z"
+ },
+ {
+  "position": 87,
+  "track_id": "4UDTrYv5vpFEzFDnU4sjSb",
+  "track_name": "Fu-Gee-La (feat. John Forté) - Refugee Camp Global Mix",
+  "track_uri": "spotify:track:4UDTrYv5vpFEzFDnU4sjSb",
+  "duration_ms": 260000,
+  "artists": [
+   {
+    "name": "Fugees",
+    "id": "2WKdxPFRD7IqZvlIAvhMgY"
+   },
+   {
+    "name": "John Forte",
+    "id": "1damanY48OjG8KZHLdsSNo"
+   },
+   {
+    "name": "Jerry 'Te Bass' Duplessis",
+    "id": "2n9UOK0HdIXcYjbbvlu0uh"
+   },
+   {
+    "name": "Warren Riker",
+    "id": "6JUp2MW7JWsHdyAVOu8ZoB"
+   }
+  ],
+  "album_name": "The Score (Expanded Edition)",
+  "album_id": "18XFe4CPBgVezXkxZP6rTb",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735b7865be7f7fcc05faec6137",
+  "added_at": "2022-02-08T18:06:19Z"
+ },
+ {
+  "position": 88,
+  "track_id": "5iDBOGCRQ2XsQcEqfD1VRJ",
+  "track_name": "Bi Ye Tulonba Ye",
+  "track_uri": "spotify:track:5iDBOGCRQ2XsQcEqfD1VRJ",
+  "duration_ms": 333840,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 89,
+  "track_id": "03ThpO7rFKT6bGVoKPV6Zk",
+  "track_name": "Shezita",
+  "track_uri": "spotify:track:03ThpO7rFKT6bGVoKPV6Zk",
+  "duration_ms": 303866,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 90,
+  "track_id": "213ofEFqEa6427zk9dq7co",
+  "track_name": "Kurunba",
+  "track_uri": "spotify:track:213ofEFqEa6427zk9dq7co",
+  "duration_ms": 266093,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 91,
+  "track_id": "03JHj5DXBNpe7NfuY5IgLn",
+  "track_name": "N’yanyan",
+  "track_uri": "spotify:track:03JHj5DXBNpe7NfuY5IgLn",
+  "duration_ms": 216413,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 92,
+  "track_id": "6wHmaQS0HayJ71p8JE4uOm",
+  "track_name": "Anw Tile",
+  "track_uri": "spotify:track:6wHmaQS0HayJ71p8JE4uOm",
+  "duration_ms": 332520,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 93,
+  "track_id": "1jN0NOjwMLmKI85isZwmzt",
+  "track_name": "Soyi N'galanba",
+  "track_uri": "spotify:track:1jN0NOjwMLmKI85isZwmzt",
+  "duration_ms": 356346,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 94,
+  "track_id": "6VpNboxIgIEnbuT19fypdG",
+  "track_name": "Bambougou N'tji",
+  "track_uri": "spotify:track:6VpNboxIgIEnbuT19fypdG",
+  "duration_ms": 261519,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 95,
+  "track_id": "4o7ZtMalxpZl5CPMok4Olx",
+  "track_name": "Dunden",
+  "track_uri": "spotify:track:4o7ZtMalxpZl5CPMok4Olx",
+  "duration_ms": 288786,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 96,
+  "track_id": "2hW01Pfxzng48crbgMXTKn",
+  "track_name": "Mayougouba",
+  "track_uri": "spotify:track:2hW01Pfxzng48crbgMXTKn",
+  "duration_ms": 266160,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 97,
+  "track_id": "7svJm0sg4TFs4Q6bCD8Xrz",
+  "track_name": "Mansa Soyari",
+  "track_uri": "spotify:track:7svJm0sg4TFs4Q6bCD8Xrz",
+  "duration_ms": 300413,
+  "artists": [
+   {
+    "name": "Rokia Koné",
+    "id": "5SU4pT9l4cpiEcp4IdiuTb"
+   },
+   {
+    "name": "Jacknife Lee",
+    "id": "1fixTBy0r22vTuK2sQNAqY"
+   }
+  ],
+  "album_name": "BAMANAN",
+  "album_id": "1GI6bsn9XVGshsyx31j200",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273634711fc34c2e2d70402f7ca",
+  "added_at": "2022-02-20T17:00:47Z"
+ },
+ {
+  "position": 98,
+  "track_id": "0yeQ5AP0TaUVtTi2JoB7le",
+  "track_name": "Why We Speak",
+  "track_uri": "spotify:track:0yeQ5AP0TaUVtTi2JoB7le",
+  "duration_ms": 379213,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Q-Tip",
+    "id": "3ZotbHeyVQKxQCPDJuQ4SU"
+   },
+   {
+    "name": "Esperanza Spalding",
+    "id": "5bepW5vcdRzheNc0F8lHJ5"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "54TcbHrolA5VaPXZNKx4du",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273df94597c748dcb2c72b1bc01",
+  "added_at": "2022-02-26T17:20:41Z"
+ },
+ {
+  "position": 99,
+  "track_id": "2fYYmPNwDaNpw1KRSxpQ5H",
+  "track_name": "Why",
+  "track_uri": "spotify:track:2fYYmPNwDaNpw1KRSxpQ5H",
+  "duration_ms": 293838,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 100,
+  "track_id": "4CcSw8wQAHYf4XNckayPoc",
+  "track_name": "Walking on Broken Glass",
+  "track_uri": "spotify:track:4CcSw8wQAHYf4XNckayPoc",
+  "duration_ms": 253295,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 101,
+  "track_id": "2QSjqNJVJEiVB03Epb2mIx",
+  "track_name": "Precious",
+  "track_uri": "spotify:track:2QSjqNJVJEiVB03Epb2mIx",
+  "duration_ms": 308570,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 102,
+  "track_id": "0mMRsfWyLVjt45WeXWGRE6",
+  "track_name": "Legend In My Living Room",
+  "track_uri": "spotify:track:0mMRsfWyLVjt45WeXWGRE6",
+  "duration_ms": 225706,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 103,
+  "track_id": "1ux3kZhUtIiGIlfXr1yRSm",
+  "track_name": "Cold",
+  "track_uri": "spotify:track:1ux3kZhUtIiGIlfXr1yRSm",
+  "duration_ms": 263635,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 104,
+  "track_id": "4EW4gGsd9dKKKvARd2xtYy",
+  "track_name": "Money Can't Buy It",
+  "track_uri": "spotify:track:4EW4gGsd9dKKKvARd2xtYy",
+  "duration_ms": 300509,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 105,
+  "track_id": "1KX8GhTteEUlkbfzaRzbsx",
+  "track_name": "Little Bird",
+  "track_uri": "spotify:track:1KX8GhTteEUlkbfzaRzbsx",
+  "duration_ms": 292425,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 106,
+  "track_id": "1hEvKpIb9bV3UlgsQSfVU7",
+  "track_name": "Primitive",
+  "track_uri": "spotify:track:1hEvKpIb9bV3UlgsQSfVU7",
+  "duration_ms": 259608,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 107,
+  "track_id": "6vomuri3Ju4nsWpIXJjGbK",
+  "track_name": "Stay By Me",
+  "track_uri": "spotify:track:6vomuri3Ju4nsWpIXJjGbK",
+  "duration_ms": 388339,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 108,
+  "track_id": "09RQKhsTiz0NuD9kWipIAU",
+  "track_name": "The Gift",
+  "track_uri": "spotify:track:09RQKhsTiz0NuD9kWipIAU",
+  "duration_ms": 295255,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 109,
+  "track_id": "6Xor86Ik5RjRPnwOSuHZxe",
+  "track_name": "Keep Young And Beautiful",
+  "track_uri": "spotify:track:6Xor86Ik5RjRPnwOSuHZxe",
+  "duration_ms": 138653,
+  "artists": [
+   {
+    "name": "Annie Lennox",
+    "id": "5MspMQqdVbdwP6ax3GXqum"
+   }
+  ],
+  "album_name": "Diva",
+  "album_id": "33ImEB9taJ3Tie4APfTL7B",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273abd613e1f4e193ccc603210f",
+  "added_at": "2022-03-02T01:10:55Z"
+ },
+ {
+  "position": 110,
+  "track_id": "24mkZs0ouxgWcSa7zhlBZf",
+  "track_name": "Love Will Tear Us Apart",
+  "track_uri": "spotify:track:24mkZs0ouxgWcSa7zhlBZf",
+  "duration_ms": 168968,
+  "artists": [
+   {
+    "name": "Amythyst Kiah",
+    "id": "1lhaaKpTyXOnjp79M3xYBl"
+   }
+  ],
+  "album_name": "Love Will Tear Us Apart",
+  "album_id": "4rIfE20Yf1aeKSNdlRp81C",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27311d9dcc055e9616fadbce629",
+  "added_at": "2022-03-02T16:47:23Z"
+ },
+ {
+  "position": 111,
+  "track_id": "1cz1jiZlsUlKbHAkJZ2Pec",
+  "track_name": "Buffalo Stance",
+  "track_uri": "spotify:track:1cz1jiZlsUlKbHAkJZ2Pec",
+  "duration_ms": 307546,
+  "artists": [
+   {
+    "name": "Robyn",
+    "id": "6UE7nl9mha6s8z0wFQFIZ2"
+   },
+   {
+    "name": "Neneh Cherry",
+    "id": "3JxCEqL9zjKnDJgUhRuRJD"
+   },
+   {
+    "name": "Mapei",
+    "id": "6baWjwY7WiVPCZcW7pqqhz"
+   }
+  ],
+  "album_name": "Buffalo Stance",
+  "album_id": "2PgI6x9bRitaXcU2Omh1HQ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e9a9227941aaf8f51cfd1e43",
+  "added_at": "2022-03-03T21:39:45Z"
+ },
+ {
+  "position": 112,
+  "track_id": "79LLVGW0TBo8mDdWJ6urdK",
+  "track_name": "In Tune [Feat. Amir Sulaiman]",
+  "track_uri": "spotify:track:79LLVGW0TBo8mDdWJ6urdK",
+  "duration_ms": 198693,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Amir Sulaiman",
+    "id": "3Ebrjg9SZ4hQb7vYaC1jcz"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 113,
+  "track_id": "05Hoj9HwmW8Wxr2VS18h5L",
+  "track_name": "Black Superhero [Feat. Killer Mike & BJ The Chicago Kid & Big K.R.I.T.]",
+  "track_uri": "spotify:track:05Hoj9HwmW8Wxr2VS18h5L",
+  "duration_ms": 355720,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Killer Mike",
+    "id": "2N4EYkIlG1kv25g6Wv8LGI"
+   },
+   {
+    "name": "BJ The Chicago Kid",
+    "id": "07d5etnpjriczFBB8pxmRe"
+   },
+   {
+    "name": "Big K.R.I.T.",
+    "id": "0CKa42Jqrc9fSFbDjePaXP"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 114,
+  "track_id": "0M04TUuCrFyStc0CSFFoaU",
+  "track_name": "Shine [Feat. D Smoke & Tiffany Gouché]",
+  "track_uri": "spotify:track:0M04TUuCrFyStc0CSFFoaU",
+  "duration_ms": 388560,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "D Smoke",
+    "id": "23rK0hajv5ix2yPM4IIgOo"
+   },
+   {
+    "name": "Tiffany Gouché",
+    "id": "2IEnjZsVDEPKUTxNinyqba"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 115,
+  "track_id": "7tQESAjUFNA4vi6xVOTjoQ",
+  "track_name": "Why We Speak [Feat. Q-Tip & Esperanza Spalding]",
+  "track_uri": "spotify:track:7tQESAjUFNA4vi6xVOTjoQ",
+  "duration_ms": 379213,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Q-Tip",
+    "id": "3ZotbHeyVQKxQCPDJuQ4SU"
+   },
+   {
+    "name": "Esperanza Spalding",
+    "id": "5bepW5vcdRzheNc0F8lHJ5"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 116,
+  "track_id": "07vCZWjQXstwOCWLG6HYdg",
+  "track_name": "Over [Feat. Yebba]",
+  "track_uri": "spotify:track:07vCZWjQXstwOCWLG6HYdg",
+  "duration_ms": 295746,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Yebba",
+    "id": "1ooV8YZC1KbpEcrmI8WH0F"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 117,
+  "track_id": "4i8AsLFPCFip6SbEDOFvYq",
+  "track_name": "Better Than I Imagined [Feat. H.E.R. & Meshell Ndegeocello]",
+  "track_uri": "spotify:track:4i8AsLFPCFip6SbEDOFvYq",
+  "duration_ms": 291613,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "H.E.R.",
+    "id": "3Y7RZ31TRPVadSFVy1o8os"
+   },
+   {
+    "name": "Meshell Ndegeocello",
+    "id": "0uZRjholJ0fVC2J9EvnYnj"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 118,
+  "track_id": "1qvwgnY7geIoDfIzdMsHEG",
+  "track_name": "Everybody Wants To Rule the World [Feat. Lalah Hathaway & Common]",
+  "track_uri": "spotify:track:1qvwgnY7geIoDfIzdMsHEG",
+  "duration_ms": 341573,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Lalah Hathaway",
+    "id": "0uNEy4544VZq2KOl7BsLuo"
+   },
+   {
+    "name": "Common",
+    "id": "2GHclqNVjqGuiE5mA7BEoc"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 119,
+  "track_id": "78Al5zZW8NubOJjlmscmEa",
+  "track_name": "Everybody Love [Feat. Musiq Soulchild & Posdnuos]",
+  "track_uri": "spotify:track:78Al5zZW8NubOJjlmscmEa",
+  "duration_ms": 303160,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Musiq Soulchild",
+    "id": "3UVRliakQfa1pMWIsNuiZ8"
+   },
+   {
+    "name": "Posdnuos",
+    "id": "4OydvmAsJa7r6W8Q0xwkI7"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 120,
+  "track_id": "0W0AXGYoKUvoho7rEQEFyi",
+  "track_name": "It Don't Matter [Feat. Gregory Porter & Ledisi]",
+  "track_uri": "spotify:track:0W0AXGYoKUvoho7rEQEFyi",
+  "duration_ms": 327013,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Gregory Porter",
+    "id": "06nevPmNVfWUXyZkccahL8"
+   },
+   {
+    "name": "Ledisi",
+    "id": "60ciIY5MouLc2Y9n34DJdA"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 121,
+  "track_id": "1pOWS33ZgNoQRX9zw2jUXi",
+  "track_name": "Heaven's Here [Feat. Ant Clemons]",
+  "track_uri": "spotify:track:1pOWS33ZgNoQRX9zw2jUXi",
+  "duration_ms": 237000,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Ant Clemons",
+    "id": "028lPW2NdWHdSPCkRkcyhd"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 122,
+  "track_id": "5mJwXOk5IDPab7D1VnpvUB",
+  "track_name": "Out of My Hands [Feat. Jennifer Hudson]",
+  "track_uri": "spotify:track:5mJwXOk5IDPab7D1VnpvUB",
+  "duration_ms": 335533,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Jennifer Hudson",
+    "id": "35GL8Cu2GKTcHzKGi75xl5"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 123,
+  "track_id": "2IXLSYxZBRa7KiQm6yyFYo",
+  "track_name": "Forever [Feat. PJ Morton & India.Arie]",
+  "track_uri": "spotify:track:2IXLSYxZBRa7KiQm6yyFYo",
+  "duration_ms": 345680,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "PJ Morton",
+    "id": "2FMOHE79X98yptp4RpPrt7"
+   },
+   {
+    "name": "India.Arie",
+    "id": "7Gf3LSwa5hh8Cjo60WhVjC"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 124,
+  "track_id": "73h8GRaD3rq6pk6jFCs23k",
+  "track_name": "Bright Lights",
+  "track_uri": "spotify:track:73h8GRaD3rq6pk6jFCs23k",
+  "duration_ms": 242173,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   },
+   {
+    "name": "Ty Dolla $ign",
+    "id": "7c0XG5cIJTrrAgEC3ULPiq"
+   }
+  ],
+  "album_name": "Black Radio III",
+  "album_id": "0rLSX7OMtwRHDjjCWL6tHC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c987f3065db2496cb4405c90",
+  "added_at": "2022-03-03T21:40:06Z"
+ },
+ {
+  "position": 125,
+  "track_id": "2wrKDumEpCJYtZZ9tCTLDl",
+  "track_name": "Naked Truth, Part 1",
+  "track_uri": "spotify:track:2wrKDumEpCJYtZZ9tCTLDl",
+  "duration_ms": 111666,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 126,
+  "track_id": "1fW0mhZxbWK8eqYD7e3jbg",
+  "track_name": "Naked Truth, Part 2",
+  "track_uri": "spotify:track:1fW0mhZxbWK8eqYD7e3jbg",
+  "duration_ms": 306573,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 127,
+  "track_id": "6ImUTnVuU5sONZDrDpYEIw",
+  "track_name": "Naked Truth, Part 3",
+  "track_uri": "spotify:track:6ImUTnVuU5sONZDrDpYEIw",
+  "duration_ms": 349360,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 128,
+  "track_id": "26PX54TJ9DikZjad4fJzdW",
+  "track_name": "Naked Truth, Part 4",
+  "track_uri": "spotify:track:26PX54TJ9DikZjad4fJzdW",
+  "duration_ms": 457826,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 129,
+  "track_id": "7Big4loaOHS3fvmvwzczoS",
+  "track_name": "Naked Truth, Part 5",
+  "track_uri": "spotify:track:7Big4loaOHS3fvmvwzczoS",
+  "duration_ms": 126546,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 130,
+  "track_id": "6hRqEOPwOWxUxT6G4EEJMf",
+  "track_name": "Naked Truth, Part 6",
+  "track_uri": "spotify:track:6hRqEOPwOWxUxT6G4EEJMf",
+  "duration_ms": 50080,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 131,
+  "track_id": "2PALmopzfF11YeoYnssloo",
+  "track_name": "Naked Truth, Part 7",
+  "track_uri": "spotify:track:2PALmopzfF11YeoYnssloo",
+  "duration_ms": 167146,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 132,
+  "track_id": "1YulPZXMQ3FAjBfwRQmBH3",
+  "track_name": "Naked Truth, Part 8",
+  "track_uri": "spotify:track:1YulPZXMQ3FAjBfwRQmBH3",
+  "duration_ms": 269066,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 133,
+  "track_id": "2HWv1OakiEUWMQdt1dh8vB",
+  "track_name": "Naked Truth, Departure",
+  "track_uri": "spotify:track:2HWv1OakiEUWMQdt1dh8vB",
+  "duration_ms": 268733,
+  "artists": [
+   {
+    "name": "Avishai Cohen",
+    "id": "7pLCGEFmIawVDA35Up9OSG"
+   },
+   {
+    "name": "Yonathan Avishai",
+    "id": "71Ek3rVXvYuvaRamNMs5k7"
+   },
+   {
+    "name": "Barak Mori",
+    "id": "2B9m3RQnberKMSfKcPZjNP"
+   },
+   {
+    "name": "Ziv Ravitz",
+    "id": "3yiH9RLazhAed3ir9K7D2o"
+   }
+  ],
+  "album_name": "Naked Truth",
+  "album_id": "1J2ioWaCeYQxhBs5kGsOG1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739b6d70db9d004a4a1ce7bf7c",
+  "added_at": "2022-03-03T22:13:16Z"
+ },
+ {
+  "position": 134,
+  "track_id": "2caTghd9wSecQHNxMuExYN",
+  "track_name": "Seven One Eight",
+  "track_uri": "spotify:track:2caTghd9wSecQHNxMuExYN",
+  "duration_ms": 209666,
+  "artists": [
+   {
+    "name": "Fannypack",
+    "id": "3MUu3JEshxSm812Hrfwa7q"
+   }
+  ],
+  "album_name": "See You Next Tuesday",
+  "album_id": "7qpDci4rR2WawB2opedRKR",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f42eeb7a79d239bad9241048",
+  "added_at": "2022-03-06T05:42:09Z"
+ },
+ {
+  "position": 135,
+  "track_id": "7o27BXZNJeruXltJVOYoww",
+  "track_name": "You've Lost That Lovin' Feelin'",
+  "track_uri": "spotify:track:7o27BXZNJeruXltJVOYoww",
+  "duration_ms": 205920,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 136,
+  "track_id": "7cDG74J8nxv92rPNW3SGcH",
+  "track_name": "Elusive Dreams",
+  "track_uri": "spotify:track:7cDG74J8nxv92rPNW3SGcH",
+  "duration_ms": 194000,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 137,
+  "track_id": "4h5tAREFWhBLPazC3Yln2V",
+  "track_name": "Greenwich Village Folk Song Salesman",
+  "track_uri": "spotify:track:4h5tAREFWhBLPazC3Yln2V",
+  "duration_ms": 166160,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 138,
+  "track_id": "7zmVAVcT1oho7iWJGpApkE",
+  "track_name": "Summer Wine",
+  "track_uri": "spotify:track:7zmVAVcT1oho7iWJGpApkE",
+  "duration_ms": 256279,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 139,
+  "track_id": "4Cx6uDM7lSGkaoesAMq110",
+  "track_name": "Storybook Children",
+  "track_uri": "spotify:track:4Cx6uDM7lSGkaoesAMq110",
+  "duration_ms": 195546,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 140,
+  "track_id": "6pxTXqqqskGT71zFt4fj9E",
+  "track_name": "Sundown, Sundown",
+  "track_uri": "spotify:track:6pxTXqqqskGT71zFt4fj9E",
+  "duration_ms": 159706,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 141,
+  "track_id": "3kf3t1i8fwaeqg3V25RNjc",
+  "track_name": "Jackson",
+  "track_uri": "spotify:track:3kf3t1i8fwaeqg3V25RNjc",
+  "duration_ms": 169013,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 142,
+  "track_id": "0NWDIJCR2vOYJN8ipD8Ktb",
+  "track_name": "Some Velvet Morning",
+  "track_uri": "spotify:track:0NWDIJCR2vOYJN8ipD8Ktb",
+  "duration_ms": 221626,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 143,
+  "track_id": "4cD7HPgFUURRHayNEov2pV",
+  "track_name": "Sand",
+  "track_uri": "spotify:track:4cD7HPgFUURRHayNEov2pV",
+  "duration_ms": 224466,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 144,
+  "track_id": "6Itvyf6uat9jiwgTKrMDRd",
+  "track_name": "Lady Bird",
+  "track_uri": "spotify:track:6Itvyf6uat9jiwgTKrMDRd",
+  "duration_ms": 182773,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 145,
+  "track_id": "5En8dH4KWx1I7V4kRCAgDP",
+  "track_name": "I've Been Down So Long (It Looks Like Up To Me)",
+  "track_uri": "spotify:track:5En8dH4KWx1I7V4kRCAgDP",
+  "duration_ms": 165453,
+  "artists": [
+   {
+    "name": "Nancy Sinatra",
+    "id": "3IZrrNonYELubLPJmqOci2"
+   },
+   {
+    "name": "Lee Hazlewood",
+    "id": "2aVHDjRHRM7dcFkGwahXLG"
+   }
+  ],
+  "album_name": "Nancy & Lee",
+  "album_id": "7I7z6Lfwyc1nghsFImEhYq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a3c0fda11b85a7b00bc2c70",
+  "added_at": "2022-03-07T01:33:36Z"
+ },
+ {
+  "position": 146,
+  "track_id": "2V4bv1fNWfTcyRJKmej6Sj",
+  "track_name": "Cooler Than Me - Single Mix",
+  "track_uri": "spotify:track:2V4bv1fNWfTcyRJKmej6Sj",
+  "duration_ms": 213293,
+  "artists": [
+   {
+    "name": "Mike Posner",
+    "id": "2KsP6tYLJlTBvSUxnwlVWa"
+   },
+   {
+    "name": "Gigamesh",
+    "id": "1Bo8Afb2Qbjs4x6kJHyjle"
+   }
+  ],
+  "album_name": "31 Minutes to Takeoff",
+  "album_id": "2nnIlWcriIqcJtjduWcTRl",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d6165c0d6eba7e5bf3fca16d",
+  "added_at": "2022-03-07T05:09:44Z"
+ },
+ {
+  "position": 147,
+  "track_id": "3CNWq7lUjDrIdM32Hwdbbh",
+  "track_name": "Drifting Out",
+  "track_uri": "spotify:track:3CNWq7lUjDrIdM32Hwdbbh",
+  "duration_ms": 225621,
+  "artists": [
+   {
+    "name": "Little Dragon",
+    "id": "6Tyzp9KzpiZ04DABQoedps"
+   },
+   {
+    "name": "Jakob Koranyi",
+    "id": "0t6zWYaTM3aHkDCGWLdjFL"
+   },
+   {
+    "name": "Yo-Yo Ma",
+    "id": "5Dl3HXZjG6ZOWT5cV375lk"
+   }
+  ],
+  "album_name": "Drifting Out EP",
+  "album_id": "5LkepEqRrfqY2t0UeOaEnh",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734e23497e41118c0475c39f44",
+  "added_at": "2022-03-11T01:54:16Z"
+ },
+ {
+  "position": 148,
+  "track_id": "6NTaNlVIeigg3ERXef5wjM",
+  "track_name": "Invincible",
+  "track_uri": "spotify:track:6NTaNlVIeigg3ERXef5wjM",
+  "duration_ms": 286950,
+  "artists": [
+   {
+    "name": "Eddie Vedder",
+    "id": "0mXTJETA4XUa12MmmXxZJh"
+   }
+  ],
+  "album_name": "Earthling",
+  "album_id": "7woWmF7vNQwAVNymD0UkbY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27379faf9595e2dbe3a79ca7ecb",
+  "added_at": "2022-03-23T14:49:18Z"
+ },
+ {
+  "position": 149,
+  "track_id": "3uxI1MuERyHNlL4F0fXoi8",
+  "track_name": "Exotica by Bae",
+  "track_uri": "spotify:track:3uxI1MuERyHNlL4F0fXoi8",
+  "duration_ms": 142240,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 150,
+  "track_id": "14NGdYOr9abOGH6euZcpu5",
+  "track_name": "Silver and Gold (feat. Sam Fischer & Pink Sweat$)",
+  "track_uri": "spotify:track:14NGdYOr9abOGH6euZcpu5",
+  "duration_ms": 176293,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "Sam Fischer",
+    "id": "6L1XC7NrmgWRlwAeLJvVtA"
+   },
+   {
+    "name": "Pink Sweat$",
+    "id": "1W7FNibLa0O0b572tB2w7t"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 151,
+  "track_id": "5U5QLfYdaDd6frf5I70Xqs",
+  "track_name": "L.O.V.E. (feat. EARTHGANG, Jon Batiste & Sherwyn)",
+  "track_uri": "spotify:track:5U5QLfYdaDd6frf5I70Xqs",
+  "duration_ms": 169200,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "EARTHGANG",
+    "id": "5MbNzCW3qokGyoo9giHA3V"
+   },
+   {
+    "name": "Jon Batiste",
+    "id": "0eRbECAGCLLiTyVXPBRexU"
+   },
+   {
+    "name": "Sherwyn",
+    "id": "4cxJUMXdHetYoijH951DRV"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 152,
+  "track_id": "4W0PnZs6I5KLx3lbPUwnI2",
+  "track_name": "Disco Body Parts (feat. AWOLNATION)",
+  "track_uri": "spotify:track:4W0PnZs6I5KLx3lbPUwnI2",
+  "duration_ms": 174320,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "AWOLNATION",
+    "id": "4njdEjTnLfcGImKZu1iSrz"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 153,
+  "track_id": "1fkG1pPQ1L2Z2lAPWdRXGY",
+  "track_name": "There It Is",
+  "track_uri": "spotify:track:1fkG1pPQ1L2Z2lAPWdRXGY",
+  "duration_ms": 166786,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 154,
+  "track_id": "3TdQI5dPeuF76dutaMS8RM",
+  "track_name": "Revolving (feat. Marc E. Bassy)",
+  "track_uri": "spotify:track:3TdQI5dPeuF76dutaMS8RM",
+  "duration_ms": 175586,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "Marc E. Bassy",
+    "id": "3tQx1LPXbsYjE9VwN1Peaa"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 155,
+  "track_id": "0PnYKPch8Z9L9DtGq87nwq",
+  "track_name": "60's Spy Shit",
+  "track_uri": "spotify:track:0PnYKPch8Z9L9DtGq87nwq",
+  "duration_ms": 137013,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 156,
+  "track_id": "3CaBSXkkMJm27uJczUUR3b",
+  "track_name": "Wonder (feat. Channel Tres)",
+  "track_uri": "spotify:track:3CaBSXkkMJm27uJczUUR3b",
+  "duration_ms": 180733,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "Channel Tres",
+    "id": "4cUkGQyhLFqKHBtL58HYVp"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 157,
+  "track_id": "6JikEaUGhRZsjn5cUoLt1L",
+  "track_name": "Straight Up Relaxin' (feat. Cosmo's Midnight)",
+  "track_uri": "spotify:track:6JikEaUGhRZsjn5cUoLt1L",
+  "duration_ms": 242853,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "Cosmo's Midnight",
+    "id": "4VivsO1n4n2Mi2Btyb5gfL"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 158,
+  "track_id": "1n0AsM39CsI6HnKp1Kt8hq",
+  "track_name": "Touch The Sky (feat. The Ready Set)",
+  "track_uri": "spotify:track:1n0AsM39CsI6HnKp1Kt8hq",
+  "duration_ms": 183533,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "The Ready Set",
+    "id": "2eRJjYEaWyGZbOBGYFLBoC"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 159,
+  "track_id": "6cSat3jtsywbZueSW3luFB",
+  "track_name": "Rainbow (feat. Slenderbodies)",
+  "track_uri": "spotify:track:6cSat3jtsywbZueSW3luFB",
+  "duration_ms": 175906,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "slenderbodies",
+    "id": "3S4d3YRNGg2OhnNm3QvfhA"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 160,
+  "track_id": "3xLAMu994HWjxij7nNIX1m",
+  "track_name": "Cool With Me (feat. Nick Vyner)",
+  "track_uri": "spotify:track:3xLAMu994HWjxij7nNIX1m",
+  "duration_ms": 242800,
+  "artists": [
+   {
+    "name": "Yung Bae",
+    "id": "30FDJPN3RtwJZ20g5YGCRX"
+   },
+   {
+    "name": "Nick Vyner",
+    "id": "2gmFaEvoRIXAetLvWOVeI7"
+   }
+  ],
+  "album_name": "Groove Continental: Side A",
+  "album_id": "4f4Mgrjdn7P6SoSLV6SWHI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27335e943086479f1028523573a",
+  "added_at": "2022-03-26T17:52:06Z"
+ },
+ {
+  "position": 161,
+  "track_id": "79yHFFrvxBkUL8O8ieGlbR",
+  "track_name": "Can't Find My Way Home",
+  "track_uri": "spotify:track:79yHFFrvxBkUL8O8ieGlbR",
+  "duration_ms": 317760,
+  "artists": [
+   {
+    "name": "Gilberto Gil",
+    "id": "7oEkUINVIj1Nr3Wnj8tzqr"
+   }
+  ],
+  "album_name": "Gilberto Gil (1971)",
+  "album_id": "1LVzlGs0jvhVJR8QReHZu0",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27360439a6a92e0f10a8541f0c4",
+  "added_at": "2022-03-29T00:42:59Z"
+ },
+ {
+  "position": 162,
+  "track_id": "6KUnmpLAaythxkJBPWeKJy",
+  "track_name": "Somnambulant",
+  "track_uri": "spotify:track:6KUnmpLAaythxkJBPWeKJy",
+  "duration_ms": 195823,
+  "artists": [
+   {
+    "name": "Felbm",
+    "id": "2kjrM4RpZVRBHy3hjgJCr7"
+   }
+  ],
+  "album_name": "Tape 4",
+  "album_id": "4ZH4HtO89pSVZ2o5C0XUrs",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a27caeb06944b8ef8f33ede9",
+  "added_at": "2022-03-29T00:43:02Z"
+ },
+ {
+  "position": 163,
+  "track_id": "4ehjDSjvxRMWlB4aExCJQV",
+  "track_name": "Why Can't We Live Together",
+  "track_uri": "spotify:track:4ehjDSjvxRMWlB4aExCJQV",
+  "duration_ms": 464992,
+  "artists": [
+   {
+    "name": "Dr. Lonnie Smith",
+    "id": "1ZpPJRe9erwiWi548SKVyn"
+   },
+   {
+    "name": "Iggy Pop",
+    "id": "33EUXrFKGjpUSGacqEHhU4"
+   }
+  ],
+  "album_name": "Breathe",
+  "album_id": "1VmQzWa2H4IRjpVReN8LDY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cdc017a2bc015e076fb99248",
+  "added_at": "2022-03-29T00:43:05Z"
+ },
+ {
+  "position": 164,
+  "track_id": "0PaYje2xvdnwi3GmzUCNPx",
+  "track_name": "Ekuté",
+  "track_uri": "spotify:track:0PaYje2xvdnwi3GmzUCNPx",
+  "duration_ms": 330124,
+  "artists": [
+   {
+    "name": "Pino Palladino",
+    "id": "5vjTuHApbJQOo9L3Ro2KM8"
+   },
+   {
+    "name": "Blake Mills",
+    "id": "4LhV33vJvXmFGSM3m5RzUR"
+   }
+  ],
+  "album_name": "Notes With Attachments",
+  "album_id": "5fsq4qeIWboRRPG7mGGfxr",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a94ab631423ce9bc8955482e",
+  "added_at": "2022-03-29T00:43:09Z"
+ },
+ {
+  "position": 165,
+  "track_id": "1P08Ew4CtKWQW5xCVQgwEj",
+  "track_name": "Summer Wind",
+  "track_uri": "spotify:track:1P08Ew4CtKWQW5xCVQgwEj",
+  "duration_ms": 203013,
+  "artists": [
+   {
+    "name": "Kathy Stack",
+    "id": "6uu8lSAnUsbX38yoDzYG6N"
+   }
+  ],
+  "album_name": "Psychemagik Presents: Magik Sunset, Pt. 1",
+  "album_id": "1m3tJdPMIiFsWbkjeblFhJ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738693222be41e3c15061a58a7",
+  "added_at": "2022-03-29T00:43:12Z"
+ },
+ {
+  "position": 166,
+  "track_id": "4fBlafuT1LqKjI9LBA6lHn",
+  "track_name": "Who",
+  "track_uri": "spotify:track:4fBlafuT1LqKjI9LBA6lHn",
+  "duration_ms": 260224,
+  "artists": [
+   {
+    "name": "Christina Galisatus",
+    "id": "5brqJl4DJUJxoTfFZsxZTm"
+   },
+   {
+    "name": "Michael Blasky",
+    "id": "6NjRWCb6dFdqb0R1BNACb1"
+   },
+   {
+    "name": "Jeff Parker",
+    "id": "3AaY5O1qS0tcNPHwwMwplt"
+   },
+   {
+    "name": "Devon Gates",
+    "id": "413h2YIyANTAvIpXjlmhdU"
+   },
+   {
+    "name": "Zev Shearn-Nance",
+    "id": "70ALqUlaMgk3v7ccfO3B83"
+   }
+  ],
+  "album_name": "Who",
+  "album_id": "6Jt1JM0fji4heAGcTPKrgM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27344d0cca06386d43cb7453fe1",
+  "added_at": "2022-03-29T00:43:23Z"
+ },
+ {
+  "position": 167,
+  "track_id": "7eivxjw6BUxwkgTcQqyYVW",
+  "track_name": "Don't Let Me Down",
+  "track_uri": "spotify:track:7eivxjw6BUxwkgTcQqyYVW",
+  "duration_ms": 204533,
+  "artists": [
+   {
+    "name": "Marcia Griffiths",
+    "id": "4qLV9FR6ZVLS6W8drD78hM"
+   }
+  ],
+  "album_name": "Play Me Sweet and Nice",
+  "album_id": "51ZZLJF4U5fys7ix7yK3yx",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27313840c3d485abb8c80c8d720",
+  "added_at": "2022-03-29T00:43:25Z"
+ },
+ {
+  "position": 168,
+  "track_id": "02SKUHdVNkp53D59qU9LKZ",
+  "track_name": "A Song for Mary",
+  "track_uri": "spotify:track:02SKUHdVNkp53D59qU9LKZ",
+  "duration_ms": 152308,
+  "artists": [
+   {
+    "name": "Gene Sikora",
+    "id": "6a9xx5evmxTA0MXN3cE5tY"
+   }
+  ],
+  "album_name": "You're Not from Around Here",
+  "album_id": "01de6Zye614CkKr2dcLzrF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273313b0ea0a7c3da971b0710c2",
+  "added_at": "2022-03-29T00:43:33Z"
+ },
+ {
+  "position": 169,
+  "track_id": "7wqwI7qWV9QFr4iKADCc3D",
+  "track_name": "Bill",
+  "track_uri": "spotify:track:7wqwI7qWV9QFr4iKADCc3D",
+  "duration_ms": 243500,
+  "artists": [
+   {
+    "name": "Isaac Birituro & The Rail Abandon",
+    "id": "7FwOFjo3jeMUQtZlLnRFUw"
+   }
+  ],
+  "album_name": "Bill",
+  "album_id": "289rZa14cFi9De5J4Qcq8x",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27328496a5df73a1a2dcf800737",
+  "added_at": "2022-03-29T00:43:37Z"
+ },
+ {
+  "position": 170,
+  "track_id": "3Oc5cC5x5dNFyyc3wDDXe2",
+  "track_name": "I'm Confessin'",
+  "track_uri": "spotify:track:3Oc5cC5x5dNFyyc3wDDXe2",
+  "duration_ms": 372226,
+  "artists": [
+   {
+    "name": "Charlie Gabriel",
+    "id": "0UjCu7CCeREYEprZW5jXtK"
+   },
+   {
+    "name": "Preservation Hall Jazz Band",
+    "id": "2S0rCVs10P1Q0v51wmOrM5"
+   }
+  ],
+  "album_name": "89",
+  "album_id": "0Xb3mBi85rwbCZPRRMqaCy",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730361373772852a15b07e3544",
+  "added_at": "2022-03-29T00:43:41Z"
+ },
+ {
+  "position": 171,
+  "track_id": "0TWPS1Obj4cFhtpIpxaVQo",
+  "track_name": "Piledriver",
+  "track_uri": "spotify:track:0TWPS1Obj4cFhtpIpxaVQo",
+  "duration_ms": 307920,
+  "artists": [
+   {
+    "name": "Dennis the Fox",
+    "id": "6Vd702wPIlH0DJZRHnUpOT"
+   }
+  ],
+  "album_name": "Mother Trucker",
+  "album_id": "5MvwOam8c4xlAjFmAYqYEM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731f3ba5a4b9b1a37174dd7a71",
+  "added_at": "2022-03-29T01:14:59Z"
+ },
+ {
+  "position": 172,
+  "track_id": "71tQB5sKtc7bImFPxQTjz0",
+  "track_name": "The Eraser",
+  "track_uri": "spotify:track:71tQB5sKtc7bImFPxQTjz0",
+  "duration_ms": 325866,
+  "artists": [
+   {
+    "name": "Christian Scott aTunde Adjuah",
+    "id": "2q37Nw8NND2z1T1KU5XVfn"
+   }
+  ],
+  "album_name": "Yesterday You Said Tomorrow",
+  "album_id": "1yEatbNaAycy7doYijdili",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2734ef8333b6caa7c6ded534e68",
+  "added_at": "2022-04-01T01:41:01Z"
+ },
+ {
+  "position": 173,
+  "track_id": "6oNtNVE10EEqIRxF7N5XAA",
+  "track_name": "Lovely Day",
+  "track_uri": "spotify:track:6oNtNVE10EEqIRxF7N5XAA",
+  "duration_ms": 307880,
+  "artists": [
+   {
+    "name": "Robert Glasper",
+    "id": "5cM1PvItlR21WUyBnsdMcn"
+   }
+  ],
+  "album_name": "Black Radio 2 (Deluxe)",
+  "album_id": "1KT2Z6ctgebnYJFuas27AX",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273790510b8f88932c3bbe45cce",
+  "added_at": "2022-04-01T01:43:56Z"
+ },
+ {
+  "position": 174,
+  "track_id": "2EFU3UF6BkAjAUPCjZSY36",
+  "track_name": "One Fine Morning",
+  "track_uri": "spotify:track:2EFU3UF6BkAjAUPCjZSY36",
+  "duration_ms": 525946,
+  "artists": [
+   {
+    "name": "Bill Callahan",
+    "id": "7gqsi6aBSkRMJoL9psKqMr"
+   }
+  ],
+  "album_name": "Apocalypse",
+  "album_id": "13VVtuvboNAaPFcKsQsjLP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b6cb852f5cdb1443295484fe",
+  "added_at": "2022-04-03T23:15:15Z"
+ },
+ {
+  "position": 175,
+  "track_id": "3JgAsV2zTGuZdK6dX3qzFs",
+  "track_name": "When We Move [Feat. Black Thought & Seun Kuti]",
+  "track_uri": "spotify:track:3JgAsV2zTGuZdK6dX3qzFs",
+  "duration_ms": 251146,
+  "artists": [
+   {
+    "name": "Common",
+    "id": "2GHclqNVjqGuiE5mA7BEoc"
+   },
+   {
+    "name": "Black Thought",
+    "id": "6DJEUXZm0e2rAohdoZ5Voo"
+   },
+   {
+    "name": "Seun Kuti",
+    "id": "1GQur7dDvAWhKT9u9YwBJZ"
+   }
+  ],
+  "album_name": "A Beautiful Revolution Pt. 1 & 2",
+  "album_id": "1HhGNkLtbqBKJH9lISKQPH",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738ae27341192b3a4080814d88",
+  "added_at": "2022-04-05T17:25:09Z"
+ },
+ {
+  "position": 176,
+  "track_id": "6efz8T0xsDossM5PEXxEqf",
+  "track_name": "The Fool",
+  "track_uri": "spotify:track:6efz8T0xsDossM5PEXxEqf",
+  "duration_ms": 252725,
+  "artists": [
+   {
+    "name": "Cory Henry",
+    "id": "21SOnTj5ECwVXeBUTRcP3s"
+   }
+  ],
+  "album_name": "The Fool",
+  "album_id": "5bnoKgSgUtYn8RqviCM15H",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27391b673684399e07df072f09b",
+  "added_at": "2022-04-08T23:17:58Z"
+ },
+ {
+  "position": 177,
+  "track_id": "2LUvEI9tnkp9Wrq0fFl2H1",
+  "track_name": "Backwards",
+  "track_uri": "spotify:track:2LUvEI9tnkp9Wrq0fFl2H1",
+  "duration_ms": 213232,
+  "artists": [
+   {
+    "name": "Lil Silva",
+    "id": "2Kv0ApBohrL213X9avMrEn"
+   },
+   {
+    "name": "Sampha",
+    "id": "2WoVwexZuODvclzULjPQtm"
+   }
+  ],
+  "album_name": "Backwards",
+  "album_id": "0xB9fmB7FwD6MRmSHCXEEt",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27364ae5830679454f40d61061a",
+  "added_at": "2022-04-08T23:20:17Z"
+ },
+ {
+  "position": 178,
+  "track_id": "27ViD2ifBwYqlwzpY5LoTB",
+  "track_name": "The Spur",
+  "track_uri": "spotify:track:27ViD2ifBwYqlwzpY5LoTB",
+  "duration_ms": 232748,
+  "artists": [
+   {
+    "name": "Joan Shelley",
+    "id": "4eR9k3I0YKCQUvvP2ojptw"
+   }
+  ],
+  "album_name": "The Spur",
+  "album_id": "5zjQU3GjKhWFVHG5pHLqwI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a322584df07fee6f843e4dfd",
+  "added_at": "2022-04-08T23:21:17Z"
+ },
+ {
+  "position": 179,
+  "track_id": "59AasfokhGnvuaDVUiJqb7",
+  "track_name": "I Don't Wanna Go Out",
+  "track_uri": "spotify:track:59AasfokhGnvuaDVUiJqb7",
+  "duration_ms": 221866,
+  "artists": [
+   {
+    "name": "Wet Leg",
+    "id": "2TwOrUcYnAlIiKmVQkkoSZ"
+   }
+  ],
+  "album_name": "Wet Leg",
+  "album_id": "0r9awI5WRCZpwk0aVQ4bKO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731ce49e09e09c4f4f54533a1e",
+  "added_at": "2022-04-08T23:21:37Z"
+ },
+ {
+  "position": 180,
+  "track_id": "2UiZAyT2L529zh4PuDvH4J",
+  "track_name": "Fat Mama",
+  "track_uri": "spotify:track:2UiZAyT2L529zh4PuDvH4J",
+  "duration_ms": 229026,
+  "artists": [
+   {
+    "name": "Herbie Hancock",
+    "id": "2ZvrvbQNrHKwjT7qfGFFUW"
+   }
+  ],
+  "album_name": "Fat Albert Rotunda",
+  "album_id": "0EfpGDmzg4uuqLW7ucWCyE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27330c348e8e33a9cdd1aa58152",
+  "added_at": "2022-04-14T21:00:21Z"
+ },
+ {
+  "position": 181,
+  "track_id": "44Vilsiw175y2IpL2nx66o",
+  "track_name": "Marie Christie",
+  "track_uri": "spotify:track:44Vilsiw175y2IpL2nx66o",
+  "duration_ms": 195093,
+  "artists": [
+   {
+    "name": "Ambrose Akinmusire",
+    "id": "4ai53dgSBGhQwcFtGyY1bF"
+   }
+  ],
+  "album_name": "The Imagined Savior Is Far Easier To Paint",
+  "album_id": "35MKlkn2g1Qe3HMDrrIxP0",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736d31ffe028244e5d288ea803",
+  "added_at": "2022-04-24T04:00:32Z"
+ }
+]

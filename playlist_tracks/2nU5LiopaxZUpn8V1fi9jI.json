@@ -1,0 +1,595 @@
+[
+ {
+  "position": 0,
+  "track_id": "0OLOcKHN4uXRo5ISx2TAqk",
+  "track_name": "Body Heat",
+  "track_uri": "spotify:track:0OLOcKHN4uXRo5ISx2TAqk",
+  "duration_ms": 238866,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "Body Heat",
+  "album_id": "3lvSxvMmdUz694tDBXkPmv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733b8377a1e08900d334c5f46f",
+  "added_at": "2024-11-06T16:52:17Z"
+ },
+ {
+  "position": 1,
+  "track_id": "66wrkx8Na1VhvEc996A5HF",
+  "track_name": "Kitty with the Bent Frame",
+  "track_uri": "spotify:track:66wrkx8Na1VhvEc996A5HF",
+  "duration_ms": 133053,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "$ (Original Motion Picture Soundtrack)",
+  "album_id": "66xWBFsUeOD2UPwJ8PWklV",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f21ea72dfd67b57ca94ee015",
+  "added_at": "2024-11-06T16:52:27Z"
+ },
+ {
+  "position": 2,
+  "track_id": "39eFFeKv7QaTBIukk7TYVu",
+  "track_name": "Summer In The City",
+  "track_uri": "spotify:track:39eFFeKv7QaTBIukk7TYVu",
+  "duration_ms": 244440,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "You've Got It Bad Girl",
+  "album_id": "4fbKwL6dBzBF07dOkc2yRB",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738eebdab9c507b776cfb0298b",
+  "added_at": "2024-11-06T16:52:36Z"
+ },
+ {
+  "position": 3,
+  "track_id": "1XPfk40ydaHjxLcl4999Ci",
+  "track_name": "Flight-Time",
+  "track_uri": "spotify:track:1XPfk40ydaHjxLcl4999Ci",
+  "duration_ms": 511760,
+  "artists": [
+   {
+    "name": "Donald Byrd",
+    "id": "3ZUZYvTkSr7kJQyAXVpqaL"
+   }
+  ],
+  "album_name": "Blackbyrd",
+  "album_id": "0j5Nx6IeRw3H5gohShC0qZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733039c2abefa1de757c19f614",
+  "added_at": "2024-11-06T16:53:00Z"
+ },
+ {
+  "position": 4,
+  "track_id": "33OcOQd701yO8RCDGLfHsG",
+  "track_name": "If Loving You Is Wrong I Don't Want To Be Right",
+  "track_uri": "spotify:track:33OcOQd701yO8RCDGLfHsG",
+  "duration_ms": 320466,
+  "artists": [
+   {
+    "name": "Ramsey Lewis",
+    "id": "7Kfrmups2Z3ncDQmNS5jRc"
+   }
+  ],
+  "album_name": "Love Songs",
+  "album_id": "2z3OSW2K9jtgnXaIT52Uiv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c8049bc82f6a2c19a029955f",
+  "added_at": "2024-11-06T16:53:08Z"
+ },
+ {
+  "position": 5,
+  "track_id": "0jDJbLOz78x4732Xmyv5pD",
+  "track_name": "\"T\" Plays It Cool - Soundtrack Version",
+  "track_uri": "spotify:track:0jDJbLOz78x4732Xmyv5pD",
+  "duration_ms": 266413,
+  "artists": [
+   {
+    "name": "Marvin Gaye",
+    "id": "3koiLjNrgRTNbOwViDipeA"
+   }
+  ],
+  "album_name": "Trouble Man: 40th Anniversary Expanded Edition",
+  "album_id": "1yBdCWeYUEthIz8aLxztBB",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27329d5a3fc83eae5bb37881c79",
+  "added_at": "2024-11-06T16:53:19Z"
+ },
+ {
+  "position": 6,
+  "track_id": "1ecFXc6SEElaxAh8TlSRUe",
+  "track_name": "Ike's Mood I - Edit",
+  "track_uri": "spotify:track:1ecFXc6SEElaxAh8TlSRUe",
+  "duration_ms": 391306,
+  "artists": [
+   {
+    "name": "Isaac Hayes",
+    "id": "3IKV7o6WPphDB7cCWXaG3E"
+   }
+  ],
+  "album_name": "The Spirit Of Memphis (1962-1976)",
+  "album_id": "25n6KfxQAYn5sQ8l5oy4Lm",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bcdfcfaffcd0eb24d8461395",
+  "added_at": "2024-11-06T16:53:22Z"
+ },
+ {
+  "position": 7,
+  "track_id": "6Q88G7jaZCwL5ON5RLyRir",
+  "track_name": "Blind Man Can See It",
+  "track_uri": "spotify:track:6Q88G7jaZCwL5ON5RLyRir",
+  "duration_ms": 138653,
+  "artists": [
+   {
+    "name": "James Brown",
+    "id": "7GaxyUddsPok8BuhxN6OUW"
+   },
+   {
+    "name": "The J.B.'s",
+    "id": "4lJHGi5dlJmWwFH0JKF6di"
+   }
+  ],
+  "album_name": "Black Caesar",
+  "album_id": "3Eiwyp3EB66AuXjBI2MYZI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273905dcbbd9ea2f5af04446251",
+  "added_at": "2024-11-06T16:53:39Z"
+ },
+ {
+  "position": 8,
+  "track_id": "1rzKzDBMmgWgxQi1cQS0qZ",
+  "track_name": "Legend In His Own Mind",
+  "track_uri": "spotify:track:1rzKzDBMmgWgxQi1cQS0qZ",
+  "duration_ms": 221213,
+  "artists": [
+   {
+    "name": "Gil Scott-Heron",
+    "id": "0kEfub5RzlZOB2zGomqVSU"
+   }
+  ],
+  "album_name": "Real Eyes",
+  "album_id": "3GlD97HHslKO74Ef1yW2JF",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273efa66d2bb6d065c72b3545df",
+  "added_at": "2024-11-06T16:53:44Z"
+ },
+ {
+  "position": 9,
+  "track_id": "3m6WAY48MgUXf62P4zFYM4",
+  "track_name": "Pride And Vanity",
+  "track_uri": "spotify:track:3m6WAY48MgUXf62P4zFYM4",
+  "duration_ms": 265514,
+  "artists": [
+   {
+    "name": "Ohio Players",
+    "id": "6m30rs1IQqnWqV5nKMpU7U"
+   }
+  ],
+  "album_name": "Pleasure",
+  "album_id": "1mQs5honpZt4AmJ7NArlg8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27326ab78f539904f9acb3ee397",
+  "added_at": "2024-11-06T16:53:58Z"
+ },
+ {
+  "position": 10,
+  "track_id": "0AWnxpgFmXsojy9opiH0WN",
+  "track_name": "I Remember I Made You Crazy",
+  "track_uri": "spotify:track:0AWnxpgFmXsojy9opiH0WN",
+  "duration_ms": 323906,
+  "artists": [
+   {
+    "name": "The Headhunters",
+    "id": "5JzA5RES9AMM9bK3oDyulT"
+   }
+  ],
+  "album_name": "Straight From The Gate",
+  "album_id": "1hTN1TJdUZYtjNzlmtjCYL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27376a5988295158aad16855fd8",
+  "added_at": "2024-11-06T16:54:05Z"
+ },
+ {
+  "position": 11,
+  "track_id": "33XvXNcPIcglqULgSpUwKC",
+  "track_name": "Midnight Theme - Dopebrother 7 Inch Remix",
+  "track_uri": "spotify:track:33XvXNcPIcglqULgSpUwKC",
+  "duration_ms": 225160,
+  "artists": [
+   {
+    "name": "Manzel",
+    "id": "5lu6EbVttJPdfUILmmkuwh"
+   }
+  ],
+  "album_name": "Midnight Theme",
+  "album_id": "0v4Ga6b1MJLyoqgtFziVEX",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b4c1d57eeb1ab3bd77b0048a",
+  "added_at": "2024-11-06T16:54:13Z"
+ },
+ {
+  "position": 12,
+  "track_id": "5SjnRkbBCttz4w00xoxeBY",
+  "track_name": "One Track Mind",
+  "track_uri": "spotify:track:5SjnRkbBCttz4w00xoxeBY",
+  "duration_ms": 374693,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "Body Heat",
+  "album_id": "3lvSxvMmdUz694tDBXkPmv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733b8377a1e08900d334c5f46f",
+  "added_at": "2024-11-06T16:54:19Z"
+ },
+ {
+  "position": 13,
+  "track_id": "0Jh2wxSSXd4MBRFQC3fa9n",
+  "track_name": "Boogie Joe The Grinder",
+  "track_uri": "spotify:track:0Jh2wxSSXd4MBRFQC3fa9n",
+  "duration_ms": 189666,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "Body Heat",
+  "album_id": "3lvSxvMmdUz694tDBXkPmv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733b8377a1e08900d334c5f46f",
+  "added_at": "2024-11-06T16:54:23Z"
+ },
+ {
+  "position": 14,
+  "track_id": "7HNfc1WFGHHu7gkeRNv8J9",
+  "track_name": "Cry Baby",
+  "track_uri": "spotify:track:7HNfc1WFGHHu7gkeRNv8J9",
+  "duration_ms": 269973,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   },
+   {
+    "name": "Melvin \"Wah Wah Watson\" Ragin",
+    "id": "1xFQOFdlbToIaOTWkMSvE2"
+   }
+  ],
+  "album_name": "Mellow Madness",
+  "album_id": "398zGWsZLMYEXyOnPe9snO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27373371eedcf2f1a68e3874ca7",
+  "added_at": "2024-11-06T16:54:28Z"
+ },
+ {
+  "position": 15,
+  "track_id": "0WNXlCwsn9npUGGG45B2XA",
+  "track_name": "Kung Fu",
+  "track_uri": "spotify:track:0WNXlCwsn9npUGGG45B2XA",
+  "duration_ms": 372826,
+  "artists": [
+   {
+    "name": "Curtis Mayfield",
+    "id": "2AV6XDIs32ofIJhkkDevjm"
+   }
+  ],
+  "album_name": "Sweet Exorcist",
+  "album_id": "4roMbF1kRZAu3l9EIsWxLS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736e685b5dee0ae39965463925",
+  "added_at": "2024-11-06T16:54:32Z"
+ },
+ {
+  "position": 16,
+  "track_id": "2reLffYiqlc8aF9c6tRFZ1",
+  "track_name": "Jagger the Dagger",
+  "track_uri": "spotify:track:2reLffYiqlc8aF9c6tRFZ1",
+  "duration_ms": 363733,
+  "artists": [
+   {
+    "name": "Eugene McDaniels",
+    "id": "4k6kxW9Xv4kVbTblyLfygN"
+   }
+  ],
+  "album_name": "Headless Heroes of the Apocalypse",
+  "album_id": "3d6r8XuRKejXiqXisnMNoi",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ba428cc4fe8ba577d915ed0f",
+  "added_at": "2024-11-06T16:54:38Z"
+ },
+ {
+  "position": 17,
+  "track_id": "3TLjDc1aHQXxZ4gBtDgUc9",
+  "track_name": "Chocolate Buttermilk",
+  "track_uri": "spotify:track:3TLjDc1aHQXxZ4gBtDgUc9",
+  "duration_ms": 135346,
+  "artists": [
+   {
+    "name": "Kool & The Gang",
+    "id": "3VNITwohbvU5Wuy5PC6dsI"
+   }
+  ],
+  "album_name": "Kool And The Gang",
+  "album_id": "2qLc5mFHx8qH0DkO1FEG3u",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739478f74daa73c832b5898e27",
+  "added_at": "2024-11-06T17:12:31Z"
+ },
+ {
+  "position": 18,
+  "track_id": "1z0v914UVU7KoAZhM8DUfD",
+  "track_name": "\"Q\"",
+  "track_uri": "spotify:track:1z0v914UVU7KoAZhM8DUfD",
+  "duration_ms": 205640,
+  "artists": [
+   {
+    "name": "The Brothers Johnson",
+    "id": "6h3rSZ8VLK7a5vXjEmhfuD"
+   }
+  ],
+  "album_name": "Right On Time",
+  "album_id": "5B1f1QwqbRhjWAExB1sofe",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273503ce073e351c0987d21eb61",
+  "added_at": "2024-11-06T17:12:35Z"
+ },
+ {
+  "position": 19,
+  "track_id": "6oTKd8DVB05ACqyofrxviS",
+  "track_name": "Mellow Madness",
+  "track_uri": "spotify:track:6oTKd8DVB05ACqyofrxviS",
+  "duration_ms": 207653,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   },
+   {
+    "name": "Paulette McWilliams",
+    "id": "7w3CvJWGZvrCKNFXQrCSln"
+   }
+  ],
+  "album_name": "Mellow Madness",
+  "album_id": "398zGWsZLMYEXyOnPe9snO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27373371eedcf2f1a68e3874ca7",
+  "added_at": "2024-11-06T17:12:38Z"
+ },
+ {
+  "position": 20,
+  "track_id": "3sYgpIzjS1VJSxrPZ4yTJ4",
+  "track_name": "Free Soul",
+  "track_uri": "spotify:track:3sYgpIzjS1VJSxrPZ4yTJ4",
+  "duration_ms": 318506,
+  "artists": [
+   {
+    "name": "John Klemmer",
+    "id": "6HkwRgGXuqTufwpEh2dwGK"
+   }
+  ],
+  "album_name": "Blowin' Gold",
+  "album_id": "71N2TWUXUHlSyIr0cpKchz",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737806c02b445145a02dc5376a",
+  "added_at": "2024-11-06T17:12:41Z"
+ },
+ {
+  "position": 21,
+  "track_id": "5dIDqjZaZautU4kJ8LQaFX",
+  "track_name": "Spirit Of Doo Do",
+  "track_uri": "spotify:track:5dIDqjZaZautU4kJ8LQaFX",
+  "duration_ms": 360226,
+  "artists": [
+   {
+    "name": "Roy Ayers Ubiquity",
+    "id": "3WbeZvDk1COiO2dEokZqn7"
+   }
+  ],
+  "album_name": "Mystic Voyage",
+  "album_id": "06bN4nHAiiBYibdcqIZSKP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b512671b45b10d699b3f5a67",
+  "added_at": "2024-11-06T17:12:44Z"
+ },
+ {
+  "position": 22,
+  "track_id": "68zf056H6baAiSGCuaEH2p",
+  "track_name": "Coffy Is The Color - From The \"Coffy\" Soundtrack",
+  "track_uri": "spotify:track:68zf056H6baAiSGCuaEH2p",
+  "duration_ms": 180426,
+  "artists": [
+   {
+    "name": "Roy Ayers",
+    "id": "6R9Mv0bgGE4Tqxna1q5Mrj"
+   },
+   {
+    "name": "Dee Dee Bridgewater",
+    "id": "2H3xDjMmp31iLmsgXxLFyI"
+   },
+   {
+    "name": "Wayne Garfield",
+    "id": "1GetcOtM6fZmV1JPZ1CSlO"
+   }
+  ],
+  "album_name": "Evolution: The Polydor Anthology",
+  "album_id": "1rA1iPf6VWrHLRUNse6i3l",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27396a976356fa118d978de8e47",
+  "added_at": "2024-11-06T17:12:48Z"
+ },
+ {
+  "position": 23,
+  "track_id": "4JGv4oEC2yGJIDxjanMOqc",
+  "track_name": "Blue's Crib",
+  "track_uri": "spotify:track:4JGv4oEC2yGJIDxjanMOqc",
+  "duration_ms": 311780,
+  "artists": [
+   {
+    "name": "Isaac Hayes",
+    "id": "3IKV7o6WPphDB7cCWXaG3E"
+   }
+  ],
+  "album_name": "Truck Turner (Original Motion Picture Soundtrack)",
+  "album_id": "1PYRO6DSDiNNuixmY902p9",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d2635861eebd35cc5fc76738",
+  "added_at": "2024-11-06T17:12:51Z"
+ },
+ {
+  "position": 24,
+  "track_id": "5AYRV7blPYtOUddjd5U92F",
+  "track_name": "Listen (What It Is)",
+  "track_uri": "spotify:track:5AYRV7blPYtOUddjd5U92F",
+  "duration_ms": 256213,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "Mellow Madness",
+  "album_id": "398zGWsZLMYEXyOnPe9snO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27373371eedcf2f1a68e3874ca7",
+  "added_at": "2024-11-06T17:12:53Z"
+ },
+ {
+  "position": 25,
+  "track_id": "5H6FfO7LOZSt7gno32t1PE",
+  "track_name": "Slow Dance",
+  "track_uri": "spotify:track:5H6FfO7LOZSt7gno32t1PE",
+  "duration_ms": 200053,
+  "artists": [
+   {
+    "name": "Stanley Clarke",
+    "id": "1lGt9WgdYGpMnmwGkcCm05"
+   }
+  ],
+  "album_name": "Modern Man",
+  "album_id": "5Fiv6DIKgLKnDrT55RDy4r",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735eece5ab861f14e0e15824e6",
+  "added_at": "2024-11-06T17:12:58Z"
+ },
+ {
+  "position": 26,
+  "track_id": "2mE2c3I140k7ji0BsNrSAI",
+  "track_name": "Something For Nothing (feat. Thom Bell)",
+  "track_uri": "spotify:track:2mE2c3I140k7ji0BsNrSAI",
+  "duration_ms": 177866,
+  "artists": [
+   {
+    "name": "MFSB",
+    "id": "2mknvtcck8i82nKxDPDibv"
+   },
+   {
+    "name": "Thom Bell",
+    "id": "5egxBktj5MbsJPxHkjH8nB"
+   }
+  ],
+  "album_name": "MFSB",
+  "album_id": "13BJu1z2R5jGyvnftVVFG5",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a2b00a323f8f62bc428d4189",
+  "added_at": "2024-11-06T17:13:03Z"
+ },
+ {
+  "position": 27,
+  "track_id": "2kKS4AnpDin4eAoF5xkeKs",
+  "track_name": "Valdez in the Country",
+  "track_uri": "spotify:track:2kKS4AnpDin4eAoF5xkeKs",
+  "duration_ms": 210586,
+  "artists": [
+   {
+    "name": "Donny Hathaway",
+    "id": "0HU0U9kdXEHZVxUNbuQe8S"
+   }
+  ],
+  "album_name": "Extension of a Man",
+  "album_id": "5PSewqr3UuWgOsULPNcgj7",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730291d92423947dac9186bc8a",
+  "added_at": "2024-11-06T17:13:06Z"
+ },
+ {
+  "position": 28,
+  "track_id": "43e9EoaLaxs2W8R1KoIRNx",
+  "track_name": "The Baby",
+  "track_uri": "spotify:track:43e9EoaLaxs2W8R1KoIRNx",
+  "duration_ms": 318533,
+  "artists": [
+   {
+    "name": "The Blackbyrds",
+    "id": "7uykqYYhDUugFJgKZWXIWq"
+   }
+  ],
+  "album_name": "Flying Start",
+  "album_id": "6idrZJZqD3UZ4o1WuhvBhp",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733415cf11ecbe5092a477ac9f",
+  "added_at": "2024-11-06T17:13:09Z"
+ },
+ {
+  "position": 29,
+  "track_id": "7vIbIKgzLWThjh8fKZKWc2",
+  "track_name": "Leaving This Planet - Vocal",
+  "track_uri": "spotify:track:7vIbIKgzLWThjh8fKZKWc2",
+  "duration_ms": 449573,
+  "artists": [
+   {
+    "name": "Charles Earland",
+    "id": "3ud1yQWO0eEL8hVcXyU0Oi"
+   },
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   },
+   {
+    "name": "Joe Henderson",
+    "id": "3BG0nwVh3Gc7cuT4XdsLtt"
+   }
+  ],
+  "album_name": "Leaving This Planet",
+  "album_id": "4z3XljyOyVeBiFEQbix0ev",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273020ba93f8955bd5213424c81",
+  "added_at": "2024-11-06T17:13:20Z"
+ },
+ {
+  "position": 30,
+  "track_id": "5bSd1uLuLjLreeig11RoVq",
+  "track_name": "Seven Minutes Of Funk",
+  "track_uri": "spotify:track:5bSd1uLuLjLreeig11RoVq",
+  "duration_ms": 420506,
+  "artists": [
+   {
+    "name": "The Whole Darn Family",
+    "id": "5lKonzRKCeaS0eU5vdziO1"
+   }
+  ],
+  "album_name": "The Whole Darn Family Has Arrived",
+  "album_id": "5f8p9woq90Y306rtiffo67",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273763dc0a64f937aed963faf03",
+  "added_at": "2024-11-06T17:13:27Z"
+ },
+ {
+  "position": 31,
+  "track_id": "1PJQ2bQC60SmUqJrRyLDB3",
+  "track_name": "Papa Was A Rolling Stone",
+  "track_uri": "spotify:track:1PJQ2bQC60SmUqJrRyLDB3",
+  "duration_ms": 333173,
+  "artists": [
+   {
+    "name": "Roy Ayers",
+    "id": "6R9Mv0bgGE4Tqxna1q5Mrj"
+   }
+  ],
+  "album_name": "Red, Black & Green",
+  "album_id": "0OXHKJ6A4ZemuooqJjegPQ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f86ecbd17361e197921acb66",
+  "added_at": "2024-11-06T17:13:31Z"
+ },
+ {
+  "position": 32,
+  "track_id": "5gaUkg5JNk8c4mr2jnpX8H",
+  "track_name": "Give Me the Night",
+  "track_uri": "spotify:track:5gaUkg5JNk8c4mr2jnpX8H",
+  "duration_ms": 301026,
+  "artists": [
+   {
+    "name": "George Benson",
+    "id": "4N8BwYTEC6XqykGvXXlmfv"
+   }
+  ],
+  "album_name": "Give Me the Night",
+  "album_id": "6qwOcN9wZgVF0bishcfFsh",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739877c2b01fca3367809f9e27",
+  "added_at": "2024-11-10T00:22:19Z"
+ }
+]

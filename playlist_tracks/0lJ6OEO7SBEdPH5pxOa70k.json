@@ -1,0 +1,548 @@
+[
+ {
+  "position": 0,
+  "track_id": "0NPBEx8pbKVXOtnUb56kcq",
+  "track_name": "Funky Fanfare",
+  "track_uri": "spotify:track:0NPBEx8pbKVXOtnUb56kcq",
+  "duration_ms": 148356,
+  "artists": [
+   {
+    "name": "Carnaby Street Pop Orchestra",
+    "id": "0cDIWRjbvgRKjtQuZICE9I"
+   }
+  ],
+  "album_name": "A Taste of Excitement",
+  "album_id": "6XKt5yWswiWDOsA7zd7akI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735d0a020b44347f9210d55f77",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 1,
+  "track_id": "5SjL7cp1L5nhXzBH88tG4R",
+  "track_name": "Love for the Sake of Love - A Tom Moulton Mix",
+  "track_uri": "spotify:track:5SjL7cp1L5nhXzBH88tG4R",
+  "duration_ms": 473770,
+  "artists": [
+   {
+    "name": "Claudja Barry",
+    "id": "2nLByDrVFGu0xpVbHcDpzy"
+   }
+  ],
+  "album_name": "Sweet Dynamite (USA Version)",
+  "album_id": "5Ic3wpMSxKY8nrKa3x4M3G",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c75db2866baece6c82442a55",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 2,
+  "track_id": "1eSNEJ79X1IFlQ9W8mq3Aj",
+  "track_name": "Underwater Boi",
+  "track_uri": "spotify:track:1eSNEJ79X1IFlQ9W8mq3Aj",
+  "duration_ms": 236810,
+  "artists": [
+   {
+    "name": "Turnstile",
+    "id": "2qnpHrOzdmOo1S4ox3j17x"
+   },
+   {
+    "name": "BADBADNOTGOOD",
+    "id": "65dGLGjkw3UbddUg2GKQoZ"
+   }
+  ],
+  "album_name": "New Heart Designs",
+  "album_id": "532ZmwSwZF55jqvzgq70fC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27391e7857dbe41d243a9445e07",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 3,
+  "track_id": "4CeHrAL1fGUi94RIk3Z2H2",
+  "track_name": "7 heures du matin",
+  "track_uri": "spotify:track:4CeHrAL1fGUi94RIk3Z2H2",
+  "duration_ms": 136933,
+  "artists": [
+   {
+    "name": "Jacqueline Taieb",
+    "id": "2gaXk926O69Od01e5CSFdH"
+   }
+  ],
+  "album_name": "Jacqueline Taïeb",
+  "album_id": "61emYO8kHDuDFWjKS2aELG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736491022567e355d8633f5ff2",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 4,
+  "track_id": "4dUc7gnVAAxBWIDYWu4kdI",
+  "track_name": "Got This Happy Feeling",
+  "track_uri": "spotify:track:4dUc7gnVAAxBWIDYWu4kdI",
+  "duration_ms": 275795,
+  "artists": [
+   {
+    "name": "Ghetto Brothers",
+    "id": "6M6ULJ0HhZ7BArUaVS5mqQ"
+   }
+  ],
+  "album_name": "Power Fuerza",
+  "album_id": "4s6TukGkk3em92zSCF8bHU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a88da9e607b0e21904189cae",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 5,
+  "track_id": "1KMCxh5ncnCuEa5XCA3Dvs",
+  "track_name": "Somebody Help Me",
+  "track_uri": "spotify:track:1KMCxh5ncnCuEa5XCA3Dvs",
+  "duration_ms": 165893,
+  "artists": [
+   {
+    "name": "Otis Brown",
+    "id": "0zwPBH9v7TUk4xfrZbS4nC"
+   }
+  ],
+  "album_name": "Southside Chicago",
+  "album_id": "19FdxlbSShGA86U6y7noRm",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cda5a2654f49fc375f192949",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 6,
+  "track_id": "1MvH3FdvO17S2eQ4IeNRCo",
+  "track_name": "Bluebird",
+  "track_uri": "spotify:track:1MvH3FdvO17S2eQ4IeNRCo",
+  "duration_ms": 220412,
+  "artists": [
+   {
+    "name": "One Self",
+    "id": "6r7dk6cptOXRAk3Bm7iouK"
+   },
+   {
+    "name": "DJ Vadim",
+    "id": "4vwzEW1kPK1BlgSBGrRyqZ"
+   },
+   {
+    "name": "Yarah Bravo",
+    "id": "4EcU2HNbZRTLap5UPcfMfb"
+   },
+   {
+    "name": "Blu Rum 13",
+    "id": "0zlqb27qOo6W4Vougab1Hs"
+   }
+  ],
+  "album_name": "Children of Possibility",
+  "album_id": "2GJdJQNe5lCntmUIArrE59",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731093e0657d84495518e6fa3c",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 7,
+  "track_id": "5N61CLLUAQiC12ioQftURl",
+  "track_name": "I've Got My Mind Set on You",
+  "track_uri": "spotify:track:5N61CLLUAQiC12ioQftURl",
+  "duration_ms": 207173,
+  "artists": [
+   {
+    "name": "James Ray",
+    "id": "5DG3ZUxWmaQySIbGHdq03J"
+   }
+  ],
+  "album_name": "Presenting James Ray",
+  "album_id": "7vRicytJ6PxWfO8IXRVAhh",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730aba5ae8f0f98b68e3ca167f",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 8,
+  "track_id": "6X0ufegIaeHxuShNKKmIGQ",
+  "track_name": "Morning Broadway",
+  "track_uri": "spotify:track:6X0ufegIaeHxuShNKKmIGQ",
+  "duration_ms": 125226,
+  "artists": [
+   {
+    "name": "Keith Mansfield",
+    "id": "5slh4AZGBwQKHeKZJCHEYH"
+   },
+   {
+    "name": "The KPM Orchestra",
+    "id": "4kOSJhA1mfQHM6UDNJWjp1"
+   }
+  ],
+  "album_name": "Kpm 1000 Series: Chorus and Orchestra",
+  "album_id": "6FdX6HqSa45LRBndboUfS7",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d5b853a0cb8a0125729b8f05",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 9,
+  "track_id": "1LBvNIbA5kd4W3aOIKVrI1",
+  "track_name": "I Hope You Really Love Me",
+  "track_uri": "spotify:track:1LBvNIbA5kd4W3aOIKVrI1",
+  "duration_ms": 145664,
+  "artists": [
+   {
+    "name": "The Family Circle",
+    "id": "3hrkdQYKnihdWrvt66YNM3"
+   }
+  ],
+  "album_name": "Family Circle",
+  "album_id": "5l3yLjP4MtAPtVbO1G4PPm",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27305eef53c8804fc3b971af19d",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 10,
+  "track_id": "5QeUAekmZn2nyiBzW5cUUv",
+  "track_name": "I Am Controlled By Your Love",
+  "track_uri": "spotify:track:5QeUAekmZn2nyiBzW5cUUv",
+  "duration_ms": 187440,
+  "artists": [
+   {
+    "name": "Helene Smith",
+    "id": "74AYqXAXiSFQfpTAMA02Pg"
+   }
+  ],
+  "album_name": "I Am Controlled By Your Love",
+  "album_id": "0rnK7LptIz1yWfIJYSutTu",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731a53d88794d51e15ce126f24",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 11,
+  "track_id": "6H1Kjxu2NlJCMxg0Pay0Rd",
+  "track_name": "Total Control",
+  "track_uri": "spotify:track:6H1Kjxu2NlJCMxg0Pay0Rd",
+  "duration_ms": 354066,
+  "artists": [
+   {
+    "name": "The Motels",
+    "id": "6scOultrkXrQsClcbGKM7e"
+   }
+  ],
+  "album_name": "The Motels",
+  "album_id": "4DTDui9VdOwPXkNjh5LejY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273406fbe6276f0c61a40780ea1",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 12,
+  "track_id": "1jHMgFVQ8QG7hPichQLEr7",
+  "track_name": "Use My Body",
+  "track_uri": "spotify:track:1jHMgFVQ8QG7hPichQLEr7",
+  "duration_ms": 267693,
+  "artists": [
+   {
+    "name": "Mavis John",
+    "id": "3MkGbWOM7lb49LNZViHwxG"
+   }
+  ],
+  "album_name": "Mr Bongo Record Club, Vol. 1",
+  "album_id": "4wq9vv2zGXmyBrx3RJydFN",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27346176f5fd6d675ce9ded9118",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 13,
+  "track_id": "12Z2y0wMqxRYqUyrYpqjfk",
+  "track_name": "The River Bend",
+  "track_uri": "spotify:track:12Z2y0wMqxRYqUyrYpqjfk",
+  "duration_ms": 175010,
+  "artists": [
+   {
+    "name": "Subculture",
+    "id": "45CiOVzqS9wkh8pX59IOfx"
+   },
+   {
+    "name": "Rachel Chinouriri",
+    "id": "4wrzxtBZw20ufDstKyTnnP"
+   }
+  ],
+  "album_name": "I Dream of Everything",
+  "album_id": "6RZ9NVbq6VOEkcP7O33KFI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273aa424e73769ce80642939902",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 14,
+  "track_id": "0PkMN7Bq0iYwd0fzXyCYT3",
+  "track_name": "Why Can't There Be Love",
+  "track_uri": "spotify:track:0PkMN7Bq0iYwd0fzXyCYT3",
+  "duration_ms": 164560,
+  "artists": [
+   {
+    "name": "Dee Edwards",
+    "id": "3Eq6DV1mdZgmSBI1LDqaMM"
+   }
+  ],
+  "album_name": "Gilles Peterson Digs America, Vol. 2",
+  "album_id": "7pmSUoYULXAkSdX5kaaUtC",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b3a964b3ef3a27ad3dc659a9",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 15,
+  "track_id": "7bNKIn4NNyF0m9TmHjKUDN",
+  "track_name": "When Do We Get Paid",
+  "track_uri": "spotify:track:7bNKIn4NNyF0m9TmHjKUDN",
+  "duration_ms": 264320,
+  "artists": [
+   {
+    "name": "Staples Jr. Singers",
+    "id": "63halKNP5I3HxmTjTfHWiN"
+   }
+  ],
+  "album_name": "When Do We Get Paid",
+  "album_id": "1HCrD466AGkaXvXXGCsKSb",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27315e5e6c1a840f29930a50c4e",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 16,
+  "track_id": "3NxeHBqjKnVWUVRv6F5sEf",
+  "track_name": "Tukka Yoot's Riddim",
+  "track_uri": "spotify:track:3NxeHBqjKnVWUVRv6F5sEf",
+  "duration_ms": 341426,
+  "artists": [
+   {
+    "name": "Us3",
+    "id": "4LtIfuFeAamus9OOItuWDD"
+   }
+  ],
+  "album_name": "Hand On The Torch",
+  "album_id": "4Cm1wXjw6YCbkaiZZGNiZ1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27343652f722c146ccaf19e2019",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 17,
+  "track_id": "6ri6ZQWxqIZgYd2RfsnKNa",
+  "track_name": "Crust",
+  "track_uri": "spotify:track:6ri6ZQWxqIZgYd2RfsnKNa",
+  "duration_ms": 133520,
+  "artists": [
+   {
+    "name": "Flying Lotus",
+    "id": "29XOeO6KIWxGthejQqn793"
+   }
+  ],
+  "album_name": "Yasuke",
+  "album_id": "0tOVrY13drf4AGBWtSIkgX",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f0ada3febcf50c3fb4e759b5",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 18,
+  "track_id": "0PWtb8aCf6vVudatSVUSst",
+  "track_name": "Atmosphere",
+  "track_uri": "spotify:track:0PWtb8aCf6vVudatSVUSst",
+  "duration_ms": 204005,
+  "artists": [
+   {
+    "name": "The Colours That Rise",
+    "id": "3DQd0TSC3qhevX7nb00xCV"
+   },
+   {
+    "name": "Yazmin Lacey",
+    "id": "2datC2OML2YxykP6vnDRmg"
+   }
+  ],
+  "album_name": "Grey Doubt",
+  "album_id": "3UTSxCYSRe6B9MO2EtHMHW",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273281cb742f8a85ef1b2aed116",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 19,
+  "track_id": "5AZom7SAiWB7F9xzBBPmc5",
+  "track_name": "Sweet Music",
+  "track_uri": "spotify:track:5AZom7SAiWB7F9xzBBPmc5",
+  "duration_ms": 387895,
+  "artists": [
+   {
+    "name": "Dizzy K.",
+    "id": "5Awdyry1KZQWfkYfTGVSNE"
+   }
+  ],
+  "album_name": "Sweet Music Volume I",
+  "album_id": "4wNqEelZBFNRvucvAZoU4E",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732f6fbe145e59b7f9a7eb152a",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 20,
+  "track_id": "1h9Ld1byxzplRgkvwSWjj1",
+  "track_name": "Dirt And Grime",
+  "track_uri": "spotify:track:1h9Ld1byxzplRgkvwSWjj1",
+  "duration_ms": 212146,
+  "artists": [
+   {
+    "name": "Father's Children",
+    "id": "7MsfV9iU1jXeSocUOSL971"
+   }
+  ],
+  "album_name": "Who's Gonna Save The World",
+  "album_id": "6Rr0MbBgP9TmSzWOt17Bbl",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736e32bdbab2320cd267902a51",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 21,
+  "track_id": "6uBBABC1IPIjUCHZkzjlls",
+  "track_name": "Take Me For a Little While",
+  "track_uri": "spotify:track:6uBBABC1IPIjUCHZkzjlls",
+  "duration_ms": 192506,
+  "artists": [
+   {
+    "name": "The Royal Jesters",
+    "id": "0VB1seSRe8CTJZAFosZZVC"
+   }
+  ],
+  "album_name": "Royal Jesters: English Oldies",
+  "album_id": "1nx5ZFsVJ6uZhv3ZqKgkTS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739896d2db2a41ff518c13cae0",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 22,
+  "track_id": "2e4UaOFHS76zWHu6hIJWDT",
+  "track_name": "Bittersweet",
+  "track_uri": "spotify:track:2e4UaOFHS76zWHu6hIJWDT",
+  "duration_ms": 336266,
+  "artists": [
+   {
+    "name": "Lewis Taylor",
+    "id": "6fnqzS1hvb0HUV5YHIBkAJ"
+   }
+  ],
+  "album_name": "Lewis Taylor",
+  "album_id": "7zHb1sg7v6f9Wue8XFbDzG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b98c896fea57bded1661648b",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 23,
+  "track_id": "1lWH2KdjTswkn7SguMx3Nw",
+  "track_name": "I Just Want To Talk To You",
+  "track_uri": "spotify:track:1lWH2KdjTswkn7SguMx3Nw",
+  "duration_ms": 191039,
+  "artists": [
+   {
+    "name": "Charles Brown",
+    "id": "21DZF1qKLhIEpKTNvCA3tg"
+   },
+   {
+    "name": "Sleepy Creek",
+    "id": "28YkKGShPsq7y6Pf7NKE97"
+   }
+  ],
+  "album_name": "I Just Want To Talk To You",
+  "album_id": "7i07xgSD9g7hMo4XlaRglE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735de1b1230a904a8f15fb5d0a",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 24,
+  "track_id": "2r2zAXMgVdSA0uxaCKrhMG",
+  "track_name": "L'Amour Joue Au Violon",
+  "track_uri": "spotify:track:2r2zAXMgVdSA0uxaCKrhMG",
+  "duration_ms": 265453,
+  "artists": [
+   {
+    "name": "Jeanette",
+    "id": "2Asr5Otk5aKK272pK4ocG2"
+   }
+  ],
+  "album_name": "Ritual Chants",
+  "album_id": "79SpX17JQa0BR3bOxo0gFI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273aa1b61dc6b3487330328da4c",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 25,
+  "track_id": "3iyTc15PhpcM8YZVXE7U6E",
+  "track_name": "a word aptly spoken",
+  "track_uri": "spotify:track:3iyTc15PhpcM8YZVXE7U6E",
+  "duration_ms": 236106,
+  "artists": [
+   {
+    "name": "Ray Barbee",
+    "id": "2XgTFrmbSf8V98EtcQSp2n"
+   }
+  ],
+  "album_name": "triumphant procession plus brand new 4tracks",
+  "album_id": "09seeYMhHenDbsenUU5lmO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c5f88fb8aabfbec34990358f",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 26,
+  "track_id": "7aHMTN6QuGwUP0z4Vvu8Z7",
+  "track_name": "There Is An End",
+  "track_uri": "spotify:track:7aHMTN6QuGwUP0z4Vvu8Z7",
+  "duration_ms": 184893,
+  "artists": [
+   {
+    "name": "The Greenhornes",
+    "id": "7sPZakwiHQUWkG1teFE8zv"
+   },
+   {
+    "name": "Holly Golightly",
+    "id": "3giOet7O2pgPUYOujF4ifa"
+   }
+  ],
+  "album_name": "Sewed Soles",
+  "album_id": "2fdX9VUNnu8PfPfTuMvSJV",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27341474c99ba1cd7b40e70b5f6",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 27,
+  "track_id": "3AyeEQHxCOzJ22b2mQTUPK",
+  "track_name": "Samba",
+  "track_uri": "spotify:track:3AyeEQHxCOzJ22b2mQTUPK",
+  "duration_ms": 168858,
+  "artists": [
+   {
+    "name": "Clea Vincent",
+    "id": "6eforqOxk5mRrgprF7XtYu"
+   }
+  ],
+  "album_name": "Tropi-cléa",
+  "album_id": "3qZJMIZSBdDlHHeQvd22vN",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730e0b1d3e154cf75cba2922d0",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 28,
+  "track_id": "73R5rWJMt6zzgiwLzOYfWR",
+  "track_name": "More Women",
+  "track_uri": "spotify:track:73R5rWJMt6zzgiwLzOYfWR",
+  "duration_ms": 310426,
+  "artists": [
+   {
+    "name": "Saâda Bonaire",
+    "id": "7y1XjJQEGtFmh1MNyWU6cg"
+   }
+  ],
+  "album_name": "Saâda Bonaire",
+  "album_id": "0POnlLnYjmV7QIGKgmx1W8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27369dfcaf69c32a52e30b77f85",
+  "added_at": "2024-07-14T19:17:30Z"
+ },
+ {
+  "position": 29,
+  "track_id": "2tlQN0gUJz6tW7bPunEaid",
+  "track_name": "I Heard It Through The Grapevine",
+  "track_uri": "spotify:track:2tlQN0gUJz6tW7bPunEaid",
+  "duration_ms": 238720,
+  "artists": [
+   {
+    "name": "The Slits",
+    "id": "5O0RrEgz4NLCPLrDZiPggz"
+   }
+  ],
+  "album_name": "Cut (Deluxe Edition)",
+  "album_id": "6ppPT0aXOtsAlG1QQVB9E0",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739ae7f031fd4906adc9bcedfe",
+  "added_at": "2024-07-14T19:17:30Z"
+ }
+]

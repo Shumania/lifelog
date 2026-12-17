@@ -1,0 +1,36 @@
+[
+ {
+  "position": 0,
+  "track_id": "0HtrTpJzyhXAjmCfZFcKtI",
+  "track_name": "Love Is The New Black",
+  "track_uri": "spotify:track:0HtrTpJzyhXAjmCfZFcKtI",
+  "duration_ms": 178453,
+  "artists": [
+   {
+    "name": "Anthony Hamilton",
+    "id": "2DzRMyWgjuMbYvt5BLbpCo"
+   }
+  ],
+  "album_name": "Love Is The New Black",
+  "album_id": "1CHYpX14nBeQ17oNSF9n5h",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273978595c4a3ff2b91cad460c1",
+  "added_at": "2021-09-25T23:19:28Z"
+ },
+ {
+  "position": 1,
+  "track_id": "7BiOwABLyRQHmpFbEBCjMi",
+  "track_name": "Threw It All Away",
+  "track_uri": "spotify:track:7BiOwABLyRQHmpFbEBCjMi",
+  "duration_ms": 244790,
+  "artists": [
+   {
+    "name": "Anthony Hamilton",
+    "id": "2DzRMyWgjuMbYvt5BLbpCo"
+   }
+  ],
+  "album_name": "Love Is The New Black",
+  "album_id": "1CHYpX14nBeQ17oNSF9n5h",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273978595c4a3ff2b91cad460c1",
+  "added_at": "2021-09-25T23:20:02Z"
+ }
+]

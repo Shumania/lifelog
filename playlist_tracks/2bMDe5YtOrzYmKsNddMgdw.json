@@ -1,0 +1,528 @@
+[
+ {
+  "position": 0,
+  "track_id": "6EC51OfUhguCbNp5H5SdGm",
+  "track_name": "Waltz For Debby - Live At The Village Vanguard, New York / 1961 / Take 2",
+  "track_uri": "spotify:track:6EC51OfUhguCbNp5H5SdGm",
+  "duration_ms": 409640,
+  "artists": [
+   {
+    "name": "Bill Evans Trio",
+    "id": "3VEG6gxFIMfl4Cdog26avS"
+   }
+  ],
+  "album_name": "At The Village Vanguard",
+  "album_id": "6kaZAT1UBgjchdmNv9hUHj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273172f210803d390d6d0dbf8e9",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 1,
+  "track_id": "37N37WJQvXqplFdCwkNgX3",
+  "track_name": "Lujon",
+  "track_uri": "spotify:track:37N37WJQvXqplFdCwkNgX3",
+  "duration_ms": 158360,
+  "artists": [
+   {
+    "name": "Henry Mancini",
+    "id": "2EExdpjU4SK3xnJHO5paJf"
+   }
+  ],
+  "album_name": "Mr. Lucky Goes Latin",
+  "album_id": "5m8ncEaAhq76pfuJzGOO2h",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273187cb5d9f8c6e9bb29652cb3",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 2,
+  "track_id": "1tbzRQCZUoKYMCxzK0Jx5p",
+  "track_name": "Stolen Moments",
+  "track_uri": "spotify:track:1tbzRQCZUoKYMCxzK0Jx5p",
+  "duration_ms": 392026,
+  "artists": [
+   {
+    "name": "Ahmad Jamal Trio",
+    "id": "0BqALs1lInR9TTOulUADH7"
+   }
+  ],
+  "album_name": "The Awakening",
+  "album_id": "5oSVYKZLKGCmwYqmJ7AZnO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732eceabbc54b316b88e0bd8e7",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 3,
+  "track_id": "3E26XqV2an7iMYoEcUVdj4",
+  "track_name": "Where Are We Going?",
+  "track_uri": "spotify:track:3E26XqV2an7iMYoEcUVdj4",
+  "duration_ms": 277333,
+  "artists": [
+   {
+    "name": "Donald Byrd",
+    "id": "3ZUZYvTkSr7kJQyAXVpqaL"
+   }
+  ],
+  "album_name": "Blackbyrd",
+  "album_id": "0j5Nx6IeRw3H5gohShC0qZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733039c2abefa1de757c19f614",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 4,
+  "track_id": "3A6e928yOFJ0MhlG7xrFDW",
+  "track_name": "Little Sunflower",
+  "track_uri": "spotify:track:3A6e928yOFJ0MhlG7xrFDW",
+  "duration_ms": 225293,
+  "artists": [
+   {
+    "name": "Dorothy Ashby",
+    "id": "0dAZ2slrElfR0Y5flcoSPt"
+   }
+  ],
+  "album_name": "Afro-Harping",
+  "album_id": "1XEPKavl3nlI2qVt8HuA5n",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273375f3b7b1e2a3e4fe4704596",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 5,
+  "track_id": "2JdllRPH6a8NCpt2bpxpns",
+  "track_name": "Red Clay",
+  "track_uri": "spotify:track:2JdllRPH6a8NCpt2bpxpns",
+  "duration_ms": 731035,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   }
+  ],
+  "album_name": "Red Clay",
+  "album_id": "1EKOKpUcbqvwxFcmek60Za",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27377d2f5109e3c0765d45af6f9",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 6,
+  "track_id": "1TsmHRIXvMTLP7Vu53XsUV",
+  "track_name": "Rise",
+  "track_uri": "spotify:track:1TsmHRIXvMTLP7Vu53XsUV",
+  "duration_ms": 457400,
+  "artists": [
+   {
+    "name": "Herb Alpert",
+    "id": "1PqdKx88nAgPolRy079lMl"
+   }
+  ],
+  "album_name": "Rise",
+  "album_id": "7HY0aAzDNhAqmFHATtABPY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e053bde519f23267361ad464",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 7,
+  "track_id": "2awC8Pix7qe8lIXKncuwsS",
+  "track_name": "I Had The Craziest Dream",
+  "track_uri": "spotify:track:2awC8Pix7qe8lIXKncuwsS",
+  "duration_ms": 278600,
+  "artists": [
+   {
+    "name": "Kenny Dorham",
+    "id": "2fMvylhnE23sAlyePKK8er"
+   }
+  ],
+  "album_name": "Quiet Kenny",
+  "album_id": "4B0pF1WLB3pCaZ4eTx5U8S",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273028ede8b512bcdad84b887e1",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 8,
+  "track_id": "2UiZAyT2L529zh4PuDvH4J",
+  "track_name": "Fat Mama",
+  "track_uri": "spotify:track:2UiZAyT2L529zh4PuDvH4J",
+  "duration_ms": 229026,
+  "artists": [
+   {
+    "name": "Herbie Hancock",
+    "id": "2ZvrvbQNrHKwjT7qfGFFUW"
+   }
+  ],
+  "album_name": "Fat Albert Rotunda",
+  "album_id": "0EfpGDmzg4uuqLW7ucWCyE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27330c348e8e33a9cdd1aa58152",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 9,
+  "track_id": "1wCe7Rl3SRopd2hZxny2Zg",
+  "track_name": "My Man's Gone Now - Live At The Village Vanguard, NYC; 6/25/1961",
+  "track_uri": "spotify:track:1wCe7Rl3SRopd2hZxny2Zg",
+  "duration_ms": 384880,
+  "artists": [
+   {
+    "name": "Bill Evans Trio",
+    "id": "3VEG6gxFIMfl4Cdog26avS"
+   }
+  ],
+  "album_name": "Sunday At The Village Vanguard [Keepnews Collection]",
+  "album_id": "3uwufR7PwniMX7t3v4I5oB",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731fa735fc5a555f64edacca2b",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 10,
+  "track_id": "3AmvA6IVA7acH5Ny7oiWDW",
+  "track_name": "Les Fleur",
+  "track_uri": "spotify:track:3AmvA6IVA7acH5Ny7oiWDW",
+  "duration_ms": 278666,
+  "artists": [
+   {
+    "name": "Ramsey Lewis",
+    "id": "7Kfrmups2Z3ncDQmNS5jRc"
+   }
+  ],
+  "album_name": "Maiden Voyage",
+  "album_id": "3blLBHRXAxBwJtQLHMFmXl",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273f5c247940e6b06273d8c58ae",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 11,
+  "track_id": "4fGbjbqR2psf6zgwwBPecd",
+  "track_name": "Water No Get Enemy",
+  "track_uri": "spotify:track:4fGbjbqR2psf6zgwwBPecd",
+  "duration_ms": 660480,
+  "artists": [
+   {
+    "name": "Fela Kuti",
+    "id": "5CG9X521RDFWCuAhlo6QoR"
+   }
+  ],
+  "album_name": "Expensive Shit",
+  "album_id": "6zZXBV5eC1oISyUGZFfthw",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731fa73ecfaab1eaca69066fb9",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 12,
+  "track_id": "1XPfk40ydaHjxLcl4999Ci",
+  "track_name": "Flight-Time",
+  "track_uri": "spotify:track:1XPfk40ydaHjxLcl4999Ci",
+  "duration_ms": 511760,
+  "artists": [
+   {
+    "name": "Donald Byrd",
+    "id": "3ZUZYvTkSr7kJQyAXVpqaL"
+   }
+  ],
+  "album_name": "Blackbyrd",
+  "album_id": "0j5Nx6IeRw3H5gohShC0qZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733039c2abefa1de757c19f614",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 13,
+  "track_id": "1lZ41PumDFX0e82XTGx4sE",
+  "track_name": "It's Easy To Remember",
+  "track_uri": "spotify:track:1lZ41PumDFX0e82XTGx4sE",
+  "duration_ms": 165560,
+  "artists": [
+   {
+    "name": "John Coltrane Quartet",
+    "id": "67PZTxaHKMZBFRUh8wIzCy"
+   }
+  ],
+  "album_name": "Ballads (Deluxe Edition - Rudy Van Gelder Remaster)",
+  "album_id": "0Ydakb7npXmyTwFLvKc5qt",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a3d4884d3433efed2c4a0563",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 14,
+  "track_id": "1J9iVCaEriyoMXpj2XszhU",
+  "track_name": "When Sunny Gets Blue",
+  "track_uri": "spotify:track:1J9iVCaEriyoMXpj2XszhU",
+  "duration_ms": 282320,
+  "artists": [
+   {
+    "name": "McCoy Tyner",
+    "id": "2EsmKkHsXK0WMNGOtIhbxr"
+   }
+  ],
+  "album_name": "Today And Tomorrow",
+  "album_id": "6MinQE3GG7Xb9GWrOoAWEz",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e2ad553a9862224408dedf0b",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 15,
+  "track_id": "4ol2UyMTiklHVujAWg02nE",
+  "track_name": "I Got It Bad And That Ain't Good",
+  "track_uri": "spotify:track:4ol2UyMTiklHVujAWg02nE",
+  "duration_ms": 306226,
+  "artists": [
+   {
+    "name": "Oscar Peterson Trio",
+    "id": "0ldU0QJm31y0d6f57R1G2A"
+   }
+  ],
+  "album_name": "Night Train (Expanded Edition)",
+  "album_id": "3gPOWmWT0q7Ygp95Xiuw1v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273947b5cc535d76394a2d98e37",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 16,
+  "track_id": "5L2m3nl85t68HHbULBvFBH",
+  "track_name": "Old Folks",
+  "track_uri": "spotify:track:5L2m3nl85t68HHbULBvFBH",
+  "duration_ms": 313133,
+  "artists": [
+   {
+    "name": "Kenny Dorham",
+    "id": "2fMvylhnE23sAlyePKK8er"
+   }
+  ],
+  "album_name": "Quiet Kenny",
+  "album_id": "4B0pF1WLB3pCaZ4eTx5U8S",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273028ede8b512bcdad84b887e1",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 17,
+  "track_id": "34qsGHH3KTSn3DMTBwbH9y",
+  "track_name": "Delphia",
+  "track_uri": "spotify:track:34qsGHH3KTSn3DMTBwbH9y",
+  "duration_ms": 442086,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   }
+  ],
+  "album_name": "Red Clay",
+  "album_id": "1EKOKpUcbqvwxFcmek60Za",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27377d2f5109e3c0765d45af6f9",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 18,
+  "track_id": "1cpANF6zMBoFoxkoIjZHjv",
+  "track_name": "Skating In Central Park",
+  "track_uri": "spotify:track:1cpANF6zMBoFoxkoIjZHjv",
+  "duration_ms": 324200,
+  "artists": [
+   {
+    "name": "Bill Evans",
+    "id": "4jXfFzeP66Zy67HM2mvIIF"
+   },
+   {
+    "name": "Jim Hall",
+    "id": "5pMmqpG3HsoJ6EDDoXGXEr"
+   }
+  ],
+  "album_name": "Undercurrent",
+  "album_id": "3b2s2A8DPISbaQNxhrEsGQ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731a05b72d0e1fc7a4e30d047d",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 19,
+  "track_id": "2QHFSR7VUZZfRRwZycKqSa",
+  "track_name": "Love Theme From Spartacus - Remastered 2023",
+  "track_uri": "spotify:track:2QHFSR7VUZZfRRwZycKqSa",
+  "duration_ms": 255097,
+  "artists": [
+   {
+    "name": "Yusef Lateef",
+    "id": "33XkS6h90eeK7e6OJHw0mq"
+   }
+  ],
+  "album_name": "Eastern Sounds (Remastered 2023)",
+  "album_id": "7Dd9kbH46vk4fIA9esp3rf",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273ff4a38917d1eb6c85752e9ff",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 20,
+  "track_id": "7znjbX9XdoQayIrVNdd50Z",
+  "track_name": "The Girl From Ipanema",
+  "track_uri": "spotify:track:7znjbX9XdoQayIrVNdd50Z",
+  "duration_ms": 320253,
+  "artists": [
+   {
+    "name": "Stan Getz",
+    "id": "0FMucZsEnCxs5pqBjHjIc8"
+   }
+  ],
+  "album_name": "Getz/Gilberto (Expanded Edition)",
+  "album_id": "2W6Hvrtg2Zpc9dW4aBDbdP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273417cc363d7286a88489dee3c",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 21,
+  "track_id": "016HKF7A4O7tatoJ9BgZM1",
+  "track_name": "Say It (Over And Over Again)",
+  "track_uri": "spotify:track:016HKF7A4O7tatoJ9BgZM1",
+  "duration_ms": 255960,
+  "artists": [
+   {
+    "name": "John Coltrane Quartet",
+    "id": "67PZTxaHKMZBFRUh8wIzCy"
+   }
+  ],
+  "album_name": "Ballads (Deluxe Edition - Rudy Van Gelder Remaster)",
+  "album_id": "0Ydakb7npXmyTwFLvKc5qt",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a3d4884d3433efed2c4a0563",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 22,
+  "track_id": "1m3BAsNsQAaSNMD2M6vlKY",
+  "track_name": "Breezin'",
+  "track_uri": "spotify:track:1m3BAsNsQAaSNMD2M6vlKY",
+  "duration_ms": 341733,
+  "artists": [
+   {
+    "name": "George Benson",
+    "id": "4N8BwYTEC6XqykGvXXlmfv"
+   }
+  ],
+  "album_name": "Breezin' (Expanded)",
+  "album_id": "1ei5QjnfB7PHINJOH8Gft5",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2735a5a012f4063c464eab6aec3",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 23,
+  "track_id": "6CeajvxcjyZ46cGbrKwq9n",
+  "track_name": "Souvenir d'Italie",
+  "track_uri": "spotify:track:6CeajvxcjyZ46cGbrKwq9n",
+  "duration_ms": 72413,
+  "artists": [
+   {
+    "name": "Lelio Luttazzi",
+    "id": "6m1rUIqtk10YWCyR5jFW9W"
+   }
+  ],
+  "album_name": "Le mie preferite",
+  "album_id": "16iEqXBCXB7DDDRtKI2DOR",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273760810a1a1c36a610a54db0f",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 24,
+  "track_id": "3f9KhpRN6mMYoVnpuozgHD",
+  "track_name": "Gary's Theme - Remastered 2003",
+  "track_uri": "spotify:track:3f9KhpRN6mMYoVnpuozgHD",
+  "duration_ms": 257693,
+  "artists": [
+   {
+    "name": "Bill Evans",
+    "id": "4jXfFzeP66Zy67HM2mvIIF"
+   }
+  ],
+  "album_name": "You Must Believe In Spring (Remastered Version)",
+  "album_id": "2B583jxnkHmIyBU6Z8VlmI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27361fce905c16306cab399212b",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 25,
+  "track_id": "39k3dlkdWcIbbxWpSIFGrQ",
+  "track_name": "Walking In Space",
+  "track_uri": "spotify:track:39k3dlkdWcIbbxWpSIFGrQ",
+  "duration_ms": 726733,
+  "artists": [
+   {
+    "name": "Quincy Jones",
+    "id": "3rxIQc9kWT6Ueg4BhnOwRK"
+   }
+  ],
+  "album_name": "Walking in Space",
+  "album_id": "0o2ZKR3DbPg23bt11WiWhS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273186ab3b5d3bc776e44c13404",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 26,
+  "track_id": "0sCeNwt8xRCMR4NhKpMyBe",
+  "track_name": "Cantaloupe Island - Remastered 1999/Rudy Van Gelder Edition",
+  "track_uri": "spotify:track:0sCeNwt8xRCMR4NhKpMyBe",
+  "duration_ms": 333946,
+  "artists": [
+   {
+    "name": "Herbie Hancock",
+    "id": "2ZvrvbQNrHKwjT7qfGFFUW"
+   }
+  ],
+  "album_name": "Empyrean Isles (Expanded Edition)",
+  "album_id": "5HCi1WVOT9SGks2deeceFu",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e9eb91ae8241234cb7aaaa4c",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 27,
+  "track_id": "0Wh99eifNTNqDFRtzWhCE2",
+  "track_name": "Corcovado (Quiet Nights Of Quiet Stars)",
+  "track_uri": "spotify:track:0Wh99eifNTNqDFRtzWhCE2",
+  "duration_ms": 256560,
+  "artists": [
+   {
+    "name": "Stan Getz",
+    "id": "0FMucZsEnCxs5pqBjHjIc8"
+   },
+   {
+    "name": "João Gilberto",
+    "id": "77ZUbcdoU5KCPHNUl8bgQy"
+   },
+   {
+    "name": "Astrud Gilberto",
+    "id": "5rX2c1zow6hCph8PnnU3kF"
+   },
+   {
+    "name": "Antônio Carlos Jobim",
+    "id": "3pO5VjZ4wOHCMBXOvbMISG"
+   }
+  ],
+  "album_name": "Getz/Gilberto (Expanded Edition)",
+  "album_id": "2W6Hvrtg2Zpc9dW4aBDbdP",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273417cc363d7286a88489dee3c",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 28,
+  "track_id": "7p6ZeiNtEHJKmc4YWBZELG",
+  "track_name": "Georgia On My Mind",
+  "track_uri": "spotify:track:7p6ZeiNtEHJKmc4YWBZELG",
+  "duration_ms": 223973,
+  "artists": [
+   {
+    "name": "Oscar Peterson Trio",
+    "id": "0ldU0QJm31y0d6f57R1G2A"
+   }
+  ],
+  "album_name": "Night Train (Expanded Edition)",
+  "album_id": "3gPOWmWT0q7Ygp95Xiuw1v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273947b5cc535d76394a2d98e37",
+  "added_at": "2024-10-13T16:35:52Z"
+ },
+ {
+  "position": 29,
+  "track_id": "6TYTG0Y8dZZHP8EluhrXel",
+  "track_name": "While We're Young",
+  "track_uri": "spotify:track:6TYTG0Y8dZZHP8EluhrXel",
+  "duration_ms": 135240,
+  "artists": [
+   {
+    "name": "Wes Montgomery",
+    "id": "03YhcM6fxypfwckPCQV8pQ"
+   }
+  ],
+  "album_name": "So Much Guitar!",
+  "album_id": "1sTp3ReToGw9Ds3ScQG6RD",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733492bbad88b9c127f728297f",
+  "added_at": "2024-10-13T16:35:52Z"
+ }
+]

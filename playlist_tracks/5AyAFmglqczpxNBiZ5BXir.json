@@ -1,0 +1,36 @@
+[
+ {
+  "position": 0,
+  "track_id": "4jPJlgWcuDJJoY3LEqy4jy",
+  "track_name": "That's All Right (Håkan Hellström edit) by Laura Rivers",
+  "track_uri": "spotify:track:4jPJlgWcuDJJoY3LEqy4jy",
+  "duration_ms": 115463,
+  "artists": [
+   {
+    "name": "Håkan Hellström",
+    "id": "3H7Ez7cwaYw4L3ELy4v3Lc"
+   }
+  ],
+  "album_name": "Du gamla du fria",
+  "album_id": "0dtJ3AfanVB1gaICzvFkLT",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27327644cc57b2913d4354710b4",
+  "added_at": "2019-10-26T20:58:21Z"
+ },
+ {
+  "position": 1,
+  "track_id": "1drLQNS9D5z9lBP4DbtO2R",
+  "track_name": "Saturday Sun",
+  "track_uri": "spotify:track:1drLQNS9D5z9lBP4DbtO2R",
+  "duration_ms": 245013,
+  "artists": [
+   {
+    "name": "Nick Drake",
+    "id": "5c3GLXai8YOMid29ZEuR9y"
+   }
+  ],
+  "album_name": "Five Leaves Left",
+  "album_id": "7IpcJbVxLLEfW0KXB7ndE2",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bd158c797b1026005c2917bc",
+  "added_at": "2019-10-26T20:58:02Z"
+ }
+]

@@ -1,0 +1,309 @@
+[
+ {
+  "position": 0,
+  "track_id": "6k5VMHrwv7mgPpkQSRQtQr",
+  "track_name": "Lebanese Blonde",
+  "track_uri": "spotify:track:6k5VMHrwv7mgPpkQSRQtQr",
+  "duration_ms": 288826,
+  "artists": [
+   {
+    "name": "Thievery Corporation",
+    "id": "25KNo5GDS6ZpLkjasaecA3"
+   }
+  ],
+  "album_name": "Mirror Conspiracy",
+  "album_id": "7eH0DZ6Y9bInoU0breGFFe",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27389af70e8b52389ed4c626698",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 1,
+  "track_id": "2oLjhx7w8Hyd3gry9cCXr7",
+  "track_name": "21 Hungarian Dances, WoO 1: Hungarian Dance No. 5 in G Minor. Allegro (Orch. Schmeling)",
+  "track_uri": "spotify:track:2oLjhx7w8Hyd3gry9cCXr7",
+  "duration_ms": 138706,
+  "artists": [
+   {
+    "name": "Johannes Brahms",
+    "id": "5wTAi7QkpP6kp8a54lmTOq"
+   },
+   {
+    "name": "Wiener Philharmoniker",
+    "id": "003f4bk13c6Q3gAUXv7dGJ"
+   },
+   {
+    "name": "Claudio Abbado",
+    "id": "6HclTVD03WSY6GUpN16BkP"
+   }
+  ],
+  "album_name": "Brahms: 21 Hungarian Dances",
+  "album_id": "4ItbBO7SVJLn7HU6BXrmKV",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273d2ca535155e882ce82de1feb",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 2,
+  "track_id": "7nxWzxIaXdYGeLRNvnueyZ",
+  "track_name": "Einsamer Hirte",
+  "track_uri": "spotify:track:7nxWzxIaXdYGeLRNvnueyZ",
+  "duration_ms": 263626,
+  "artists": [
+   {
+    "name": "James Last",
+    "id": "5UyJW2eCOuXtyYftgbMxZG"
+   },
+   {
+    "name": "Gheorghe Zamfir",
+    "id": "12FFWdcxApUNXV9TljwDpT"
+   }
+  ],
+  "album_name": "Russland Erinnerungen",
+  "album_id": "5RCpX7ttdScp9lmaGHXlfk",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731016336b9b3f8c983fad849e",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 3,
+  "track_id": "2L5WJA8XcCnczIVhujMNcZ",
+  "track_name": "Air On A G String",
+  "track_uri": "spotify:track:2L5WJA8XcCnczIVhujMNcZ",
+  "duration_ms": 205120,
+  "artists": [
+   {
+    "name": "Johann Sebastian Bach",
+    "id": "5aIqB5nVVvmFsvSdExz408"
+   },
+   {
+    "name": "Royal Philharmonic Orchestra",
+    "id": "0MvSBMGRQJY3mRwIbJsqF1"
+   },
+   {
+    "name": "Frank Shipway",
+    "id": "5tbMGsuiJGQnMJdpfXS2Go"
+   }
+  ],
+  "album_name": "The Most Relaxing Classical Music In The Universe",
+  "album_id": "4Y4JE6x9f4vZopMCpSdTwY",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27390b7737da9a7e3ff1531ae6f",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 4,
+  "track_id": "3E26XqV2an7iMYoEcUVdj4",
+  "track_name": "Where Are We Going?",
+  "track_uri": "spotify:track:3E26XqV2an7iMYoEcUVdj4",
+  "duration_ms": 277333,
+  "artists": [
+   {
+    "name": "Donald Byrd",
+    "id": "3ZUZYvTkSr7kJQyAXVpqaL"
+   }
+  ],
+  "album_name": "Blackbyrd",
+  "album_id": "0j5Nx6IeRw3H5gohShC0qZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733039c2abefa1de757c19f614",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 5,
+  "track_id": "7kTVe6XhIveidvkt8nb7jK",
+  "track_name": "Gymnopédie No. 1. Lent et douloureux",
+  "track_uri": "spotify:track:7kTVe6XhIveidvkt8nb7jK",
+  "duration_ms": 219760,
+  "artists": [
+   {
+    "name": "Erik Satie",
+    "id": "459INk8vcC0ebEef82WjIK"
+   },
+   {
+    "name": "Jean-Yves Thibaudet",
+    "id": "1Dot4uMsJMx8n1Xi7gAdV6"
+   }
+  ],
+  "album_name": "Satie: The Magic of Satie",
+  "album_id": "1cLRjf5m6cTcqaFljda0r1",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273275a5d1aac45b9c57b88c1d2",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 6,
+  "track_id": "2m8MwTvNHBYIqieOoQeyuY",
+  "track_name": "Watermark",
+  "track_uri": "spotify:track:2m8MwTvNHBYIqieOoQeyuY",
+  "duration_ms": 145640,
+  "artists": [
+   {
+    "name": "Enya",
+    "id": "6uothxMWeLWIhsGeF7cyo4"
+   }
+  ],
+  "album_name": "Watermark",
+  "album_id": "2FZ2y8Z5sTRSnnSa8DIPHz",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273120a4749a5ea995604bf60ff",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 7,
+  "track_id": "4Hw2PMgu7y4FHUReIz1Hld",
+  "track_name": "Sabrosa",
+  "track_uri": "spotify:track:4Hw2PMgu7y4FHUReIz1Hld",
+  "duration_ms": 209533,
+  "artists": [
+   {
+    "name": "Beastie Boys",
+    "id": "03r4iKL2g2442PT9n2UKsx"
+   }
+  ],
+  "album_name": "Ill Communication",
+  "album_id": "6lfjbwFGzQ6aSNP1N3JlT8",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273436a305db8bd85b820da3e5a",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 8,
+  "track_id": "2r1FiNXh5mDNEP8K07YRVp",
+  "track_name": "Bizet: Carmen, Act 1: \"L'amour est un oiseau rebelle\" (Habanera) [Carmen, Chorus]",
+  "track_uri": "spotify:track:2r1FiNXh5mDNEP8K07YRVp",
+  "duration_ms": 262146,
+  "artists": [
+   {
+    "name": "Georges Bizet",
+    "id": "2D7RkvtKKb6E5UmbjQM1Jd"
+   },
+   {
+    "name": "Maria Callas",
+    "id": "0bjdfjE8XbLa2Odstu6E1E"
+   },
+   {
+    "name": "Orchestre de l'Opéra national de Paris",
+    "id": "1hro5WQTcOb7fRCEUQEZtK"
+   },
+   {
+    "name": "Georges Prêtre",
+    "id": "5lfbI21DXOiKTCT3Gb802r"
+   },
+   {
+    "name": "Orchestre du Théâtre National de l'Opéra de Paris",
+    "id": "1FurVpamfxhFnAFstxNLM1"
+   }
+  ],
+  "album_name": "Bizet: Carmen",
+  "album_id": "22ANFMPm2FcKbNsshKSefi",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a0cddf459ff24a2bc129603d",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 9,
+  "track_id": "5R1mrvT0ULVsoZvd36AMYn",
+  "track_name": "Goldberg Variations, BWV 988: Aria",
+  "track_uri": "spotify:track:5R1mrvT0ULVsoZvd36AMYn",
+  "duration_ms": 302005,
+  "artists": [
+   {
+    "name": "Johann Sebastian Bach",
+    "id": "5aIqB5nVVvmFsvSdExz408"
+   },
+   {
+    "name": "Pieter-Jan Belder",
+    "id": "1ByW4CLsXe5zt5i7XgQ1EH"
+   }
+  ],
+  "album_name": "J.s. Bach: Goldberg Variations",
+  "album_id": "0nbWTnJ6Juzn3JBqIbujPb",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cf7fb4cd1c0c5784759638d6",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 10,
+  "track_id": "0bUc8riTPP0mEWAmgm7j5l",
+  "track_name": "Sketches Of St. Antoni",
+  "track_uri": "spotify:track:0bUc8riTPP0mEWAmgm7j5l",
+  "duration_ms": 292106,
+  "artists": [
+   {
+    "name": "B-Tribe",
+    "id": "5wAYxVWrOqP8vGrsSmfNnk"
+   }
+  ],
+  "album_name": "Spiritual Spiritual",
+  "album_id": "44k1lpzi6bQHy4sC9KYgyO",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27338ad2b099f548b8fd351ccd3",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 11,
+  "track_id": "4qZh3yJ7tILlDD0Wmv7Ftj",
+  "track_name": "String Quartet No. 3 \"Mishima\": VI. Mishima / Closing",
+  "track_uri": "spotify:track:4qZh3yJ7tILlDD0Wmv7Ftj",
+  "duration_ms": 194373,
+  "artists": [
+   {
+    "name": "Philip Glass",
+    "id": "69lxxQvsfAIoQbB20bEPFC"
+   },
+   {
+    "name": "Carducci String Quartet",
+    "id": "4cKOYjPLQGb79166NxfeyI"
+   }
+  ],
+  "album_name": "Glass: String Quartets Nos. 1-4",
+  "album_id": "6HYEKGm7isAkuzdDOw8yFB",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273615100b28f68de9dd23e5118",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 12,
+  "track_id": "0Fn75FpPmRi6WN7utBJHct",
+  "track_name": "Datskat",
+  "track_uri": "spotify:track:0Fn75FpPmRi6WN7utBJHct",
+  "duration_ms": 220026,
+  "artists": [
+   {
+    "name": "The Roots",
+    "id": "78xUyw6FkVZrRAtziFdtdu"
+   }
+  ],
+  "album_name": "Do You Want More?!!!??!",
+  "album_id": "3fr53Fq6cElPicmpKz9w1g",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738f71a687eb8d7564fbd59a97",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 13,
+  "track_id": "2OMCOq8H6caZacNtcfYpxu",
+  "track_name": "String Quartet No. 12 in F Major, Op. 96 'The American': II. Lento",
+  "track_uri": "spotify:track:2OMCOq8H6caZacNtcfYpxu",
+  "duration_ms": 427586,
+  "artists": [
+   {
+    "name": "Antonín Dvořák",
+    "id": "6n7nd5iceYpXVwcx8VPpxF"
+   },
+   {
+    "name": "Škampa Quartet",
+    "id": "6vpf4VHLivdrVlO7yfaGwI"
+   }
+  ],
+  "album_name": "Dvořák: American String Quartet & Quintet, Op. 96-97",
+  "album_id": "48x6JqIrcPPzbN8AydS2dQ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739f50ed3a3cfd995ce4d1bbc3",
+  "added_at": "2024-10-02T14:32:16Z"
+ },
+ {
+  "position": 14,
+  "track_id": "3mKB8BUg6JIXlNChQXQQNR",
+  "track_name": "Moon Fever",
+  "track_uri": "spotify:track:3mKB8BUg6JIXlNChQXQQNR",
+  "duration_ms": 214257,
+  "artists": [
+   {
+    "name": "Air",
+    "id": "1P6U1dCeHxPui5pIrGmndZ"
+   }
+  ],
+  "album_name": "Le voyage dans la lune",
+  "album_id": "0dvlmNvi7bwLGzO2SG4KAa",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732ec0dfc75d6e2ea22da95b32",
+  "added_at": "2024-10-02T14:32:16Z"
+ }
+]

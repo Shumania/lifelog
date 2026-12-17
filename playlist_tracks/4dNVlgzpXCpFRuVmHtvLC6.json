@@ -1,0 +1,281 @@
+[
+ {
+  "position": 0,
+  "track_id": "0YrKSfpvflYnLSBd4Jtu6J",
+  "track_name": "Time Today",
+  "track_uri": "spotify:track:0YrKSfpvflYnLSBd4Jtu6J",
+  "duration_ms": 136899,
+  "artists": [
+   {
+    "name": "Moneybagg Yo",
+    "id": "3tJoFztHeIJkJWMrx0td2f"
+   }
+  ],
+  "album_name": "A Gangsta’s Pain",
+  "album_id": "5ffogo3K3fYibGWa93IzUe",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b9ba23c2a9edf6f4b7e48bed",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 1,
+  "track_id": "4PMqSO5qyjpvzhlLI5GnID",
+  "track_name": "Good Days",
+  "track_uri": "spotify:track:4PMqSO5qyjpvzhlLI5GnID",
+  "duration_ms": 279203,
+  "artists": [
+   {
+    "name": "SZA",
+    "id": "7tYKF4w9nC0nq9CsPZTHyP"
+   }
+  ],
+  "album_name": "SOS",
+  "album_id": "07w0rG5TETcyihsEIZR3qG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273bc18bdade69ec5ef0bb25b17",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 2,
+  "track_id": "4iJyoBOLtHqaGxP12qzhQI",
+  "track_name": "Peaches (feat. Daniel Caesar & Giveon)",
+  "track_uri": "spotify:track:4iJyoBOLtHqaGxP12qzhQI",
+  "duration_ms": 198081,
+  "artists": [
+   {
+    "name": "Justin Bieber",
+    "id": "1uNFoZAHBGtllmzznpCI3s"
+   },
+   {
+    "name": "Daniel Caesar",
+    "id": "20wkVLutqVOYrc0kxFs7rA"
+   },
+   {
+    "name": "GIVĒON",
+    "id": "4fxd5Ee7UefO4CUXgwJ7IP"
+   }
+  ],
+  "album_name": "Justice",
+  "album_id": "5dGWwsZ9iB2Xc3UKR0gif2",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e6f407c7f3a0ec98845e4431",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 3,
+  "track_id": "39LLxExYz6ewLAcYrzQQyP",
+  "track_name": "Levitating",
+  "track_uri": "spotify:track:39LLxExYz6ewLAcYrzQQyP",
+  "duration_ms": 203807,
+  "artists": [
+   {
+    "name": "Dua Lipa",
+    "id": "6M2wZ9GZgrQXHCFfjv46we"
+   }
+  ],
+  "album_name": "Future Nostalgia",
+  "album_id": "7fJJK56U9fHixgO0HQkhtI",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c88bae7846e62a8ba59ee0bd",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 4,
+  "track_id": "5QO79kh1waicV47BqGRL3g",
+  "track_name": "Save Your Tears",
+  "track_uri": "spotify:track:5QO79kh1waicV47BqGRL3g",
+  "duration_ms": 215626,
+  "artists": [
+   {
+    "name": "The Weeknd",
+    "id": "1Xyo4u8uXC1ZmMpatF05PJ"
+   }
+  ],
+  "album_name": "After Hours",
+  "album_id": "4yP0hdKOZPNshxUOjY0cZj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 5,
+  "track_id": "3DarAbFujv6eYNliUTyqtz",
+  "track_name": "Kiss Me More (feat. SZA)",
+  "track_uri": "spotify:track:3DarAbFujv6eYNliUTyqtz",
+  "duration_ms": 208666,
+  "artists": [
+   {
+    "name": "Doja Cat",
+    "id": "5cj0lLjcoR7YOSnhnX0Po5"
+   },
+   {
+    "name": "SZA",
+    "id": "7tYKF4w9nC0nq9CsPZTHyP"
+   }
+  ],
+  "album_name": "Planet Her",
+  "album_id": "1nAQbHeOWTfQzbOoFrvndW",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27314b7b2a920a41166d53ddd49",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 6,
+  "track_id": "67BtfxlNbhBmCDR2L2l8qd",
+  "track_name": "MONTERO (Call Me By Your Name)",
+  "track_uri": "spotify:track:67BtfxlNbhBmCDR2L2l8qd",
+  "duration_ms": 137875,
+  "artists": [
+   {
+    "name": "Lil Nas X",
+    "id": "7jVv8c5Fj3E9VhNjxT4snq"
+   }
+  ],
+  "album_name": "MONTERO (Call Me By Your Name)",
+  "album_id": "2Hjcfw8zHN4dJDZJGOzLd6",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2737b98283e5e86ddf0dae96a82",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 7,
+  "track_id": "5wANPM4fQCJwkGd4rN57mH",
+  "track_name": "drivers license",
+  "track_uri": "spotify:track:5wANPM4fQCJwkGd4rN57mH",
+  "duration_ms": 242013,
+  "artists": [
+   {
+    "name": "Olivia Rodrigo",
+    "id": "1McMsnEElThX1knmY4oliG"
+   }
+  ],
+  "album_name": "SOUR",
+  "album_id": "6s84u2TUpR3wdUv4NgKA2j",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a91c10fe9472d9bd89802e5a",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 8,
+  "track_id": "4jPy3l0RUwlUI9T5XHBW2m",
+  "track_name": "Mood (feat. iann dior)",
+  "track_uri": "spotify:track:4jPy3l0RUwlUI9T5XHBW2m",
+  "duration_ms": 140525,
+  "artists": [
+   {
+    "name": "24kGoldn",
+    "id": "6fWVd57NKTalqvmjRd2t8Z"
+   },
+   {
+    "name": "iann dior",
+    "id": "6ASri4ePR7RlsvIQgWPJpS"
+   }
+  ],
+  "album_name": "El Dorado",
+  "album_id": "270o30h7cAlEhBnbuSpFZq",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b4141fad9af613c35f55d589",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 9,
+  "track_id": "6UelLqGlWMcVH1E5c4H7lY",
+  "track_name": "Watermelon Sugar",
+  "track_uri": "spotify:track:6UelLqGlWMcVH1E5c4H7lY",
+  "duration_ms": 173991,
+  "artists": [
+   {
+    "name": "Harry Styles",
+    "id": "6KImCVD70vtIoJWnq6nGn3"
+   }
+  ],
+  "album_name": "Fine Line",
+  "album_id": "7xV2TzoaVc0ycW7fwBwAml",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27325180571abce9472f61bd722",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 10,
+  "track_id": "0VjIjW4GlUZAMYd2vXMi3b",
+  "track_name": "Blinding Lights",
+  "track_uri": "spotify:track:0VjIjW4GlUZAMYd2vXMi3b",
+  "duration_ms": 200040,
+  "artists": [
+   {
+    "name": "The Weeknd",
+    "id": "1Xyo4u8uXC1ZmMpatF05PJ"
+   }
+  ],
+  "album_name": "After Hours",
+  "album_id": "4yP0hdKOZPNshxUOjY0cZj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 11,
+  "track_id": "20R4HfKloPKgXDqU7UKk3x",
+  "track_name": "Therefore I Am",
+  "track_uri": "spotify:track:20R4HfKloPKgXDqU7UKk3x",
+  "duration_ms": 173539,
+  "artists": [
+   {
+    "name": "Billie Eilish",
+    "id": "6qqNVTkY8uBg9cP3Jd7DAH"
+   }
+  ],
+  "album_name": "Happier Than Ever",
+  "album_id": "0JGOiO34nwfUdDrD612dOp",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2732a038d3bf875d23e4aeaa84e",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 12,
+  "track_id": "35mvY5S1H3J2QZyna3TFe0",
+  "track_name": "positions",
+  "track_uri": "spotify:track:35mvY5S1H3J2QZyna3TFe0",
+  "duration_ms": 172324,
+  "artists": [
+   {
+    "name": "Ariana Grande",
+    "id": "66CXWjxzNUsdJxJ2JdwvnR"
+   }
+  ],
+  "album_name": "Positions",
+  "album_id": "3euz4vS7ezKGnNSwgyvKcd",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27355b8f4c3458e256eca14f18f",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 13,
+  "track_id": "47EiUVwUp4C9fGccaPuUCS",
+  "track_name": "DÁKITI",
+  "track_uri": "spotify:track:47EiUVwUp4C9fGccaPuUCS",
+  "duration_ms": 205090,
+  "artists": [
+   {
+    "name": "Bad Bunny",
+    "id": "4q3ewBCX7sLwd24euuV69X"
+   },
+   {
+    "name": "JHAYCO",
+    "id": "6nVcHLIgY5pE2YCl8ubca1"
+   }
+  ],
+  "album_name": "DÁKITI",
+  "album_id": "43dl8hP5uNN9s6YeeJA5fv",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27334c8199b0b3b3fb42b8a98a8",
+  "added_at": "2025-04-04T23:49:56Z"
+ },
+ {
+  "position": 14,
+  "track_id": "4Oun2ylbjFKMPTiaSbbCih",
+  "track_name": "WAP (feat. Megan Thee Stallion)",
+  "track_uri": "spotify:track:4Oun2ylbjFKMPTiaSbbCih",
+  "duration_ms": 187546,
+  "artists": [
+   {
+    "name": "Cardi B",
+    "id": "4kYSro6naA4h99UJvo89HB"
+   },
+   {
+    "name": "Megan Thee Stallion",
+    "id": "181bsRPaVXVlUKXrxwZfHK"
+   }
+  ],
+  "album_name": "WAP (feat. Megan Thee Stallion)",
+  "album_id": "2ogiazbrNEx0kQHGl5ZBTQ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a761e55b720a0778f2170dc9",
+  "added_at": "2025-04-04T23:49:56Z"
+ }
+]

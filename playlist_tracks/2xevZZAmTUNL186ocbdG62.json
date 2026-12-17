@@ -1,0 +1,163 @@
+[
+ {
+  "position": 0,
+  "track_id": "340UVheS8z3ncW9TTUhAbc",
+  "track_name": "Nightmare",
+  "track_uri": "spotify:track:340UVheS8z3ncW9TTUhAbc",
+  "duration_ms": 231998,
+  "artists": [
+   {
+    "name": "Halsey",
+    "id": "26VFTg2z8YR0cCuwLzESi2"
+   }
+  ],
+  "album_name": "Nightmare",
+  "album_id": "4KaiavWFhR7j9tY1f7V6UL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730db100d30d1ef9a91aefeabf",
+  "added_at": "2019-07-04T17:29:45Z"
+ },
+ {
+  "position": 1,
+  "track_id": "0cLS7FslBJgsuWwJNRnPWB",
+  "track_name": "Doin' Time",
+  "track_uri": "spotify:track:0cLS7FslBJgsuWwJNRnPWB",
+  "duration_ms": 201996,
+  "artists": [
+   {
+    "name": "Lana Del Rey",
+    "id": "00FQb4jTyendYWaN8pK0wa"
+   }
+  ],
+  "album_name": "Doin' Time",
+  "album_id": "7FsoMmWTbDXgdwvO1uCQ7d",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27368f28fa9f2559f186053a5fb",
+  "added_at": "2019-07-04T17:30:02Z"
+ },
+ {
+  "position": 2,
+  "track_id": "146nEDCHUUvoDLOaf56r7K",
+  "track_name": "Hurry On Home",
+  "track_uri": "spotify:track:146nEDCHUUvoDLOaf56r7K",
+  "duration_ms": 168208,
+  "artists": [
+   {
+    "name": "Sleater-Kinney",
+    "id": "4wLIbcoqmqI4WZHDiBxeCB"
+   }
+  ],
+  "album_name": "Hurry On Home",
+  "album_id": "61GNdZs5b8TW7ijspkTEnM",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738ee8d47119f49b8e6e4991c9",
+  "added_at": "2019-07-04T17:30:14Z"
+ },
+ {
+  "position": 3,
+  "track_id": "5av7NCtwaAsID0TJylcSD4",
+  "track_name": "Solar Return",
+  "track_uri": "spotify:track:5av7NCtwaAsID0TJylcSD4",
+  "duration_ms": 236017,
+  "artists": [
+   {
+    "name": "Kota the Friend",
+    "id": "2AfU5LYBVCiCtuCCfM7uVX"
+   },
+   {
+    "name": "Saba",
+    "id": "7Hjbimq43OgxaBRpFXic4x"
+   }
+  ],
+  "album_name": "FOTO",
+  "album_id": "6RBVbvHUbdAnUWm4GjyY7A",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273303f3cbf4255aa446b6fcda4",
+  "added_at": "2019-07-04T17:30:37Z"
+ },
+ {
+  "position": 4,
+  "track_id": "2zsA74UNeXqFqGhbQjBhyK",
+  "track_name": "MUST I EVOLVE?",
+  "track_uri": "spotify:track:2zsA74UNeXqFqGhbQjBhyK",
+  "duration_ms": 401208,
+  "artists": [
+   {
+    "name": "Jarvis Cocker",
+    "id": "13W7XLRXdWeLmIu9vacE1w"
+   }
+  ],
+  "album_name": "MUST I EVOLVE?",
+  "album_id": "0rAJ8wOpYLVOw0TnRDvWDr",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738ceae97d3f6529fa7580e2e8",
+  "added_at": "2019-07-04T17:30:56Z"
+ },
+ {
+  "position": 5,
+  "track_id": "6k2BAb5NEdFROoeVqoEJcV",
+  "track_name": "Narcissus",
+  "track_uri": "spotify:track:6k2BAb5NEdFROoeVqoEJcV",
+  "duration_ms": 266975,
+  "artists": [
+   {
+    "name": "Lizzie No",
+    "id": "68MHAPLIwh1JcUqfhb2MWn"
+   }
+  ],
+  "album_name": "Narcissus",
+  "album_id": "5dcDEczcXBeEstMCxghcIs",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2733b8c000bf097c22231184e9a",
+  "added_at": "2019-07-04T17:31:59Z"
+ },
+ {
+  "position": 6,
+  "track_id": "2TY2GcWmTmcE6L40jYC9Xv",
+  "track_name": "I Dreamt We Spoke Again - Louis the Child Remix",
+  "track_uri": "spotify:track:2TY2GcWmTmcE6L40jYC9Xv",
+  "duration_ms": 190399,
+  "artists": [
+   {
+    "name": "Death Cab for Cutie",
+    "id": "0YrtvWJMgSdVrk3SfNjTbx"
+   },
+   {
+    "name": "Louis The Child",
+    "id": "7wg1qvie3KqDNQbAkTdbX0"
+   }
+  ],
+  "album_name": "I Dreamt We Spoke Again (Louis the Child Remix)",
+  "album_id": "16h6wTeHx3O3puzLu7Rvzf",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c5648c5a780f1e3617dad43f",
+  "added_at": "2019-07-04T17:32:41Z"
+ },
+ {
+  "position": 7,
+  "track_id": "59UhDtzduuh0zNVi52xCBs",
+  "track_name": "Je Ne Me Connais Pas",
+  "track_uri": "spotify:track:59UhDtzduuh0zNVi52xCBs",
+  "duration_ms": 160480,
+  "artists": [
+   {
+    "name": "Mattiel",
+    "id": "69ZtLNs4CNIFnf3Vq7wN5q"
+   }
+  ],
+  "album_name": "Je Ne Me Connais Pas",
+  "album_id": "7yn5Q1N2N3glht5HzDLa4E",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273e78e1b16c7dfeee10458fb42",
+  "added_at": "2019-07-04T17:33:09Z"
+ },
+ {
+  "position": 8,
+  "track_id": "5TxRUOsGeWeRl3xOML59Ai",
+  "track_name": "ARE WE STILL FRIENDS?",
+  "track_uri": "spotify:track:5TxRUOsGeWeRl3xOML59Ai",
+  "duration_ms": 265480,
+  "artists": [
+   {
+    "name": "Tyler, The Creator",
+    "id": "4V8LLVI7PbaPR0K2TGSxFF"
+   }
+  ],
+  "album_name": "IGOR",
+  "album_id": "5zi7WsKlIiUXv09tbGLKsE",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27330a635de2bb0caa4e26f6abb",
+  "added_at": "2019-07-04T17:34:06Z"
+ }
+]

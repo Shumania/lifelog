@@ -1,0 +1,358 @@
+[
+ {
+  "position": 0,
+  "track_id": "2Sj8A8FS3wiv0B5pIFklg9",
+  "track_name": "Guitar Boy",
+  "track_uri": "spotify:track:2Sj8A8FS3wiv0B5pIFklg9",
+  "duration_ms": 353106,
+  "artists": [
+   {
+    "name": "Sir Victor Uwaifo",
+    "id": "2hCi6vXJyyTG9szd63b4LU"
+   },
+   {
+    "name": "His Titibitis",
+    "id": "76SmGMAqB730ySrA79c6hm"
+   }
+  ],
+  "album_name": "The Best Of Victor Uwaifo, Vol. 1",
+  "album_id": "6J90hIcZh9EsJZmQa1YfLD",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2731b341c90218d7c30b5b80341",
+  "added_at": "2019-07-14T23:40:23Z"
+ },
+ {
+  "position": 1,
+  "track_id": "6IdTeV8TfNABByZ3bUEUV6",
+  "track_name": "Batida diferente",
+  "track_uri": "spotify:track:6IdTeV8TfNABByZ3bUEUV6",
+  "duration_ms": 314546,
+  "artists": [
+   {
+    "name": "Herbie Mann",
+    "id": "6ycoXr0Ayd89vFUT6BOiWo"
+   }
+  ],
+  "album_name": "Latin Fever",
+  "album_id": "5LLQl89oz0vptV3tQefJv2",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273710e9c9d28b792ed375eac0f",
+  "added_at": "2019-07-14T23:41:07Z"
+ },
+ {
+  "position": 2,
+  "track_id": "54goL1KjbgwruLzJvdkgCn",
+  "track_name": "Africa",
+  "track_uri": "spotify:track:54goL1KjbgwruLzJvdkgCn",
+  "duration_ms": 203493,
+  "artists": [
+   {
+    "name": "Alfredo Rodriguez",
+    "id": "1dp5YyefJVa9mkiqa3s50O"
+   },
+   {
+    "name": "Pedrito Martinez",
+    "id": "3Ik2TovwBiWawoShYwa4Hh"
+   }
+  ],
+  "album_name": "Africa - Single",
+  "album_id": "7zjOH2EziEf8LP3wgGr519",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27385a07cf3efd0efed30aecbed",
+  "added_at": "2019-07-14T23:41:14Z"
+ },
+ {
+  "position": 3,
+  "track_id": "6tx4luUmjZXUW1HuLmNb4U",
+  "track_name": "Scarborough Fair",
+  "track_uri": "spotify:track:6tx4luUmjZXUW1HuLmNb4U",
+  "duration_ms": 201933,
+  "artists": [
+   {
+    "name": "Sergio Mendes & Brasil '66",
+    "id": "6hCsqVHnBo1BVQWuIjRMkL"
+   }
+  ],
+  "album_name": "Greatest Hits",
+  "album_id": "0D1FEIRWIJ6H8SyHLX055P",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273376da075f54aa14eb02e4ac4",
+  "added_at": "2019-07-14T23:41:24Z"
+ },
+ {
+  "position": 4,
+  "track_id": "5J3R2eEHlD2ng4cwh6Tlnz",
+  "track_name": "Day Tripper",
+  "track_uri": "spotify:track:5J3R2eEHlD2ng4cwh6Tlnz",
+  "duration_ms": 188600,
+  "artists": [
+   {
+    "name": "Sergio Mendes & Brasil '66",
+    "id": "6hCsqVHnBo1BVQWuIjRMkL"
+   }
+  ],
+  "album_name": "Greatest Hits",
+  "album_id": "0D1FEIRWIJ6H8SyHLX055P",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273376da075f54aa14eb02e4ac4",
+  "added_at": "2019-07-14T23:41:38Z"
+ },
+ {
+  "position": 5,
+  "track_id": "5YTPRVC0gOXdD17IhOanqI",
+  "track_name": "Gypsy Blue - Remastered 2002/Rudy Van Gelder Edition",
+  "track_uri": "spotify:track:5YTPRVC0gOXdD17IhOanqI",
+  "duration_ms": 388026,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   }
+  ],
+  "album_name": "Open Sesame (The Rudy Van Gelder Edition)",
+  "album_id": "4WF3FMkvyd8Ogh2Hz76C9v",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27397a109ecad8efdc2e378289a",
+  "added_at": "2019-07-14T23:41:57Z"
+ },
+ {
+  "position": 6,
+  "track_id": "0Ym1XHuFUolBWg6pTZHarn",
+  "track_name": "Up Jumped Spring",
+  "track_uri": "spotify:track:0Ym1XHuFUolBWg6pTZHarn",
+  "duration_ms": 401226,
+  "artists": [
+   {
+    "name": "Freddie Hubbard",
+    "id": "0fTHKjepK5HWOrb2rkS5Em"
+   }
+  ],
+  "album_name": "Backlash",
+  "album_id": "3pZiA4rrKQQP8ZXDAafgYj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273b1793b896e346b075951a56c",
+  "added_at": "2019-07-14T23:42:14Z"
+ },
+ {
+  "position": 7,
+  "track_id": "1eYeuup2M5BPpdtbR0qaOc",
+  "track_name": "You're Not The Kind",
+  "track_uri": "spotify:track:1eYeuup2M5BPpdtbR0qaOc",
+  "duration_ms": 284333,
+  "artists": [
+   {
+    "name": "Sarah Vaughan",
+    "id": "1bgyxtWjZwA5PQlDsvs9b8"
+   },
+   {
+    "name": "Clifford Brown",
+    "id": "1HJHwWck1EY096ea2iPAHO"
+   }
+  ],
+  "album_name": "Sarah Vaughan",
+  "album_id": "7wX89EWCK8cNZeGnBS5bMG",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2738784c5715d403295be3acc1c",
+  "added_at": "2019-07-14T23:43:18Z"
+ },
+ {
+  "position": 8,
+  "track_id": "62FkDEuYpyFynxp8YdqUPi",
+  "track_name": "Ain't Nobody (Gonna Turn Me Around)",
+  "track_uri": "spotify:track:62FkDEuYpyFynxp8YdqUPi",
+  "duration_ms": 158000,
+  "artists": [
+   {
+    "name": "Aretha Franklin",
+    "id": "7nwUJBm0HE4ZxD3f5cy5ok"
+   }
+  ],
+  "album_name": "Aretha Arrives",
+  "album_id": "5d1CKfyD4HqxrIEAn5GJZW",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273cb388aba4b7e59a71c0a5fa6",
+  "added_at": "2019-07-14T23:44:07Z"
+ },
+ {
+  "position": 9,
+  "track_id": "2TMm8uoO8g80pY5tOzkPqU",
+  "track_name": "Soulville",
+  "track_uri": "spotify:track:2TMm8uoO8g80pY5tOzkPqU",
+  "duration_ms": 143974,
+  "artists": [
+   {
+    "name": "Aretha Franklin",
+    "id": "7nwUJBm0HE4ZxD3f5cy5ok"
+   }
+  ],
+  "album_name": "Unforgettable: A Tribute To Dinah Washington (Expanded Edition)",
+  "album_id": "3ZCg7Z5NVEk9PQsm51lbxS",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27362d8a2eaee6e01524ab60733",
+  "added_at": "2019-07-14T23:44:33Z"
+ },
+ {
+  "position": 10,
+  "track_id": "2r2gimcO8mOYvuqAYTyXtG",
+  "track_name": "Jitterbug Waltz",
+  "track_uri": "spotify:track:2r2gimcO8mOYvuqAYTyXtG",
+  "duration_ms": 412480,
+  "artists": [
+   {
+    "name": "Cécile McLorin Salvant",
+    "id": "6PkSULcbxFKkxdgrmPGAvn"
+   }
+  ],
+  "album_name": "WomanChild",
+  "album_id": "5JE6HnCPJ9is6pnewMaaSe",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2730aaf360bb889decc4aa35368",
+  "added_at": "2019-07-14T23:45:16Z"
+ },
+ {
+  "position": 11,
+  "track_id": "3OVu2RHF5Q8vJdyqjYGGSc",
+  "track_name": "I Get A Kick Out Of You - Take 13",
+  "track_uri": "spotify:track:3OVu2RHF5Q8vJdyqjYGGSc",
+  "duration_ms": 257573,
+  "artists": [
+   {
+    "name": "Louis Armstrong",
+    "id": "19eLuQmk9aCobbVDHc6eek"
+   },
+   {
+    "name": "Oscar Peterson",
+    "id": "6zkX5fhrSD4tdVOmimR9wB"
+   }
+  ],
+  "album_name": "Louis Armstrong - Ambassador Of Jazz",
+  "album_id": "29B09wSsbUgbRGwyawJwDD",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273da819f9cad077e47135a686a",
+  "added_at": "2019-07-14T23:46:07Z"
+ },
+ {
+  "position": 12,
+  "track_id": "3AWmGT96npkM6Wzp8uBDBY",
+  "track_name": "Dear Goldberg",
+  "track_uri": "spotify:track:3AWmGT96npkM6Wzp8uBDBY",
+  "duration_ms": 236689,
+  "artists": [
+   {
+    "name": "Gabriel Kahane",
+    "id": "1ph6inW1HWQbwPSzoD1y0e"
+   }
+  ],
+  "album_name": "Red Hot + Bach",
+  "album_id": "2NQilD5OI1b9ub50fqAeyU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b2739f56fe08d4d1d2e17805ef00",
+  "added_at": "2019-07-14T23:46:38Z"
+ },
+ {
+  "position": 13,
+  "track_id": "3xfJgzcVon7k82PsS30xvL",
+  "track_name": "Dusty Eyes",
+  "track_uri": "spotify:track:3xfJgzcVon7k82PsS30xvL",
+  "duration_ms": 277773,
+  "artists": [
+   {
+    "name": "Bedouine",
+    "id": "6IiZemRMna678qNhiRkYI5"
+   }
+  ],
+  "album_name": "Bedouine (Deluxe)",
+  "album_id": "78JRVney9Ma3xEVGSG5xYy",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273c060c7c8a6bddc4c4616d775",
+  "added_at": "2019-07-14T23:47:07Z"
+ },
+ {
+  "position": 14,
+  "track_id": "3s71tbgmSN9TfJLj4D18Mt",
+  "track_name": "The Barrel",
+  "track_uri": "spotify:track:3s71tbgmSN9TfJLj4D18Mt",
+  "duration_ms": 299440,
+  "artists": [
+   {
+    "name": "Aldous Harding",
+    "id": "3lmR0qMiGuoIF9UC54egcG"
+   }
+  ],
+  "album_name": "The Barrel",
+  "album_id": "6GO0ZV4w1GHfksdyBiEAY0",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27360dffd6e56789656f79de4a0",
+  "added_at": "2019-07-14T23:47:23Z"
+ },
+ {
+  "position": 15,
+  "track_id": "4R7kumtHnf5SsKyPYrVO5r",
+  "track_name": "Autumn Sweater",
+  "track_uri": "spotify:track:4R7kumtHnf5SsKyPYrVO5r",
+  "duration_ms": 318373,
+  "artists": [
+   {
+    "name": "Yo La Tengo",
+    "id": "5hAhrnb0Ch4ODwWu4tsbpi"
+   }
+  ],
+  "album_name": "I Can Hear The Heart Beating As One",
+  "album_id": "3NFNNMIWnByvVPvCf7LsRU",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273af3486eb00344584683f0123",
+  "added_at": "2019-07-14T23:47:31Z"
+ },
+ {
+  "position": 16,
+  "track_id": "1u1YU1LE0FWHFOHpR2iXua",
+  "track_name": "Casimir Pulaski Day",
+  "track_uri": "spotify:track:1u1YU1LE0FWHFOHpR2iXua",
+  "duration_ms": 353946,
+  "artists": [
+   {
+    "name": "Sufjan Stevens",
+    "id": "4MXUO7sVCaFgFjoTI5ox5c"
+   }
+  ],
+  "album_name": "Illinois",
+  "album_id": "7j8lfKDdL7vE8OAM4cA3W3",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a7054529bcdd1ea5dcb852bc",
+  "added_at": "2019-07-14T23:47:40Z"
+ },
+ {
+  "position": 17,
+  "track_id": "0HTgKWcWxaxDnjBelfB8bR",
+  "track_name": "Wild Roses",
+  "track_uri": "spotify:track:0HTgKWcWxaxDnjBelfB8bR",
+  "duration_ms": 242800,
+  "artists": [
+   {
+    "name": "Of Monsters and Men",
+    "id": "4dwdTW1Lfiq0cM8nBAqIIz"
+   }
+  ],
+  "album_name": "Wild Roses",
+  "album_id": "44YsHguNWMiuOwrWcSxftj",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273a91eee6e12f1fcac33744984",
+  "added_at": "2019-07-14T23:48:39Z"
+ },
+ {
+  "position": 18,
+  "track_id": "0ZqW2Io1QDmy0R7GffmeSC",
+  "track_name": "Don't Go Far",
+  "track_uri": "spotify:track:0ZqW2Io1QDmy0R7GffmeSC",
+  "duration_ms": 219013,
+  "artists": [
+   {
+    "name": "Charlie Cunningham",
+    "id": "78CiW0UJbHspFaVuVexOK6"
+   }
+  ],
+  "album_name": "Bite",
+  "album_id": "7wk5T0X8Op7jvjOIOIXAWZ",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273aab13594aca73bf6c6f490df",
+  "added_at": "2019-07-14T23:49:11Z"
+ },
+ {
+  "position": 19,
+  "track_id": "4EQk3N6MXdNi1TJdDqBBMa",
+  "track_name": "Personality - Rudy Van Gelder Edition / 2007 / Digital Remaster",
+  "track_uri": "spotify:track:4EQk3N6MXdNi1TJdDqBBMa",
+  "duration_ms": 376053,
+  "artists": [
+   {
+    "name": "Lee Morgan",
+    "id": "38C3okxv3fyyOIQUVPCdGX"
+   }
+  ],
+  "album_name": "Candy (Remastered)",
+  "album_id": "4GfUYw8hn5RPQHkRCcU2aL",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b27324a12fe52322dabab70aee9b",
+  "added_at": "2019-07-14T23:49:44Z"
+ }
+]
