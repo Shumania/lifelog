@@ -2257,7 +2257,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.75';
+const PAGE_VERSION = 'p3.76';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -4652,6 +4652,158 @@ function _qsTruncVerb() {
   sendTruncateQueue(h, t);
 }
 
+// ══════════════════════════════════════════════════════════════════════════════════════════
+// RL_RELAY_V1 (p3.76, 16 Dec 2026) -- every command to a house leaves the page through OUR relay.
+//
+// WHY: on 16 Dec 2026 ntfy.sh began refusing every publish that comes from a web page on another
+// site, with or without a key (https://blog.ntfy.sh/2026/12/16/abuse-cross-site-publishing/).
+// Every button on this page then failed with "Send failed: Failed to fetch". ntfy's own advice is
+// to send to your own server and let it publish. Ours is a Cloudflare Worker (source:
+// work/relay/relay_worker.js, design: work/design_send_relay_v1.md) that holds the key and passes
+// the command on. READING the live channel from the page is still allowed and is unchanged
+// (connectSSE), so the key stays in this page for reading until the clean-up stage.
+//
+// NON-OBVIOUS RULES (read before changing anything here):
+//  1. The request is a "simple" POST: a string body and NO headers (no Authorization, no custom
+//     Content-Type). That means no preflight (one round trip) and keepalive works when the app is
+//     closed right after a tap. Adding any header makes it two round trips and breaks tap-and-leave.
+//  2. A retry sends the IDENTICAL body. The house computers drop a second copy of the same body for
+//     360 s (md5 of the body) and the relay forwards it byte for byte, so a retry cannot run a
+//     command twice. Never rebuild or re-stamp the body between tries.
+//  3. The first try is a keepalive send (finishes even if the page is closed straight away); later
+//     tries are plain sends (Safari has refused keepalive + cross-origin in some page-hide cases, p3.57).
+//  4. Retries stop TRY_FOR_MS after the tap, measured on the clock AFTER each wait, so a page that
+//     was suspended and wakes up minutes later sends nothing late (a page waking up must not start music).
+//  5. Success is ONLY the relay answering stage "accepted" (ntfy took the message). Everything else is
+//     a failure with a plain-words reason. "Accepted" does not mean the house computer has acted.
+//  6. The route keeps the text "lifelog-cmd" in the URL on purpose: every browser-test trap (standing
+//     rule 33) blocks URLs containing it. Do not change the route to one without it.
+//  7. While sending is failing there is ONE line under Alerts in the gear drawer (tx_drawer.js reads
+//     RL.problem(), TX_SEND_ALERT_V1). Level-triggered: set by a failed tap, cleared by the next tap
+//     that is accepted. Kept in memory only, so a reload starts clean. "Too many taps" is a pause,
+//     not a fault, and raises no line. The page's own push_now nudge never raises or clears it.
+const RL = (() => {
+  const VER = 'RL_RELAY_V1';
+  // A second address here = a standby relay: tries alternate between them (design stage 4).
+  const RELAYS = ['https://lifelog-relay.shumania.workers.dev'];
+  const TRY_FOR_MS = 5000;           // keep trying this long after the tap, then say "not sent"
+  const ATTEMPT_TIMEOUT_MS = 8000;   // one try may wait this long for an answer (slow phone network)
+  const GAPS_MS = [300, 700, 1200, 1800];
+  // Worth another try: nothing answered, or the relay could not get through to ntfy.
+  // ntfy_busy (relay r2): ntfy turned the relay away because of OTHER senders on Cloudflare's shared address
+  // (429 / 42909). The relay has already tried up to four times; a new try from here is a new request and may
+  // leave Cloudflare from another address. ntfy did not take the message, so the identical body is safe to resend.
+  const RETRYABLE = { offline: 1, relay_unreachable: 1, relay_fault: 1, ntfy_unreachable: 1, ntfy_busy: 1 };
+  const TEXT = {
+    offline: "You're offline. Nothing was sent.",
+    relay_unreachable: "Couldn't reach the LifeLog relay. Nothing was sent.",
+    relay_timeout: "No answer from the LifeLog relay. It may not have been sent.",
+    relay_fault: "The LifeLog relay has a fault. Nothing was sent.",
+    relay_misconfigured: "The LifeLog relay has a fault. Nothing was sent.",
+    relay_unknown_answer: "The LifeLog relay gave an answer this page doesn't understand. It may not have been sent.",
+    ntfy_refused: "The message service (ntfy) is refusing sends. Nothing reached the house.",
+    ntfy_unreachable: "The message service (ntfy) is down. Nothing reached the house.",
+    ntfy_busy: "The message service (ntfy) turned the send away. Nothing reached the house. Try again.",
+    rate_limited: "Too many taps at once. Try again in a moment.",
+    rejected: "The LifeLog relay refused this command. Nothing was sent.",
+  };
+  let prob = null;   // { stage, text, since, last, count } while sending is failing, else null
+
+  // One try. Never throws: always returns { ok, stage, status (ntfy's), http (the relay's), ... }.
+  async function attempt(url, body, keepalive) {
+    const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    let timedOut = false;
+    const timer = ctl ? setTimeout(() => { timedOut = true; try { ctl.abort(); } catch (_) {} }, ATTEMPT_TIMEOUT_MS) : null;
+    try {
+      const init = { method: 'POST', body: body };   // rule 1: no headers
+      if (keepalive) init.keepalive = true;
+      if (ctl) init.signal = ctl.signal;
+      const r = await fetch(url, init);
+      let j = null;
+      try { j = await r.json(); } catch (_) {}
+      if (j && typeof j.stage === 'string') {
+        return { ok: j.ok === true && j.stage === 'accepted', stage: j.stage, status: j.status || 0, http: r.status,
+                 reason: j.reason || null, error: j.error || null, id: j.id || null };
+      }
+      // Not our relay's answer: a Cloudflare error page, or something in between.
+      return { ok: false, stage: r.status >= 500 ? 'relay_fault' : 'relay_unknown_answer', status: 0, http: r.status };
+    } catch (e) {
+      const off = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      return { ok: false, stage: off ? 'offline' : (timedOut ? 'relay_timeout' : 'relay_unreachable'), status: 0, http: 0,
+               detail: String((e && e.message) || e) };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  // Send one command body to a house. o.keepalive === false = plain first try; o.tries = cap on tries.
+  async function send(h, body, o) {
+    o = o || {};
+    const t0 = Date.now();
+    const maxTries = o.tries || 99;
+    let tries = 0, last = null;
+    for (;;) {
+      const url = RELAYS[tries % RELAYS.length] + '/lifelog-cmd-' + h;   // rule 6
+      tries++;
+      last = await attempt(url, body, tries === 1 && o.keepalive !== false);   // rule 3
+      console.log('[relay] try ' + tries + ' -> ' + last.stage + (last.status ? ' ntfy=' + last.status : '') + (last.http ? ' http=' + last.http : '') +
+        (last.reason ? ' reason=' + last.reason : '') + (last.error ? ' error=' + last.error : '') + (last.detail ? ' (' + last.detail + ')' : '') +
+        ' at +' + (Date.now() - t0) + 'ms');
+      if (last.ok || !RETRYABLE[last.stage] || tries >= maxTries) break;
+      const gap = GAPS_MS[Math.min(tries - 1, GAPS_MS.length - 1)];
+      if (Date.now() - t0 + gap >= TRY_FOR_MS) { console.warn('[relay] ' + tries + ' tries in ' + (Date.now() - t0) + 'ms, giving up'); break; }
+      await new Promise(r => setTimeout(r, gap));
+      if (Date.now() - t0 >= TRY_FOR_MS) {   // rule 4: the page slept through the wait
+        console.warn('[relay] woke ' + (Date.now() - t0) + 'ms after the tap: too old to send again, NOT resent');
+        break;
+      }
+    }
+    last.tries = tries;
+    last.ms = Date.now() - t0;
+    return last;
+  }
+
+  function redraw() { try { if (window.TX && TX.refresh) TX.refresh(); } catch (e) { console.log('[relay] alert redraw ERROR: ' + e); } }
+
+  // A failed tap: say why in plain words (long text, so it wraps and stays 6 s), and raise the alert line.
+  function fail(h, res) {
+    const stage = (res && res.stage) || 'relay_unknown_answer';
+    const text = TEXT[stage] || TEXT.relay_unknown_answer;
+    console.error('[relay] NOT SENT to ' + h + ': ' + stage + ' after ' + ((res && res.tries) || 0) + ' tries, ' + ((res && res.ms) || 0) + 'ms' +
+      (res && res.status ? ' ntfy=' + res.status : '') + (res && res.reason ? ' reason=' + res.reason : '') + (res && res.error ? ' error=' + res.error : '') +
+      (res && res.detail ? ' (' + res.detail + ')' : ''));
+    showToast('\u2717 ' + text, true);
+    try {
+      const t = document.getElementById('toast');
+      if (t) {
+        t.className = 'toast wrap error';
+        _toastClearTimers();
+        showToast._tm = setTimeout(() => { t.style.opacity = '0'; showToast._tm2 = setTimeout(() => { t.style.display = 'none'; }, 400); }, 6000);
+      }
+    } catch (e) { console.log('[relay] toast ERROR: ' + e); }
+    if (stage === 'rate_limited') return;   // rule 7
+    const now = Date.now();
+    if (!prob) prob = { stage: stage, text: text, since: now, last: now, count: 1 };
+    else { prob.stage = stage; prob.text = text; prob.last = now; prob.count++; }
+    redraw();
+  }
+
+  // An accepted tap: sending works, so the alert line goes.
+  function ok(h) {
+    if (!prob) return;
+    console.log('[relay] sending works again (' + h + '); it was failing (' + prob.stage + ') since ' + new Date(prob.since).toISOString() + ', ' + prob.count + ' failed taps');
+    prob = null;
+    redraw();
+  }
+
+  function problem() { return prob ? { stage: prob.stage, text: prob.text, since: prob.since, last: prob.last, count: prob.count } : null; }
+
+  console.log('[relay] ' + VER + ' ready: sends go to ' + RELAYS.join(', ') + ' (route /lifelog-cmd-{house}); retry window ' + TRY_FOR_MS + 'ms, one try may wait ' + ATTEMPT_TIMEOUT_MS + 'ms');
+  return { ver: VER, relays: RELAYS.slice(), send: send, fail: fail, ok: ok, problem: problem,
+           text: function (stage) { return TEXT[stage] || TEXT.relay_unknown_answer; } };
+})();
+window.RL = RL;   // tx_drawer.js (a separate script) reads RL.problem()
+
 let _lastNtfyTime = 0;
 // p3.57: a failed keepalive send is retried once as a plain send only this long after the tap.
 // Must stay well under the service's command dedup window (CMD_DEDUP_TTL_SECONDS = 360 s) so
@@ -4697,29 +4849,18 @@ async function postNtfy(payload, houseOverride, opts) {
   const body = JSON.stringify(payload);
   console.log('[postNtfy] → ' + topic + ' house=' + h + ' body=' + body.substring(0, 200));
   try {
-    const hdrs = NTFY_TOKEN ? { 'Authorization': 'Bearer ' + NTFY_TOKEN } : {};
+    // p3.76 RL_RELAY_V1: the command goes to OUR relay, which passes it to ntfy with the key (ntfy.sh
+    // refuses sends from web pages since 16 Dec 2026). The keepalive promise above still holds: the first
+    // try is a keepalive send, later tries are plain sends of the IDENTICAL body, and only inside RL's
+    // 5 s window (far below _NTFY_KA_RETRY_MS and the service's 360 s replay window). RL.send never
+    // throws: it returns which step failed, and RL.fail says so in plain words.
     const _ka = !(opts && opts.keepalive === false);   // p3.61: on for every send
     const _t0 = Date.now();
-    let r;
-    if (!_ka) {
-      r = await fetch(topic, { method: 'POST', body, headers: hdrs });
-    } else {
-      try {
-        r = await fetch(topic, { method: 'POST', body, headers: hdrs, keepalive: true });
-      } catch (e1) {
-        const _age = Date.now() - _t0;
-        if (_age > _NTFY_KA_RETRY_MS) {
-          console.error('[postNtfy] keepalive send FAILED ' + _age + 'ms after the tap (' + e1 + ') — too old to resend safely, NOT retried');
-          throw e1;
-        }
-        console.warn('[postNtfy] keepalive send failed after ' + _age + 'ms (' + e1 + ') — retrying ONCE as a plain send, identical body (the service drops a second copy)');
-        r = await fetch(topic, { method: 'POST', body, headers: hdrs });
-        console.log('[postNtfy] plain retry answered');
-      }
-    }
-    console.log('[postNtfy] ntfy status=' + r.status + (_ka ? ' (keepalive send, ' + (Date.now() - _t0) + 'ms)' : ''));
+    const r = await RL.send(h, body, { keepalive: _ka });
+    console.log('[postNtfy] relay ' + r.stage + ' ntfy=' + r.status + ' tries=' + r.tries + (_ka ? ' (keepalive first try, ' + (Date.now() - _t0) + 'ms)' : ''));
+    if (!r.ok) { RL.fail(h, r); return false; }
+    RL.ok(h);
     showToast('→ ' + h + ' [' + r.status + ']');
-    if (!r.ok) throw new Error('HTTP ' + r.status);
     if (_QUEUE_VERBS.has(payload.action)) { // p2.93 catch-up + p3.01 freshness stamp
       // p3.03 item 4: derive the insert kind from the payload — container URIs (album/
       // playlist) and album searches expand asynchronously on the speaker.
@@ -14322,9 +14463,10 @@ function maybeKioskReload() {
     if (_nudges >= 2 || !NTFY[house]) return;
     _nudges++;
     const body = JSON.stringify({ action: 'push_now', cmd_ts: new Date().toISOString(), t_requested: new Date().toISOString(), source_house: house });
-    const hdrs = NTFY_TOKEN ? { 'Authorization': 'Bearer ' + NTFY_TOKEN } : {};
-    fetch(NTFY[house], { method: 'POST', body, headers: hdrs })
-      .then(r => console.log('[nudge] push_now → ' + house + ' [' + r.status + '] (attempt ' + _nudges + ')'))
+    // p3.76 RL_RELAY_V1: through the relay like every other send. One try, no keepalive, silent, and it never
+    // raises or clears the alert line (it is plumbing; nothing depends on it).
+    RL.send(house, body, { keepalive: false, tries: 1 })
+      .then(r => console.log('[nudge] push_now → ' + house + ' [' + r.stage + (r.status ? ' ' + r.status : '') + '] (attempt ' + _nudges + ')'))
       .catch(e => console.warn('[nudge] send failed (best-effort, moving on):', e && e.message));
   }
   setTimeout(maybeNudge, 8000);
@@ -15267,6 +15409,15 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
       else if (r.classList.contains('er-moon')) rows.push(r.outerHTML);
       else play++;
     });
+    // 4. sending is failing (TX_SEND_ALERT_V1, p3.76): ONE line while it lasts. The page's relay module (RL, rl_relay.js)
+    //    sets it on a failed tap and clears it on the next accepted one, then calls TX.refresh(). In memory only.
+    var sp = null; try { sp = (typeof RL !== 'undefined' && RL && RL.problem) ? RL.problem() : null; } catch (e4) {}
+    if (sp) {
+      warn++;
+      var since = ''; try { since = new Date(sp.since).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e5) {}
+      rows.push('<div class="tx-alert tx-red" id="tx-send-alert"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>Buttons are not reaching the house' + (since ? ' since ' + escH(since) : '') +
+        '</b><div class="tx-el">' + escH(sp.text) + (sp.count > 1 ? ' (' + sp.count + ' failed taps)' : '') + '</div></span></div>');
+    }
     setHtml($('tx-alert-rows'), rows.join(''));
     HOUSES.forEach(function (x) {
       var a = $('tx-alerts-' + x), e = $('tx-elw-' + x);
