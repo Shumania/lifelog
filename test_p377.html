@@ -8340,8 +8340,8 @@ async function directPlay(action, encodedData, sheetOpts) {
     // with no uri and resolve = {kind, title, artist, album}. It plays only a result whose
     // title agrees AND, when the row names an artist, is by that artist (the same title by
     // somebody else is not played); otherwise the red toast names the closest result.
-    // Nothing is regrouped for music it cannot find. The old page-side lookup below remains
-    // only for a house computer that is older, or whose version is not known yet.
+    // Nothing is regrouped for music it cannot find. (p3.77: the old page-side lookup that used to
+    // follow, for a house computer that was older or not read yet, is REMOVED: _svcAtLeast is always true.)
     let resolveRef = null;
     if (!playUri && [info.artist, info.title].filter(Boolean).length && _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) {
       resolveRef = { kind: 'track', title: info.title || '', artist: info.artist || '', album: info.album || '' };
@@ -8791,7 +8791,8 @@ async function playContext(action, encodedData, sheetOpts) {
   // p3.61 ONE SEND (same reason as directPlay): on a Sonos house with a 2.76+ house computer
   // the album is looked up THERE — the verb goes out once with no uri and resolve =
   // {kind:'album', album, artist}; an album whose title does not agree is never played.
-  // Roaming, and a house computer that is older or not known yet, keep the page-side lookup.
+  // Roaming keeps the page-side lookup. (p3.77: a Sonos house never does any more: _svcAtLeast is always true,
+  // so "older or not known yet" no longer leads to the else-branch below.)
   let resolveRef = null;
   if (!contextUri && info.album && house !== 'roaming' && _svcAtLeast(house, SVC_ONE_SHOT_MIN[0], SVC_ONE_SHOT_MIN[1]) === true) {
     resolveRef = { kind: 'album', album: info.album, artist: info.artist || '' };
@@ -10804,12 +10805,32 @@ function handleLikeResult(msg) {
   } else if (msg.status === 'local') {
     _localLiked.add(key);
     _likeSetState(key, 'local');
-    if (pend) { delete _pendingLikes[key]; showToast(msg.message || '♥ Saved locally'); }
+    // p3.77 QF_LIKE_RESULT_V1: the handler's text for this answer ("Saved locally — will sync to Spotify later") promises
+    // something nothing does, so the page says what is true; the handler's text goes to the console.
+    if (pend) { delete _pendingLikes[key]; console.log('[like] local answer; the handler said: ' + (msg.message || '(nothing)')); showToast('♥ Saved in LifeLog (no Spotify link)'); }
+  } else if (msg.status === 'partial') {
+    // p3.77 QF_LIKE_PARTIAL_V1: ONE of the two Spotify accounts took the like. Until p3.76 this fell into "failed" below:
+    // the heart was emptied and a red "✗ ♥ Saved (teenbloods pending)" was shown although something WAS saved. The
+    // handler names the account that did not take it as "(main pending)" or "(teenbloods pending)"; "pending" leaned on
+    // the nightly like-retry (dropped 24 Oct 2026), so nothing finishes it by itself. The heart is filled, the words say
+    // which account is missing, and it is not red (something was saved). A second tap does NOT retry it (the handler
+    // answers "Already in your library" for a like it holds as saved), so the words do not say "tap again".
+    // None of the 40 likes on record (16 Dec 2026) ended this way: not seen on a real answer.
+    const _mainMissing = /main pending/i.test(String(msg.message || ''));
+    if (!_mainMissing && msg.item_type === 'track' && msg.spotify_id) _likedMain.add(msg.spotify_id);
+    _sessionLiked.add(key);
+    _likeSetState(key, 'liked');
+    console.warn('[like] PARTIAL answer; the handler said: ' + (msg.message || '(nothing)'));
+    if (pend) { delete _pendingLikes[key]; QF.toastLong('♥ Saved to one of your two Spotify accounts. ' + (_mainMissing ? 'Your main account' : 'The second account') + ' did not take it. Nothing retries that by itself: ask Tasklet to.'); }
   } else { // failed
     if (pend) {
       delete _pendingLikes[key];
       _likeSetState(key, 'empty');
-      showToast('✗ ' + (msg.message || 'Like failed'), true);
+      // p3.77 QF_LIKE_RESULT_V1: plain words. The handler's text ("♥ failed — Spotify save error") keeps its reason and
+      // loses the symbols. "Tap the heart to try again" is true: the handler tries a failed like again on the next tap.
+      const _why = String(msg.message || '').replace(/^[^A-Za-z0-9]*(like\s+)?failed[^A-Za-z0-9]*/i, '').trim();
+      console.error('[like] FAILED answer; the handler said: ' + (msg.message || '(nothing)'));
+      QF.toastLong('✗ Like not saved' + (_why ? ': ' + _why : '') + '. Tap the heart to try again.', true);
     }
   }
 }
