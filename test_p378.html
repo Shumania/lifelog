@@ -5712,7 +5712,8 @@ const SF = (() => {
     if (!sig) return;   // an empty list: not known (row 12)
     const now = Date.now(), t = Math.min(Number(ts) || now, now), live = src !== 'state';
     if (sig === x.sig) {
-      // the same groups as the list used last: nothing changed, whichever clock it came on
+      // the same groups as the list used last: nothing changed, whichever clock it came on. The page holds the newest known
+      // grouping again (an older copy with the SAME groups says nothing different), so it may be decided from.
       x.old = false;
       if (t > x.seenTs) x.seenTs = t;
       if (live && t > x.liveTs) x.liveTs = t;
@@ -5808,7 +5809,7 @@ const SF = (() => {
     look: function (h) { if (HOUSES.indexOf(h) >= 0 && !killed()) soon(h); },
     topo: topo, hand: hand, sending: sending, sent: sent, notSent: notSent, open: open, box: box,
     // read-only view for the self-tests and for a person at the console
-    debug: function (h) { const x = S(h), L = look(h), ps = pinSets(h); return JSON.parse(JSON.stringify({ base: x.base, baseOff: x.baseOff, hand: x.hand, handAt: x.handAt, kept: x.kept, note: x.note, ownUntil: x.ownUntil, ownWhy: x.ownWhy,
+    debug: function (h) { const x = S(h), L = look(h), ps = pinSets(h); return JSON.parse(JSON.stringify({ base: x.base, baseOff: x.baseOff, hand: x.hand, handAt: x.handAt, kept: x.kept, note: x.note, ownUntil: x.ownUntil, ownMs: x.ownMs, ownWhy: x.ownWhy,
       sig: x.sig, seenTs: x.seenTs, liveTs: x.liveTs, old: x.old, topoSince: x.topoSince, waiting: !!x.timer, inStep: L.inStep, kind: L.kind, target: L.target, dropped: L.dropped, sel: L.sel,
       pinSets: ps, pinned: ps !== null && ps.some(a => sameSet(a, L.sel)), alive: alive(h), tileWaiting: tileWaiting(h), menuOpen: menuOpen(h), killed: killed(), cfg: C })); },
     // FOR THE SELF-TESTS ONLY: shorten the waits; look now; forget everything about a house (what was remembered on this device too)
