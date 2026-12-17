@@ -61,7 +61,7 @@ import requests
 # The VERSION file is the SINGLE SOURCE OF TRUTH for the service version number.
 # The same file on GitHub is fetched during update checks — no versions.json needed.
 # On update, both lifelog_service.py AND VERSION are downloaded together.
-_FALLBACK_VERSION = "2.76.0"  # Only used if VERSION file is missing (bootstrap)
+_FALLBACK_VERSION = "2.77.0"  # Only used if VERSION file is missing (bootstrap)
 
 def _read_version():
     """Read version from VERSION file next to this script."""
@@ -907,7 +907,7 @@ _stream_qrows_seen = {}
 # v2.57 boot marker (Rule 24 §3: verify a log line UNIQUE to the new version)
 print("[queue-mgmt] v2.57 queue management active: replace_queue / truncate_queue / queue_summary")
 
-def _build_queue_summary():
+def _build_queue_summary(groups=None, errors=None):
     """v2.57 queue management (design_queue_management_v2 §3.3, D7/MG4):
     per-coordinator queue map for the state file. Level-triggered — published on
     EVERY state push so it is self-healing (Rule 27: messages carry state).
@@ -916,9 +916,15 @@ def _build_queue_summary():
     (PLAYING/PAUSED) or STOPPED with a non-empty queue; streams get
     {"stream": true, "stream_label"} instead of queue fields.
     NEVER raises — a queue read failure must not break the state push."""
+    # [fast-status v2.77] the SAME builder also answers "what is ONE group's queue right
+    # now?" for the message sent after a tap (_fast_queue): `groups` = [{"coordinator",
+    # "state"}] read a moment ago replaces the poll snapshot, and `errors` (a list) collects
+    # every read that did not succeed, so that caller can say "unknown" instead of passing
+    # off a partial entry as the truth. With both left at None (the state-file push) this
+    # function behaves exactly as before.
     out = {}
     try:
-        for g in _poll_snapshot.get("groups", []):
+        for g in (_poll_snapshot.get("groups", []) if groups is None else groups):
             cname = g.get("coordinator") or ""
             state = g.get("state", "")
             if not cname or state.startswith("ERROR"):
@@ -980,16 +986,19 @@ def _build_queue_summary():
                                     pass
                                 out[cname] = _st_entry
                                 continue
-                    except Exception:
-                        pass  # can't read media info -> fall through to queue fields
+                    except Exception as _mi_err:
+                        # can't read media info -> fall through to queue fields
+                        if errors is not None:   # [fast-status v2.77] the file keeps its old behaviour (queue fields)
+                            errors.append(f"{cname}: media info: {_mi_err}")
                 qsize = dev.queue_size
                 if not qsize and not active:
                     continue  # stopped + empty queue -> no entry (design §3.3)
                 cur_pos = 0
                 try:
                     cur_pos = int(dev.get_current_track_info().get("playlist_position", 0))
-                except Exception:
-                    pass
+                except Exception as _cp_err:
+                    if errors is not None:   # [fast-status v2.77] the file keeps its old behaviour (position 0)
+                        errors.append(f"{cname}: position: {_cp_err}")
                 upcoming = []
                 try:
                     # get_queue start is 0-indexed; playlist_position is 1-indexed,
@@ -1002,8 +1011,9 @@ def _build_queue_summary():
                         if t:
                             upcoming.append({"title": t,
                                              "artist": getattr(it, "creator", "") or ""})
-                except Exception:
-                    pass
+                except Exception as _up_err:
+                    if errors is not None:   # [fast-status v2.77] the file keeps its old behaviour (an empty list)
+                        errors.append(f"{cname}: upcoming: {_up_err}")
                 prov = _get_queue_provenance(cname) or {}
                 _pname, _ptype = prov.get("name", ""), prov.get("type", "")
                 _loaded = prov.get("loaded_at")
@@ -1024,8 +1034,12 @@ def _build_queue_summary():
                 }
             except Exception as qe:
                 log(f"[queue-summary] {cname}: {qe}")
+                if errors is not None:       # [fast-status v2.77]
+                    errors.append(f"{cname}: {qe}")
     except Exception as e:
         log(f"[queue-summary] build failed: {e}")
+        if errors is not None:               # [fast-status v2.77]
+            errors.append(f"build: {e}")
     return out
 
 def _build_state_payload():
@@ -1740,7 +1754,10 @@ def _build_poll_snapshot(coordinators):
     """Build a single poll snapshot from the coordinator list. Called once per cycle.
     Replaces the old get_rooms_playing() which was called 3x per cycle (~99 HTTP calls).
     Now: one pass over coordinators only (~5-25 calls total)."""
-    global _current_play_modes, _current_mute_states, _current_room_volumes, _poll_snapshot
+    global _current_play_modes, _current_mute_states, _current_room_volumes, _poll_snapshot, _poll_snapshot_started_ts
+    # [fast-status v2.77] a group read made by a command AFTER this moment is newer than
+    # anything this snapshot will hold for that group; _fast_flush_decorate compares the two.
+    _t_snap0 = time.time()
     if "sonos" not in modules:
         _poll_snapshot = {"rooms_playing": [], "rooms_paused": [], "rooms_all": sorted(current_devices_by_name.keys()),
                           "play_modes": {}, "mute_states": {}, "volumes": {}, "transport_states": {}, "timestamp": now_iso()}
@@ -1876,6 +1893,10 @@ def _build_poll_snapshot(coordinators):
         })
     groups.sort(key=lambda g: g["coordinator"])
 
+    # [fast-status v2.77] stamp first, snapshot second: a live message built between the two
+    # lines then shows the older snapshot uncorrected (as v2.76 did) rather than a newer
+    # snapshot "corrected" by a read that is older than it.
+    _poll_snapshot_started_ts = _t_snap0
     _poll_snapshot = {
         "rooms_playing": rooms_playing,
         "rooms_paused": rooms_paused,
@@ -2663,8 +2684,16 @@ def _sse_do_flush():
         return
     payload["events"] = event_types
     payload["ts"] = time.time()
+    # [fast-status v2.77] step 1 of 2: correct the snapshot fields (groups, rooms_playing,
+    # rooms_paused, now_playing_tracks) with the group reads a play/queue command made after
+    # the last poll began. BEFORE the live-history rows on purpose: their trim ladder then
+    # counts the corrected fields. Never raises.
+    _fast_recs = _fast_flush_overlay(payload)
     # v2.56 D1/D8: every push carries the pending-session snapshot + freshness fields
     _attach_pending_session(payload)
+    # [fast-status v2.77] step 2 of 2: attach `fast` (group state + queue summary). LAST on
+    # purpose: it is cut first when the body would pass 3,800 bytes. Never raises.
+    _fast_flush_attach(payload, _fast_recs)
     # POST as plain text body (JSON string) -- browser does JSON.parse(event.data)
     url = f"https://ntfy.sh/{ntfy_ui_topic}"
     body = json.dumps(payload)
@@ -2721,6 +2750,7 @@ def _sse_do_flush():
             else:
                 _sse_last_send_ts = time.time()
                 log(f"SSE push: {event_types} -> HTTP {r.status_code}")
+            _fast_note_sent(payload, len(body.encode("utf-8")), r.status_code)   # [fast-status v2.77] timing proof line
     except Exception as e:
         log(f"SSE push failed: {e}")
 
@@ -6006,6 +6036,718 @@ def _sc_menu_ids(data):
     except Exception:
         return []
 
+# --- [fast-status v2.77] THE ANSWER TO A TAP CARRIES THE GROUP'S STATE (Andrew 2026-12-16) ---
+# WHY: after a play tap the speaker was confirmed PLAYING in ~4 s, but the page heard
+# "playing" 9-20 s after the tap (it waited for the next 15-s poll plus the 3 s / 15 s
+# bundler), and the queue never travelled on the live channel at all: it went into
+# state-{house}.json and the page read that file 20 and 100 s later (2026-12-16 07:21 PT,
+# Trio 64 in the Living Room: queue loaded at 2 s, PLAYING at 4 s, "Playing" on the page at
+# 9 s, queue line at about 100 s).
+# WHAT: when a play or queue verb has run -- after the v2.73 play-start check for a play
+# verb, straight after the verb for a queue-only one -- execute_command() calls
+# _fast_after_command(): ONE fresh read of that ONE group (transport, members, track, and
+# the state file's own queue_summary entry through _build_queue_summary) is kept in
+# _fast_reads and an URGENT live message is queued (event "fast_status"; the existing
+# [sse-urgent v2.76] path: flush in 0.4 s, <= 6 a minute, 429 backoff and the quiet-hours
+# gate unchanged). _sse_do_flush() then does two things with the reads it holds:
+#   1. OVERLAY: the message's ordinary fields (groups, rooms_playing, rooms_paused,
+#      now_playing_tracks) are corrected with every read the poll has not caught up with
+#      (read time later than the moment the current poll snapshot BEGAN), so even a page
+#      that knows nothing about `fast` shows "Playing" sooner.
+#   2. ATTACH: `fast` = {v, boot_id, groups:{coordinator: entry}} with every read younger
+#      than _FAST_TTL_S -- so the next ordinary messages carry spare copies for free -- cut
+#      to fit _FAST_BODY_MAX bytes (the message service turns a 4096-byte body into an
+#      attachment the page cannot read).
+#   The overlay runs BEFORE the live-history rows are attached (their trim ladder then
+#   counts the corrected fields) and the attach runs AFTER them (`fast` is cut first).
+# RULE 27: the message carries STATE, not an event. Any copy may be lost; a later read, the
+# poll or the state file corrects it; the same entry applied twice changes nothing. The
+# state file stays the record: nothing here writes it or changes when it is pushed.
+# NOT TOUCHED: room_state, _last_ui_track, post_history (the poller alone decides what a
+# play is), heartbeats, webhook posts, the relay payload. The poller still announces the
+# track itself at its next cycle, exactly as before; that message existed already.
+# FOLLOW-UPS (bounded, Rule 11): only when a read is not final ("settling": the queue of a
+# just-loaded album/playlist may still be unpacking, a stream is still TRANSITIONING, or
+# the title is not known yet) the group is read again 2.5 s later, and once more 5 s after
+# that if still unsettled; the second follow-up is the last whatever it finds.
+# COST: at most _FAST_MAX_MSGS_PER_TAP (3) messages are ASKED FOR per tap, counted per
+# cmd_ts -- a tile's steps all carry the tile's cmd_ts, so a tile with several play steps
+# shares the same three. A read made after the three are used is still kept: it rides the
+# next live message as a spare copy (the tile's own verdict, usually) and costs nothing.
+# Nothing is ever sent from the 15-s poll.
+# DISCARD: a held read must never outlive what it describes.
+#   * a play/queue verb arriving drops the held reads (and pending follow-ups) that share
+#     a room with the rooms it names -- it may regroup them, and it makes its own read when
+#     it has run; with no room named it drops them all;
+#   * the keep-list (volume, mute, repeat, read-only verbs, the tile wrapper) changes
+#     nothing a read asserts and drops nothing;
+#   * every other command (pause, resume, stop, next, previous, grouping, shuffle, anything
+#     unknown) drops every held read and follow-up the moment it arrives: the overlay must
+#     never claim "playing" over a pause it knows about.
+#   A read also expires by the clock (_FAST_TTL_S).
+# LOG LINES here avoid the words the error ring listens for (see _ERROR_KEYWORDS) and never
+# quote a song title: a tap that worked must not raise an alert.
+# CONTRACT (frozen, the page half is built from it): work/fixplan_20261216/fastplay/CONTRACT.md
+_FAST_MARKER = "[fast-status v2.77]"
+_FAST_V = 1
+_FAST_PLAY_ACTIONS  = ("play_spotify_uri", "play_album", "play_next", "play_uri", "play_radio",
+                       "replace_queue", "search_and_play")
+_FAST_QUEUE_ACTIONS = ("add_to_queue", "queue", "queue_next", "search_and_queue",
+                       "truncate_queue", "clear_queue")
+_FAST_KEEP_ACTIONS  = frozenset((
+    "set_volume", "volume", "volume_up", "volume_down", "get_volume", "toggle_mute",
+    "cycle_repeat", "set_repeat", "get_state", "get_status", "get_logs", "get_queue",
+    "get_services", "search", "push_now", "flush", "update_check", "run_extract",
+    "run_shortcut"))          # run_shortcut: the tile itself touches nothing; its steps are judged one by one
+_FAST_TTL_S              = 30.0        # a read rides along (spare copies) and may correct a message this long at most
+_FAST_FOLLOWUP_DELAYS_S  = (2.5, 5.0)  # follow-up 1 after the first read, follow-up 2 after follow-up 1
+_FAST_BODY_MAX           = 3800        # whole live-message body, bytes (the cliff is 4096; v2.76 guard sits at 3900)
+_FAST_UPCOMING_CUTS      = (5, 3, 1, 0)
+_FAST_READ_SLOW_S        = 1.5         # transport answer slower than this = speaker in trouble: read nothing more
+_FAST_LOAD_RECENT_S      = 12.0        # "a container was loaded moments ago" window
+_FAST_LOAD_YOUNG_S       = {"playlist": 6.0}   # a count this young is not trusted yet (playlists can be long)
+_FAST_LOAD_YOUNG_DEFAULT_S = 1.5       # ...albums and everything else
+_FAST_NP_TOLD_S          = 20.0        # do not announce the same track twice inside one poll's reach
+_FAST_FOLLOWUP_URGENT_RESERVE = 2      # a follow-up leaves this many urgent sends/min free for errors and tile verdicts
+_FAST_MAX_MSGS_PER_TAP   = 3           # first read + two follow-ups; shared by every step of one tile (same cmd_ts)
+_FAST_TAP_MEMORY_S       = 120.0       # how long a tap's count is remembered (Rule 11)
+_FAST_EMPTY_QUEUE = {"provenance_label": None, "container_type": None, "container_uri": None, "loaded_at": None,
+                     "track_count": 0, "current_pos": 0, "upcoming": [], "sources": [], "may_grow": False}
+_FAST_STREAM_PREFIXES = ("x-rincon-mp3radio:", "x-sonosapi-stream:", "x-sonosapi-radio:",
+                         "x-rincon-stream:", "aac://", "x-sonosapi-hls:")   # get_track_info's own list
+_FAST_JUNK_TITLES = ("ZPSTR_CONNECTING", "ZPSTR_BUFFERING", "NOT_IMPLEMENTED", "X-SONOSAPI-STREAM:")
+_fast_lock    = threading.RLock()      # guards the four structures below (reads run on command, tile and timer threads)
+_fast_reads   = {}                     # coordinator -> {"coord","members","state","np","entry","at","count","unsettled","sent"}
+_fast_chains  = {}                     # coordinator -> {"token","timer","n","ctx","prev_count"}: ONE pending follow-up
+_fast_np_told = {}                     # coordinator -> (track key, epoch) a fast read already announced
+_fast_taps    = {}                     # tap key (cmd_ts) -> [messages asked for, first epoch]
+_fast_tap_n   = 0                      # names a command that carried no cmd_ts
+_fast_seq     = 0                      # counts reads since start (fast.groups[..].seq)
+_fast_token   = 0                      # identifies one follow-up chain
+_poll_snapshot_started_ts = 0.0        # epoch at which the CURRENT _poll_snapshot began reading the speakers
+
+def _fast_discard(why, rooms=None):
+    """Drop held reads and cancel their pending follow-ups: all of them, or with `rooms`
+    only those whose group shares a room with `rooms`. Never raises."""
+    try:
+        want = set(rooms) if rooms else None
+        gone_reads, gone_chains = [], []
+        with _fast_lock:
+            for k in list(_fast_reads.keys()):
+                if want is None or k in want or (set(_fast_reads[k].get("members") or []) & want):
+                    del _fast_reads[k]
+                    gone_reads.append(k)
+            for k in list(_fast_chains.keys()):
+                ch = _fast_chains[k]
+                if want is None or k in want or (set(ch.get("members") or []) & want):
+                    try:
+                        if ch.get("timer"):
+                            ch["timer"].cancel()
+                    except Exception:
+                        pass
+                    del _fast_chains[k]
+                    gone_chains.append(k)
+        if gone_reads or gone_chains:
+            log(f"{_FAST_MARKER} discarded {len(gone_reads)} held read(s) {gone_reads} and "
+                f"{len(gone_chains)} pending follow-up(s) {gone_chains}: {why}")
+    except Exception as e:
+        log(f"{_FAST_MARKER} discard did not complete (benign): {e}")
+
+def _fast_cmd_rooms(cmd):
+    """The rooms a command names (rooms list, rooms string or room), as a list of str."""
+    rooms = cmd.get("rooms") or []
+    if isinstance(rooms, str):
+        rooms = [rooms]
+    if not rooms and cmd.get("room"):
+        rooms = [cmd.get("room")]
+    return [r for r in rooms if isinstance(r, str) and r]
+
+def _fast_on_command(action, cmd):
+    """Called by execute_command the moment a command addressed to this machine starts.
+    See DISCARD in the block comment. Never raises."""
+    try:
+        if action in _FAST_KEEP_ACTIONS:
+            return
+        if action in _FAST_PLAY_ACTIONS or action in _FAST_QUEUE_ACTIONS:
+            rooms = _fast_cmd_rooms(cmd)
+            _fast_discard(f"'{action}' arrived for {rooms if rooms else 'no named room'}", rooms=(rooms or None))
+            return
+        _fast_discard(f"'{action}' arrived")
+    except Exception as e:
+        log(f"{_FAST_MARKER} on-command step did not complete (benign): {e}")
+
+def _fast_tap_key(cmd):
+    """What counts as one tap: the command's cmd_ts (a tile's steps share the tile's), or
+    a name of its own for a command that carries none."""
+    global _fast_tap_n
+    ts = cmd.get("cmd_ts")
+    if isinstance(ts, str) and ts:
+        return ts
+    with _fast_lock:
+        _fast_tap_n += 1
+        return f"#{_fast_tap_n}"
+
+def _fast_budget(tap, take=True):
+    """How many messages this tap could still ask for BEFORE this call; take=True uses one
+    when any is left. Old taps are forgotten after _FAST_TAP_MEMORY_S (Rule 11)."""
+    now = time.time()
+    with _fast_lock:
+        for k in [k for k, v in _fast_taps.items() if now - v[1] > _FAST_TAP_MEMORY_S]:
+            del _fast_taps[k]
+        rec = _fast_taps.setdefault(tap, [0, now])
+        left = _FAST_MAX_MSGS_PER_TAP - rec[0]
+        if take and left > 0:
+            rec[0] += 1
+        return left
+
+def _fast_recent_container(cname):
+    """(age_s, type) of the youngest album/playlist this program loaded into, or added to,
+    cname's queue inside _FAST_LOAD_RECENT_S; (None, "") when there is none. Reads the two
+    bookkeeping dicts directly (their getters prune and write files). Never raises."""
+    try:
+        now, best = time.time(), (None, "")
+        p = queue_provenance.get(cname) or {}
+        if p.get("type") and p.get("type") not in ("track", "tracks", "station", "radio", "stream"):
+            age = now - float(p.get("loaded_at") or 0)
+            if 0 <= age <= _FAST_LOAD_RECENT_S:
+                best = (age, str(p.get("type")))
+        rec = queue_sources.get(cname) or {}
+        ents = rec.get("entries") or []
+        if ents and ents[-1].get("type") not in ("track", "tracks", "", None):
+            age = now - float(rec.get("updated_at") or 0)
+            if 0 <= age <= _FAST_LOAD_RECENT_S and (best[0] is None or age < best[0]):
+                best = (age, str(ents[-1].get("type")))
+        return best
+    except Exception as e:
+        log(f"{_FAST_MARKER} load-age lookup did not complete (benign): {e}")
+        return (None, "")
+
+def _fast_track(coord):
+    """One GetPositionInfo -> (np, queue position, service, uri). np is {"title","artist",
+    "album","service","uri"} or None when no title is known. A LIGHT mirror of
+    get_track_info(): same junk-title filter, same play_next metadata cache, same synthetic
+    radio titles -- and none of its side effects (failure counters, offline marks, container
+    sanitising, DIDL dumps), because this runs on the command thread while the poller owns
+    those. The rare titles only get_track_info's DIDL passes can recover come out as np=None
+    here ("settling"); a follow-up or the poller's own now_playing fills them in. Raises on
+    a failed read (the caller logs it)."""
+    info = coord.get_current_track_info() or {}
+    def _s(v):
+        return v.strip() if isinstance(v, str) else ""
+    title, artist, album = _s(info.get("title")), _s(info.get("artist")), _s(info.get("album"))
+    uri = info.get("uri") if isinstance(info.get("uri"), str) else ""
+    metadata = info.get("metadata") if isinstance(info.get("metadata"), str) else ""
+    if title.upper() in _FAST_JUNK_TITLES:
+        title = ""
+    if metadata and (not title or not artist or not album):
+        # get_track_info Phase 1: the speaker's own DIDL often holds what SoCo left blank
+        from html import unescape as _unesc
+        for _src in (metadata, _unesc(metadata)):
+            if not title:
+                _m = re.search(r'<dc:title>([^<]+)</dc:title>', _src)
+                title = _m.group(1).strip() if _m else ""
+                if title.upper() in _FAST_JUNK_TITLES:
+                    title = ""
+            if not artist:
+                _m = re.search(r'<dc:creator>([^<]+)</dc:creator>', _src)
+                artist = _m.group(1).strip() if _m else ""
+            if not album:
+                _m = re.search(r'<upnp:album>([^<]+)</upnp:album>', _src)
+                album = _m.group(1).strip() if _m else ""
+            if title and artist:
+                break
+    cached = _uri_metadata_cache.get(uri) if uri else None
+    if cached and (not title or not artist) and (time.time() - cached.get("ts", 0)) < 4 * 3600:
+        title = title or _s(cached.get("title"))          # get_track_info Phase 3 (play_next cache)
+        artist = artist or _s(cached.get("artist"))
+        album = album or _s(cached.get("album"))
+    if not title and any(uri.lower().startswith(p) for p in _FAST_STREAM_PREFIXES):
+        _ul = uri.lower()
+        title = "KCRW Eclectic 24" if "kcrw" in _ul else ("KEXP" if "kexp" in _ul else "Radio Stream")
+    try:
+        pos = int(info.get("playlist_position", 0) or 0)
+    except Exception:
+        pos = 0
+    service = detect_service(uri, metadata) or ""
+    np = {"title": title, "artist": artist, "album": album, "service": service, "uri": uri} if title else None
+    return np, pos, service, uri
+
+def _fast_queue(cname, state, title, service):
+    """The state file's queue_summary entry for ONE group, read now, or None when the queue
+    could not be read ("unknown" -- the page keeps what it has). Built by the SAME function
+    that writes the file (_build_queue_summary) so the two can never differ in shape. Two
+    differences, both stated in the contract: a stopped group with nothing queued has no
+    entry in the file and gets an explicit empty one here (so Clear queue can replace an
+    older entry), and a stream's label comes from the track just read (the file takes it
+    from room_state, which the poller has not updated yet at this moment)."""
+    if cname not in current_devices_by_name:
+        return None
+    errs = []
+    out = _build_queue_summary(groups=[{"coordinator": cname, "state": state}], errors=errs)
+    if errs:
+        return None
+    if cname not in out:
+        return dict(_FAST_EMPTY_QUEUE, upcoming=[], sources=[])
+    q = dict(out[cname])
+    if q.get("stream") and q.get("stream_label") not in ("Apple Music session", "TV / line-in"):
+        q["stream_label"] = title or service or "stream"
+    return q
+
+def _fast_read(dev, ctx, followup=0, prev_count=None):
+    """Read one group now. Returns a record for _fast_reads, or None when there is nothing
+    trustworthy to say (speaker did not answer, or it is on TV / line-in). The entry's
+    `settling` is set by the caller. Never raises."""
+    global _fast_seq
+    t0 = time.time()
+    try:
+        _recon_clear_cache(dev)                     # SoCo caches group membership for 5 s; a regroup may be younger
+        try:
+            _g = dev.group
+            coord = _g.coordinator if _g and _g.coordinator else dev
+        except Exception as ce:
+            log(f"{_FAST_MARKER} {getattr(dev, 'player_name', '?')}: group read did not succeed ({ce}); reading the room itself")
+            coord = dev
+        cname = coord.player_name
+        # room -> the room that leads its group, for the WHOLE house, from the household read
+        # the line above just made (SoCo keeps it for 5 s, so this asks no speaker again).
+        # Only _fast_overlay uses it: when this group took the lead room of another group,
+        # the rooms left behind are named with their real new lead instead of a guess.
+        topo = {}
+        try:
+            for _zg in coord.all_groups:
+                _zc = _zg.coordinator
+                if _zc is None:
+                    continue
+                for _zm in _zg.members:
+                    if getattr(_zm, "is_visible", True):
+                        topo[_zm.player_name] = _zc.player_name
+        except Exception as ze:
+            topo = {}
+            log(f"{_FAST_MARKER} {cname}: whole-house group read did not succeed ({ze}); rooms left behind by a "
+                f"speaker change keep a guessed lead room until the next poll")
+        age, ctype = _fast_recent_container(cname)
+        size_early = None
+        if followup == 0 and age is not None:
+            try:
+                size_early = int(coord.queue_size)  # first of two counts: unpacking shows as a difference
+            except Exception:
+                size_early = None
+        t_read = time.time()
+        state = _recon_transport(coord)
+        if state.startswith("UNREADABLE") or (time.time() - t_read) > _FAST_READ_SLOW_S:
+            log(f"{_FAST_MARKER} {cname}: transport read {state} in {int((time.time() - t_read) * 1000)} ms "
+                f"-- nothing sent, the poll and the state file describe this group")
+            return None
+        try:
+            members = sorted(set(m.player_name for m in coord.group.members if getattr(m, "is_visible", True)) | {cname})
+        except Exception as ge:
+            log(f"{_FAST_MARKER} {cname}: member read did not succeed ({ge}); reporting the coordinator alone")
+            members = [cname]
+        np, pos, service, uri = None, 0, "", ""
+        try:
+            np, pos, service, uri = _fast_track(coord)
+        except Exception as te:
+            log(f"{_FAST_MARKER} {cname}: track read did not succeed ({te}); np unknown")
+        if state == "PLAYING" and uri.startswith(("x-sonos-htastream:", "x-rincon-stream:")):
+            log(f"{_FAST_MARKER} {cname}: TV / line-in is on -- nothing sent (the poll describes it)")
+            return None
+        title = (np or {}).get("title", "")
+        if state not in ("PLAYING", "TRANSITIONING"):
+            np = None                               # contract: np is null when nothing is playing
+        if (time.time() - t_read) > _FAST_READ_SLOW_S:
+            log(f"{_FAST_MARKER} {cname}: speaker slow ({int((time.time() - t_read) * 1000)} ms so far) -- queue not read")
+            q = None
+        else:
+            q = _fast_queue(cname, state, title, service)
+        count = q.get("track_count") if isinstance(q, dict) and "track_count" in q else None
+        grow = False
+        if count is not None:
+            if followup == 0:
+                if age is not None:
+                    young = _FAST_LOAD_YOUNG_S.get(ctype, _FAST_LOAD_YOUNG_DEFAULT_S)
+                    grow = (size_early is not None and size_early != count) or age < young
+            else:
+                grow = prev_count is not None and count != prev_count
+            q["may_grow"] = bool(grow)
+        pv = ctx.get("play_verified")
+        if followup and pv is False and state == "PLAYING":
+            pv = True                               # a stream that was still warming at the check is playing now
+        unsettled = bool(grow) or state == "TRANSITIONING" or (state == "PLAYING" and np is None)
+        with _fast_lock:
+            _fast_seq += 1
+            seq = _fast_seq
+        t_cmd0, t_ver = ctx.get("t_cmd0"), ctx.get("t_verified")
+        timing = {"cmd_ms": int((t_read - t_cmd0) * 1000) if t_cmd0 else None,
+                  "confirm_ms": int((t_read - t_ver) * 1000) if t_ver else None}
+        entry = {
+            "as_of": datetime.fromtimestamp(t_read, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "as_of_ms": int(t_read * 1000),
+            "seq": seq, "followup": int(followup), "settling": False,
+            "action": ctx.get("action", ""), "cmd_ts": ctx.get("cmd_ts") or "",
+            "shortcut_id": ctx.get("shortcut_id") or "",
+            "state": state, "play_verified": pv, "members": members, "np": np, "queue": q,
+            "timing": timing,                       # additive to contract v1: proof of the delay, first thing cut for size
+        }
+        _q_note = ("unknown" if q is None else
+                   ("a stream" if q.get("stream") else
+                    f"{q.get('track_count')} @{q.get('current_pos')} may_grow={q.get('may_grow')}"))
+        log(f"{_FAST_MARKER} {cname}: read #{seq} ({'first' if not followup else 'follow-up ' + str(followup)}) after "
+            f"{ctx.get('action', '?')} -- {state}, verified={pv}, members={len(members)}, np={'yes' if np else 'no'}, "
+            f"queue {_q_note}; {timing['cmd_ms']} ms after the command arrived, "
+            + (f"{timing['confirm_ms']} ms after play was confirmed" if timing['confirm_ms'] is not None
+               else "no play confirmation to time from")
+            + f"; the read took {int((time.time() - t0) * 1000)} ms")
+        return {"coord": cname, "members": members, "state": state, "np": np, "entry": entry,
+                "at": t_read, "count": count, "unsettled": unsettled, "sent": 0, "topo": topo}
+    except Exception as e:
+        log(f"{_FAST_MARKER} read did not complete after {ctx.get('action', '?')} ({e}) -- nothing sent")
+        return None
+
+def _fast_store(rec, own_token=None):
+    """Keep `rec` as THE read for its group. A held read that shares a room with it described
+    a group that no longer exists as read, so it goes, and so does its pending follow-up
+    (unless that follow-up is the caller's own chain, `own_token`). Returns a fresh chain token."""
+    global _fast_token
+    with _fast_lock:
+        ms = set(rec["members"])
+        for k in list(_fast_reads.keys()):
+            if k == rec["coord"] or (set(_fast_reads[k]["members"]) & ms):
+                del _fast_reads[k]
+        for k in list(_fast_chains.keys()):
+            ch = _fast_chains[k]
+            if ch.get("token") == own_token:
+                continue
+            if k == rec["coord"] or (set(ch.get("members") or [k]) & ms):
+                try:
+                    if ch.get("timer"):
+                        ch["timer"].cancel()
+                except Exception:
+                    pass
+                del _fast_chains[k]
+                log(f"{_FAST_MARKER} {k}: pending follow-up {ch.get('n')} dropped -- a newer read of this group replaces it")
+        _fast_reads[rec["coord"]] = rec
+        _fast_token += 1
+        return _fast_token
+
+def _fast_publish(rec, urgent=True):
+    """Queue the live message for one read: `now_playing` with today's flat keys when this
+    is a track the page has not been told about (by the poller, or by a fast read inside
+    _FAST_NP_TOLD_S), then `fast_status`. The `fast` object itself is attached at flush
+    time from _fast_reads, never put in the bundle (so a 429 re-queue cannot resend an old
+    copy as if it were new)."""
+    cname, np = rec["coord"], rec["np"]
+    if np and rec["state"] in ("PLAYING", "TRANSITIONING"):
+        key = f"{np['title']}|{np['artist']}|{np['uri']}"
+        with _fast_lock:
+            told = _fast_np_told.get(cname)
+            fresh = key != _last_ui_track.get(cname) and not (told and told[0] == key and (time.time() - told[1]) < _FAST_NP_TOLD_S)
+            if fresh:
+                _fast_np_told[cname] = (key, time.time())
+        if fresh:
+            publish_ui_event("now_playing", {"title": np["title"], "artist": np["artist"], "album": np["album"],
+                                             "rooms": list(rec["members"]), "service": np["service"], "uri": np["uri"]})
+    publish_ui_event("fast_status", {}, urgent=urgent)
+
+def _fast_schedule_followup(cname, n, ctx, rec, token):
+    """Arm follow-up read `n` (1 or 2) for this group. One pending follow-up per group."""
+    delay = _FAST_FOLLOWUP_DELAYS_S[n - 1]
+    t = threading.Timer(delay, _fast_followup, args=(cname, n, token))
+    t.daemon = True
+    with _fast_lock:
+        _fast_chains[cname] = {"token": token, "timer": t, "n": n, "ctx": ctx,
+                               "prev_count": rec.get("count"), "members": list(rec.get("members") or [cname])}
+    t.start()
+    log(f"{_FAST_MARKER} {cname}: not final yet -- follow-up {n} of at most {len(_FAST_FOLLOWUP_DELAYS_S)} in {delay:.1f}s")
+
+def _fast_followup(cname, n, token):
+    """Timer thread: read the group again and send what it is now. Dropped unsent when the
+    chain was replaced or discarded meanwhile (also when that happens DURING this read)."""
+    try:
+        with _fast_lock:
+            ch = _fast_chains.get(cname)
+            if not ch or ch.get("token") != token:
+                log(f"{_FAST_MARKER} {cname}: follow-up {n} dropped unsent (replaced or discarded since it was armed)")
+                return
+            ctx, prev_count = ch["ctx"], ch.get("prev_count")
+        dev = current_devices_by_name.get(cname) or ctx.get("dev")
+        rec = _fast_read(dev, ctx, followup=n, prev_count=prev_count) if dev is not None else None
+        with _fast_lock:
+            ch = _fast_chains.get(cname)
+            if not ch or ch.get("token") != token:
+                log(f"{_FAST_MARKER} {cname}: follow-up {n} dropped unsent (a command arrived while it was reading)")
+                return
+            del _fast_chains[cname]
+        if rec is None:
+            log(f"{_FAST_MARKER} {cname}: follow-up {n} read nothing -- chain ends, the state file settles it")
+            return
+        last = n >= len(_FAST_FOLLOWUP_DELAYS_S)
+        left = _fast_budget(ctx.get("tap") or "?", take=True)
+        again = bool(rec["unsettled"]) and not last and left >= 2
+        rec["entry"]["settling"] = again
+        _fast_store(rec, own_token=token)
+        if again:
+            _fast_schedule_followup(rec["coord"], n + 1, ctx, rec, token)
+        if left < 1:
+            log(f"{_FAST_MARKER} {rec['coord']}: follow-up {n} kept as a spare copy only -- this tap already asked for "
+                f"{_FAST_MAX_MSGS_PER_TAP} messages; it rides the next live message")
+            return
+        # a follow-up is a refinement, not an answer: it goes urgent only while that leaves
+        # room in the urgent budget for a real answer (error toast, tile verdict)
+        _now = time.time()
+        _recent = len([t for t in list(_sse_urgent_sends) if _now - t < 60.0])
+        _urgent = _recent <= (SSE_URGENT_MAX_PER_MIN - 1 - _FAST_FOLLOWUP_URGENT_RESERVE)
+        if not _urgent:
+            log(f"{_FAST_MARKER} {cname}: follow-up {n} rides the normal schedule ({_recent} urgent sends in the last 60s)")
+        _fast_publish(rec, urgent=_urgent)
+        if not again:
+            log(f"{_FAST_MARKER} {rec['coord']}: follow-ups done after {n}"
+                f"{' (last allowed; count was still moving)' if (last and rec['unsettled']) else ''}")
+    except Exception as e:
+        log(f"{_FAST_MARKER} {cname}: follow-up {n} did not complete (benign, the state file settles it): {e}")
+
+def _fast_after_command(cmd, action, result, devices, t_cmd0, t_verified, refused=False, regroup_failed=False):
+    """execute_command's tail hook (after the v2.73 play-start check): see the block comment.
+    Never raises; never changes `result`."""
+    try:
+        if not ntfy_ui_topic:
+            return
+        is_play, is_queue = action in _FAST_PLAY_ACTIONS, action in _FAST_QUEUE_ACTIONS
+        if not (is_play or is_queue):
+            return
+        if regroup_failed:
+            # group_first moved some speakers and then gave up: nothing held is certain any more
+            _fast_discard(f"'{action}': the speaker change did not complete")
+            return
+        if refused:
+            return                                  # music not found: no speaker was touched, held reads stay true
+        data = result.get("data") if isinstance(result.get("data"), dict) else {}
+        coord = None
+        _cn = data.get("coordinator")               # queue verbs stamp the acting coordinator (v2.58 A7)
+        if isinstance(_cn, str) and _cn in devices:
+            coord = devices[_cn]
+        if coord is None:
+            coord, _rooms = _find_coordinator(cmd, devices)
+        if coord is None:
+            # a verb that chose its own room says which in its result
+            _r0 = data.get("room") or ((data.get("rooms") or [None])[0] if isinstance(data.get("rooms"), list) else None)
+            if isinstance(_r0, str) and _r0 in devices:
+                coord = devices[_r0]
+        if coord is None:
+            log(f"{_FAST_MARKER} '{action}': no room resolved -- nothing read")
+            return
+        queue_only = (is_queue or bool(cmd.get("queue_only"))
+                      or str(cmd.get("queue_mode", "play")).lower() in ("next", "end"))
+        pv = None if queue_only else bool(data.get("play_verified"))
+        ctx = {"action": action, "cmd_ts": cmd.get("cmd_ts") or "", "shortcut_id": cmd.get("shortcut_id") or "",
+               "play_verified": pv, "t_cmd0": t_cmd0, "t_verified": (None if queue_only else t_verified), "dev": coord,
+               "tap": _fast_tap_key(cmd)}
+        rec = _fast_read(coord, ctx, followup=0)
+        if rec is None:
+            return
+        left = _fast_budget(ctx["tap"], take=True)
+        again = bool(rec["unsettled"]) and left >= 2    # one message for this read, one for its follow-up
+        rec["entry"]["settling"] = again
+        token = _fast_store(rec)
+        if again:
+            _fast_schedule_followup(rec["coord"], 1, ctx, rec, token)
+        if left < 1:
+            log(f"{_FAST_MARKER} {rec['coord']}: read kept as a spare copy only -- this tap already asked for "
+                f"{_FAST_MAX_MSGS_PER_TAP} messages; it rides the next live message (a tile's verdict)")
+            return
+        _fast_publish(rec, urgent=True)
+    except Exception as e:
+        log(f"{_FAST_MARKER} skipped after '{action}' (benign, the state file still carries it): {e}")
+
+def _fast_overlay(payload, recs):
+    """Correct an outbound live message's ordinary fields with the group reads the poll has
+    not caught up with (contract section 3.2). `recs` oldest first, so the newest read of a
+    room has the last word. Only groups / rooms_playing / rooms_paused / now_playing_tracks."""
+    for r in recs:
+        c, mem, st = r["coord"], list(r["members"]), r["state"]
+        ms = set(mem)
+        topo = r.get("topo") or {}
+        groups = []
+        for g in payload.get("groups") or []:
+            if g.get("coordinator") == c:
+                continue
+            _had = list(g.get("members") or [])
+            _left = [m for m in _had if m not in ms]
+            if not _left:
+                continue                            # every room of that entry is in the group just read
+            if len(_left) != len(_had):
+                g = dict(g, members=_left)
+                if g.get("coordinator") in ms:
+                    # its lead room moved into the group just read. The SAME household read
+                    # (topo) says which of the rooms left behind leads them now; without it
+                    # (that read did not succeed, or the rooms scattered) the first one is
+                    # named -- a guess, replaced by the next poll (15 s at most).
+                    _leads = set(topo.get(m) for m in _left)
+                    _lead = _leads.pop() if len(_leads) == 1 else None
+                    g["coordinator"] = _lead if _lead in _left else _left[0]
+            groups.append(g)
+        groups.append({"coordinator": c, "members": mem, "state": st})
+        groups.sort(key=lambda g: g.get("coordinator") or "")
+        payload["groups"] = groups
+        rp = [x for x in (payload.get("rooms_playing") or []) if x not in ms]
+        if st == "PLAYING":
+            rp += mem
+        payload["rooms_playing"] = sorted(set(rp))
+        pa = [x for x in (payload.get("rooms_paused") or []) if x not in ms]
+        if st == "PAUSED_PLAYBACK":
+            pa.append(c)
+        payload["rooms_paused"] = sorted(set(pa))
+        npt = [t for t in (payload.get("now_playing_tracks") or []) if not (set(t.get("rooms") or []) & ms)]
+        if r["np"] and st in ("PLAYING", "TRANSITIONING"):
+            npt.append({"title": r["np"]["title"], "artist": r["np"]["artist"], "album": r["np"]["album"],
+                        "rooms": mem, "service": r["np"]["service"], "uri": r["np"]["uri"]})
+        if npt:
+            payload["now_playing_tracks"] = npt
+        else:
+            payload.pop("now_playing_tracks", None)
+
+def _fast_attach(payload, recs):
+    """Add payload["fast"] and cut it until the whole body fits _FAST_BODY_MAX (contract
+    section 5, in that order; every cut is logged). `recs` oldest first."""
+    def _sz():
+        return len(json.dumps(payload).encode("utf-8"))
+    base = _sz()
+    if base > _FAST_BODY_MAX:
+        log(f"{_FAST_MARKER} body is {base} B before `fast` (limit {_FAST_BODY_MAX}) -- sent without it, the page uses the state file")
+        return
+    groups = {}
+    for r in recs:
+        groups[r["coord"]] = json.loads(json.dumps(r["entry"]))   # private copy: the cuts below must not reach _fast_reads
+    payload["fast"] = {"v": _FAST_V, "boot_id": int(_service_start_ts) if _service_start_ts else None, "groups": groups}
+    first = _sz()
+    if first <= _FAST_BODY_MAX:
+        return
+    def _queues():
+        return [g["queue"] for g in groups.values() if isinstance(g.get("queue"), dict)]
+    cuts = []
+    def _fits(what):
+        cuts.append(what)
+        if _sz() <= _FAST_BODY_MAX:
+            log(f"{_FAST_MARKER} cut to fit: {first} B -> {_sz()} B ({', '.join(cuts)})")
+            return True
+        return False
+    for g in groups.values():
+        g.pop("timing", None)
+    if _fits("timing dropped"):
+        return
+    for cap in _FAST_UPCOMING_CUTS:
+        for q in _queues():
+            if isinstance(q.get("upcoming"), list) and len(q["upcoming"]) > cap:
+                q["upcoming"] = q["upcoming"][:cap]
+        if _fits(f"upcoming <= {cap}"):
+            return
+    for q in _queues():
+        q.pop("sources", None)
+    if _fits("sources dropped"):
+        return
+    for q in _queues():
+        q.pop("container_uri", None)
+    if _fits("container_uri dropped"):
+        return
+    for g in groups.values():
+        g["np"] = None
+    if _fits("np dropped"):
+        return
+    while len(groups) > 1:
+        _oldest = next(iter(groups))                # insertion order = oldest read first
+        del groups[_oldest]
+        if _fits(f"older group {_oldest} dropped"):
+            return
+    del payload["fast"]
+    log(f"{_FAST_MARKER} cut to fit: {first} B does not fit {_FAST_BODY_MAX} B even at the floor "
+        f"({', '.join(cuts)}) -- sent without `fast`, the page uses the state file")
+
+def _fast_flush_overlay(payload):
+    """_sse_do_flush, step 1 of 2: called once the state snapshot is in the payload and
+    BEFORE the live-history rows are attached -- a correction can add a now_playing_tracks
+    entry of a few hundred bytes, and the rows' own trim ladder (SSE_BODY_BUDGET) must count
+    it, or a busy house could be pushed past the 4096-byte cliff. Drops the reads that have
+    expired, corrects the ordinary fields with the reads the poll has not caught up with
+    (all four fields or none: the work is done on a copy), and returns the reads this
+    message may carry, oldest first, for step 2. Never raises: a failure here must never
+    cost the message it decorates."""
+    try:
+        payload.pop("fast", None)                   # a 429 re-queue may hand an old copy back through the bundle
+        # The same re-queue hands back every key of the refused message. _sse_enrich_state has
+        # just rewritten all the snapshot fields EXCEPT now_playing_tracks, which it sets only
+        # when a room holds a track -- so when it set none, a copy still here is a leftover of
+        # the refused message (possibly one this overlay wrote for a read that has expired) and
+        # must not ride as if it were current. No publisher puts this key in the bundle itself.
+        if "now_playing_tracks" in payload and not any(
+                (room_state.get(_c) or {}).get("track_info") for _c in list(_last_ui_track.keys())):
+            payload.pop("now_playing_tracks", None)
+            log(f"{_FAST_MARKER} dropped a leftover now_playing_tracks handed back by a re-queued message")
+        now = time.time()
+        with _fast_lock:
+            for k in [k for k, r in _fast_reads.items() if now - r["at"] > _FAST_TTL_S]:
+                del _fast_reads[k]                  # Rule 11: every read expires by the clock
+            recs = sorted(_fast_reads.values(), key=lambda r: r["at"])
+        live = [r for r in recs if r["at"] > _poll_snapshot_started_ts]
+        if live:
+            _keys = ("groups", "rooms_playing", "rooms_paused", "now_playing_tracks")
+            tmp = {k: payload[k] for k in _keys if k in payload}
+            _fast_overlay(tmp, live)                # builds new lists; `payload` is untouched until it is done
+            for k in _keys:
+                if k in tmp:
+                    payload[k] = tmp[k]
+                else:
+                    payload.pop(k, None)
+        return recs
+    except Exception as e:
+        log(f"{_FAST_MARKER} overlay did not complete (the message goes as the poll described it, as before v2.77): {e}")
+        return []
+
+def _fast_flush_attach(payload, recs):
+    """_sse_do_flush, step 2 of 2: called after the live-history rows are in, so `fast` is
+    the LAST thing added and the first thing cut. `recs` is what step 1 returned.
+    Never raises."""
+    try:
+        payload.pop("fast", None)
+        if recs:
+            _fast_attach(payload, recs)
+    except Exception as e:
+        payload.pop("fast", None)
+        log(f"{_FAST_MARKER} attach did not complete (the message goes without `fast`): {e}")
+
+def _fast_note_sent(payload, nbytes, status):
+    """One log line per live message that carried `fast`: which read, how long after it was
+    made, first send or spare copy. This line plus the read's own line are the timing proof
+    (log stamps are whole seconds; the milliseconds are in the text). "on the wire" is said
+    only for a 2xx answer; any other answer is named as not taken (the bundler itself treats
+    every non-429 answer as sent, so the next live message is what carries the read again).
+    Never raises."""
+    try:
+        f = payload.get("fast")
+        if not isinstance(f, dict) or not f.get("groups"):
+            return
+        try:
+            taken = 200 <= int(status) < 300
+        except Exception:
+            taken = False
+        now_ms, parts = time.time() * 1000.0, []
+        with _fast_lock:
+            for k, g in f["groups"].items():
+                r = _fast_reads.get(k)
+                n = 0
+                if taken and r is not None and r["entry"].get("seq") == g.get("seq"):
+                    r["sent"] = int(r.get("sent") or 0) + 1
+                    n = r["sent"]
+                kind = "first read" if not g.get("followup") else f"follow-up {g.get('followup')}"
+                parts.append(f"{k} #{g.get('seq')} ({kind}, {'first send' if n == 1 else ('spare copy' if n > 1 else 'copy')}, "
+                             f"{int(now_ms - float(g.get('as_of_ms') or now_ms))} ms after it was read)")
+        if taken:
+            log(f"{_FAST_MARKER} on the wire (HTTP {status}, {nbytes} B): " + "; ".join(parts))
+        else:
+            log(f"{_FAST_MARKER} NOT taken by the message service (HTTP {status}, {nbytes} B): " + "; ".join(parts)
+                + " -- the next live message carries the read again while it is younger than "
+                + f"{int(_FAST_TTL_S)}s; the state file has it regardless")
+    except Exception as e:
+        log(f"{_FAST_MARKER} sent-note did not complete (benign): {e}")
+
 # --- PLAY-START VERIFICATION (v2.73 R11, backlog P2) ----------------------------------
 # A queue load that never starts (2026-11-02 Basement Study: queue loaded, STOPPED,
 # UPnP 800; 2026-11-16 Garage first wrist run) used to report success. After every
@@ -6065,6 +6807,12 @@ def execute_command(cmd, source="unknown"):
         return
 
     is_silent = action in SILENT_ACTIONS
+
+    # [fast-status v2.77] note when this command arrived (the fast message reports how long
+    # after it the group was read) and drop the held group reads this command makes untrue
+    # -- see DISCARD in the block above _fast_discard. Never raises.
+    _t_cmd0, _t_pv = time.time(), None
+    _fast_on_command(action, cmd)
 
     # Ack removed (v1.57) -- was triggering unnecessary agent invocations.
     # The sonos_result POST provides the confirmation that matters.
@@ -8706,6 +9454,7 @@ def execute_command(cmd, source="unknown"):
             _pv_ok, _pv_note = _verify_play_started(cmd, devices, action)
         except Exception as _pv_err:
             _pv_ok, _pv_note = True, f"verify skipped ({str(_pv_err)[:80]})"
+        _t_pv = time.time() if (_pv_ok and _pv_note.startswith("PLAYING")) else None   # [fast-status v2.77]
         if not isinstance(result.get("data"), dict):
             result["data"] = {} if result.get("data") is None else {"value": result["data"]}
         result["data"]["play_verified"] = bool(_pv_ok) and _pv_note.startswith("PLAYING")
@@ -8715,6 +9464,14 @@ def execute_command(cmd, source="unknown"):
             result["success"] = False
             result["message"] = f"{result.get('message', '')} | {_pv_note}"
             post_error(f"{action}: {_pv_note}", context=f"rooms={cmd.get('rooms') or cmd.get('room')} cmd_ts={cmd.get('cmd_ts')}", module="sonos")
+
+    # [fast-status v2.77] the answer to a play/queue tap carries that group's state and
+    # queue NOW: one fresh read of the one group, one urgent live message. Placed AFTER the
+    # play-start check on purpose ("playing" in it is something this program saw) and
+    # BEFORE command_error below, so a failure's red toast shares the same message.
+    # Never raises, never changes `result`.
+    _fast_after_command(cmd, action, result, current_devices_by_name, _t_cmd0, _t_pv,
+                        refused=_rs_block, regroup_failed=_gf_block)
 
     # Piggyback heartbeat + any buffered history on this command result
     result["heartbeat"] = heartbeat_fields()
@@ -8975,6 +9732,10 @@ def sonos_main_loop():
     log(f"{_RECON_MARKER} reconciler ready: one planner behind sync_rooms/play-now/move_music/tiles (audio keep|fresh, membership-verified settle <= {_RECON_SETTLE_CEILING_S:.0f}s, unjoin cap {_RECON_UNJOIN_WAIT_S:.0f}s); play-start verification on {len(_PLAY_VERIFY_ACTIONS)} verbs")  # unique v2.73 boot marker (Rule 24 §3)
     log(f"{_RECON_DELEGATE_MARKER} delegate reply window {_RECON_DELEGATE_TIMEOUT_S:.0f}s; lost reply -> topology-confirmed hand-off (no fresh fallback); R3 exec-time guard before any coordinator unjoin")  # unique v2.73.1 boot marker (Rule 24 §3)
     log(f"{_GF_MARKER} ready: opt-in speaker change before {len(_GROUP_FIRST_ACTIONS)} content verbs (audio keep by default; verb runs only if the group formed)")  # unique v2.75 boot marker (Rule 24 §3)
+    log(f"{_FAST_MARKER} ready: one urgent live message with the group's state and queue after "
+        f"{len(_FAST_PLAY_ACTIONS)} play and {len(_FAST_QUEUE_ACTIONS)} queue verbs (fast.v={_FAST_V}; at most "
+        f"{_FAST_MAX_MSGS_PER_TAP} messages a tap; follow-ups at +{_FAST_FOLLOWUP_DELAYS_S[0]}s and "
+        f"+{_FAST_FOLLOWUP_DELAYS_S[1]}s only while a read is not final; body <= {_FAST_BODY_MAX} B; nothing from the poll)")  # unique v2.77 boot marker (Rule 24)
     log("Scanning for Sonos speakers...")
 
     first_run   = True
