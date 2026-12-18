@@ -1717,6 +1717,9 @@ html:not(.fx-fail-p) #tab-playlists > .playlist-controls:not(.fx-drawer) { displ
 .tx-errs.tx-full .tx-go { transform: rotate(90deg); }
 /* TX_ALERTS_V2 (p3.77): one line per ongoing problem; a line marked "known" is dim and off the dot; "Got it" marks it known on this device */
 .tx-prob .tx-el, .tx-ver .tx-el, .tx-errs.tx-new .tx-el { white-space: normal; overflow: visible; }
+/* TX_ALERTS_V3 (p3.78): the folded "N new errors" line is never more than three lines of text. Its hint is held to two lines. */
+.tx-errs.tx-new .tx-el.tx-since { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tx-errs.tx-new > .tx-am > b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tx-alert.tx-known .tx-ai, .tx-alert.tx-known .tx-am b, .tx-alert.tx-known.tx-red .tx-ai, .tx-alert.tx-known.tx-red .tx-am b { color: var(--text-dim); font-weight: 500; }
 #tx-alert-rows .elw-row.er-warn.tx-known .er-icon, #tx-alert-rows .elw-row.er-warn.tx-known .er-where { color: var(--text-dim); font-weight: 500; }
 .tx-ok { flex-shrink: 0; align-self: center; font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text, #e8eaf0); background: transparent; border: 1px solid var(--border); border-radius: 15px; padding: 7px 11px; min-height: 30px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
@@ -1952,6 +1955,19 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
     .content-tabs { padding: 0 4px; }
     .content-tab { padding: 12px 6px; flex: 1 0 auto; text-align: center; }
   }
+</style>
+<style id="sf-css">
+/* p3.78 SF_FOLLOW_V1 / SJ_JOINING_V1: one quiet line right under the buttons (visible with the gear panel closed).
+   Grey = the selection followed a regroup made elsewhere. Amber = the selection was kept and the next play will regroup.
+   The "still joining" line sits in the same box. NEVER RED: nothing here is a failure of a tap. */
+.sfx > div[hidden] { display: none; }
+.sfx .sf-line, .sfx .sj-line { margin: 8px 0 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255, 255, 255, .03);
+  font-size: 12px; line-height: 1.45; color: var(--text-dim); overflow-wrap: anywhere; }
+.sfx .sf-line.sf-kept { color: #fbbf24; border-color: rgba(251, 191, 36, .35); background: rgba(251, 191, 36, .07); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sfx .sf-line.sf-kept b { font-weight: 600; }
+.sfx .sj-line.sj-wait { color: var(--text, #e8eaf0); }
+.sfx .sj-line.sj-ok { color: var(--accent); border-color: rgba(74, 222, 128, .35); }
+.sfx .sj-line.sj-no { color: #fbbf24; border-color: rgba(251, 191, 36, .35); }
 </style>
 </head>
 <body>
@@ -2264,7 +2280,7 @@ span.pc-cov.pc-ph { display: flex; align-items: center; justify-content: center;
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-const PAGE_VERSION = 'p3.77';
+const PAGE_VERSION = 'p3.78';
 const NTFY_TOKEN = 'tk_lo3wjmt4yxkznzt4m3wxhfhspb93t';
 const NTFY = {
   caphill: 'https://ntfy.sh/lifelog-cmd-caphill-4x8m',
@@ -2843,6 +2859,8 @@ function liveTargetRooms(h) {
 
 function renderRooms(h) {
   h = h || house;
+  // p3.78 SF_FOLLOW_V1: keep the books (is the selection one live group?) and redraw the line under the buttons. Moves nothing.
+  try { if (window.SF) window.SF.sel(h); } catch (e) { console.error('[sf] renderRooms hook ERROR: ' + (e && e.stack || e)); }
   const container = document.getElementById('rooms-' + h);
   if (!container) return;
   // p2.62: chips display LIVE TRUTH (badges); selection changes ONLY by explicit tap.
@@ -2940,6 +2958,7 @@ function toggleCluster(h, id) {
   selectedRooms[h] = [...sel];
   localStorage.setItem('ll_rooms_' + h, JSON.stringify(selectedRooms[h]));
   _stampSelTouch(h);  // p3.27: chip staleness clock
+  try { if (window.SF) window.SF.hand(h); } catch (e) { console.error('[sf] hand hook ERROR: ' + e); }   // p3.78: chips changed BY HAND (rule table, rows 5a / 5b)
   if (isDouble) _clusterExpanded[id] = true;
   renderRooms(h);
 }
@@ -3296,6 +3315,7 @@ function toggleRoom(h, room) {
   selectedRooms[h] = sel;
   localStorage.setItem('ll_rooms_' + h, JSON.stringify(sel));
   _stampSelTouch(h);  // p3.27: chip staleness clock
+  try { if (window.SF) window.SF.hand(h); } catch (e) { console.error('[sf] hand hook ERROR: ' + e); }   // p3.78: chips changed BY HAND (rule table, rows 5a / 5b)
   renderRooms(h);
   // Show/hide sync button based on whether selection differs from live group
   updateSyncButton(h);
@@ -4011,6 +4031,7 @@ function _spLabel(h, rooms) {
 // topology does not show yet. Same idea as _topoPendingFor (p3.30), but read through
 // _spGroups so a bonded Sub in the member list cannot keep it pending. Expires after 2 min.
 function _spPending(h, rooms) {
+  try { if (window.SJ && window.SJ.waiting(h, rooms)) return true; } catch (e) {}   // p3.78 SJ_JOINING_V1: a speaker of this regroup is still joining
   const fgi = _freshGroupIntent[h];
   if (!fgi || Date.now() - fgi.ts > 120000) return false;
   if (!(rooms || []).some(r => fgi.rooms.includes(r))) return false;
@@ -4349,6 +4370,7 @@ function _spDrawerClick(el) {
   selectedRooms[h] = _spOrder(h, sel);
   localStorage.setItem('ll_rooms_' + h, JSON.stringify(selectedRooms[h]));
   _stampSelTouch(h);
+  try { if (window.SF) window.SF.hand(h); } catch (e) { console.error('[sf] hand hook ERROR: ' + e); }   // p3.78: chips changed BY HAND (rule table, rows 5a / 5b)
   console.log('[sp] drawer ' + act + ' → ' + (selectedRooms[h].join(', ') || '(none)') + ' (selection only — Group Speakers sends)');
   renderRooms(h);
   updateSyncButton(h);
@@ -4366,6 +4388,7 @@ function spToggleBlock(h, id) {
   selectedRooms[h] = [...sel];
   localStorage.setItem('ll_rooms_' + h, JSON.stringify(selectedRooms[h]));
   _stampSelTouch(h);
+  try { if (window.SF) window.SF.hand(h); } catch (e) { console.error('[sf] hand hook ERROR: ' + e); }   // p3.78: chips changed BY HAND (rule table, rows 5a / 5b)
   console.log('[sp] drawer block ' + b.label + ' → ' + (selectedRooms[h].join(', ') || '(none)') + ' (selection only)');
   renderRooms(h);
   updateSyncButton(h);
@@ -4415,6 +4438,8 @@ function closeQueueSheet(acted) {
   document.getElementById('qs-scrim').classList.remove('open');
   document.getElementById('qsheet').classList.remove('open');
   _sheetCtx = null;
+  // p3.78 SF_FOLLOW_V1: nothing follows while the menu is open (rule table, row 8); now that it is closed, look again
+  try { if (window.SF && c && c.h) window.SF.look(c.h); } catch (e) { console.error('[sf] menu-closed hook ERROR: ' + e); }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && _sheetCtx) closeQueueSheet(); });
 
@@ -5287,7 +5312,7 @@ const QF = (() => {
     if (!cmd_ts) return;
     const now = Date.now();
     for (const k in groupsSent) if (now - groupsSent[k].at > 10 * 60000) delete groupsSent[k];
-    groupsSent[cmd_ts] = { h: h, at: now, label: (rooms || []).map(function (r) { return String(r).replace(/^Main /, ''); }).join(' + ') };
+    groupsSent[cmd_ts] = { h: h, at: now, rooms: (rooms || []).slice(), label: (rooms || []).map(function (r) { return String(r).replace(/^Main /, ''); }).join(' + ') };
   }
   function groupResult(msg, h, evtAge) {
     const ev = (msg && (msg.events || (msg.event ? [msg.event] : []))) || [];
@@ -5296,6 +5321,10 @@ const QF = (() => {
     if (!g) return;
     delete groupsSent[String(msg.cmd_ts)];
     const secs = Math.round((Date.now() - g.at) / 100) / 10;
+    // p3.78 SJ_JOINING_V1: a house computer with fix H3 answers success: true with pending_join: [rooms] while a battery speaker is
+    // still joining. That is NOT "grouped": pending_join is read before success. SJ says "still joining" and then the real outcome.
+    try { if (window.SJ && window.SJ.answer(msg, h, evtAge, { kind: 'group', rooms: g.rooms })) { console.log('[qf-group] the answer says a speaker is still joining, ' + secs + 's after the send: "Speakers grouped" is NOT said (SJ_JOINING_V1)'); return; } }
+    catch (e) { console.error('[sj] group answer hook ERROR: ' + (e && e.stack || e)); }
     if (msg.success) {
       console.log('[qf-group] the house computer reports the group formed, ' + secs + 's after the send: ' + g.label + ' :: ' + String(msg.message || '').slice(0, 200));
       // an answer that is replayed minutes later (the page was hidden, the live channel caught up) is old news: console only
@@ -5364,6 +5393,569 @@ const QF = (() => {
 })();
 window.QF = QF;   // sr_search.js and tx_drawer.js are separate scripts
 
+// ══════════════════════════════════════════════════════════════════════════════
+// p3.78 SF_FOLLOW_V1 -- THE SPEAKER SELECTION FOLLOWS A REGROUP MADE ELSEWHERE
+// (Andrew, 17 Dec 2026, question 15: "yes, agreed". Incident: 4 Dec, Siri joined six rooms to Living Room, the page still had
+// Living Room alone selected, his next play pulled the six rooms off again.)
+//
+// THE RULE IS A TABLE: work/answers_20261217/selection_follows_regroup_rule.md. "row N" below is a row of that table. This
+// module builds that table and nothing else. Words: IN STEP = the selected speakers are exactly one live group;
+// ELSEWHERE = the live groups changed and this page did not send the change; BY HAND = a chip, a block name or a Usual
+// pill was tapped; USED = this page has sent a command naming one of the selected speakers.
+//
+// What is remembered per house (on this device: localStorage ll_sf_<house>):
+//   base      the selection as the page last saw it IN STEP. The selection can follow only while it still equals `base`
+//   baseOff   selected speakers Sonos could not see then (switched off): one that comes back alone is never dropped (row 14)
+//   hand      the chips were changed by hand (at handAt) and not used yet (row 5b)
+//   ownUntil  this page sent something that can change groups: nothing follows before then (row 4)
+//   sig, seenTs, liveTs   the group list this module last USED and its clock: a list older than that is not used (row 12)
+//   topoSince since when the live groups have looked as they do now (on the clock of the message that changed them)
+// and in memory only: `kept` (why a changed selection was kept: the amber line) and `note` (the grey line after a follow).
+//
+// WHEN IT LOOKS: only in a timed look, half a second after the last group list arrived (a reconnect replays up to 16
+// minutes of lists at once: only the last one is looked at) or after the chips changed. A redraw (renderRooms) decides
+// nothing: it drops what was about other chips and redraws the line.
+//
+// TWO SOURCES OF THE GROUP LIST, TWO CLOCKS. Live messages carry the message service's time; the state file carries the
+// house computer's. A state file read just after a regroup is often the one written BEFORE it. So a list is used only
+// when it is not older than the one used last, and a state file's list replaces a live one only when it is clearly
+// newer (C.stateLead). An older list is never used to move or to warn (row 12); the page itself may still draw it.
+//
+// It SENDS NOTHING. It reads live groups through _spGroups (bonded devices removed) and writes selectedRooms[h] the same
+// way the "Playing" button does, EXCEPT that it does not restamp the 8-hour clock: following is not the user choosing
+// (row 7), so "last chosen 9h ago. Play here?" is still asked on a one-tap play.
+// Off switch on a device: localStorage.ll_sf_kill = '1'.
+// Hooks (apply_sf_patch.py): renderRooms -> SF.sel; both places that take live groups -> SF.topo; the four places a
+// selection is made by hand -> SF.hand; postNtfy -> SF.sending / SF.sent / SF.notSent; closeQueueSheet -> SF.look.
+// ══════════════════════════════════════════════════════════════════════════════
+const SF = (() => {
+  const VER = 'SF_FOLLOW_V1';
+  const HOUSES = ['caphill', 'vashon'];
+  // every wait is in C so the self-tests can shorten them (SF._cfg, test only; a console line says so)
+  const C = {
+    settle: 6000,          // the live groups must have stood still this long (a seven-room regroup arrives in steps)
+    burst: 500,            // a reconnect replays up to 16 minutes of messages at once: look once, after the last one
+    ownRegroup: 120000,    // row 4: after a send of this page that can change groups (the same 2 min as "Grouping…")
+    ownPlay: 20000,        // row 4: after a play that needs no regroup
+    tile: 300000,          // row 4: a tile of this page still waiting for its answer counts as "under way" this long at most
+    hand: 600000,          // row 5b: a change elsewhere this soon after a chip tap does not move the chips
+    note: 600000,          // the grey note stays this long
+    alive: 12 * 3600000,   // row 12: the house computer counts as on for this long after it was last heard from (the page's own 12 h)
+    stateLead: 15000,      // a state file's list replaces a live message's list only when it is this much newer (two clocks)
+  };
+  // what the page sends to a house (the relay's allow-list): which of them are not speaker commands, and which cannot regroup
+  const NO_USE = { push_now: 1, refresh: 1, update_check: 1 };
+  const NO_REGROUP = { pause: 1, resume: 1, next: 1, previous: 1, cycle_repeat: 1, set_shuffle: 1, toggle_mute: 1, set_volume: 1,
+                       volume_up: 1, volume_down: 1, clear_queue: 1, truncate_queue: 1 };
+  const ALWAYS_REGROUP = { sync_rooms: 1, move_music: 1, run_shortcut: 1 };
+  const st = {};
+  const undo = {};   // cmd_ts -> what SF.sending changed, so that a tap that was never tried can be taken back (SF.notSent)
+
+  const killed = () => { try { return localStorage.getItem('ll_sf_kill') === '1'; } catch (e) { return false; } };
+  const key = rooms => [...new Set(rooms || [])].sort().join('\u0001');
+  const sameSet = (a, b) => key(a) === key(b);
+  const escH = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const strs = a => Array.isArray(a) ? a.filter(r => typeof r === 'string' && r) : [];
+  const KEEP = ['base', 'baseAt', 'baseOff', 'hand', 'handKey', 'handAt', 'ownUntil', 'ownMs', 'ownWhy', 'sig', 'seenTs', 'liveTs', 'topoSince'];
+  const snap = x => { const o = {}; KEEP.forEach(k => { o[k] = x[k]; }); return JSON.stringify(o); };
+
+  function S(h) {
+    if (st[h]) return st[h];
+    const x = st[h] = { base: null, baseAt: 0, baseOff: [], hand: false, handKey: '', handAt: 0, ownUntil: 0, ownMs: 0, ownWhy: '',
+                        sig: null, seenTs: 0, liveTs: 0,
+                        selKey: null, kept: null, note: null, old: false, topoSince: 0, seq: 0,
+                        timer: null, due: 0, noteTimer: null, pinTries: 0, saved: '', said: '' };
+    try {
+      const j = JSON.parse(localStorage.getItem('ll_sf_' + h) || 'null');
+      if (j && typeof j === 'object') {
+        const now = Date.now();
+        if (Array.isArray(j.base)) x.base = strs(j.base);
+        x.baseOff = strs(j.baseOff);
+        x.baseAt = Number(j.baseAt) || 0; x.hand = !!j.hand; x.handKey = typeof j.handKey === 'string' ? j.handKey : ''; x.handAt = Number(j.handAt) || 0;
+        x.ownUntil = Number(j.ownUntil) || 0; x.ownMs = Number(j.ownMs) || 0; x.ownWhy = typeof j.ownWhy === 'string' ? j.ownWhy : '';
+        x.sig = typeof j.sig === 'string' ? j.sig : null;
+        // a clock set back, or a stored value that makes no sense: never hold following off for longer than the longest wait,
+        // and never treat every list as "older" because of a time in the future
+        if (x.ownUntil > now + C.ownRegroup) x.ownUntil = now + C.ownRegroup;
+        x.seenTs = Math.min(Number(j.seenTs) || 0, now); x.liveTs = Math.min(Number(j.liveTs) || 0, now); x.topoSince = Math.min(Number(j.topoSince) || 0, now);
+      }
+    } catch (e) { console.log('[sf] what was remembered for ' + h + ' could not be read (starting clean): ' + e); }
+    x.saved = snap(x);
+    return x;
+  }
+  function save(h) {
+    const x = S(h), j = snap(x);
+    if (j === x.saved) return;
+    x.saved = j;
+    try { localStorage.setItem('ll_sf_' + h, j); } catch (e) { console.log('[sf] could not remember ' + h + ' on this device: ' + e); }
+  }
+  // one console line per CHANGE of what the module concluded
+  function say(h, what) { const x = S(h); if (x.said === what) return; x.said = what; console.log('[sf] ' + h + ': ' + what); }
+
+  // Pure read: where do the selected speakers sit in the live groups?
+  //   unknown  no live group list yet            selLive  the selected speakers Sonos can see (row 14)
+  //   pieces   the live groups holding them      inStep   they are exactly one live group
+  //   kind     'grow' (all still together, the group is bigger: row 1) | 'shrink' (row 2) | 'split' (row 3)
+  //   target   the group the selection would become (rows 1, 2); null = not clear, nothing is guessed (row 3)
+  //   dropped  (shrink) the selected speakers that are not in the target
+  function look(h) {
+    const sel = (selectedRooms[h] || []).slice();
+    const gs = _spGroups(h);
+    const L = { sel: sel, unknown: !gs.length, selLive: [], pieces: [], inStep: false, kind: '', target: null, dropped: [] };
+    if (L.unknown) return L;
+    for (const r of sel) {
+      const g = gs.find(g => g.members.indexOf(r) >= 0);
+      if (!g) continue;
+      L.selLive.push(r);
+      if (L.pieces.indexOf(g) < 0) L.pieces.push(g);
+    }
+    if (!L.selLive.length) return L;
+    L.inStep = L.pieces.length === 1 && sameSet(L.pieces[0].members, L.selLive);
+    if (L.inStep) return L;
+    if (L.pieces.length === 1) { L.kind = 'grow'; L.target = L.pieces[0].members.slice(); return L; }
+    // The pieces that carry on: playing, or more than one speaker. A speaker that dropped out sits alone and silent.
+    const carry = L.pieces.filter(g => g.members.length > 1 || _spPlayingState(g.state));
+    if (carry.length === 1) { L.kind = 'shrink'; L.target = carry[0].members.slice(); L.dropped = L.selLive.filter(r => L.target.indexOf(r) < 0); }
+    else L.kind = 'split';   // two or more carry on, or every selected speaker sits alone and silent
+    return L;
+  }
+  // Is the house computer on? The page's own measure (state file, live message or heartbeat within 12 hours): a house
+  // computer that is on pushes every change, so an old list from it is still true; one that is off leaves a list that is not.
+  const alive = h => { try { return (Date.now() - Math.max(_sseStateAppliedTs[h] || 0, _ewFreshest(h) || 0)) < C.alive; } catch (e) { return false; } };
+  // The speaker sets this device is pinned to in house h. [] = no speaker pin there. null = pinned to a place whose
+  // speakers are not loaded yet (Vashon: geo_zones.json), so nothing can be decided.
+  function pinSets(h) {
+    let p = null;
+    try { p = _geoPin(); } catch (e) { return []; }
+    if (!p || p.house !== h) return [];
+    if (Array.isArray(p.rooms) && p.rooms.length) return [strs(p.rooms)];
+    if (!p.structure) return [];   // a house-only pin names no speakers
+    let s = null;
+    try { s = _geoZones && _geoZones[h] && _geoZones[h].structures && _geoZones[h].structures[p.structure]; } catch (e) { s = null; }
+    if (!s || !Array.isArray(s.options)) return null;
+    const sets = s.options.map(o => (o && Array.isArray(o.rooms)) ? strs(o.rooms) : []).filter(a => a.length);
+    if (sets.length > 1) sets.push([...new Set([].concat.apply([], sets))]);
+    return sets;
+  }
+  const menuOpen = h => { try { return !!(_sheetCtx && _sheetCtx.h === h); } catch (e) { return false; } };
+  // a tile of this page that has not been answered yet: the house computer may still be regrouping for it (row 4)
+  const tileWaiting = h => { try { return !!(_scPending && _scPending.house === h && !_scPending.done && (Date.now() - (_scPending.sentAt || 0)) < C.tile); } catch (e) { return false; } };
+
+  function schedule(h, ms) {
+    const x = S(h);
+    if (x.timer) clearTimeout(x.timer);
+    ms = Math.max(0, ms);
+    x.due = Date.now() + ms;
+    x.timer = setTimeout(function () { x.timer = null; x.due = 0; try { run(h); } catch (e) { console.error('[sf] look ERROR (' + h + '): ' + (e && e.stack || e)); } }, ms);
+  }
+  // look soon, without pushing back a look that is already due sooner
+  function soon(h) { const x = S(h); if (x.timer && x.due <= Date.now() + C.burst) return; schedule(h, C.burst); }
+
+  // the chips are now `k`: what was about other chips is dropped
+  function tidy(h, k) {
+    const x = S(h);
+    x.selKey = k;
+    // chips that changed without a hand mark were changed by the page (a tile, the + menu, a pin, geo, the 8-hour rule)
+    if (x.hand && x.handKey !== k) { x.hand = false; x.handKey = ''; x.handAt = 0; }
+    if (x.note && x.note.key !== k) x.note = null;
+    if (x.kept && x.kept.key !== k) x.kept = null;
+  }
+
+  // THE TIMED LOOK. The only place where a selection is remembered as in step, moved, or kept with the amber line.
+  function run(h) {
+    if (HOUSES.indexOf(h) < 0) return;
+    if (killed()) { draw(h); return; }
+    const x = S(h);
+    if (x.old) { say(h, 'the group list the page holds is older than one already used: nothing is decided from it (row 12)'); return; }
+    const L = look(h), now = Date.now();
+    if (L.unknown) { draw(h, L); return; }                                    // row 12: no group list yet
+    const k = key(L.sel);
+    tidy(h, k);
+    if (!L.selLive.length) { x.kept = null; save(h); draw(h, L); return; }    // row 11: nothing selected (or nothing Sonos can see)
+    if (L.inStep) {
+      x.kept = null;
+      if (!(x.base && key(x.base) === k)) {
+        x.base = L.sel.slice().sort(); x.baseAt = now; x.baseOff = [];
+        say(h, 'in step, remembered: ' + L.sel.join(', ') + (x.hand ? ' (chosen by hand, not used yet)' : ''));
+      }
+      // row 14: a selected speaker Sonos cannot see is noted; one seen in the group again is no longer "was off"
+      const off = L.sel.filter(r => L.selLive.indexOf(r) < 0);
+      x.baseOff = (x.baseOff || []).filter(r => L.selLive.indexOf(r) < 0 && L.sel.indexOf(r) >= 0);
+      off.forEach(r => { if (x.baseOff.indexOf(r) < 0) x.baseOff.push(r); });
+      save(h); draw(h, L); return;
+    }
+    const armed = !!x.base && key(x.base) === k;
+    const ps = pinSets(h);
+    if (ps === null) {                                                        // row 6: pinned to a place whose speakers are not loaded yet
+      say(h, 'this device is pinned to a place whose speakers are not loaded yet: nothing moves');
+      save(h);
+      if (x.pinTries < 10) { x.pinTries++; schedule(h, 2000); }
+      return;
+    }
+    x.pinTries = 0;
+    const pin = ps.some(a => sameSet(a, L.sel));
+    if (!armed && !pin) {                                                     // rows 4 and 5a: his own unfinished choice, or this page's own regroup
+      x.kept = null; save(h); draw(h, L);
+      say(h, 'not in step, and never seen in step with these chips: left alone (' + L.sel.join(', ') + ')');
+      return;
+    }
+    save(h);
+    if (menuOpen(h)) { say(h, 'the + menu is open: nothing moves until it closes (row 8)'); return; }
+    if (now < x.ownUntil) {                                                   // row 4
+      say(h, 'this page sent ' + x.ownWhy + ' less than ' + Math.round(x.ownMs / 1000) + 's ago: nothing follows yet (row 4)');
+      schedule(h, x.ownUntil - now + 60); return;
+    }
+    if (tileWaiting(h)) { say(h, 'a tile of this page is still waiting for its answer: nothing follows yet (row 4)'); schedule(h, 5000); return; }
+    if (!alive(h)) { x.kept = null; draw(h, L); say(h, 'the house computer has not been heard from for 12 hours: nothing follows and nothing is said (row 12)'); return; }
+    const age = now - (x.topoSince || 0);
+    if (age < C.settle) { schedule(h, C.settle - age + 60); return; }         // the groups are still moving
+    if (pin) return keep(h, 'pin', L, armed);                                 // row 6
+    if (x.hand && (x.topoSince - x.handAt) < C.hand) return keep(h, 'hand', L, true);   // row 5b
+    if (!L.target) return keep(h, 'split', L, true);                          // row 3
+    if (L.kind === 'shrink' && L.dropped.some(r => (x.baseOff || []).indexOf(r) >= 0)) return keep(h, 'back', L, true);   // row 14
+    follow(h, L);                                                             // rows 1 and 2
+  }
+
+  // was = the page had seen these chips as one group before ("no longer one group"); false only for a pin's own
+  // speakers that this page never saw together ("not one group now")
+  function keep(h, why, L, was) {
+    const x = S(h), k = key(L.sel);
+    if (!x.kept || x.kept.why !== why || x.kept.key !== k || x.kept.was !== !!was) x.kept = { why: why, at: Date.now(), key: k, was: !!was };
+    say(h, 'KEPT (' + why + ', ' + L.kind + '): ' + L.sel.join(', ') + ' :: live pieces: ' + L.pieces.map(g => '[' + g.members.join(', ') + ' ' + g.state + ']').join(' '));
+    draw(h, L);
+  }
+
+  function follow(h, L) {
+    const x = S(h), before = L.sel.slice();
+    const off = L.sel.filter(r => L.selLive.indexOf(r) < 0);                  // row 14: a speaker Sonos cannot see stays selected
+    const next = _spOrder(h, L.target.concat(off));
+    selectedRooms[h] = next;
+    try { localStorage.setItem('ll_rooms_' + h, JSON.stringify(next)); } catch (e) { console.log('[sf] could not save the selection: ' + e); }
+    // NOT _stampSelTouch(h): following is not the user choosing (row 7)
+    x.base = next.slice().sort(); x.baseAt = Date.now(); x.baseOff = off.slice(); x.hand = false; x.handKey = ''; x.handAt = 0; x.kept = null;
+    x.selKey = key(next);
+    x.note = { text: 'Speakers changed elsewhere. Now: ' + _spLabel(h, L.target) + '.', at: Date.now(), key: x.selKey };
+    save(h);
+    x.said = '';
+    console.log('[sf] ' + h + ': FOLLOWED (' + L.kind + ', row ' + (L.kind === 'grow' ? 1 : 2) + '): ' + before.join(', ') + ' -> ' + next.join(', ') + ' :: nothing was sent; the 8-hour clock was not reset');
+    // row 13: chips, card, buttons, mute / repeat / shuffle and the queue line move together
+    try { renderRooms(h); updateSyncButton(h); } catch (e) { console.error('[sf] chip redraw after following ERROR: ' + (e && e.stack || e)); }
+    try { if (h === house) { renderNowPlayingSonos(h); updateMuteRepeatButtons(); } } catch (e) { console.error('[sf] card redraw after following ERROR: ' + (e && e.stack || e)); }
+    try { renderQueueLine(h); if (h === house) _queueRefetch(); } catch (e) { console.log('[sf] queue line after following ERROR: ' + e); }
+    draw(h);
+    if (x.noteTimer) clearTimeout(x.noteTimer);
+    x.noteTimer = setTimeout(function () { x.noteTimer = null; if (x.note && Date.now() - x.note.at >= C.note) { x.note = null; draw(h); } }, C.note + 200);
+  }
+
+  function keptHtml(h, kept, L) {
+    const why = kept.why, selLab = escH(_spLabel(h, L.selLive));
+    const head = 'Speakers will change first' + (why === 'pin' ? ' (this device is pinned)' : '') + '. ';
+    if (L.pieces.length === 1) {
+      const others = L.pieces[0].members.filter(r => L.selLive.indexOf(r) < 0);
+      return head + '<b>' + selLab + '</b>: now grouped with ' + escH(_spLabel(h, others)) + '. The next play goes to ' + selLab + ' only.';
+    }
+    return head + '<b>' + selLab + '</b>: ' + (kept.was ? 'no longer one group. The next play groups them again.' : 'not one group now. The next play groups them.');
+  }
+
+  // One box per house, right under the buttons (visible with the gear panel closed). It also holds the "still joining"
+  // line (SJ). The gear panel inserts itself after the buttons when it is built, so the place is checked on every draw.
+  function box(h) {
+    const panel = document.getElementById('panel-' + h); if (!panel) return null;
+    const row = panel.querySelector('.controls-row'); if (!row) return null;
+    let b = document.getElementById('sfx-' + h);
+    if (!b) {
+      b = document.createElement('div'); b.className = 'sfx'; b.id = 'sfx-' + h;
+      b.innerHTML = '<div class="sj-line" id="sjline-' + h + '" hidden></div><div class="sf-line" id="sfline-' + h + '" hidden></div>';
+    }
+    if (b.previousElementSibling !== row) row.insertAdjacentElement('afterend', b);
+    return b;
+  }
+  function draw(h, L) {
+    const b = box(h); if (!b) return;
+    const el = document.getElementById('sfline-' + h); if (!el) return;
+    const x = S(h);
+    let html = '', cls = '', tap = '';
+    if (!killed()) {
+      if (x.kept) {
+        if (x.old) return;   // the list the page holds is older than the one the line was drawn from: the line stays as it is
+        L = L || look(h);
+        if (!L.unknown && !L.inStep && L.selLive.length && x.kept.key === key(L.sel)) { html = keptHtml(h, x.kept, L); cls = 'sf-line sf-kept'; tap = 'SF.open()'; }
+      } else if (x.note && x.note.key === key(selectedRooms[h] || []) && Date.now() - x.note.at < C.note) {
+        html = escH(x.note.text); cls = 'sf-line sf-note';
+      }
+    }
+    const sig = cls + '|' + html;
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig;
+    if (!html) { el.hidden = true; el.innerHTML = ''; el.className = 'sf-line'; el.removeAttribute('onclick'); el.removeAttribute('role'); return; }
+    el.className = cls; el.innerHTML = html; el.hidden = false;
+    if (tap) { el.setAttribute('onclick', tap); el.setAttribute('role', 'button'); } else { el.removeAttribute('onclick'); el.removeAttribute('role'); }
+  }
+
+  // ---- hooks ----
+  // renderRooms (every redraw of the chips): decides nothing. Chips that changed drop what was about the old chips and
+  // ask for a look; then the line is redrawn.
+  function sel(h) {
+    if (HOUSES.indexOf(h) < 0) return;
+    if (killed()) { draw(h); return; }
+    const x = S(h), k = key(selectedRooms[h] || []);
+    if (x.selKey !== k) { tidy(h, k); save(h); soon(h); }
+    draw(h);
+  }
+  // The group list of house h was just written. ts = the clock of what carried it; src = 'live' (a live message, the
+  // message service's clock) or 'state' (the state file, the house computer's clock).
+  function topo(h, ts, src) {
+    if (HOUSES.indexOf(h) < 0) return;
+    const x = S(h);
+    let sig;
+    try { sig = _spGroups(h).map(g => g.members.slice().sort().join(',')).sort().join(';'); } catch (e) { console.log('[sf] group list unreadable: ' + e); return; }
+    if (!sig) return;   // an empty list: not known (row 12)
+    const now = Date.now(), t = Math.min(Number(ts) || now, now), live = src !== 'state';
+    if (sig === x.sig) {
+      // the same groups as the list used last: nothing changed, whichever clock it came on. The page holds the newest known
+      // grouping again (an older copy with the SAME groups says nothing different), so it may be decided from.
+      x.old = false;
+      if (t > x.seenTs) x.seenTs = t;
+      if (live && t > x.liveTs) x.liveTs = t;
+    } else {
+      const usable = t >= x.seenTs && (live || !x.liveTs || t >= x.liveTs + C.stateLead);
+      if (!usable) {
+        x.old = true;
+        say(h, 'a ' + (live ? 'live message' : 'state file') + ' brought a group list ' + Math.round((x.seenTs - t) / 1000) + 's older than (or too close to) the one already used: not used, nothing moves until a newer one arrives (row 12)');
+        return;
+      }
+      x.old = false; x.sig = sig; x.topoSince = t; x.seenTs = t;
+      if (live) x.liveTs = t;
+    }
+    save(h);
+    if (!killed()) schedule(h, C.burst);
+  }
+  // a selection was just made BY HAND (chip, block name, Usual pill)
+  function hand(h) {
+    if (HOUSES.indexOf(h) < 0) return;
+    const x = S(h);
+    x.hand = true; x.handKey = key(selectedRooms[h] || []); x.handAt = Date.now(); x.note = null;
+    // Row 5a: chips set by hand that are NOT one live group are his own unfinished choice. They must never move, so an
+    // older memory of the same chips having been in step is dropped here (it is remembered again only when they are seen
+    // in step). Chips set by hand that ARE one live group keep it (row 5b).
+    let L = null;
+    try { L = look(h); } catch (e) { L = null; }
+    if (!L || L.unknown || !L.inStep) { x.base = null; x.baseOff = []; }
+    save(h);
+  }
+  const roomsOf = p => Array.isArray(p.rooms) ? strs(p.rooms) : (typeof p.room === 'string' && p.room ? [p.room] : []);
+  // postNtfy is about to send `payload` to house h
+  function sending(h, payload) {
+    if (HOUSES.indexOf(h) < 0 || !payload) return;
+    const a = String(payload.action || '');
+    if (NO_USE[a] || NO_REGROUP[a]) return;
+    const x = S(h), now = Date.now();
+    const u = { seq: ++x.seq, at: now, ownUntil: x.ownUntil, ownMs: x.ownMs, ownWhy: x.ownWhy, set: 0, base: null, baseOff: null };
+    let ms = C.ownRegroup;
+    if (!ALWAYS_REGROUP[a]) {
+      const rs = roomsOf(payload);
+      let one = false;
+      try { one = rs.length > 0 && _spGroups(h).some(g => sameSet(g.members, rs)); } catch (e) {}
+      if (one) ms = C.ownPlay;   // these speakers already are one live group: this play needs no regroup
+    }
+    if (now + ms > x.ownUntil) { x.ownUntil = now + ms; x.ownMs = ms; x.ownWhy = a; u.set = x.ownUntil; }
+    if (ms === C.ownRegroup) {
+      // The groups are about to be changed by this page: what was remembered as "in step" is no longer a fact about
+      // elsewhere. It is remembered again when the selection is seen in step (the group this page asked for has formed).
+      if (x.base) { u.base = x.base; u.baseOff = x.baseOff; }
+      x.base = null; x.baseOff = [];
+      if (x.kept) { x.kept = null; draw(h); }   // the change the amber line warned of is now being made
+    }
+    const id = String(payload.cmd_ts || '');
+    if (id) { undo[id] = u; for (const k in undo) if (now - undo[k].at > 10 * 60000) delete undo[k]; }
+    save(h);
+    if (!killed()) schedule(h, x.ownUntil - now + 60);
+  }
+  // the relay accepted it: the chips have been USED (row 5b) when it names one of the selected speakers
+  function sent(h, payload) {
+    if (HOUSES.indexOf(h) < 0 || !payload) return;
+    delete undo[String(payload.cmd_ts || '')];
+    const a = String(payload.action || '');
+    if (NO_USE[a] || a === 'run_shortcut') return;
+    const x = S(h);
+    if (!x.hand) return;
+    const rs = roomsOf(payload), sl = selectedRooms[h] || [];
+    if (rs.length && !rs.some(r => sl.indexOf(r) >= 0)) return;   // a command to other speakers
+    x.hand = false; x.handKey = ''; x.handAt = 0;
+    save(h);
+  }
+  // The send failed. If the page TRIED (res.tries > 0) it cannot be sure nothing left, so the send still counts as this
+  // page's (row 4): nothing is taken back. Only a tap that was never tried (it waited too long behind another one,
+  // tries = 0) is taken back, and only when no later send has gone out since.
+  function notSent(h, payload, res) {
+    if (HOUSES.indexOf(h) < 0 || !payload) return;
+    const id = String(payload.cmd_ts || ''), u = undo[id];
+    if (!u) return;
+    delete undo[id];
+    if (!res || res.tries !== 0) return;
+    const x = S(h);
+    if (u.seq !== x.seq) return;
+    if (u.set && x.ownUntil === u.set) { x.ownUntil = u.ownUntil; x.ownMs = u.ownMs; x.ownWhy = u.ownWhy; }
+    if (u.base && !x.base) { x.base = u.base; x.baseOff = u.baseOff || []; }
+    console.log('[sf] ' + h + ': ' + String(payload.action || '') + ' was never sent (it waited too long): what was remembered before the tap is back');
+    save(h);
+    if (!killed()) soon(h);
+  }
+  function open() { try { if (window.TX && TX.isOpen && TX.toggle) { if (!TX.isOpen()) TX.toggle(true); } else toggleQueueExpand(house); } catch (e) { console.log('[sf] could not open the speakers panel: ' + e); } }
+
+  console.log('[sf] ' + VER + ' ready' + (killed() ? ' -- SWITCHED OFF on this device (ll_sf_kill = 1): the selection never follows' : ': the speaker selection follows a regroup made elsewhere (rows 1, 2), keeps and says so when it is not clear (rows 3, 5b, 6, 14)'));
+  return { ver: VER,
+    sel: sel,
+    look: function (h) { if (HOUSES.indexOf(h) >= 0 && !killed()) soon(h); },
+    topo: topo, hand: hand, sending: sending, sent: sent, notSent: notSent, open: open, box: box,
+    // read-only view for the self-tests and for a person at the console
+    debug: function (h) { const x = S(h), L = look(h), ps = pinSets(h); return JSON.parse(JSON.stringify({ base: x.base, baseOff: x.baseOff, hand: x.hand, handAt: x.handAt, kept: x.kept, note: x.note, ownUntil: x.ownUntil, ownMs: x.ownMs, ownWhy: x.ownWhy,
+      sig: x.sig, seenTs: x.seenTs, liveTs: x.liveTs, old: x.old, topoSince: x.topoSince, waiting: !!x.timer, inStep: L.inStep, kind: L.kind, target: L.target, dropped: L.dropped, sel: L.sel,
+      pinSets: ps, pinned: ps !== null && ps.some(a => sameSet(a, L.sel)), alive: alive(h), tileWaiting: tileWaiting(h), menuOpen: menuOpen(h), killed: killed(), cfg: C })); },
+    // FOR THE SELF-TESTS ONLY: shorten the waits; look now; forget everything about a house (what was remembered on this device too)
+    _cfg: function (o) { for (const k in (o || {})) if (k in C && isFinite(o[k])) C[k] = Number(o[k]); console.log('[sf] TEST: waits set to ' + JSON.stringify(C)); return JSON.parse(JSON.stringify(C)); },
+    _run: function (h) { const x = S(h); if (x.timer) { clearTimeout(x.timer); x.timer = null; x.due = 0; } run(h); },
+    _reset: function (h) { const x = S(h); if (x.timer) clearTimeout(x.timer); if (x.noteTimer) clearTimeout(x.noteTimer); delete st[h]; try { localStorage.removeItem('ll_sf_' + h); } catch (e) {} draw(h); },
+    _reload: function (h) { const x = S(h); if (x.timer) clearTimeout(x.timer); if (x.noteTimer) clearTimeout(x.noteTimer); delete st[h]; S(h); } };
+})();
+window.SF = SF;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// p3.78 SJ_JOINING_V1 -- "STILL JOINING" (house-computer fix H3; contract work/answers_20261217/H3_CONTRACT.md, 17 Dec 2026)
+// A battery speaker can take a minute to join. A house computer WITH H3 then answers the regroup with success: true and
+// pending_join: [the rooms still joining] instead of a failure. Until p3.77 the page read only `success` and said
+// "Speakers grouped" (or "ready to play" for Start here) while the speaker was still on its own.
+//   - pending_join is read BEFORE success. With it the page says "still joining", names the speaker, and is not red.
+//   - ARRIVED is read from the live group list (there is no second answer): the lead room's group holds the speaker.
+//   - FAILED is the house computer's command_error for sync_rooms whose cmd_err_ts is this regroup's cmd_ts (about 2 min
+//     10 s to 2 min 40 s after the tap). That one is red (the house computer has said it failed), in plain words.
+//   - NO WORD: the house computer sometimes sends nothing more (a newer regroup, someone else regrouped, a restart), so the
+//     line ends by itself 160 s after the answer and says the speaker has not joined. Not red: the page does not know why.
+//   - a newer regroup answer that names any of these rooms ends the line quietly.
+//   - the + menu on a house computer with H3 answers "Speakers still joining: X is not in the group yet ..." as a
+//     command_error for the verb: shown in plain words, not red (nothing is broken: tap again in a moment).
+// Only for a regroup THIS page sent (Group Speakers, Group only, Start here): others' regroups draw nothing, as before.
+// A house computer without H3 (2.78.0 and older) never sends pending_join: nothing here runs and the page is p3.77.
+// ══════════════════════════════════════════════════════════════════════════════
+const SJ = (() => {
+  const VER = 'SJ_JOINING_V1';
+  const C = { end: 160000,     // the page's own end (contract: about 160 s after the answer)
+              okShow: 12000,   // "joined" stays this long
+              noShow: 60000 }; // "has not joined" stays this long
+  const open = {};           // house -> { cmd_ts, lead, pending, joined, all, at, kind, vols, state: 'wait' | 'ok' | 'no', why, timer }
+  const seen = {};           // cmd_ts -> 1: a replayed answer never starts the line again
+  const short = r => String(r).replace(/^Main /, '');
+  const names = rooms => rooms.map(short).join(' + ');
+  const volsText = v => (v && typeof v === 'object' && Object.keys(v).length) ? Object.keys(v).map(r => short(r) + ' ' + v[r]).join(', ') : '';
+
+  function text(n) {
+    const lead = short(n.lead), vt = volsText(n.vols);
+    if (n.state === 'wait') return '\u23F3 ' + names(n.pending) + (n.pending.length > 1 ? ' are' : ' is') + ' still joining ' + lead + '. A battery speaker can take a minute.' + (n.kind === 'start' && vt ? ' Volume set: ' + vt + '.' : '');
+    if (n.state === 'ok') return n.kind === 'start'
+      ? '\u2713 ' + names(n.joined) + ' joined. ' + names(n.all) + (vt ? ' staged, volume ' + vt : ' grouped') + '. Ready to play.'
+      : '\u2713 ' + names(n.joined) + ' joined. Speakers grouped: ' + names(n.all) + '.';
+    return names(n.pending) + (n.pending.length > 1 ? ' have' : ' has') + ' not joined ' + lead + '. Check the speaker is switched on, then group again.';
+  }
+  function draw(h) {
+    try { SF.box(h); } catch (e) {}
+    const el = document.getElementById('sjline-' + h); if (!el) return;
+    const n = open[h];
+    if (!n) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.className = 'sj-line'; } return; }
+    el.className = 'sj-line sj-' + n.state; el.textContent = text(n); el.hidden = false;
+  }
+  function close(h, why) {
+    const n = open[h]; if (!n) return;
+    if (n.timer) clearTimeout(n.timer);
+    delete open[h];
+    console.log('[sj] ' + h + ': the line for ' + n.pending.concat(n.joined).join(', ') + ' is taken away (' + why + ')');
+    draw(h);
+    try { updateSyncButton(h); } catch (e) {}
+  }
+  function end(h, state, why) {
+    const n = open[h]; if (!n || n.state !== 'wait') return;
+    if (n.timer) clearTimeout(n.timer);
+    n.state = state; n.why = why;
+    const secs = Math.round((Date.now() - n.at) / 1000);
+    console.log('[sj] ' + h + ': ' + (state === 'ok' ? 'JOINED' : 'NOT JOINED') + ' ' + secs + 's after the answer (' + why + '): ' + (state === 'ok' ? n.joined.join(', ') : n.pending.join(', ')) + ' -> ' + n.lead + ' cmd_ts=' + n.cmd_ts);
+    draw(h);
+    n.timer = setTimeout(function () { if (open[h] === n) close(h, 'shown long enough'); }, state === 'ok' ? C.okShow : C.noShow);
+    try { updateSyncButton(h); } catch (e) {}
+  }
+
+  // The answer to a regroup THIS page sent. true = it says "still joining": the caller must not say "grouped" / "ready to play".
+  //   o.kind 'group' | 'start'    o.rooms the rooms the page asked for (when it knows them)
+  function answer(msg, h, evtAge, o) {
+    const p = (msg && Array.isArray(msg.pending_join)) ? msg.pending_join.filter(r => typeof r === 'string' && r) : [];
+    if (!p.length) return false;      // no H3, or nothing is still joining: the answer is an ordinary one
+    if (!msg.success) return false;   // not in the contract (a failure carries no pending_join): let the failure be shown
+    const id = String(msg.cmd_ts || '');
+    if (seen[id]) return true;
+    seen[id] = 1;
+    const age = Math.max(0, Number(evtAge) || 0);
+    if (age >= C.end) { console.log('[sj] ' + h + ': a still-joining answer ' + Math.round(age / 1000) + 's old (a replay): nothing shown, and no "grouped" either'); return true; }
+    const lead = String(msg.coordinator || (o && o.rooms && o.rooms[0]) || '');
+    const mem = Array.isArray(msg.members) ? msg.members.filter(Boolean) : [];
+    const all = [...new Set([lead].concat(mem, (o && o.rooms) || [], p).filter(Boolean))];
+    if (open[h]) close(h, 'a newer regroup of this page');
+    const n = open[h] = { cmd_ts: id, lead: lead, pending: p.slice(), joined: [], all: all, at: Date.now() - age, kind: (o && o.kind) || 'group',
+                          vols: (msg.staged_volumes && typeof msg.staged_volumes === 'object') ? msg.staged_volumes : null, state: 'wait', why: '', timer: null };
+    n.timer = setTimeout(function () {
+      if (open[h] !== n) return;
+      groups(h);   // one last look at the live groups
+      if (open[h] === n && n.state === 'wait') { end(h, 'no', 'no word from the house computer in ' + Math.round(C.end / 1000) + 's'); try { QF.toastLong(text(n)); } catch (e) {} }
+    }, Math.max(500, C.end - age));
+    console.log('[sj] ' + h + ': STILL JOINING ' + p.join(', ') + ' -> ' + lead + ' (cmd_ts ' + id + ', answer ' + Math.round(age / 1000) + 's old): no "grouped" is said; watching the live groups for ' + Math.round((C.end - age) / 1000) + 's :: ' + String(msg.message || '').slice(0, 160));
+    draw(h);
+    if (age < 60000) { try { QF.toastLong(text(n)); } catch (e) {} }   // not red
+    try { updateSyncButton(h); } catch (e) {}
+    return true;
+  }
+  // the live group list of house h was just written: has the speaker arrived?
+  function groups(h) {
+    const n = open[h]; if (!n || n.state !== 'wait') return;
+    let g = null;
+    try { g = _spGroups(h).find(g => g.members.indexOf(n.lead) >= 0); } catch (e) { return; }
+    const inNow = n.pending.filter(r => g && g.members.indexOf(r) >= 0);
+    if (!inNow.length) return;
+    n.joined = n.joined.concat(inNow);
+    n.pending = n.pending.filter(r => inNow.indexOf(r) < 0);
+    if (n.pending.length) { console.log('[sj] ' + h + ': ' + inNow.join(', ') + ' arrived; still joining: ' + n.pending.join(', ')); draw(h); return; }
+    end(h, 'ok', 'the live groups show it under ' + n.lead);
+    try { showToast(text(n)); } catch (e) {}
+  }
+  // Every live message of house h, BEFORE the page's own red message for a command_error. Returns what the page should
+  // say instead of its ordinary red text: null = nothing special; { text, red }.
+  function live(msg, h, events) {
+    if (!msg) return null;
+    const isErr = events.indexOf('command_error') >= 0;
+    // the + menu on a house computer with H3 (contract example 6): not a fault, the speaker is still joining
+    if (isErr) {
+      const m = String(msg.cmd_message || '').match(/^Speakers still joining:\s*(.+?) (is|are) not in the group yet/);
+      if (m) return { text: '\u23F3 ' + m[1] + ' ' + m[2] + ' still joining (a battery speaker can take a minute). Nothing was added. Tap again in a moment.', red: false };
+    }
+    const n = open[h];
+    if (!n) return null;
+    if (isErr && msg.cmd_action === 'sync_rooms' && String(msg.cmd_err_ts || '') === n.cmd_ts) {
+      if (n.state === 'wait') end(h, 'no', 'the house computer reports it: ' + String(msg.cmd_message || '').slice(0, 160));
+      return { text: '\u2717 ' + text(n), red: true };   // the house computer says it failed: red, in plain words
+    }
+    if (n.state === 'wait' && events.indexOf('sync_rooms_result') >= 0 && msg.cmd_ts && String(msg.cmd_ts) !== n.cmd_ts) {
+      const named = [msg.coordinator].concat(Array.isArray(msg.members) ? msg.members : [], Array.isArray(msg.pending_join) ? msg.pending_join : []).filter(Boolean);
+      if (named.some(r => r === n.lead || n.pending.indexOf(r) >= 0)) close(h, 'a newer regroup names these rooms: it answers for itself');
+    }
+    return null;
+  }
+  console.log('[sj] ' + VER + ' ready: a regroup answered "still joining" (pending_join) is shown as that, then as joined or not joined');
+  return { ver: VER, answer: answer, groups: groups, live: live,
+    // is a join of any of these rooms still awaited? (the Group Speakers button stays "Grouping…")
+    waiting: function (h, rooms) { const n = open[h]; return !!(n && n.state === 'wait' && (rooms || []).some(r => n.all.indexOf(r) >= 0)); },
+    debug: function (h) { const n = open[h]; return n ? JSON.parse(JSON.stringify({ cmd_ts: n.cmd_ts, lead: n.lead, pending: n.pending, joined: n.joined, all: n.all, kind: n.kind, state: n.state, why: n.why, at: n.at, text: text(n) })) : null; },
+    // FOR THE SELF-TESTS ONLY
+    _cfg: function (o) { for (const k in (o || {})) if (k in C && isFinite(o[k])) C[k] = Number(o[k]); console.log('[sj] TEST: waits set to ' + JSON.stringify(C)); return JSON.parse(JSON.stringify(C)); },
+    _reset: function (h) { if (open[h]) { if (open[h].timer) clearTimeout(open[h].timer); delete open[h]; } for (const k in seen) delete seen[k]; draw(h); } };
+})();
+window.SJ = SJ;
+
 // p3.57: a failed keepalive send is retried once as a plain send only this long after the tap.
 // Must stay well under the service's command dedup window (CMD_DEDUP_TTL_SECONDS = 360 s) so
 // the retry can never run a command twice, and short enough that music never starts "late".
@@ -5404,13 +5996,19 @@ async function postNtfy(payload, houseOverride, opts) {
     // throws: it returns which step failed, and RL.fail says so in plain words.
     const _ka = !(opts && opts.keepalive === false);   // p3.61: on for every send
     const _t0 = Date.now();
+    // p3.78 SF_FOLLOW_V1: this page is about to send something that may change groups: that change is not "elsewhere" (rule table, row 4)
+    try { if (window.SF) window.SF.sending(h, payload); } catch (e) { console.error('[sf] sending hook ERROR: ' + (e && e.stack || e)); }
     QF.tapStart(h, payload, _t0);   // QF_TIMING_V1: console lines for a play or queue tap; sends nothing
     // QF.send -> RL.send. The message is built from `payload` when its turn comes (a counted volume message then
     // carries its final step); `body` above is only what the log line shows.
     const r = await QF.send(h, payload, { keepalive: _ka });
     console.log('[postNtfy] relay ' + r.stage + ' ntfy=' + r.status + ' tries=' + r.tries + (_ka ? ' (keepalive first try, ' + (Date.now() - _t0) + 'ms)' : ''));
-    if (!r.ok) { QF.tapFailed(h, payload, r); RL.fail(h, r); return false; }
+    if (!r.ok) {
+      try { if (window.SF) window.SF.notSent(h, payload, r); } catch (e) { console.error('[sf] not-sent hook ERROR: ' + (e && e.stack || e)); }   // p3.78: a tap that was never tried is not this page's regroup (row 4)
+      QF.tapFailed(h, payload, r); RL.fail(h, r); return false;
+    }
     RL.ok(h);
+    try { if (window.SF) window.SF.sent(h, payload); } catch (e) { console.error('[sf] sent hook ERROR: ' + (e && e.stack || e)); }   // p3.78: the chips have been USED (row 5b)
     QF.tapAccepted(h, payload, r);
     // p3.77: the technical "-> caphill [200]" flash is gone. It replaced the message that names what was sent and
     // where ("Sent: Harvest Moon -> Living Room") after a fraction of a second. A failure still says so in red (RL.fail).
@@ -7098,6 +7696,9 @@ function applyStateNowPlaying(stateFiles) {
     // p2.59: seed group topology from state files (v2.53+ services publish it)
     if (state.groups && stateTs > sseTs) { _groupsByHouse[h] = [...state.groups]; }
     _chipExpirySweep(h);  // p3.27: stale-chip closure once topology is known (no-op if fresh/already ran)
+    // p3.78 SF_FOLLOW_V1 / SJ_JOINING_V1: the live group list was just taken from the state file. AFTER the 8-hour widening (rule table, row 7).
+    try { if (window.SF && state.groups && stateTs > sseTs) window.SF.topo(h, stateTs, 'state'); if (window.SJ && state.groups && stateTs > sseTs) window.SJ.groups(h); }
+    catch (e) { console.error('[sf] state-file hook ERROR: ' + (e && e.stack || e)); }
     // Seed rooms_playing + rooms_paused if state is fresher (for ALL houses, not just current tab)
     // p2.62: REALITY ONLY — selection is never seeded/cleared from state (manual-only design)
     // (p3.27 amendment, Andrew-approved: the ONE exception is the stale-chip closure
@@ -9240,13 +9841,18 @@ function connectSSE() {
       try { if (events.includes('sync_rooms_result')) _geoStartOnResult(msg, evtAge); }
       catch (e) { console.error('[geo] start-here answer handler ERROR:', e); }
 
+      // p3.78 SJ_JOINING_V1: the failure of a join that was "still joining", a newer regroup, or the + menu's "still joining" answer.
+      // _sjSay = what to say instead of the ordinary red text ({ text, red }), or null.
+      let _sjSay = null;
+      try { if (window.SJ && sseHouse) _sjSay = window.SJ.live(msg, sseHouse, events); } catch (e) { console.error('[sj] live hook ERROR: ' + (e && e.stack || e)); }
       if (events.includes('command_error') && evtAge < 120000) {
         const errKey = (msg.cmd_action || '') + '|' + (msg.cmd_err_ts || '');
         if (_scErrMine) {
           _lastCmdErrKey = errKey;   // p3.57: already reported by the tile's own toast
         } else if (errKey !== _lastCmdErrKey) {
           _lastCmdErrKey = errKey;
-          QF.toastLong(QF.plain(msg.cmd_action, msg.cmd_message), true);   // p3.77: plain words; the house computer's own text is in the console line below
+          if (_sjSay) QF.toastLong(_sjSay.text, !!_sjSay.red);   // p3.78 SJ_JOINING_V1
+          else QF.toastLong(QF.plain(msg.cmd_action, msg.cmd_message), true);   // p3.77: plain words; the house computer's own text is in the console line below
           console.error('[sse] command_error:', msg.cmd_action, msg.cmd_message);
         }
       }
@@ -9341,6 +9947,9 @@ function connectSSE() {
         const _chipTopoChanged = _topoSig(_groupsByHouse[sseHouse]) !== _topoSig(msg.groups);
         _groupsByHouse[sseHouse] = msg.groups;
         _chipExpirySweep(sseHouse);  // p3.27: backstop — cold loads whose state file lacked groups (no-op after first run)
+        // p3.78 SF_FOLLOW_V1 / SJ_JOINING_V1: the live group list was just taken from a live message (its own clock: a replay is not "just now")
+        try { if (window.SF) window.SF.topo(sseHouse, evtTs, 'live'); if (window.SJ) window.SJ.groups(sseHouse); }
+        catch (e) { console.error('[sf] live-groups hook ERROR: ' + (e && e.stack || e)); }
         try { updateSyncButton(sseHouse); _spSheetRefresh(sseHouse); } catch (e) { console.warn('[sp] refresh on live speakers failed: ' + e); } // p3.60: play/pause flips change what a regroup would do
         // p2.92: queue expando — track changes move current_pos; re-render from cached
         // data now (age-honest) and re-fetch the state file throttled so numbers catch up.
@@ -9867,6 +10476,9 @@ function _geoStartOnResult(msg, evtAge) {
     console.error('[geo] ═══ START HERE FAILED (' + _secs + '): ' + String(msg.message || 'unknown error') + ' — no volumes staged ═══');
     return true;
   }
+  // p3.78 SJ_JOINING_V1: success: true with pending_join means a speaker is still joining. "Ready to play" is not said yet.
+  try { if (window.SJ && window.SJ.answer(msg, 'vashon', evtAge, { kind: 'start', rooms: p.rooms })) { console.log('[geo] ═══ START HERE: a speaker is still joining (' + _secs + '); "ready to play" is NOT said yet (SJ_JOINING_V1) ═══'); return true; } }
+  catch (e) { console.error('[sj] start-here answer hook ERROR: ' + (e && e.stack || e)); }
   const sv = (msg.staged_volumes && typeof msg.staged_volumes === 'object') ? msg.staged_volumes : null;
   const names = p.rooms.map(_spShort).join(' + ');
   if (!sv) {
@@ -15849,6 +16461,11 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
 //     about today (standing rule 1). Settings > Fleet still shows it red at once. "A newer page is live" is unchanged.
 //  7. "A house has gone silent" is the page's own line (Elsewhere writes it); it gains the same known state, id `silent:<house>`,
 //     tied to when the house was last heard from.
+//  8. (TX_ALERTS_V3, p3.78) The "N new errors" line, folded, is at most three lines of text (70 px) at every phone width:
+//     the title is the count alone, so it never wraps; "since <when> . tap to read" is the line under it, held to two lines by
+//     the styles (.tx-since). "Not one of the listed problems" is said when the line is opened. Until p3.77 the title read
+//     "2 new errors since yesterday 6:36 PM", which wrapped at 440 and made the folded row 86 px against the 70 it was designed
+//     for. The problem lines (rule 1) wrap freely by design: their text is a sentence from the published list.
 (function () {
   'use strict';
   var VER = 'TX_DRAWER_V1', DOT = true;   // DOT = false -> no dot on the gear, the closed page never changes
@@ -16023,10 +16640,12 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
         if (em.freshKn) knownN++; else warn++;
         var fn = em.fresh.length;
         rows.push('<div class="tx-alert tx-errs tx-new' + (errFull ? ' tx-full' : '') + (em.freshKn ? ' tx-known' : '') + '" data-id="new-errors" onclick="TX.errs()"><span class="tx-ai">\u26A0</span><span class="tx-am"><b>' +
-          fn + ' new error' + (fn === 1 ? '' : 's') + ' since ' + escH(fmtDay(em.gen)) + '</b>' +
-          (errFull ? em.fresh.slice(0, 5).map(function (e) {
+          fn + ' new error' + (fn === 1 ? '' : 's') + '</b>' +
+          // TX_ALERTS_V3 (p3.78): the title is the count alone, so it never wraps; "since ..." moved to the line under it
+          // (17 Dec: "2 new errors since yesterday 6:36 PM" wrapped at 440 and made the folded row 86 px against 70)
+          (errFull ? '<div class="tx-el">since ' + escH(fmtDay(em.gen)) + ' \u00B7 not one of the listed problems</div>' + em.fresh.slice(0, 5).map(function (e) {
             return '<div class="tx-el"><span class="tx-at">' + escH(fmtTs(e.ts)) + '</span> ' + escH(e.source || '') + ': ' + escH(String(e.message || '').replace(/\s+/g, ' ').slice(0, 300)) + '</div>';
-          }).join('') : '<div class="tx-el">Not one of the listed problems. Tap to read what was recorded.</div>') +
+          }).join('') : '<div class="tx-el tx-since">since ' + escH(fmtDay(em.gen)) + ' \u00B7 tap to read</div>') +
           '</span>' + (em.freshKn ? knTag(em.freshKn) : okBtn('new-errors', em.newest)) + '<span class="tx-go">\u203A</span></div>');
       }
     } else if (n) {
@@ -16170,7 +16789,7 @@ if (!window.FX) { try { document.documentElement.classList.add('fx-fail-h', 'fx-
     document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });   // TX_ALERTS_V2: back on screen -> read alerts.json again if it is older than 10 min
   } catch (e) { console.log('[tx] observer ERROR: ' + e + ' -- the panel still refreshes on open'); }
   try { refresh(); } catch (e) { console.log('[tx] first refresh ERROR: ' + e); }
-  console.log('[tx] ' + VER + ' ready (TX_ORDER_V5, TX_GEO_HINT_V1, TX_ALERTS_V2), dot=' + DOT + ' house=' + curHouse());
+  console.log('[tx] ' + VER + ' ready (TX_ORDER_V5, TX_GEO_HINT_V1, TX_ALERTS_V2, TX_ALERTS_V3), dot=' + DOT + ' house=' + curHouse());
 })();
 </script>
 <script id="tx-watchdog">
