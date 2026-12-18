@@ -3046,5 +3046,29 @@
   "tracks_total": 4,
   "created_approx": "2015-08-19T23:50:50Z",
   "last_modified": "2015-08-19T23:52:03Z"
+ },
+ {
+  "id": "1wwNFPHekuR7aA40pLaA5J",
+  "name": "Jazz Piano Solos",
+  "description": "",
+  "owner": "Andrew Shuman",
+  "owner_id": "shuzamin",
+  "image_url": "https://image-cdn-ak.spotifycdn.com/image/ab676d63000076a0347941f17f1b1f2bb4391900",
+  "followers_total": 0,
+  "tracks_total": 30,
+  "created_approx": "2025-07-28T14:31:15Z",
+  "last_modified": "2025-07-28T14:31:15Z"
+ },
+ {
+  "id": "5R6AiyMz1Ooy5kTnLIkXOS",
+  "name": "Eclectic Mashup Mix",
+  "description": "",
+  "owner": "Andrew Shuman",
+  "owner_id": "shuzamin",
+  "image_url": "https://image-cdn-ak.spotifycdn.com/image/ab676d63000076a0fb5b1801e26290a7d01bd910",
+  "followers_total": 0,
+  "tracks_total": 30,
+  "created_approx": "2025-07-26T23:48:37Z",
+  "last_modified": "2025-07-26T23:48:37Z"
  }
 ]
