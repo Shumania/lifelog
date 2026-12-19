@@ -1,6 +1,6 @@
 {
  "v": 1,
- "generated_at": "2026-12-18T11:06:58Z",
+ "generated_at": "2026-12-19T11:04:34Z",
  "about": "One line per ongoing problem for the LifeLog page (Alerts in the gear drawer). Built by scripts/publish_alerts.ts from the unresolved error records. known = Andrew has been told; it takes the line off the dot.",
  "listed_within_hours": 36,
  "problems": [
@@ -8,8 +8,8 @@
    "id": "spotify-second-account",
    "text": "The second Spotify account is not being collected: its sign-in needs to be redone. Its plays away from home are not recorded.",
    "since": "2026-11-10T11:00:51Z",
-   "last": "2026-12-18T11:02:46Z",
-   "count": 46,
+   "last": "2026-12-19T11:00:59Z",
+   "count": 47,
    "known": true,
    "match": [
     "teenbloods"
