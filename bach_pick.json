@@ -1,160 +1,27 @@
 {
- "picked_at": "2026-12-13T11:51:25.169Z",
- "pick_date": "2026-12-13",
- "work_key": "BWV825-830",
- "work": "Six Partitas",
- "performer": "Schaghajegh Nosrati",
- "album": "Bach: Partitas, BWV 825-830",
- "spotify_album_uri": "spotify:album:7G4SER0hlDv7APJrgIuYEh",
- "instrumentation": "piano",
- "approx_minutes": 150,
- "reason": "last heard 25d ago · avoided chamber",
+ "picked_at": "2026-12-20T11:59:05.372Z",
+ "pick_date": "2026-12-20",
+ "work_key": "ARR-WTC-CONSORT-III",
+ "work": "The Well-Tempered Consort III",
+ "performer": "Phantasm",
+ "album": "Bach: The Well-Tempered Consort – III",
+ "spotify_album_uri": "spotify:album:01jqnbDFnA11Q5dUw3NI96",
+ "instrumentation": "viol_consort",
+ "approx_minutes": 64,
+ "reason": "last heard 26d ago",
  "fallback": {
-  "work_key": "BWV806-811",
-  "work": "English Suites",
-  "performer": "Masaaki Suzuki",
-  "album": "J.S. Bach: English Suites",
-  "spotify_album_uri": "spotify:album:4MD3pkefNWFJlKZWOvJrjb"
+  "work_key": "BWV846-869",
+  "work": "The Well-Tempered Clavier, Book I",
+  "performer": "Glenn Gould",
+  "album": "Bach: The Well-Tempered Clavier, Book I, Preludes & Fugues BWV 846-869",
+  "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5"
  },
- "week_start": "2026-12-13",
- "week_end": "2026-12-20",
+ "week_start": "2026-12-20",
+ "week_end": "2026-12-27",
  "week_days": 8,
  "week": [
   {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-13",
-   "work_key": "BWV825-830",
-   "work": "Six Partitas",
-   "performer": "Schaghajegh Nosrati",
-   "album": "Bach: Partitas, BWV 825-830",
-   "spotify_album_uri": "spotify:album:7G4SER0hlDv7APJrgIuYEh",
-   "instrumentation": "piano",
-   "approx_minutes": 150,
-   "reason": "last heard 25d ago · avoided chamber",
-   "fallback": {
-    "work_key": "BWV806-811",
-    "work": "English Suites",
-    "performer": "Masaaki Suzuki",
-    "album": "J.S. Bach: English Suites",
-    "spotify_album_uri": "spotify:album:4MD3pkefNWFJlKZWOvJrjb"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-14",
-   "work_key": "BWV806-811",
-   "work": "English Suites",
-   "performer": "Masaaki Suzuki",
-   "album": "J.S. Bach: English Suites",
-   "spotify_album_uri": "spotify:album:4MD3pkefNWFJlKZWOvJrjb",
-   "instrumentation": "harpsichord",
-   "approx_minutes": 150,
-   "reason": "last heard 22d ago · avoided piano",
-   "fallback": {
-    "work_key": "BWV525-530",
-    "work": "Six Trio Sonatas (chamber arrangement)",
-    "performer": "London Baroque",
-    "album": "Bach, J.S.: Trio Sonatas, BWV 525-530",
-    "spotify_album_uri": "spotify:album:23BryN671pRG2CRHHhXORG"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-15",
-   "work_key": "ARR-ALIO-MODO",
-   "work": "Alio modo: Passacaglia & other keyboard works arr. viols",
-   "performer": "Fretwork",
-   "album": "J.S. Bach: Alio modo - \"Passacaglia\" & Other Keyboard Works",
-   "spotify_album_uri": "spotify:album:7sBbqkboJbgo0O7Tr9hYzY",
-   "instrumentation": "viol_consort",
-   "approx_minutes": 65,
-   "reason": "last heard 31d ago",
-   "fallback": {
-    "work_key": "BWV870-893",
-    "work": "The Well-Tempered Clavier, Book II",
-    "performer": "Glenn Gould",
-    "album": "Bach: The Well-Tempered Clavier, Book II, Preludes & Fugues",
-    "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-16",
-   "work_key": "BWV1001-1003",
-   "work": "Violin Sonatas Nos. 1 & 2, Partita No. 1",
-   "performer": "Hilary Hahn",
-   "album": "Hilary Hahn plays J.S. Bach: Violin Sonatas Nos. 1 & 2; Partita No. 1",
-   "spotify_album_uri": "spotify:album:2ot197WiXh41pOZaY726OZ",
-   "instrumentation": "violin",
-   "approx_minutes": 78,
-   "reason": "last heard 21d ago · avoided viol_consort",
-   "fallback": {
-    "work_key": "BWV525-530",
-    "work": "Six Trio Sonatas (chamber arrangement)",
-    "performer": "London Baroque",
-    "album": "Bach, J.S.: Trio Sonatas, BWV 525-530",
-    "spotify_album_uri": "spotify:album:23BryN671pRG2CRHHhXORG"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-17",
-   "work_key": "BWV525-530",
-   "work": "Six Trio Sonatas (chamber arrangement)",
-   "performer": "London Baroque",
-   "album": "Bach, J.S.: Trio Sonatas, BWV 525-530",
-   "spotify_album_uri": "spotify:album:23BryN671pRG2CRHHhXORG",
-   "instrumentation": "chamber",
-   "approx_minutes": 80,
-   "reason": "last heard 35d ago",
-   "fallback": {
-    "work_key": "BWV812-815",
-    "work": "French Suites Nos. 1-4",
-    "performer": "Glenn Gould",
-    "album": "Bach: The French Suites Nos. 1-4, BWV 812-815 (Gould Remastered)",
-    "spotify_album_uri": "spotify:album:20ethwi62B10TqVmmpurNh"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-18",
-   "work_key": "BWV812-815",
-   "work": "French Suites Nos. 1-4",
-   "performer": "Glenn Gould",
-   "album": "Bach: The French Suites Nos. 1-4, BWV 812-815 (Gould Remastered)",
-   "spotify_album_uri": "spotify:album:20ethwi62B10TqVmmpurNh",
-   "instrumentation": "piano",
-   "approx_minutes": 47,
-   "reason": "last heard 37d ago · avoided chamber",
-   "fallback": {
-    "work_key": "ARR-WTC-CONSORT-III",
-    "work": "The Well-Tempered Consort III",
-    "performer": "Phantasm",
-    "album": "Bach: The Well-Tempered Consort – III",
-    "spotify_album_uri": "spotify:album:01jqnbDFnA11Q5dUw3NI96"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
-   "pick_date": "2026-12-19",
-   "work_key": "BWV910-916",
-   "work": "Seven Toccatas",
-   "performer": "Mahan Esfahani",
-   "album": "Bach: The Toccatas for Harpsichord, BWV 910-916",
-   "spotify_album_uri": "spotify:album:11e46nIu05nZ3Zl0SuqR3O",
-   "instrumentation": "harpsichord",
-   "approx_minutes": 78,
-   "reason": "last heard 22d ago · avoided piano",
-   "fallback": {
-    "work_key": "ARR-BACH-TRIOS",
-    "work": "Bach Trios (mandolin/bass/cello arrangements)",
-    "performer": "Yo-Yo Ma, Chris Thile & Edgar Meyer",
-    "album": "Bach Trios",
-    "spotify_album_uri": "spotify:album:5SbylfazVixJi7hahuuzvH"
-   }
-  },
-  {
-   "picked_at": "2026-12-13T11:51:25.169Z",
+   "picked_at": "2026-12-20T11:59:05.372Z",
    "pick_date": "2026-12-20",
    "work_key": "ARR-WTC-CONSORT-III",
    "work": "The Well-Tempered Consort III",
@@ -169,6 +36,139 @@
     "work": "The Well-Tempered Clavier, Book I",
     "performer": "Glenn Gould",
     "album": "Bach: The Well-Tempered Clavier, Book I, Preludes & Fugues BWV 846-869",
+    "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-21",
+   "work_key": "BWV846-869",
+   "work": "The Well-Tempered Clavier, Book I",
+   "performer": "Glenn Gould",
+   "album": "Bach: The Well-Tempered Clavier, Book I, Preludes & Fugues BWV 846-869",
+   "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5",
+   "instrumentation": "piano",
+   "approx_minutes": 105,
+   "reason": "last heard 37d ago · avoided viol_consort",
+   "fallback": {
+    "work_key": "ARR-BACH-TRIOS",
+    "work": "Bach Trios (mandolin/bass/cello arrangements)",
+    "performer": "Yo-Yo Ma, Chris Thile & Edgar Meyer",
+    "album": "Bach Trios",
+    "spotify_album_uri": "spotify:album:5SbylfazVixJi7hahuuzvH"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-22",
+   "work_key": "BWV1027-1029",
+   "work": "Sonatas for Viola da gamba & Harpsichord",
+   "performer": "Jordi Savall & Ton Koopman",
+   "album": "Bach: Sonatas for Viola da gamba und Cembalo",
+   "spotify_album_uri": "spotify:album:3tLlsEPZy5PIxrvPJg6EgF",
+   "instrumentation": "chamber",
+   "approx_minutes": 55,
+   "reason": "last heard 26d ago · avoided piano",
+   "fallback": {
+    "work_key": "BWV1080-consort",
+    "work": "The Art of Fugue (viol consort)",
+    "performer": "Fretwork",
+    "album": "J.S. Bach: The Art of Fugue",
+    "spotify_album_uri": "spotify:album:3lc1BaBepR2s37XWNw3lzx"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-23",
+   "work_key": "BWV971+972-987sel",
+   "work": "Italian Concerto & Italian concerto transcriptions (solo keyboard)",
+   "performer": "Alexandre Tharaud",
+   "album": "Bach: Concertos Italiens",
+   "spotify_album_uri": "spotify:album:1jFNj8WHVogxoL0ZgYhfOU",
+   "instrumentation": "piano",
+   "approx_minutes": 70,
+   "reason": "last heard 41d ago · avoided chamber",
+   "fallback": {
+    "work_key": "BWV1080-consort",
+    "work": "The Art of Fugue (viol consort)",
+    "performer": "Fretwork",
+    "album": "J.S. Bach: The Art of Fugue",
+    "spotify_album_uri": "spotify:album:3lc1BaBepR2s37XWNw3lzx"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-24",
+   "work_key": "BWV1014-1019-vol1",
+   "work": "Sonatas for Violin & Obbligato Harpsichord, Vol. 1 (three of six)",
+   "performer": "Rachel Podger & Trevor Pinnock",
+   "album": "Bach: Sonatas for Violin and Obbligato Harpsichord, Vol. 1",
+   "spotify_album_uri": "spotify:album:7vRnQ9WbUYJ7mmVygqfU9k",
+   "instrumentation": "chamber",
+   "approx_minutes": 71,
+   "reason": "last heard 24d ago · avoided piano",
+   "fallback": {
+    "work_key": "BWV1080-consort",
+    "work": "The Art of Fugue (viol consort)",
+    "performer": "Fretwork",
+    "album": "J.S. Bach: The Art of Fugue",
+    "spotify_album_uri": "spotify:album:3lc1BaBepR2s37XWNw3lzx"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-25",
+   "work_key": "BWV1080-consort",
+   "work": "The Art of Fugue (viol consort)",
+   "performer": "Fretwork",
+   "album": "J.S. Bach: The Art of Fugue",
+   "spotify_album_uri": "spotify:album:3lc1BaBepR2s37XWNw3lzx",
+   "instrumentation": "viol_consort",
+   "approx_minutes": 80,
+   "reason": "last heard 26d ago · avoided chamber",
+   "fallback": {
+    "work_key": "BWV870-893",
+    "work": "The Well-Tempered Clavier, Book II",
+    "performer": "Glenn Gould",
+    "album": "Bach: The Well-Tempered Clavier, Book II, Preludes & Fugues",
+    "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-26",
+   "work_key": "BWV1004-1006",
+   "work": "Violin Partitas Nos. 2 & 3, Sonata No. 3",
+   "performer": "Hilary Hahn",
+   "album": "Hilary Hahn Plays Bach",
+   "spotify_album_uri": "spotify:album:2GLJLkriVbdfDi5W5e3LJM",
+   "instrumentation": "violin",
+   "approx_minutes": 72,
+   "reason": "last heard 21d ago · avoided viol_consort",
+   "fallback": {
+    "work_key": "BWV870-893",
+    "work": "The Well-Tempered Clavier, Book II",
+    "performer": "Glenn Gould",
+    "album": "Bach: The Well-Tempered Clavier, Book II, Preludes & Fugues",
+    "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5"
+   }
+  },
+  {
+   "picked_at": "2026-12-20T11:59:05.372Z",
+   "pick_date": "2026-12-27",
+   "work_key": "BWV996-998",
+   "work": "Lute Suites BWV 996 & 997; Prelude, Fugue & Allegro BWV 998 (guitar)",
+   "performer": "Sean Shibe",
+   "album": "Bach",
+   "spotify_album_uri": "spotify:album:3Yshelig3Piv2hwbsD72lo",
+   "instrumentation": "lute_guitar",
+   "approx_minutes": 62,
+   "reason": "last heard 21d ago",
+   "fallback": {
+    "work_key": "BWV870-893",
+    "work": "The Well-Tempered Clavier, Book II",
+    "performer": "Glenn Gould",
+    "album": "Bach: The Well-Tempered Clavier, Book II, Preludes & Fugues",
     "spotify_album_uri": "spotify:album:5NqQLA1NCo6hP2GHiHxip5"
    }
   }
