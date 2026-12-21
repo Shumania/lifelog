@@ -1,6 +1,6 @@
 {
- "version": 23,
- "generated_at": "2026-12-16T01:32:02Z",
+ "version": 24,
+ "generated_at": "2026-12-21T02:28:16Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,17 +37,17 @@
   }
  },
  "counts": {
-  "cards": 208,
+  "cards": 209,
   "moods": {
    "mellow": 74,
    "upbeat": 58,
    "loud": 20,
-   "heady": 40,
+   "heady": 41,
    "atmospheric": 16
   },
   "genres": {
    "jazz": 36,
-   "rock_indie": 70,
+   "rock_indie": 71,
    "soul_rnb_hiphop": 48,
    "folk_country_americana": 26,
    "electronic": 35,
@@ -2625,6 +2625,19 @@
     "alternative r&b",
     "spoken word",
     "hip-hop"
+   ],
+   "src": "explore-run"
+  },
+  "354": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "heady",
+   "s": [
+    "chanson",
+    "prog rock",
+    "jazz fusion",
+    "avant-folk"
    ],
    "src": "explore-run"
   }
