@@ -1,6 +1,6 @@
 {
- "version": 25,
- "generated_at": "2026-12-22T02:24:50Z",
+ "version": 26,
+ "generated_at": "2026-12-26T21:47:04Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,17 +37,17 @@
   }
  },
  "counts": {
-  "cards": 210,
+  "cards": 211,
   "moods": {
    "mellow": 74,
-   "upbeat": 58,
+   "upbeat": 59,
    "loud": 20,
    "heady": 42,
    "atmospheric": 16
   },
   "genres": {
    "jazz": 37,
-   "rock_indie": 71,
+   "rock_indie": 72,
    "soul_rnb_hiphop": 48,
    "folk_country_americana": 26,
    "electronic": 35,
@@ -2650,6 +2650,19 @@
     "experimental jazz",
     "post-bop",
     "ambient jazz"
+   ],
+   "src": "explore-run"
+  },
+  "356": {
+   "g": [
+    "rock_indie"
+   ],
+   "m": "upbeat",
+   "s": [
+    "rock and roll",
+    "british r&b",
+    "beat",
+    "pub rock"
    ],
    "src": "explore-run"
   }
