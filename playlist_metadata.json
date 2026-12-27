@@ -3130,5 +3130,41 @@
   "tracks_total": 24,
   "created_approx": "2026-12-22T18:29:09Z",
   "last_modified": "2026-12-22T18:29:09Z"
+ },
+ {
+  "id": "5E1XnwUP5NlhL5CmEgWLXD",
+  "name": "Christina Hendrick's \"Shoe Pop Dream Gaze\" DJ  set",
+  "description": "",
+  "owner": "Matthew Hoeck",
+  "owner_id": "123397149",
+  "image_url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84422acff44a7da828afc29101",
+  "followers_total": 0,
+  "tracks_total": 46,
+  "created_approx": "2026-04-04T15:38:05Z",
+  "last_modified": "2026-04-04T15:50:11Z"
+ },
+ {
+  "id": "6pAPDZ6acw1MjQGEr8kDis",
+  "name": "Spyplane Autumn Songs Supermix '26",
+  "description": "",
+  "owner": "erinwylie",
+  "owner_id": "erinwylie",
+  "image_url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da8464260657c193beda0df5ef3f",
+  "followers_total": 0,
+  "tracks_total": 22,
+  "created_approx": "2026-11-12T20:14:01Z",
+  "last_modified": "2026-11-17T23:05:43Z"
+ },
+ {
+  "id": "54jj6k7Tlng2TuORBaazCg",
+  "name": "AWS Spyplane 2026",
+  "description": "",
+  "owner": "Andrew Shuman",
+  "owner_id": "shuzamin",
+  "image_url": "https://mosaic.scdn.co/640/ab67616d00001e021e0b63b8e3b609b5c1114bc8ab67616d00001e0223f0691e3294f797194d3dc2ab67616d00001e0260b23fcb18b7303f8a422b38ab67616d00001e02dc7612a3e062d9c396d5890d",
+  "followers_total": 0,
+  "tracks_total": 22,
+  "created_approx": "2026-12-24T20:41:01Z",
+  "last_modified": "2026-12-24T20:41:01Z"
  }
 ]
