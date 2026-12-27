@@ -439,9 +439,9 @@
   "owner_id": "123051721",
   "image_url": "https://mosaic.scdn.co/640/ab67616d00001e020e77b154b028c287de99facbab67616d00001e021233151b52a1c8ec04b3bb60ab67616d00001e02229e87b6d1da512c14164cc0ab67616d00001e0236b80fb6bf3c3a1a9528f5d6",
   "followers_total": 6394,
-  "tracks_total": 430,
+  "tracks_total": 431,
   "created_approx": "2016-12-07T18:17:28Z",
-  "last_modified": "2026-12-06T18:01:29Z"
+  "last_modified": "2026-12-26T23:49:44Z"
  },
  {
   "id": "3yEPDqNUAxQ8Mw1VXXm1vo",
@@ -3106,5 +3106,29 @@
   "tracks_total": 224,
   "created_approx": "2017-01-31T02:35:43Z",
   "last_modified": "2017-10-13T13:12:41Z"
+ },
+ {
+  "id": "3iOnFRMeJpIeTlMerrVkX7",
+  "name": "Per Dresda — Dec 26",
+  "description": "Baroque, Venice to Dresden, 1597–1758 — Gabrieli&#x27;s brass and split choirs at St Mark&#x27;s, Schütz carrying them north, and a century later Vivaldi writing for the Saxon court orchestra.",
+  "owner": "Andrew Shuman",
+  "owner_id": "shuzamin",
+  "image_url": "https://mosaic.scdn.co/640/ab67616d00001e020b1485e6a9002ac41793a89cab67616d00001e02237d72642c99f9119d98f4b0ab67616d00001e02258e667280881d3b7f6410ddab67616d00001e02e9e14c88d990d9e2124a4ef1",
+  "followers_total": 0,
+  "tracks_total": 25,
+  "created_approx": "2026-12-26T11:32:52Z",
+  "last_modified": "2026-12-26T11:32:52Z"
+ },
+ {
+  "id": "3WcPlqXa4TWxE3H3cpBk6B",
+  "name": "Long Shadows — Dec 22",
+  "description": "Mellow electronica, jazz and soft rock, 1961–2026: downtempo and ambient, modal and chamber jazz and today&#x27;s players, British dream-pop and American soft rock. Slow light for the day after the solstice.",
+  "owner": "Andrew Shuman",
+  "owner_id": "shuzamin",
+  "image_url": "https://mosaic.scdn.co/640/ab67616d00001e021e5655cd8db911dc48ea57dfab67616d00001e02cbeec6ef6e18fdd3ab44ae2aab67616d00001e02fe6211303e796f3d5b7a0e02ab67616d00001e02ff4a38917d1eb6c85752e9ff",
+  "followers_total": 0,
+  "tracks_total": 24,
+  "created_approx": "2026-12-22T18:29:09Z",
+  "last_modified": "2026-12-22T18:29:09Z"
  }
 ]
