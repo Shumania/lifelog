@@ -1,6 +1,6 @@
 {
  "v": 1,
- "generated_at": "2026-12-28T02:19:10Z",
+ "generated_at": "2026-12-29T11:04:15Z",
  "about": "One line per ongoing problem for the LifeLog page (Alerts in the gear drawer). Built by scripts/publish_alerts.ts from the unresolved error records. known = Andrew has been told; it takes the line off the dot.",
  "listed_within_hours": 36,
  "problems": [],
