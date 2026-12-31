@@ -192,27 +192,6 @@
  },
  {
   "position": 11,
-  "track_id": "4lUc0XBymgLCx3fs6ovzRj",
-  "track_name": "Amygdala",
-  "track_uri": "spotify:track:4lUc0XBymgLCx3fs6ovzRj",
-  "duration_ms": 130026,
-  "artists": [
-   {
-    "name": "Ecco2k",
-    "id": "6hG0VsXXlD10l60TqiIHIX"
-   },
-   {
-    "name": "Bladee",
-    "id": "2xvtxDNInKDV4AvGmjw6d1"
-   }
-  ],
-  "album_name": "Amygdala",
-  "album_id": "5dmjsLeNMW49goi92kul6n",
-  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273db02c9498cbc3124452dba8e",
-  "added_at": "2026-12-16T17:07:01Z"
- },
- {
-  "position": 12,
   "track_id": "5wz9se6PQr0raxQtmsdBQm",
   "track_name": "Rest",
   "track_uri": "spotify:track:5wz9se6PQr0raxQtmsdBQm",
@@ -229,7 +208,7 @@
   "added_at": "2026-12-16T17:07:18Z"
  },
  {
-  "position": 13,
+  "position": 12,
   "track_id": "1MtvUuPZZPqiNtpQpEE5a4",
   "track_name": "93696",
   "track_uri": "spotify:track:1MtvUuPZZPqiNtpQpEE5a4",
@@ -246,7 +225,7 @@
   "added_at": "2026-12-16T17:07:51Z"
  },
  {
-  "position": 14,
+  "position": 13,
   "track_id": "4mw2MrwbXyXr8nHXBUB8Hz",
   "track_name": "Daily Bread",
   "track_uri": "spotify:track:4mw2MrwbXyXr8nHXBUB8Hz",
@@ -263,7 +242,7 @@
   "added_at": "2026-12-16T17:07:57Z"
  },
  {
-  "position": 15,
+  "position": 14,
   "track_id": "0rvqHVBUGRtKNMZOaII2Ui",
   "track_name": "Angel of Individuation",
   "track_uri": "spotify:track:0rvqHVBUGRtKNMZOaII2Ui",
@@ -280,7 +259,7 @@
   "added_at": "2026-12-16T17:08:06Z"
  },
  {
-  "position": 16,
+  "position": 15,
   "track_id": "41eRp4ZXiD9pkDiasrCsZS",
   "track_name": "Antigone II",
   "track_uri": "spotify:track:41eRp4ZXiD9pkDiasrCsZS",
@@ -297,7 +276,7 @@
   "added_at": "2026-12-16T17:08:09Z"
  },
  {
-  "position": 17,
+  "position": 16,
   "track_id": "5cYZm4KeDKM8Pw8z5XRKJt",
   "track_name": "Wavybone (feat. Juicy J & UGK)",
   "track_uri": "spotify:track:5cYZm4KeDKM8Pw8z5XRKJt",
@@ -322,7 +301,7 @@
   "added_at": "2026-12-16T17:08:23Z"
  },
  {
-  "position": 18,
+  "position": 17,
   "track_id": "5xRP5iyVdGglqlY4Vcjhkx",
   "track_name": "Sinnerman",
   "track_uri": "spotify:track:5xRP5iyVdGglqlY4Vcjhkx",
@@ -339,7 +318,7 @@
   "added_at": "2026-12-16T17:08:45Z"
  },
  {
-  "position": 19,
+  "position": 18,
   "track_id": "4vpeKl0vMGdAXpZiQB2Dtd",
   "track_name": "White Rabbit",
   "track_uri": "spotify:track:4vpeKl0vMGdAXpZiQB2Dtd",
@@ -354,5 +333,26 @@
   "album_id": "6lPb7Eoon6QPbscWbMsk6a",
   "album_image_url": "https://i.scdn.co/image/ab67616d0000b2736a74089537c2dbd548c4a95e",
   "added_at": "2026-12-22T16:15:54Z"
+ },
+ {
+  "position": 19,
+  "track_id": "4lUc0XBymgLCx3fs6ovzRj",
+  "track_name": "Amygdala",
+  "track_uri": "spotify:track:4lUc0XBymgLCx3fs6ovzRj",
+  "duration_ms": 130026,
+  "artists": [
+   {
+    "name": "Ecco2k",
+    "id": "6hG0VsXXlD10l60TqiIHIX"
+   },
+   {
+    "name": "Bladee",
+    "id": "2xvtxDNInKDV4AvGmjw6d1"
+   }
+  ],
+  "album_name": "Amygdala",
+  "album_id": "5dmjsLeNMW49goi92kul6n",
+  "album_image_url": "https://i.scdn.co/image/ab67616d0000b273db02c9498cbc3124452dba8e",
+  "added_at": "2026-12-31T06:49:59Z"
  }
 ]
