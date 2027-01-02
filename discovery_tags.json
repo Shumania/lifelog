@@ -1,6 +1,6 @@
 {
- "version": 26,
- "generated_at": "2026-12-26T21:47:04Z",
+ "version": 27,
+ "generated_at": "2027-01-02T17:08:18Z",
  "note": "Discovery Browse v1 tags — vocabulary locked 2026-11-09; corrections by chat land as src=andrew and always win. Explored-month comes from the card timestamp (not stored here).",
  "vocab": {
   "genres": {
@@ -37,22 +37,22 @@
   }
  },
  "counts": {
-  "cards": 211,
+  "cards": 228,
   "moods": {
-   "mellow": 74,
-   "upbeat": 59,
+   "mellow": 78,
+   "upbeat": 64,
    "loud": 20,
-   "heady": 42,
-   "atmospheric": 16
+   "heady": 48,
+   "atmospheric": 18
   },
   "genres": {
    "jazz": 37,
    "rock_indie": 72,
    "soul_rnb_hiphop": 48,
    "folk_country_americana": 26,
-   "electronic": 35,
+   "electronic": 36,
    "global": 23,
-   "classical": 24,
+   "classical": 41,
    "pop": 15
   }
  },
@@ -2663,6 +2663,190 @@
     "british r&b",
     "beat",
     "pub rock"
+   ],
+   "src": "explore-run"
+  },
+  "357": {
+   "g": [
+    "classical"
+   ],
+   "m": "upbeat",
+   "s": [
+    "opera",
+    "broadway"
+   ],
+   "src": "explore-run"
+  },
+  "358": {
+   "g": [
+    "classical"
+   ],
+   "m": "mellow",
+   "s": [
+    "art song"
+   ],
+   "src": "explore-run"
+  },
+  "359": {
+   "g": [
+    "classical"
+   ],
+   "m": "mellow",
+   "s": [
+    "art song",
+    "spirituals"
+   ],
+   "src": "explore-run"
+  },
+  "360": {
+   "g": [
+    "classical",
+    "electronic"
+   ],
+   "m": "heady",
+   "s": [
+    "contemporary classical",
+    "idm",
+    "footwork"
+   ],
+   "src": "explore-run"
+  },
+  "361": {
+   "g": [
+    "classical"
+   ],
+   "m": "heady",
+   "s": [
+    "opera",
+    "contemporary classical"
+   ],
+   "src": "explore-run"
+  },
+  "362": {
+   "g": [
+    "classical"
+   ],
+   "m": "atmospheric",
+   "s": [
+    "contemporary classical"
+   ],
+   "src": "explore-run"
+  },
+  "363": {
+   "g": [
+    "classical"
+   ],
+   "m": "upbeat",
+   "s": [
+    "orchestral",
+    "symphony"
+   ],
+   "src": "explore-run"
+  },
+  "364": {
+   "g": [
+    "classical"
+   ],
+   "m": "mellow",
+   "s": [
+    "art song"
+   ],
+   "src": "explore-run"
+  },
+  "365": {
+   "g": [
+    "classical"
+   ],
+   "m": "upbeat",
+   "s": [
+    "orchestral"
+   ],
+   "src": "explore-run"
+  },
+  "366": {
+   "g": [
+    "classical"
+   ],
+   "m": "upbeat",
+   "s": [
+    "violin",
+    "concerto",
+    "orchestral"
+   ],
+   "src": "explore-run"
+  },
+  "367": {
+   "g": [
+    "classical"
+   ],
+   "m": "heady",
+   "s": [
+    "contemporary classical",
+    "large ensemble"
+   ],
+   "src": "explore-run"
+  },
+  "368": {
+   "g": [
+    "classical"
+   ],
+   "m": "upbeat",
+   "s": [
+    "orchestral",
+    "symphony"
+   ],
+   "src": "explore-run"
+  },
+  "369": {
+   "g": [
+    "classical"
+   ],
+   "m": "heady",
+   "s": [
+    "opera",
+    "contemporary classical"
+   ],
+   "src": "explore-run"
+  },
+  "370": {
+   "g": [
+    "classical"
+   ],
+   "m": "mellow",
+   "s": [
+    "solo piano"
+   ],
+   "src": "explore-run"
+  },
+  "371": {
+   "g": [
+    "classical"
+   ],
+   "m": "atmospheric",
+   "s": [
+    "contemporary classical",
+    "chamber"
+   ],
+   "src": "explore-run"
+  },
+  "372": {
+   "g": [
+    "classical"
+   ],
+   "m": "heady",
+   "s": [
+    "solo piano"
+   ],
+   "src": "explore-run"
+  },
+  "373": {
+   "g": [
+    "classical"
+   ],
+   "m": "heady",
+   "s": [
+    "choral",
+    "baroque"
    ],
    "src": "explore-run"
   }
